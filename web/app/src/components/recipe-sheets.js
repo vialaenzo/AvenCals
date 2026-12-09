@@ -27,6 +27,7 @@ import {
   ingredientFromFoodEntry,
   listRecipes,
   logRecipe,
+  recipeTotalGrams,
   recipeTotals,
   saveRecipe,
   scaledIngredient,
@@ -48,6 +49,16 @@ const clone = (v) => JSON.parse(JSON.stringify(v));
 /** @param {{calories: number, proteinG: number, carbsG: number, fatG: number}} n @param {any} unit */
 function macroLine(n, unit) {
   return `${formatEnergy(Math.round(n.calories), unit)} · ${Math.round(n.proteinG)}P / ${Math.round(n.carbsG)}C / ${Math.round(n.fatG)}F`;
+}
+
+/**
+ * AvenCals: "150 g", or "no weight" when the food has none (it is then added
+ * with a portion multiplier instead of grams).
+ * @param {unknown} grams
+ */
+function weightText(grams) {
+  const g = Number(grams);
+  return g > 0 ? `${formatQuantity(Math.round(g * 10) / 10)} g` : t("food.no_weight");
 }
 
 /** @param {string} selected */
@@ -78,6 +89,7 @@ function ingredientRowsHtml(ingredients, unit) {
         <div class="recipe-ing__text">
           <strong>${label}</strong>
           <span class="recents-meta" data-meta>${escapeHtml(macroLine(scaledIngredient(ing), unit))}</span>
+          ${hasWeight(ing) ? "" : `<span class="recents-meta">${escapeHtml(t("food.no_weight"))}</span>`}
         </div>
         <div class="recipe-ing__controls">
           ${amount}
@@ -228,12 +240,11 @@ export function openRecipeEditor(opts) {
     const results = [];
     const recipeNames = new Set(candidates.map((r) => r.name.trim().toLowerCase()));
     for (const r of candidates.filter((c) => c.name.toLowerCase().includes(needle))) {
-      results.push({ label: `${r.emoji ? `${r.emoji} ` : ""}${r.name}`, meta: `${t("diary.tab_recipes")} · ${macroLine(recipeTotals(r), unit)}`, pick: () => add(subRecipeIngredient(r)) });
+      results.push({ label: `${r.emoji ? `${r.emoji} ` : ""}${r.name}`, meta: `${t("diary.tab_recipes")} · ${macroLine(recipeTotals(r), unit)} · ${weightText(recipeTotalGrams(r))}`, pick: () => add(subRecipeIngredient(r)) });
     }
     for (const e of filterHistoryTemplates(foods, query)) {
       if (recipeNames.has(e.name.trim().toLowerCase())) continue;
-      const grams = Number(e.quantityG) > 0 ? ` · ${formatQuantity(Math.round(Number(e.quantityG)))} g` : "";
-      results.push({ label: e.name, meta: `${macroLine(e, unit)}${grams}`, pick: () => add(ingredientFromFoodEntry(e)) });
+      results.push({ label: e.name, meta: `${macroLine(e, unit)} · ${weightText(e.quantityG)}`, pick: () => add(ingredientFromFoodEntry(e)) });
     }
     const shown = results.slice(0, MAX_RESULTS);
     const localHtml = shown

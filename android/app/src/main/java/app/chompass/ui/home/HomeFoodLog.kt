@@ -671,7 +671,7 @@ internal fun FoodRow(
                     stringResource(R.string.unit_package),
                     stringResource(R.string.unit_package_plural),
                     culinaryUnitLabels(),
-                )
+                ) + (entry.servingSizeGrams?.takeIf { it > 0 }?.let { " (" + gramsText(it) + ")" } ?: "")
             } ?: entry.servingSizeGrams?.takeIf { it > 0 }?.let { gramsText(it) }
             var servingLayout by remember { mutableStateOf<TextLayoutResult?>(null) }
             Row(

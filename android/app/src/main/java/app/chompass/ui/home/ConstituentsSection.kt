@@ -48,6 +48,7 @@ import app.chompass.models.ServingUnitOption
 import app.chompass.models.OptionalNutrientGoals
 import app.chompass.services.ai.ConstituentReconcile
 import app.chompass.ui.components.energyText
+import app.chompass.ui.components.gramsText
 import app.chompass.ui.theme.MacroKind
 import java.util.Locale
 import kotlin.math.roundToInt
@@ -334,6 +335,14 @@ internal fun ConstituentSummaryRow(
                 Text(row.emoji!!, fontSize = 20.sp, modifier = Modifier.padding(end = 8.dp))
             }
             Text(row.name, fontSize = 16.sp, modifier = Modifier.weight(1f))
+            // AvenCals: the ingredient's weight next to its kcal.
+            if (row.servingSizeGrams > 0) {
+                Text(
+                    text = gramsText(row.servingSizeGrams) + " · ",
+                    fontSize = 14.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
             Text(
                 text = energyText(row.calories),
                 fontSize = 16.sp,

@@ -8,6 +8,7 @@ import {
   withAmount,
   withUnit,
   recipeTotals,
+  recipeTotalGrams,
   recipeToNamedMealEntry,
   duplicateRecipe,
   subRecipeIngredient,
@@ -130,5 +131,14 @@ describe("duplicate and sub-recipes", () => {
       subRecipeCandidates(brunch, [batter, crepes, brunch]).map((r) => r.name),
       ["Pâte", "Crêpes"],
     );
+  });
+});
+
+describe("recipeTotalGrams (AvenCals)", () => {
+  it("sums ingredient grams, null when one has no weight or none", () => {
+    const weighted = (g, scale = 1) => ({ id: String(g), name: "x", baseQuantityG: g, quantityScale: scale, baseCalories: 0, baseProteinG: 0, baseCarbsG: 0, baseFatG: 0 });
+    assert.equal(recipeTotalGrams({ ingredients: [weighted(100), weighted(50, 2)] }), 200);
+    assert.equal(recipeTotalGrams({ ingredients: [weighted(100), { ...weighted(0), baseQuantityG: null }] }), null);
+    assert.equal(recipeTotalGrams({ ingredients: [] }), null);
   });
 });
