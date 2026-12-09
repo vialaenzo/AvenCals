@@ -38,6 +38,8 @@ import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.Restaurant
 import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.ContentCopy
+import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.Edit
@@ -128,6 +130,8 @@ fun SavedMealsSheet(
     onEditFavorite: (FoodEntry) -> Unit = {},
     /** Deletes a saved recipe; the swipe asks for confirmation first. */
     onDeleteRecipe: (Recipe) -> Unit = {},
+    /** AvenCals: row menu → copy the recipe and open the copy in the editor. */
+    onDuplicateRecipe: (Recipe) -> Unit = {},
 ) {
     val state = rememberChompassSheetState()
     val scope = rememberCoroutineScope()
@@ -426,7 +430,9 @@ fun SavedMealsSheet(
                                     recipe = recipe,
                                     imageStore = container.imageStore,
                                     onLog = { onLogRecipe(recipe); onDismiss() },
-                                    onEdit = { onEditRecipe(recipe) }
+                                    onEdit = { onEditRecipe(recipe) },
+                                    onDuplicate = { onDuplicateRecipe(recipe) },
+                                    onDelete = { pendingRecipeDelete = recipe },
                                 )
                             }
                         }
@@ -903,8 +909,11 @@ private fun RecipeRow(
     recipe: Recipe,
     imageStore: FoodImageStore,
     onLog: () -> Unit,
-    onEdit: () -> Unit
+    onEdit: () -> Unit,
+    onDuplicate: () -> Unit = {},
+    onDelete: () -> Unit = {},
 ) {
+    var menuOpen by remember { mutableStateOf(false) }
     val isDark = isDarkTheme()
     val rowFill = MaterialTheme.colorScheme.surfaceContainerLow.copy(alpha = 0.92f)
     val rowBorder = MaterialTheme.colorScheme.outlineVariant
@@ -947,6 +956,36 @@ private fun RecipeRow(
                 MacroChip(MacroKind.PROTEIN, recipe.totalProtein)
                 MacroChip(MacroKind.CARBS, recipe.totalCarbs)
                 MacroChip(MacroKind.FAT, recipe.totalFat)
+            }
+        }
+
+        // AvenCals: edit / duplicate / delete were only reachable by long press,
+        // swipe, or the bottom of the editor; the row menu shows them.
+        Box {
+            androidx.compose.material3.IconButton(onClick = { menuOpen = true }) {
+                Icon(
+                    Icons.Outlined.MoreVert,
+                    contentDescription = stringResource(R.string.recipe_more_actions),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(22.dp)
+                )
+            }
+            androidx.compose.material3.DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                androidx.compose.material3.DropdownMenuItem(
+                    text = { Text(stringResource(R.string.cd_edit_recipe)) },
+                    leadingIcon = { Icon(Icons.Outlined.Edit, contentDescription = null) },
+                    onClick = { menuOpen = false; onEdit() },
+                )
+                androidx.compose.material3.DropdownMenuItem(
+                    text = { Text(stringResource(R.string.recipe_duplicate)) },
+                    leadingIcon = { Icon(Icons.Outlined.ContentCopy, contentDescription = null) },
+                    onClick = { menuOpen = false; onDuplicate() },
+                )
+                androidx.compose.material3.DropdownMenuItem(
+                    text = { Text(stringResource(R.string.recipe_delete), color = MaterialTheme.colorScheme.error) },
+                    leadingIcon = { Icon(Icons.Outlined.Delete, contentDescription = null, tint = MaterialTheme.colorScheme.error) },
+                    onClick = { menuOpen = false; onDelete() },
+                )
             }
         }
 
