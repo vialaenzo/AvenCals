@@ -152,6 +152,15 @@ class ChompassApp : Application() {
                 container.weatherRepository.refreshOpenMeteo()
             }
             container.foodRepository.pruneOrphanedImages()
+            // AvenCals: link entries logged from a recipe before the recipe
+            // marker existed (or synced in later) back to their recipe.
+            runCatching {
+                val linked = app.chompass.models.RecipeEntryBackfill.linked(
+                    container.foodRepository.entries.first(),
+                    container.recipeRepository.recipes.first(),
+                )
+                container.foodRepository.linkEntriesToRecipes(linked)
+            }
             if (container.prefs.healthBackgroundSyncEnabled.first() &&
                 container.health.isAvailable() &&
                 container.health.isBackgroundReadAvailable() &&

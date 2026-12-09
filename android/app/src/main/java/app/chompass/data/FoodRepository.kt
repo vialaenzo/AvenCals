@@ -363,6 +363,18 @@ class FoodRepository(
         }
     }
 
+    /**
+     * AvenCals: writes the recipe marker found by
+     * [app.chompass.models.RecipeEntryBackfill] on existing rows. Only the
+     * marker changes, so unlike [updateEntries] nothing is re-sent to Health
+     * Connect; the rows are still touched so the marker syncs.
+     */
+    suspend fun linkEntriesToRecipes(entries: List<FoodEntry>) {
+        if (entries.isEmpty()) return
+        prefs.applyFoodEntryBucketChanges(upsertsByMonth = entries.groupBy { it.month() })
+        sync?.touchMany(entries.map { it.id to "food" })
+    }
+
     suspend fun deleteEntry(entry: FoodEntry) {
         // Drop the queue key under the retry mutex, before the local row
         // disappears, so an in-flight retry cannot recreate Health Connect data.
