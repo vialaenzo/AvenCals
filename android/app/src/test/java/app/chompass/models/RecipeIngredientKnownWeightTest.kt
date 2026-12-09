@@ -26,7 +26,7 @@ class RecipeIngredientKnownWeightTest {
         assertTrue(weighed.hasWeight)
         assertEquals(350.0, weighed.baseGrams!!, 1e-9)
         assertEquals(175.0, weighed.grams!!, 1e-9)
-        assertEquals(UNIT_GRAMS, weighed.unit)
+        assertEquals(RecipeIngredient.UNIT_GRAMS, weighed.unit)
         assertEquals(plate.calories, weighed.calories)
         assertEquals(plate.protein, weighed.protein, 1e-9)
 
