@@ -1,11 +1,16 @@
 # AvenCals CI: compile + unit tests on every pull request to main, so a
 # branch is verified (without a local Android SDK) before it is merged and
-# released. Run it by hand on any branch via "Run workflow". The debug APK is
-# kept as a workflow artifact for quick manual installs (app.avencals.debug).
+# released. It also runs on main after each merge (tests only, the release is
+# release.yml): GitHub only shares caches from the default branch with pull
+# requests, so this keeps the Gradle and Robolectric caches warm for them.
+# Run it by hand on any branch via "Run workflow". The debug APK is kept as a
+# workflow artifact for quick manual installs (app.avencals.debug).
 name: CI
 
 on:
   pull_request:
+    branches: [main]
+  push:
     branches: [main]
   workflow_dispatch:
 
@@ -39,23 +44,38 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
 
-      # Robolectric fetches its android-all jars from Maven Central at test
-      # time into ~/.m2; cache them so flaky downloads only hurt once.
-      - name: Cache Robolectric jars
-        uses: actions/cache@v4
+      # Robolectric fetches its android-all jars (~400 MB) from Maven Central
+      # at test time into ~/.m2, and those downloads fail now and then. The
+      # cache is restored from the newest earlier run and saved again even
+      # when the tests fail, so every attempt keeps what it already fetched.
+      - name: Restore Robolectric jars
+        uses: actions/cache/restore@v4
         with:
           path: ~/.m2/repository/org/robolectric
-          key: robolectric-${{ hashFiles('android/gradle/libs.versions.toml') }}
+          key: robolectric-${{ hashFiles('android/gradle/libs.versions.toml') }}-${{ github.run_id }}
+          restore-keys: |
+            robolectric-${{ hashFiles('android/gradle/libs.versions.toml') }}-
+            robolectric-${{ hashFiles('android/gradle/libs.versions.toml') }}
 
       - name: Unit tests
         working-directory: android
         run: |
-          # One retry: a Robolectric jar download that fails mid-run
-          # (MavenArtifactFetcher IOException) usually succeeds the second time.
-          ./gradlew :app:testDebugUnitTest --stacktrace || {
-            echo "::warning::Unit tests failed once, retrying (possible Robolectric download flake)"
-            ./gradlew :app:testDebugUnitTest --stacktrace
-          }
+          # Up to 3 attempts: a Robolectric jar download that fails mid-run
+          # (MavenArtifactFetcher IOException) usually succeeds on a later one,
+          # since the jars already fetched stay in ~/.m2. A real test failure
+          # fails all three and is reported as usual.
+          for attempt in 1 2 3; do
+            if ./gradlew :app:testDebugUnitTest --stacktrace; then exit 0; fi
+            [ "$attempt" -lt 3 ] && echo "::warning::Unit tests failed (attempt $attempt/3), retrying (possible Robolectric download flake)"
+          done
+          exit 1
+
+      - name: Save Robolectric jars
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: robolectric-${{ hashFiles('android/gradle/libs.versions.toml') }}-${{ github.run_id }}
 
       - name: Debug APK
         working-directory: android
