@@ -2851,11 +2851,6 @@ form.entry-form > button.btn--primary,
   font-size: 0.8rem;
   color: var(--muted);
 }
-  margin: 0;
-  font-size: 1.05rem;
-  font-weight: 600;
-  color: var(--kcal);
-}
 
 .analyze-error-actions {
   margin-top: 0.75rem;
