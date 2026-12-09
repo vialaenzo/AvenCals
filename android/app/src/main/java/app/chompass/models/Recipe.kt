@@ -9,6 +9,12 @@ import kotlin.math.roundToInt
  * One ingredient in a [Recipe]. Nutrition is stored "at 1x" (base*) plus a
  * user-editable [quantityScale] multiplier, so scaling one ingredient never
  * loses the original values it was added with.
+ *
+ * AvenCals: when [baseGrams] is known (database pick, favorite or manual
+ * entry with a serving weight), the user edits the ingredient by weight —
+ * "45 g" or "120 ml" — and [quantityScale] becomes `grams / baseGrams`.
+ * [quantityScale] stays the single source of truth for every total, so older
+ * recipes (no [baseGrams]) and other clients keep computing the same values.
  */
 @Serializable
 data class RecipeIngredient(
@@ -25,6 +31,19 @@ data class RecipeIngredient(
     val baseCarbs: Double,
     val baseFat: Double,
     val quantityScale: Double = 1.0,
+    /**
+     * Weight in grams that the base* values describe (e.g. 100 for a
+     * per-100 g database row). Null = unknown (legacy rows, Mealie imports):
+     * the builder then falls back to the ×0.25 multiplier stepper.
+     */
+    val baseGrams: Double? = null,
+    /** Unit the amount is shown and typed in: [UNIT_GRAMS] or [UNIT_ML]. */
+    val unit: String = UNIT_GRAMS,
+    /**
+     * Product density for ml amounts (grams per ml) when the source gives one
+     * (Open Food Facts serving units); null = 1 ml counts as 1 g.
+     */
+    val gramsPerMl: Double? = null,
     val baseSugar: Double? = null,
     val baseAddedSugar: Double? = null,
     val baseFiber: Double? = null,
@@ -77,11 +96,47 @@ data class RecipeIngredient(
     val omega3: Double? get() = baseOmega3?.times(quantityScale)
     val caffeine: Double? get() = baseCaffeine?.times(quantityScale)
 
-    /** Converts an already-resolved [FoodEntry] snapshot into a fresh ingredient at 1x scale. */
+    /** True when the ingredient can be edited by weight ([baseGrams] known). */
+    val hasWeight: Boolean get() = (baseGrams ?: 0.0) > 0.0
+
+    /** Current weight in grams, or null when [baseGrams] is unknown. */
+    val grams: Double? get() = baseGrams?.takeIf { it > 0.0 }?.times(quantityScale)
+
+    private val effectiveGramsPerMl: Double get() = gramsPerMl?.takeIf { it > 0.0 } ?: 1.0
+
+    /** Current amount in [unit] (grams, or ml through [gramsPerMl]); null when unknown. */
+    val amount: Double? get() = grams?.let { if (unit == UNIT_ML) it / effectiveGramsPerMl else it }
+
+    /**
+     * Sets the amount in [unit] (e.g. 45 g, 120 ml). Ignored when the weight
+     * is unknown or [value] is not a positive number.
+     */
+    fun withAmount(value: Double): RecipeIngredient {
+        val base = baseGrams?.takeIf { it > 0.0 } ?: return this
+        if (!value.isFinite() || value <= 0.0) return this
+        val newGrams = if (unit == UNIT_ML) value * effectiveGramsPerMl else value
+        return copy(quantityScale = newGrams / base)
+    }
+
+    /** Switches between g and ml, keeping the same weight (so the same nutrition). */
+    fun withUnit(newUnit: String): RecipeIngredient =
+        if (newUnit == UNIT_ML || newUnit == UNIT_GRAMS) copy(unit = newUnit) else this
+
     companion object {
+        const val UNIT_GRAMS = "g"
+        const val UNIT_ML = "ml"
+
+        private val ML_UNITS = setOf("ml", "millilitre", "milliliter", "millilitres", "milliliters")
+
+        /** Converts an already-resolved [FoodEntry] snapshot into a fresh ingredient at 1x scale. */
         fun fromFoodEntry(entry: FoodEntry): RecipeIngredient = RecipeIngredient(
             name = entry.name,
             emoji = entry.emoji,
+            baseGrams = entry.servingSizeGrams?.takeIf { it > 0.0 },
+            unit = if (entry.selectedServingUnit?.trim()?.lowercase() in ML_UNITS) UNIT_ML else UNIT_GRAMS,
+            gramsPerMl = entry.servingUnitOptions
+                .firstOrNull { it.isValid && it.normalizedUnit in ML_UNITS }
+                ?.gramsPerUnit,
             baseCalories = entry.calories,
             baseProtein = entry.protein,
             baseCarbs = entry.carbs,
