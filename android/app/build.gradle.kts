@@ -72,8 +72,11 @@ android {
         targetSdk = 36
         // AvenCals fork: upstream versionCode * 100 + fork release number, so a later
         // upstream merge (125 -> 12500) still sorts above every fork release.
-        versionCode = 12401
-        versionName = "6.3.1.1"
+        // These literals are the base (upstream version + .1); the release
+        // workflow overrides both with the next free fork number on every merge
+        // to main (-PavencalsVersionName / -PavencalsVersionCode).
+        versionCode = providers.gradleProperty("avencalsVersionCode").orNull?.toInt() ?: 12401
+        versionName = providers.gradleProperty("avencalsVersionName").orNull ?: "6.3.1.1"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         if (releaseAbi != null) {

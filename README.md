@@ -7,7 +7,7 @@
 > - **The AI Coach (chat tab) is removed** from both the Android app and the PWA. Food logging AI (photo, voice, text), "What if?", and AI goal suggestions stay. Custom AI instructions moved to **Settings → AI**.
 > - The Android update check points at this fork's releases, not upstream's.
 >
-> **Builds (GitHub Actions):** every push to `avencals` runs the unit tests and builds a debug APK (workflow artifact). To ship a release for Obtainium: bump `versionName` and `versionCode` in `android/app/build.gradle.kts` (fork scheme: `6.3.1.N`, versionCode `124xx`), commit, then push a tag `v<versionName>`; `.github/workflows/release.yml` publishes signed APKs to GitHub Releases. The signing key lives outside the repo in `~/.config/avencals/signing/` and in the repo secrets — back it up, losing it means a reinstall.
+> **Workflow:** `main` only moves by merging pull requests. Every change gets its own branch (`feat/…`, `fix/…`, `ci/…`) and a PR to `main`; `.github/workflows/ci.yml` runs the Android unit tests, a debug APK build (artifact) and the PWA tests on the PR. **Merging into `main` is the release:** `.github/workflows/release.yml` picks the next version automatically (`6.3.1.N`, versionCode `124NN`), builds the signed universal APK and publishes it as a GitHub release for Obtainium. After pulling a new upstream Chompass version, bump the base literals in `android/app/build.gradle.kts` (e.g. `6.3.2.1` / `12501`). The signing key lives outside the repo in `~/.config/avencals/signing/` and in the repo secrets — back it up, losing it means a reinstall.
 >
 > Everything below is the upstream Chompass README, kept for reference.
 

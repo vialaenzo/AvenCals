@@ -1,12 +1,12 @@
-# AvenCals CI: compile + unit tests on every push, so Kotlin changes are
-# verified without a local Android SDK. The debug APK is kept as a workflow
-# artifact for quick manual installs (package app.avencals.debug).
+# AvenCals CI: compile + unit tests on every pull request to main, so a
+# branch is verified (without a local Android SDK) before it is merged and
+# released. Run it by hand on any branch via "Run workflow". The debug APK is
+# kept as a workflow artifact for quick manual installs (app.avencals.debug).
 name: CI
 
 on:
-  push:
-    branches: [avencals]
   pull_request:
+    branches: [main]
   workflow_dispatch:
 
 concurrency:
