@@ -1586,6 +1586,14 @@ fun HomeScreen(
                 addFoodFlowActive = true
                 savedMealsTab = SavedTab.RECENTS
             },
+            onNewRecipe = {
+                addFoodFlowActive = false
+                editingRecipe = app.chompass.models.Recipe(name = "")
+            },
+            onManageRecipes = {
+                addFoodFlowActive = true
+                savedMealsTab = SavedTab.RECIPES
+            },
             onVoice = {
                 addFoodFlowActive = true
                 showVoiceLocal = true

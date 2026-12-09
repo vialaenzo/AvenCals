@@ -114,8 +114,6 @@ fun RecipeBuilderSheet(
     var mealType by remember(recipe.id) { mutableStateOf(recipe.mealType) }
     var mealMenuExpanded by remember { mutableStateOf(false) }
     var ingredients by remember(recipe.id) { mutableStateOf(recipe.ingredients) }
-    var showDatabasePicker by remember { mutableStateOf(false) }
-    var showFavoritesPicker by remember { mutableStateOf(false) }
     var showManualEntry by remember { mutableStateOf(false) }
 
     fun current(): Recipe = recipe.copy(name = name.trim(), mealType = mealType, ingredients = ingredients)
@@ -254,25 +252,14 @@ fun RecipeBuilderSheet(
 
             item { SheetSectionHeader(stringResource(R.string.recipe_builder_add_ingredient)) }
             item {
-                Column(
-                    Modifier.fillMaxWidth().padding(horizontal = 20.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    androidx.compose.material3.OutlinedButton(
-                        onClick = { showDatabasePicker = true },
-                        modifier = Modifier.fillMaxWidth()
-                    ) { Text(stringResource(R.string.food_search_sheet_title)) }
-                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        androidx.compose.material3.OutlinedButton(
-                            onClick = { showFavoritesPicker = true },
-                            modifier = Modifier.weight(1f)
-                        ) { Text(stringResource(R.string.recipe_builder_add_from_favorites)) }
-                        androidx.compose.material3.OutlinedButton(
-                            onClick = { showManualEntry = true },
-                            modifier = Modifier.weight(1f)
-                        ) { Text(stringResource(R.string.recipe_builder_add_manual)) }
-                    }
-                }
+                // AvenCals: one search over every food (history, saved, favorites,
+                // databases, Open Food Facts) + barcode scan + manual fallback.
+                IngredientSearchPanel(
+                    container = container,
+                    onAdd = { ingredient -> ingredients = ingredients + ingredient },
+                    onManualEntry = { showManualEntry = true },
+                    modifier = Modifier.padding(horizontal = 20.dp),
+                )
             }
 
             if (ingredients.isEmpty()) {
@@ -403,17 +390,6 @@ fun RecipeBuilderSheet(
         )
     }
 
-    if (showFavoritesPicker) {
-        FavoritesIngredientPickerSheet(
-            container = container,
-            onPick = { entry ->
-                ingredients = ingredients + RecipeIngredient.fromFoodEntry(entry)
-                showFavoritesPicker = false
-            },
-            onDismiss = { showFavoritesPicker = false }
-        )
-    }
-
     if (showManualEntry) {
         val useSystemDateTimePickers by container.prefs.useSystemDateTimePickers.collectAsState(initial = false)
         ManualEntryDialog(
@@ -437,17 +413,6 @@ fun RecipeBuilderSheet(
                 ingredients = ingredients + RecipeIngredient.fromFoodEntry(entry)
                 showManualEntry = false
             }
-        )
-    }
-
-    if (showDatabasePicker) {
-        DatabaseIngredientPickerSheet(
-            container = container,
-            onPick = { ingredient ->
-                ingredients = ingredients + ingredient
-                showDatabasePicker = false
-            },
-            onDismiss = { showDatabasePicker = false },
         )
     }
 }
@@ -597,234 +562,6 @@ internal fun formatIngredientAmount(value: Double?): String {
 private fun formatServings(value: Double): String {
     val asInt = value.toInt()
     return if (value == asInt.toDouble()) asInt.toString() else value.toString()
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun FavoritesIngredientPickerSheet(
-    container: AppContainer,
-    onPick: (FoodEntry) -> Unit,
-    onDismiss: () -> Unit
-) {
-    val favorites by container.foodRepository.favorites.collectAsState(initial = emptyList())
-    val state = rememberChompassSheetState()
-
-    ChompassBottomSheet(
-        onDismiss = onDismiss,
-        sheetState = state,
-    ) {
-        Text(
-            stringResource(R.string.saved_meals_tab_favorites),
-            fontSize = 16.sp,
-            fontWeight = FontWeight.SemiBold,
-            modifier = Modifier.fillMaxWidth().padding(top = 4.dp, bottom = 12.dp, start = 20.dp, end = 20.dp)
-        )
-        if (favorites.isEmpty()) {
-            Text(
-                stringResource(R.string.saved_meals_no_favorites),
-                fontSize = 14.sp,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(horizontal = 20.dp, vertical = 24.dp)
-            )
-        } else {
-            LazyColumn(
-                modifier = Modifier.fillMaxWidth().height(360.dp).padding(horizontal = 20.dp, vertical = 8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                items(favorites, key = { it.id }) { entry ->
-                    val pickInteraction = remember { MutableInteractionSource() }
-                    Row(
-                        Modifier
-                            .fillMaxWidth()
-                            .clip(MaterialTheme.shapes.medium)
-                            .pressScale(pickInteraction)
-                            .clickable(interactionSource = pickInteraction, indication = LocalIndication.current) { onPick(entry) }
-                            .padding(horizontal = 12.dp, vertical = 10.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Text(entry.name, fontSize = 14.sp, modifier = Modifier.weight(1f))
-                        Text(energyText(entry.calories), fontSize = 14.sp, color = MaterialTheme.colorScheme.primary)
-                    }
-                }
-            }
-        }
-        Spacer(Modifier.height(16.dp))
-    }
-}
-
-/**
- * Database-backed alternative to the Favorites picker: type a name and pick a
- * bundled USDA/Swiss row or an Open Food Facts product, mirroring the Add Food
- * search list without its analysis/queue machinery. The picked hit is resolved
- * to the same [FoodAnalysis] Add Food reviews and stored as a 1x ingredient, so
- * a recipe can be built without any favorites or AI features.
- *
- * Search is two-legged, same shape as the Add Food suggestion list: the
- * offline bundle paints first, Open Food Facts merges in after its own debounce.
- * The Settings database toggles are the only gate — `searchOffline` /
- * `searchOnline` re-check them, so a source switched off never runs.
- */
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun DatabaseIngredientPickerSheet(
-    container: AppContainer,
-    onPick: (RecipeIngredient) -> Unit,
-    onDismiss: () -> Unit,
-) {
-    val sheetState = rememberChompassSheetState()
-    var query by remember { mutableStateOf("") }
-    var results by remember { mutableStateOf<List<DatabaseSearchResult>>(emptyList()) }
-    var searching by remember { mutableStateOf(false) }
-    var searched by remember { mutableStateOf(false) }
-    var offUnreachable by remember { mutableStateOf(false) }
-    var resolvingKey by remember { mutableStateOf<String?>(null) }
-    var pickFailed by remember { mutableStateOf(false) }
-    val scope = rememberCoroutineScope()
-
-    LaunchedEffect(query) {
-        val q = query.trim()
-        pickFailed = false
-        offUnreachable = false
-        if (q.length < 2) {
-            results = emptyList()
-            searching = false
-            searched = false
-            return@LaunchedEffect
-        }
-        // Indicator starts after the offline debounce so fast typing does not
-        // flicker it; the old rows stay visible meanwhile (typeahead).
-        delay(HomeViewModel.OFFLINE_SEARCH_DEBOUNCE_MS)
-        searching = true
-        val offline = runCatching { container.foodDatabaseSearch.searchOffline(q) }
-            .getOrDefault(emptyList())
-        results = offline
-        delay(HomeViewModel.ONLINE_SEARCH_DEBOUNCE_MS - HomeViewModel.OFFLINE_SEARCH_DEBOUNCE_MS)
-        val online = container.foodDatabaseSearch.searchOnline(q)
-        results = (offline + online.results)
-            .sortedByDescending { it.matchScore }
-            .take(12)
-        offUnreachable = online.unreachable && offline.isEmpty()
-        searching = false
-        searched = true
-    }
-
-    fun resolve(result: DatabaseSearchResult) {
-        if (resolvingKey != null) return
-        val key = "${result.sourceKind}:${result.sourceId}"
-        resolvingKey = key
-        pickFailed = false
-        scope.launch {
-            runCatching { container.foodDatabaseSearch.toAnalysis(result) }
-                .onSuccess { analysis ->
-                    onPick(
-                        RecipeIngredient.fromFoodEntry(
-                            analysis.toFoodEntry(FoodSource.SEARCH, MealType.currentMealId)
-                        )
-                    )
-                }
-                .onFailure { pickFailed = true }
-            resolvingKey = null
-        }
-    }
-
-    ChompassBottomSheet(
-        onDismiss = onDismiss,
-        sheetState = sheetState,
-    ) {
-        Text(
-            stringResource(R.string.food_search_sheet_title),
-            fontSize = 16.sp,
-            fontWeight = FontWeight.SemiBold,
-            modifier = Modifier.fillMaxWidth().padding(top = 4.dp, bottom = 12.dp, start = 20.dp, end = 20.dp)
-        )
-        OutlinedTextField(
-            value = query,
-            onValueChange = { query = it },
-            placeholder = { Text(stringResource(R.string.food_search_placeholder)) },
-            singleLine = true,
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp),
-            leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null) },
-            shape = MaterialTheme.shapes.medium,
-        )
-        if (searching) {
-            LinearProgressIndicator(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 6.dp))
-        } else {
-            Spacer(Modifier.height(6.dp))
-        }
-        if (pickFailed) {
-            Text(
-                stringResource(R.string.error_search_food_failed),
-                color = MaterialTheme.colorScheme.error,
-                fontSize = 13.sp,
-                modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp)
-            )
-        }
-        if (!searching && offUnreachable) {
-            Text(
-                stringResource(R.string.add_food_off_unreachable),
-                fontSize = 12.sp,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp)
-            )
-        }
-        if (!searching && searched && results.isEmpty()) {
-            Text(
-                stringResource(R.string.saved_meals_no_match),
-                fontSize = 14.sp,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(horizontal = 20.dp, vertical = 24.dp)
-            )
-        } else {
-            LazyColumn(
-                modifier = Modifier.fillMaxWidth().height(360.dp).padding(horizontal = 20.dp, vertical = 8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                items(results, key = { "${it.sourceKind}:${it.sourceId}" }) { result ->
-                    val key = "${result.sourceKind}:${result.sourceId}"
-                    val rowInteraction = remember { MutableInteractionSource() }
-                    Row(
-                        Modifier
-                            .fillMaxWidth()
-                            .clip(MaterialTheme.shapes.medium)
-                            .pressScale(rowInteraction)
-                            .clickable(interactionSource = rowInteraction, indication = LocalIndication.current) { resolve(result) }
-                            .padding(horizontal = 12.dp, vertical = 10.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Column(Modifier.weight(1f)) {
-                            Text(
-                                result.name,
-                                fontSize = 14.sp,
-                                fontWeight = FontWeight.Medium,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                            Text(
-                                resultSourceSubtitle(result),
-                                fontSize = 12.sp,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                            Text(
-                                resultMacroLine(result),
-                                fontSize = 12.sp,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
-                        if (resolvingKey == key) {
-                            CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
-                        } else {
-                            Text(
-                                result.caloriesPerServing?.let { energyText(it.roundToInt()) } ?: "—",
-                                fontSize = 13.sp,
-                                color = MaterialTheme.colorScheme.primary
-                            )
-                        }
-                    }
-                }
-            }
-        }
-        Spacer(Modifier.height(16.dp))
-    }
 }
 
 /**

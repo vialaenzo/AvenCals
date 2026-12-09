@@ -27,6 +27,7 @@ import app.chompass.ui.components.pressScale
 import app.chompass.ui.theme.AppMotion
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -95,6 +96,9 @@ fun AddFoodSheet(
     onPhoto: (String) -> Unit,
     onNote: () -> Unit,
     onSavedMeals: () -> Unit,
+    /** AvenCals: Recipes tab actions — start a new recipe / open the recipe list. */
+    onNewRecipe: () -> Unit = {},
+    onManageRecipes: () -> Unit = {},
     onVoice: () -> Unit,
     onBarcode: () -> Unit,
     onManual: () -> Unit,
@@ -190,6 +194,8 @@ fun AddFoodSheet(
             onPhoto = { onDismiss(); onPhoto(query) },
             onNote = { onDismiss(); onNote() },
             onSavedMeals = { onDismiss(); onSavedMeals() },
+            onNewRecipe = { onDismiss(); onNewRecipe() },
+            onManageRecipes = { onDismiss(); onManageRecipes() },
             onVoice = { onDismiss(); onVoice() },
             onBarcode = { onDismiss(); onBarcode() },
             onManual = { onDismiss(); onManual() },
@@ -275,6 +281,8 @@ internal fun AddFoodSheetContent(
     onPhoto: () -> Unit = {},
     onNote: () -> Unit = {},
     onSavedMeals: () -> Unit = {},
+    onNewRecipe: () -> Unit = {},
+    onManageRecipes: () -> Unit = {},
     onVoice: () -> Unit = {},
     onBarcode: () -> Unit = {},
     onManual: () -> Unit = {},
@@ -537,6 +545,29 @@ internal fun AddFoodSheetContent(
                     // keyboard has nothing left to contribute once it is made.
                     onSelect = { tab -> dismissKeyboard(); onSavedTabChange(tab) },
                 )
+            }
+        }
+
+        // AvenCals: the Recipes tab is the direct way in — create a recipe or
+        // open the full list (edit / duplicate / delete) right from here.
+        if (!searching && savedTab == SavedTab.RECIPES) {
+            Row(
+                Modifier.fillMaxWidth().padding(horizontal = 12.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                androidx.compose.material3.TextButton(onClick = { dismissKeyboard(); onNewRecipe() }) {
+                    androidx.compose.material3.Icon(
+                        Icons.Filled.Add,
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp),
+                    )
+                    Spacer(Modifier.width(4.dp))
+                    Text(stringResource(R.string.recipe_new))
+                }
+                androidx.compose.material3.TextButton(onClick = { dismissKeyboard(); onManageRecipes() }) {
+                    Text(stringResource(R.string.recipe_manage))
+                }
             }
         }
 
