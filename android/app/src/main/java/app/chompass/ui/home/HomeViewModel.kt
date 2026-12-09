@@ -2516,20 +2516,23 @@ class HomeViewModel(private val container: AppContainer) : ViewModel() {
 
     private suspend fun refreshAddFoodSavedRows(tab: SavedTab) {
         val index = savedFoodIndexCached()
-        val recipes = if (tab == SavedTab.RECIPES) {
-            runCatching { container.recipeRepository.recipes.first() }.getOrDefault(emptyList())
-        } else {
-            emptyList()
-        }
+        // AvenCals: recipes are needed by every tab, so a recent / frequent
+        // entry logged from a still-saved recipe shows as that recipe and
+        // opens its review (grams per ingredient) instead of re-logging as is.
+        val recipes = runCatching { container.recipeRepository.recipes.first() }.getOrDefault(emptyList())
+        val recipesById = recipes.associateBy { it.id }
+        fun SavedFoodIndexEntry.asRow(): FoodSuggestion =
+            template.recipeId?.let(recipesById::get)?.let { FoodSuggestion.SavedRecipe(it, score = 0.0) }
+                ?: asSuggestion()
         val rows = withContext(Dispatchers.Default) {
             when (tab) {
                 // Score is unused when there is no query to score against; the
                 // explicit sort per tab is the ordering.
-                SavedTab.RECENTS -> index.sortedByDescending { it.lastLogged }.map { it.asSuggestion() }
+                SavedTab.RECENTS -> index.sortedByDescending { it.lastLogged }.map { it.asRow() }
                 SavedTab.FREQUENT -> index.filter { it.logCount > 0 }
                     .sortedWith(compareByDescending<SavedFoodIndexEntry> { it.logCount }
                         .thenBy { it.template.name.lowercase(Locale.ROOT) })
-                    .map { it.asSuggestion() }
+                    .map { it.asRow() }
                 SavedTab.FAVORITES -> index.filter { it.kind == SuggestionKind.FAVORITE }
                     .map { it.asSuggestion() }
                 SavedTab.RECIPES -> recipes.map { FoodSuggestion.SavedRecipe(it, score = 0.0) }

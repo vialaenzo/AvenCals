@@ -1570,6 +1570,13 @@ export class DiaryView extends HTMLElement {
         const entry = list[idx];
         if (!entry) return;
         sheet.close();
+        // AvenCals: an entry logged from a still-saved recipe opens that
+        // recipe's review (grams per ingredient) instead of re-logging as is.
+        const recipe = entry.recipeId ? (await listRecipes()).find((r) => r.id === entry.recipeId) : null;
+        if (recipe) {
+          openRecipeReview({ recipe, appPrefs, date: this.date, onLogged: () => this.render() });
+          return;
+        }
         const mealType = guessMealTypeFromPrefs(appPrefs);
         const now = new Date();
         const time = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
@@ -1872,7 +1879,7 @@ export class DiaryView extends HTMLElement {
                   .map(
                     (r) => `
                   <div class="saved-row">
-                    <button type="button" class="saved-row__main" data-prefill='${escapeAttr(JSON.stringify(toPrefill(r.entry)))}'>
+                    <button type="button" class="saved-row__main" data-prefill='${escapeAttr(JSON.stringify(toPrefill(r.entry)))}'${r.entry.recipeId ? ` data-recipe-ref="${escapeAttr(r.entry.recipeId)}"` : ""}>
                       <strong>${escapeHtml(r.label)}</strong><br/>
                       <span class="recents-meta">${escapeHtml(r.meta)}</span>
                     </button>
@@ -1889,9 +1896,18 @@ export class DiaryView extends HTMLElement {
 
     const bindPrefills = (root) => {
       root.querySelectorAll("[data-prefill]").forEach((btn) => {
-        btn.addEventListener("click", () => {
+        btn.addEventListener("click", async () => {
           const raw = btn.getAttribute("data-prefill");
           if (!raw) return;
+          // AvenCals: a row logged from a still-saved recipe opens its review.
+          const recipeRef = btn.getAttribute("data-recipe-ref");
+          const recipe = recipeRef ? (await listRecipes()).find((r) => r.id === recipeRef) : null;
+          if (recipe) {
+            sheet.close();
+            parentSheet?.close();
+            openRecipeReview({ recipe, appPrefs, date: this.date, onLogged: () => this.render() });
+            return;
+          }
           const prefill = JSON.parse(raw);
           sheet.close();
           parentSheet.close();
