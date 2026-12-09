@@ -122,9 +122,83 @@ data class RecipeIngredient(
     fun withUnit(newUnit: String): RecipeIngredient =
         if (newUnit == UNIT_ML || newUnit == UNIT_GRAMS) copy(unit = newUnit) else this
 
+    /**
+     * Diary constituent for this ingredient at its current amount, with every
+     * micronutrient. The row's grams make it editable in the entry's edit
+     * sheet (macros and micros follow the grams factor there):
+     * - known weight: real grams, and the ml unit when the amount is in ml;
+     * - unknown weight (older recipes): a nominal "serving" of
+     *   [LEGACY_PORTION_GRAMS] g, so it still edits as 0.5 / 1 / 2 portions.
+     */
+    fun toConstituent(): FoodConstituent {
+        val weighted = grams
+        val servingGrams: Double
+        val options: List<ServingUnitOption>
+        val selectedUnit: String?
+        val selectedQuantity: Double?
+        when {
+            weighted != null && unit == UNIT_ML -> {
+                servingGrams = weighted
+                options = listOf(ServingUnitOption(unit = UNIT_ML, gramsPerUnit = effectiveGramsPerMl))
+                selectedUnit = UNIT_ML
+                selectedQuantity = amount
+            }
+            weighted != null -> {
+                servingGrams = weighted
+                options = emptyList()
+                selectedUnit = null
+                selectedQuantity = null
+            }
+            else -> {
+                servingGrams = LEGACY_PORTION_GRAMS * quantityScale
+                options = listOf(ServingUnitOption(unit = "serving", gramsPerUnit = LEGACY_PORTION_GRAMS))
+                selectedUnit = "serving"
+                selectedQuantity = quantityScale
+            }
+        }
+        return FoodConstituent(
+            name = name,
+            calories = calories,
+            protein = protein,
+            carbs = carbs,
+            fat = fat,
+            servingSizeGrams = servingGrams,
+            emoji = emoji,
+            servingUnitOptions = options,
+            selectedServingUnit = selectedUnit,
+            selectedServingQuantity = selectedQuantity,
+            sugar = sugar,
+            addedSugar = addedSugar,
+            fiber = fiber,
+            saturatedFat = saturatedFat,
+            monounsaturatedFat = monounsaturatedFat,
+            polyunsaturatedFat = polyunsaturatedFat,
+            cholesterol = cholesterol,
+            sodium = sodium,
+            potassium = potassium,
+            transFat = transFat,
+            calcium = calcium,
+            iron = iron,
+            magnesium = magnesium,
+            zinc = zinc,
+            vitaminA = vitaminA,
+            vitaminC = vitaminC,
+            vitaminD = vitaminD,
+            vitaminB12 = vitaminB12,
+            vitaminE = vitaminE,
+            vitaminK = vitaminK,
+            folate = folate,
+            omega3 = omega3,
+            caffeine = caffeine,
+        )
+    }
+
     companion object {
         const val UNIT_GRAMS = "g"
         const val UNIT_ML = "ml"
+
+        /** Nominal grams of one "serving" for ingredients without a known weight. */
+        const val LEGACY_PORTION_GRAMS = 100.0
 
         private val ML_UNITS = setOf("ml", "millilitre", "milliliter", "millilitres", "milliliters")
 
@@ -289,6 +363,38 @@ data class Recipe(
     val logsAsNamedMeal: Boolean get() = true
 
     fun toNamedMealEntry(logDate: Instant, mealType: String = this.mealType): FoodEntry {
+        // Recipe-level nutrition (Mealie import) overrides the ingredient sum,
+        // so its rows keep 0 g: an amount edit in the diary then cannot
+        // replace the imported totals with the (often 0 kcal) ingredient sum.
+        if (hasNutritionOverride) return legacyNamedMealEntry(logDate, mealType)
+        // AvenCals: every ingredient becomes an editable row (real grams, ml
+        // unit, every micro) and the entry keeps every micro total.
+        val constituents = ingredients.map { it.toConstituent() }
+        val servingGrams = constituents.sumOf { it.servingSizeGrams }.takeIf { it > 0.0 }
+        return ConstituentMicros.sumPresent(constituents).applyTo(
+            FoodEntry(
+                name = name,
+                calories = totalCalories,
+                protein = totalProtein,
+                carbs = totalCarbs,
+                fat = totalFat,
+                timestamp = logDate,
+                emoji = emoji,
+                source = FoodSource.MANUAL,
+                mealType = mealType,
+                servingSizeGrams = servingGrams,
+                recipeLogId = null,
+                constituents = constituents,
+            )
+        )
+    }
+
+    /** True when imported recipe-level nutrition replaces the ingredient sum. */
+    val hasNutritionOverride: Boolean
+        get() = nutritionCalories != null || nutritionProtein != null ||
+            nutritionCarbs != null || nutritionFat != null
+
+    private fun legacyNamedMealEntry(logDate: Instant, mealType: String): FoodEntry {
         val constituents = ingredients.map { ing ->
             FoodConstituent(
                 name = ing.name,
