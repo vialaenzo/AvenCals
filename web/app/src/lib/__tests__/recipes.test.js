@@ -10,6 +10,7 @@ import {
   recipeTotals,
   recipeTotalGrams,
   withKnownWeight,
+  entriesToLinkToRecipes,
   scaledIngredient,
   recipeToNamedMealEntry,
   duplicateRecipe,
@@ -154,5 +155,21 @@ describe("withKnownWeight (AvenCals)", () => {
     assert.equal(ingredientGrams(w), 175);
     assert.deepEqual(scaledIngredient(w), before);
     assert.equal(withKnownWeight(ing, 0), ing);
+  });
+});
+
+describe("entriesToLinkToRecipes (AvenCals)", () => {
+  const c = [{ name: "Oats" }];
+  it("links old recipe entries by name, skips linked / plain / unmatched / ambiguous", () => {
+    const recipes = [{ id: "r1", name: "Porridge" }, { id: "r2", name: "Crêpes" }, { id: "r3", name: "crêpes " }];
+    const entries = [
+      { id: "a", name: "  porridge ", constituents: c, recipeId: null },
+      { id: "b", name: "Porridge", constituents: c, recipeId: "x" },
+      { id: "c", name: "Porridge", constituents: [] },
+      { id: "d", name: "Pancakes", constituents: c },
+      { id: "e", name: "Crêpes", constituents: c },
+    ];
+    const linked = entriesToLinkToRecipes(entries, recipes);
+    assert.deepEqual(linked.map((e) => [e.id, e.recipeId]), [["a", "r1"]]);
   });
 });

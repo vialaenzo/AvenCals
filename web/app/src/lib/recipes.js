@@ -453,3 +453,44 @@ export function subRecipeCandidates(editing, all) {
   const byId = new Map(all.map((r) => [r.id, r]));
   return all.filter((r) => r.id !== editing.id && r.ingredients.length > 0 && !usesRecipe(r, editing.id, byId));
 }
+
+/**
+ * AvenCals: diary entries logged from a recipe before `recipeId` existed open
+ * as a plain food. This links them back: an entry with no recipeId, with
+ * constituents, whose name is exactly a saved recipe's name (trimmed, case
+ * ignored) gets that recipe's id. A name shared by several recipes is left
+ * alone. Pure; returns the updated entries only. Mirrors Android
+ * RecipeEntryBackfill.
+ * @template {{name: string, recipeId?: string|null, constituents?: unknown[]|null}} E
+ * @param {E[]} entries
+ * @param {{id: string, name: string}[]} recipes
+ * @returns {E[]}
+ */
+export function entriesToLinkToRecipes(entries, recipes) {
+  /** @type {Map<string, {id: string, name: string}|null>} */
+  const byName = new Map();
+  for (const r of recipes) {
+    const key = String(r.name ?? "").trim().toLowerCase();
+    if (!key) continue;
+    byName.set(key, byName.has(key) ? null : r);
+  }
+  /** @type {E[]} */
+  const out = [];
+  for (const e of entries) {
+    if (e.recipeId || !Array.isArray(e.constituents) || !e.constituents.length) continue;
+    const recipe = byName.get(String(e.name ?? "").trim().toLowerCase());
+    if (recipe) out.push({ ...e, recipeId: recipe.id });
+  }
+  return out;
+}
+
+/**
+ * Runs {@link entriesToLinkToRecipes} on the whole diary at app start
+ * (idempotent; each updated row is touched for sync by foodEntries.put).
+ * @returns {Promise<number>} how many entries were linked
+ */
+export async function backfillRecipeIds() {
+  const linked = entriesToLinkToRecipes(await foodEntries.all(), await listRecipes());
+  for (const e of linked) await foodEntries.put(e);
+  return linked.length;
+}
