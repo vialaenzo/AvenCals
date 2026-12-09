@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.rememberCoroutineScope
@@ -207,11 +208,13 @@ fun EditFoodEntrySheet(
         withFrameNanos { }
         val info = listState.layoutInfo
         if (info.viewportEndOffset <= info.viewportStartOffset) return@LaunchedEffect
+        // AvenCals: a recipe has no date/time header + card above the serving.
+        val servingIndex = if (entry.recipeId != null) SERVING_QUANTITY_ITEM_INDEX - 2 else SERVING_QUANTITY_ITEM_INDEX
         val visible = info.visibleItemsInfo.any {
-            it.index in (SERVING_QUANTITY_ITEM_INDEX - 1)..SERVING_QUANTITY_ITEM_INDEX
+            it.index in (servingIndex - 1)..servingIndex
         }
         if (!visible) {
-            runCatching { listState.animateScrollToItem(SERVING_QUANTITY_ITEM_INDEX - 1) }
+            runCatching { listState.animateScrollToItem(servingIndex - 1) }
         }
     }
 
@@ -730,69 +733,74 @@ fun EditFoodEntrySheet(
                 }
             }
 
-            item { SheetSectionHeader(stringResource(R.string.section_date_time)) }
-            item {
-                SheetPillCard {
-                    Row(
-                        Modifier
-                            .fillMaxWidth()
-                            .clickable {
-                                dismissKeyboard()
-                                showDatePicker = true
-                            }
-                            .padding(horizontal = 18.dp, vertical = 12.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(stringResource(R.string.label_date), fontSize = 16.sp, modifier = Modifier.weight(1f))
-                        Text(
-                            loggedDate.format(dateFormatter),
-                            fontSize = 16.sp,
-                            color = MaterialTheme.colorScheme.primary,
-                            fontWeight = FontWeight.Medium
-                        )
-                    }
-                    SheetHairline()
-                    Row(
-                        Modifier
-                            .fillMaxWidth()
-                            .clickable {
-                                dismissKeyboard()
-                                showTimePicker = true
-                            }
-                            .padding(horizontal = 18.dp, vertical = 12.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(stringResource(R.string.label_time), fontSize = 16.sp, modifier = Modifier.weight(1f))
-                        Text(
-                            loggedTime.format(timeFormatter),
-                            fontSize = 16.sp,
-                            color = MaterialTheme.colorScheme.primary,
-                            fontWeight = FontWeight.Medium
-                        )
-                    }
-                    if (siblingCount > 0 && timeChanged) {
+            // AvenCals: for a recipe the date / time card moves to the bottom,
+            // just above the AI actions (see dateTimeItems() further down).
+            val dateTimeItems: LazyListScope.() -> Unit = {
+                item { SheetSectionHeader(stringResource(R.string.section_date_time)) }
+                item {
+                    SheetPillCard {
+                        Row(
+                            Modifier
+                                .fillMaxWidth()
+                                .clickable {
+                                    dismissKeyboard()
+                                    showDatePicker = true
+                                }
+                                .padding(horizontal = 18.dp, vertical = 12.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(stringResource(R.string.label_date), fontSize = 16.sp, modifier = Modifier.weight(1f))
+                            Text(
+                                loggedDate.format(dateFormatter),
+                                fontSize = 16.sp,
+                                color = MaterialTheme.colorScheme.primary,
+                                fontWeight = FontWeight.Medium
+                            )
+                        }
                         SheetHairline()
                         Row(
                             Modifier
                                 .fillMaxWidth()
-                                .clickable { applyTimeToMeal = !applyTimeToMeal }
-                                .padding(horizontal = 10.dp, vertical = 4.dp),
-                            verticalAlignment = Alignment.CenterVertically,
+                                .clickable {
+                                    dismissKeyboard()
+                                    showTimePicker = true
+                                }
+                                .padding(horizontal = 18.dp, vertical = 12.dp),
+                            verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Checkbox(
-                                checked = applyTimeToMeal,
-                                onCheckedChange = { applyTimeToMeal = it },
-                            )
+                            Text(stringResource(R.string.label_time), fontSize = 16.sp, modifier = Modifier.weight(1f))
                             Text(
-                                stringResource(R.string.edit_food_apply_time, mealLabel(entry.mealType)),
-                                fontSize = 14.sp,
-                                color = MaterialTheme.colorScheme.onSurface,
-                                modifier = Modifier.padding(end = 8.dp),
+                                loggedTime.format(timeFormatter),
+                                fontSize = 16.sp,
+                                color = MaterialTheme.colorScheme.primary,
+                                fontWeight = FontWeight.Medium
                             )
+                        }
+                        if (siblingCount > 0 && timeChanged) {
+                            SheetHairline()
+                            Row(
+                                Modifier
+                                    .fillMaxWidth()
+                                    .clickable { applyTimeToMeal = !applyTimeToMeal }
+                                    .padding(horizontal = 10.dp, vertical = 4.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Checkbox(
+                                    checked = applyTimeToMeal,
+                                    onCheckedChange = { applyTimeToMeal = it },
+                                )
+                                Text(
+                                    stringResource(R.string.edit_food_apply_time, mealLabel(entry.mealType)),
+                                    fontSize = 14.sp,
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                    modifier = Modifier.padding(end = 8.dp),
+                                )
+                            }
                         }
                     }
                 }
             }
+            if (!isRecipeEntry) dateTimeItems()
 
             item { SheetSectionHeader(stringResource(R.string.sheet_serving)) }
             item(key = "serving-quantity") {
@@ -877,6 +885,51 @@ fun EditFoodEntrySheet(
                     }
                 }
             }
+
+            // AvenCals: a recipe lists its ingredients before the macros.
+            val constituentItems: LazyListScope.() -> Unit = {
+                item {
+                    ConstituentsSection(
+                        rows = app.chompass.services.ai.ConstituentReconcile.scaleAll(
+                            editableConstituents,
+                            scale,
+                        ),
+                        optionalGoals = optionalGoals,
+                        expanded = constituentsExpanded,
+                        onExpandedChange = { constituentsExpanded = it },
+                        onRowsChange = { displayRows ->
+                            val commit = commitConstituentDisplayEdit(displayRows, scale)
+                            editableConstituents = commit.bases
+                            if (commit.baseAggregate != null) {
+                                editableCalories = commit.baseAggregate.calories
+                                editableProtein = commit.baseAggregate.protein
+                                editableCarbs = commit.baseAggregate.carbs
+                                editableFat = commit.baseAggregate.fat
+                                // AvenCals: micros follow too wherever every row
+                                // carries the value (logged recipes do), so an
+                                // ingredient amount edit updates the whole meal.
+                                editableMicros = app.chompass.models.ConstituentMicros.recomputeCovered(
+                                    editableMicros,
+                                    commit.bases.filter { it.name.isNotBlank() && it.servingSizeGrams > 0 },
+                                )
+                            }
+                            if (commit.baseSum > 0) {
+                                baseServingGrams = commit.baseSum
+                                servingGrams = commit.displaySum
+                                servingTouched = true
+                                servingQuantityText = ServingUnitOption.formatQuantity(
+                                    if (selectedServingOption.gramsPerUnit > 0) {
+                                        commit.displaySum / selectedServingOption.gramsPerUnit
+                                    } else {
+                                        commit.displaySum
+                                    },
+                                )
+                            }
+                        },
+                    )
+                }
+            }
+            if (isRecipeEntry) constituentItems()
 
             item {
                 SheetSectionHeaderWithLock(
@@ -1033,50 +1086,14 @@ fun EditFoodEntrySheet(
                 }
             }
 
-            item {
-                ConstituentsSection(
-                    rows = app.chompass.services.ai.ConstituentReconcile.scaleAll(
-                        editableConstituents,
-                        scale,
-                    ),
-                    optionalGoals = optionalGoals,
-                    expanded = constituentsExpanded,
-                    onExpandedChange = { constituentsExpanded = it },
-                    onRowsChange = { displayRows ->
-                        val commit = commitConstituentDisplayEdit(displayRows, scale)
-                        editableConstituents = commit.bases
-                        if (commit.baseAggregate != null) {
-                            editableCalories = commit.baseAggregate.calories
-                            editableProtein = commit.baseAggregate.protein
-                            editableCarbs = commit.baseAggregate.carbs
-                            editableFat = commit.baseAggregate.fat
-                            // AvenCals: micros follow too wherever every row
-                            // carries the value (logged recipes do), so an
-                            // ingredient amount edit updates the whole meal.
-                            editableMicros = app.chompass.models.ConstituentMicros.recomputeCovered(
-                                editableMicros,
-                                commit.bases.filter { it.name.isNotBlank() && it.servingSizeGrams > 0 },
-                            )
-                        }
-                        if (commit.baseSum > 0) {
-                            baseServingGrams = commit.baseSum
-                            servingGrams = commit.displaySum
-                            servingTouched = true
-                            servingQuantityText = ServingUnitOption.formatQuantity(
-                                if (selectedServingOption.gramsPerUnit > 0) {
-                                    commit.displaySum / selectedServingOption.gramsPerUnit
-                                } else {
-                                    commit.displaySum
-                                },
-                            )
-                        }
-                    },
-                )
-            }
+            if (!isRecipeEntry) constituentItems()
+
             currentBaseEntry.productMetadata?.takeIf { it.hasDisplayDetails }?.let { metadata ->
                 item { SheetSectionHeader(stringResource(R.string.product_information)) }
                 item { FoodProductMetadataCard(metadata) }
             }
+
+            if (isRecipeEntry) dateTimeItems()
 
             if (aiFeaturesEnabled) {
                 val showAiCorrectBody = aiCorrectExpanded ||
