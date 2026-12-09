@@ -432,77 +432,92 @@ internal fun IngredientRow(
 ) {
     val isDark = isDarkTheme()
     val rowFill = MaterialTheme.colorScheme.surfaceContainerLow.copy(alpha = 0.92f)
-    Row(
+    Column(
         Modifier
             .fillMaxWidth()
             .padding(horizontal = 20.dp)
             .clip(MaterialTheme.shapes.large)
             .background(rowFill)
             .padding(horizontal = 14.dp, vertical = 10.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(10.dp)
+        verticalArrangement = Arrangement.spacedBy(6.dp)
     ) {
-        Box(
-            Modifier
-                .size(40.dp)
-                .clip(CircleShape)
-                .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.06f)),
-            contentAlignment = Alignment.Center
+        Row(
+            Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            if (ingredient.emoji != null) {
-                Text(ingredient.emoji, fontSize = 20.sp)
+            Box(
+                Modifier
+                    .size(40.dp)
+                    .clip(CircleShape)
+                    .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.06f)),
+                contentAlignment = Alignment.Center
+            ) {
+                if (ingredient.emoji != null) {
+                    Text(ingredient.emoji, fontSize = 20.sp)
+                } else {
+                    Icon(Icons.Filled.Restaurant, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
+                }
+            }
+
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(ingredient.name, fontSize = 14.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                // Weighted ingredients show their kcal only (the amount is the
+                // field on the right); legacy rows keep the imported text.
+                val amountUnit = if (ingredient.hasWeight) {
+                    null
+                } else {
+                    listOfNotNull(ingredient.amountText, ingredient.unitText)
+                        .joinToString(" ")
+                        .takeIf { it.isNotEmpty() }
+                }
+                Text(
+                    listOfNotNull(amountUnit, energyText(ingredient.calories)).joinToString(" · "),
+                    fontSize = 13.sp,
+                    color = MaterialTheme.colorScheme.primary
+                )
+            }
+
+            if (ingredient.hasWeight) {
+                IngredientAmountField(ingredient = ingredient, onChange = onChange)
             } else {
-                Icon(Icons.Filled.Restaurant, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
+                // Unknown weight (older recipes, Mealie imports): the previous
+                // ×0.25 multiplier stays the only way to scale.
+                IconButton(
+                    onClick = { onChange(ingredient.copy(quantityScale = (ingredient.quantityScale - 0.25).coerceAtLeast(0.25))) },
+                    modifier = Modifier.minimumInteractiveComponentSize().size(28.dp)
+                ) { Icon(Icons.Filled.Remove, contentDescription = stringResource(R.string.cd_ingredient_decrease), modifier = Modifier.size(16.dp)) }
+
+                Text(
+                    stringResource(R.string.recipe_builder_scale_format, ingredient.quantityScale),
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.Medium,
+                    modifier = Modifier.padding(horizontal = 2.dp)
+                )
+
+                IconButton(
+                    onClick = { onChange(ingredient.copy(quantityScale = ingredient.quantityScale + 0.25)) },
+                    modifier = Modifier.minimumInteractiveComponentSize().size(28.dp)
+                ) { Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.cd_ingredient_increase), modifier = Modifier.size(16.dp)) }
+            }
+
+            IconButton(onClick = onRemove, modifier = Modifier.size(28.dp)) {
+                Icon(
+                    Icons.Filled.Close,
+                    contentDescription = stringResource(R.string.recipe_builder_remove_ingredient),
+                    modifier = Modifier.size(16.dp)
+                )
             }
         }
-
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(ingredient.name, fontSize = 14.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            // Weighted ingredients show their kcal only (the amount is the
-            // field on the right); legacy rows keep the imported text.
-            val amountUnit = if (ingredient.hasWeight) {
-                null
-            } else {
-                listOfNotNull(ingredient.amountText, ingredient.unitText)
-                    .joinToString(" ")
-                    .takeIf { it.isNotEmpty() }
-            }
-            Text(
-                listOfNotNull(amountUnit, energyText(ingredient.calories)).joinToString(" · "),
-                fontSize = 13.sp,
-                color = MaterialTheme.colorScheme.primary
-            )
-        }
-
-        if (ingredient.hasWeight) {
-            IngredientAmountField(ingredient = ingredient, onChange = onChange)
-        } else {
-            // Unknown weight (older recipes, Mealie imports): the previous
-            // ×0.25 multiplier stays the only way to scale.
-            IconButton(
-                onClick = { onChange(ingredient.copy(quantityScale = (ingredient.quantityScale - 0.25).coerceAtLeast(0.25))) },
-                modifier = Modifier.minimumInteractiveComponentSize().size(28.dp)
-            ) { Icon(Icons.Filled.Remove, contentDescription = stringResource(R.string.cd_ingredient_decrease), modifier = Modifier.size(16.dp)) }
-
-            Text(
-                stringResource(R.string.recipe_builder_scale_format, ingredient.quantityScale),
-                fontSize = 13.sp,
-                fontWeight = FontWeight.Medium,
-                modifier = Modifier.padding(horizontal = 2.dp)
-            )
-
-            IconButton(
-                onClick = { onChange(ingredient.copy(quantityScale = ingredient.quantityScale + 0.25)) },
-                modifier = Modifier.minimumInteractiveComponentSize().size(28.dp)
-            ) { Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.cd_ingredient_increase), modifier = Modifier.size(16.dp)) }
-        }
-
-        IconButton(onClick = onRemove, modifier = Modifier.size(28.dp)) {
-            Icon(
-                Icons.Filled.Close,
-                contentDescription = stringResource(R.string.recipe_builder_remove_ingredient),
-                modifier = Modifier.size(16.dp)
-            )
+        // AvenCals: this ingredient's macros for its current amount (the recipe
+        // totals below only gave the sum). Aligned under the name.
+        Row(
+            Modifier.padding(start = 50.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            MacroChip(MacroKind.PROTEIN, ingredient.protein)
+            MacroChip(MacroKind.CARBS, ingredient.carbs)
+            MacroChip(MacroKind.FAT, ingredient.fat)
         }
     }
 }
