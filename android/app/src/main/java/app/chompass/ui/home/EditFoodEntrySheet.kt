@@ -611,7 +611,10 @@ fun EditFoodEntrySheet(
                 .fillMaxHeight(0.92f)
         ) {
             SheetReviewToolbar(
-                title = stringResource(R.string.sheet_edit_food),
+                title = stringResource(
+                    // AvenCals: an entry logged from a recipe is edited as a recipe.
+                    if (entry.recipeId != null) R.string.recipe_builder_title_edit else R.string.sheet_edit_food
+                ),
                 onCancel = { if (!isReprocessing) onDismiss() },
             )
 
