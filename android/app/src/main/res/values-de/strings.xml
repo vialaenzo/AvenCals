@@ -4412,4 +4412,5 @@ für dich ein</string>
     <string name="notif_scale_sync_reading">Synchronisiere mit %1$s …</string>
     <string name="notif_scale_sync_awaiting_user">Wähle den Profil-Platz auf deinem Telefon</string>
     <string name="notif_scale_sync_awaiting_consent">Gib den 4-stelligen Code der Waage auf deinem Telefon ein</string>
+    <string name="food_no_weight">ohne Gewicht</string>
 </resources>

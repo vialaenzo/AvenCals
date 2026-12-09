@@ -73,6 +73,18 @@ export function ingredientGrams(ing) {
   return hasWeight(ing) ? Number(ing.baseQuantityG) * (ing.quantityScale ?? 1) : null;
 }
 
+/**
+ * AvenCals: total weight of a recipe in grams, or null when it has no
+ * ingredient or any ingredient has no known weight.
+ * @param {{ingredients: RecipeIngredient[]}} recipe
+ * @returns {number|null}
+ */
+export function recipeTotalGrams(recipe) {
+  const ings = recipe?.ingredients ?? [];
+  if (!ings.length || !ings.every(hasWeight)) return null;
+  return ings.reduce((sum, ing) => sum + (ingredientGrams(ing) ?? 0), 0);
+}
+
 /** Current amount in the ingredient's unit (g, or ml through gramsPerMl), or null. @param {RecipeIngredient} ing */
 export function ingredientAmount(ing) {
   const g = ingredientGrams(ing);

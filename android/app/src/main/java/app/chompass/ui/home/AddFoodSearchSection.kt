@@ -119,6 +119,7 @@ import app.chompass.ui.components.ChompassSheetLazyColumn
 import app.chompass.ui.components.hazeGlassFill
 import app.chompass.ui.components.isDarkTheme
 import app.chompass.ui.components.energyText
+import app.chompass.ui.components.gramsText
 import dev.chrisbanes.haze.hazeSource
 import dev.chrisbanes.haze.rememberHazeState
 import java.util.Locale
@@ -1212,14 +1213,33 @@ internal fun suggestionCalories(suggestion: FoodSuggestion): Int = when (suggest
 }
 
 @Composable
-internal fun suggestionSubtitle(suggestion: FoodSuggestion): String = when (suggestion) {
-    is FoodSuggestion.SavedFood -> when (suggestion.kind) {
-        SuggestionKind.FAVORITE -> stringResource(R.string.home_swipe_favorite)
-        SuggestionKind.FREQUENT -> stringResource(R.string.saved_meals_tab_frequent)
-        else -> stringResource(R.string.saved_meals_sort_recent)
+internal fun suggestionSubtitle(suggestion: FoodSuggestion): String {
+    val label = when (suggestion) {
+        is FoodSuggestion.SavedFood -> when (suggestion.kind) {
+            SuggestionKind.FAVORITE -> stringResource(R.string.home_swipe_favorite)
+            SuggestionKind.FREQUENT -> stringResource(R.string.saved_meals_tab_frequent)
+            else -> stringResource(R.string.saved_meals_sort_recent)
+        }
+        is FoodSuggestion.SavedRecipe -> stringResource(R.string.saved_meals_tab_recipes)
+        is FoodSuggestion.DatabaseHit -> resultSourceSubtitle(suggestion.result)
     }
-    is FoodSuggestion.SavedRecipe -> stringResource(R.string.saved_meals_tab_recipes)
-    is FoodSuggestion.DatabaseHit -> resultSourceSubtitle(suggestion.result)
+    // AvenCals: the weight the kcal refer to, or "no weight" (such a food is
+    // then scaled by a portion multiplier instead of grams).
+    val grams = suggestionGrams(suggestion)
+    val weight = if (grams != null) gramsText(grams) else stringResource(R.string.food_no_weight)
+    return listOf(label, weight).filter { it.isNotBlank() }.joinToString(" · ")
+}
+
+/**
+ * Weight in grams the suggestion's kcal refer to, or null when unknown.
+ * Database hits without a serving size are per 100 g.
+ */
+internal fun suggestionGrams(suggestion: FoodSuggestion): Double? = when (suggestion) {
+    is FoodSuggestion.SavedFood -> suggestion.template.servingSizeGrams?.takeIf { it > 0 }
+    is FoodSuggestion.SavedRecipe -> suggestion.recipe.ingredients
+        .takeIf { it.isNotEmpty() && it.all { ing -> ing.hasWeight } }
+        ?.sumOf { it.grams ?: 0.0 }
+    is FoodSuggestion.DatabaseHit -> suggestion.result.servingGrams?.takeIf { it > 0 } ?: 100.0
 }
 
 private fun suggestionMacros(suggestion: FoodSuggestion): String? = when (suggestion) {

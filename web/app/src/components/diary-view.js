@@ -505,7 +505,10 @@ function mealCard(mealType, mealEntries, chipKeys, unit = "kcal") {
         ${mealEntries
           .map((e) => {
             // Serving echoes the logged unit when resolvable (#65), else grams.
-            const serving = servingEchoText(e) ?? (e.quantityG != null ? escapeHtml(formatGrams(e.quantityG)) : null);
+            // AvenCals: a unit echo also gives the weight ("2 slices (60g)").
+            const echo = servingEchoText(e);
+            const grams = Number(e.quantityG) > 0 ? formatGrams(e.quantityG) : null;
+            const serving = echo != null ? `${echo}${grams ? ` (${escapeHtml(grams)})` : ""}` : grams != null ? escapeHtml(grams) : null;
             return `
           <div class="food-swipe" data-entry-id="${e.id}">
             <div class="food-swipe__behind food-swipe__behind--fav" aria-hidden="true">${t("diary.favorite")}</div>
@@ -1858,7 +1861,7 @@ export class DiaryView extends HTMLElement {
     const recentsMapped = (list) =>
       sortHistoryTemplates(filterHistoryTemplates(list, recentsQuery), recentsSort).map((e) => ({
         label: e.name,
-        meta: `${formatEnergy(Math.round(e.calories), unit)} · ${Math.round(e.proteinG)}P / ${Math.round(e.carbsG)}C / ${Math.round(e.fatG)}F`,
+        meta: `${formatEnergy(Math.round(e.calories), unit)} · ${Math.round(e.proteinG)}P / ${Math.round(e.carbsG)}C / ${Math.round(e.fatG)}F · ${Number(e.quantityG) > 0 ? formatGrams(e.quantityG) : t("food.no_weight")}`,
         entry: e,
       }));
 
@@ -1922,7 +1925,7 @@ export class DiaryView extends HTMLElement {
       } else if (segment === "FAVORITES") {
         rows = (await listFavorites()).map((e) => ({
           label: e.name,
-          meta: `${formatEnergy(Math.round(e.calories), unit)} · ${Math.round(e.proteinG)}P / ${Math.round(e.carbsG)}C / ${Math.round(e.fatG)}F`,
+          meta: `${formatEnergy(Math.round(e.calories), unit)} · ${Math.round(e.proteinG)}P / ${Math.round(e.carbsG)}C / ${Math.round(e.fatG)}F · ${Number(e.quantityG) > 0 ? formatGrams(e.quantityG) : t("food.no_weight")}`,
           entry: e,
           favEditId: e.id,
         }));
@@ -2304,7 +2307,7 @@ export class DiaryView extends HTMLElement {
               .map(
                 (c) => `
               <li class="nutrition-detail__row nutrition-detail__row--stacked">
-                <span class="nutrition-detail__label">${escapeHtml(c.name)}</span>
+                <span class="nutrition-detail__label">${escapeHtml(c.name)}${Number(c.servingSizeGrams) > 0 ? ` · ${escapeHtml(formatGrams(c.servingSizeGrams))}` : ""}</span>
                 <span class="nutrition-detail__value">${escapeHtml(
                   t("entry.constituents.macros", {
                     calories: formatNumber(energyQuantity(Math.round(c.calories), unit)),

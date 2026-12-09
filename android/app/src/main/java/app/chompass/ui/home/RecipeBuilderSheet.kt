@@ -472,7 +472,12 @@ internal fun IngredientRow(
                         .takeIf { it.isNotEmpty() }
                 }
                 Text(
-                    listOfNotNull(amountUnit, energyText(ingredient.calories)).joinToString(" · "),
+                    listOfNotNull(
+                    amountUnit,
+                    // AvenCals: no weight known, so no grams to show.
+                    if (ingredient.hasWeight) null else stringResource(R.string.food_no_weight),
+                    energyText(ingredient.calories),
+                ).joinToString(" · "),
                     fontSize = 13.sp,
                     color = MaterialTheme.colorScheme.primary
                 )
