@@ -85,7 +85,7 @@ export const fr = Object.freeze({
   "add_food.quick_relog": "Rejournaliser",
   "add_food.quick_relog_empty": "Mettez un repas en favori ou journalisez-le une fois. Il apparaîtra ici pour être rejournalisé en un geste.",
   "add_food.open_logged_foods": 'Tous les aliments enregistrés',
-  "saved_meals.search_placeholder": 'Rechercher des aliments enregistrés',
+  "saved_meals.search_placeholder": "Chercher dans tes aliments ou Open Food Facts",
   "saved_meals.sort_recent": 'Récent',
   "saved_meals.sort_name": 'A–Z',
   "saved_meals.sort_size": 'Taille',

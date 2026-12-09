@@ -15,7 +15,8 @@ import { mealLabel } from "../lib/meal-label.js";
 import { guessMealTypeFromPrefs } from "../lib/meal-schedule.js";
 import { formatQuantity, parseQuantity } from "../lib/chompass-core/serving-units.js";
 import { filterHistoryTemplates, historyTemplates, listFavorites } from "../lib/saved-meals.js";
-import { lookupBarcode, searchOffProducts } from "../lib/off-client.js";
+import { lookupBarcode } from "../lib/off-client.js";
+import { createOffSearch } from "../lib/ui/off-search.js";
 import {
   UNIT_GRAMS,
   UNIT_ML,
@@ -40,8 +41,6 @@ import {
 
 const MEALS = ["breakfast", "lunch", "dinner", "snack"];
 const MAX_RESULTS = 8;
-/** Pause after the last keystroke before asking Open Food Facts (shared, rate-limited API). */
-const OFF_SEARCH_DEBOUNCE_MS = 450;
 
 /** @param {any} v @returns {any} */
 const clone = (v) => JSON.parse(JSON.stringify(v));
@@ -206,51 +205,14 @@ export function openRecipeEditor(opts) {
     updateTotals();
   };
 
-  // Open Food Facts results for `off.query` (searched after a pause in typing).
-  /** @type {{query: string, hits: import('../lib/off-client.js').OffSearchHit[], loading: boolean, unreachable: boolean, picking: string|null}} */
-  const off = { query: "", hits: [], loading: false, unreachable: false, picking: null };
-  /** @type {ReturnType<typeof setTimeout>|undefined} */
-  let offTimer;
-  /** @type {AbortController|null} */
-  let offAbort = null;
-
-  const scheduleOffSearch = () => {
-    clearTimeout(offTimer);
-    offAbort?.abort();
-    const wanted = query.trim();
-    if (wanted.length < 3) {
-      Object.assign(off, { query: "", hits: [], loading: false, unreachable: false });
-      return;
-    }
-    off.loading = true;
-    offTimer = setTimeout(async () => {
-      offAbort = new AbortController();
-      const res = await searchOffProducts(wanted, { signal: offAbort.signal });
-      if (query.trim() !== wanted) return; // typed on meanwhile
-      Object.assign(off, { query: wanted, hits: res.hits, loading: false, unreachable: res.unreachable });
-      renderResults();
-    }, OFF_SEARCH_DEBOUNCE_MS);
-  };
-
-  const pickOff = async (/** @type {string} */ code) => {
-    if (off.picking) return;
-    off.picking = code;
-    renderResults();
-    const product = await lookupBarcode(code).catch(() => null);
-    off.picking = null;
-    if (!product) {
-      showToast(t("recipe.barcode_not_found"));
-      renderResults();
-      return;
-    }
-    add(ingredientFromFoodEntry(/** @type {any} */ (product)));
-  };
+  // Open Food Facts results below the local ones (searched after a pause in typing).
+  const off = createOffSearch(() => renderResults());
 
   const add = (/** @type {RecipeIngredient} */ ing) => {
     draft.ingredients.push(ing);
     query = "";
     /** @type {HTMLInputElement} */ (q("[data-search]")).value = "";
-    scheduleOffSearch();
+    off.schedule(query);
     renderResults();
     renderRows();
   };
@@ -279,33 +241,12 @@ export function openRecipeEditor(opts) {
         (r, i) => `<button type="button" data-pick="${i}"><strong>${escapeHtml(r.label)}</strong><br/><span class="recents-meta">${escapeHtml(r.meta)}</span></button>`,
       )
       .join("");
-    // Open Food Facts (brand name, not translated): products by name.
-    const offHits = off.query === query.trim() ? off.hits : [];
-    const offHtml = offHits
-      .map((h) => {
-        const per100 =
-          h.kcal100 == null
-            ? ""
-            : `${formatEnergy(Math.round(h.kcal100), unit)} / 100 g · ${Math.round(h.protein100 ?? 0)}P / ${Math.round(h.carbs100 ?? 0)}C / ${Math.round(h.fat100 ?? 0)}F`;
-        const meta = [h.brand, per100].filter(Boolean).join(" · ");
-        return `<button type="button" data-off-pick="${escapeAttr(h.code)}"${off.picking ? " disabled" : ""}><strong>${escapeHtml(h.name)}</strong>${off.picking === h.code ? " …" : ""}<br/><span class="recents-meta">${escapeHtml(meta)}</span></button>`;
-      })
-      .join("");
-    const offStatus = off.loading
-      ? `<p class="recents-meta recipe-off-status">${t("recipe.off_searching")}</p>`
-      : off.unreachable && off.query === query.trim()
-        ? `<p class="recents-meta recipe-off-status">${t("recipe.off_unreachable")}</p>`
-        : "";
-    const anyOff = offHtml || offStatus;
-    box.innerHTML =
-      (localHtml || (anyOff ? "" : `<p class="empty-state">${t("diary.nothing")}</p>`)) +
-      (anyOff ? `<p class="recipe-off-title">Open Food Facts</p>${offHtml}${offStatus}` : "");
+    const offBlock = off.html(unit);
+    box.innerHTML = (localHtml || (offBlock ? "" : `<p class="empty-state">${t("diary.nothing")}</p>`)) + offBlock;
     box.querySelectorAll("[data-pick]").forEach((btn) =>
       btn.addEventListener("click", () => shown[Number(btn.getAttribute("data-pick"))]?.pick()),
     );
-    box.querySelectorAll("[data-off-pick]").forEach((btn) =>
-      btn.addEventListener("click", () => pickOff(String(btn.getAttribute("data-off-pick")))),
-    );
+    off.bind(box, (product) => add(ingredientFromFoodEntry(/** @type {any} */ (product))));
   };
 
   (async () => {
@@ -325,7 +266,7 @@ export function openRecipeEditor(opts) {
   nameInput.addEventListener("input", updateTotals);
   q("[data-search]").addEventListener("input", (ev) => {
     query = /** @type {HTMLInputElement} */ (ev.target).value;
-    scheduleOffSearch();
+    off.schedule(query);
     renderResults();
   });
   q("[data-barcode-go]").addEventListener("click", async () => {

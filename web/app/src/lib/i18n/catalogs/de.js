@@ -629,7 +629,7 @@ export const de = Object.freeze({
   "diary.removed_ml": "{amount} ml entfernt",
   "diary.ring_aria": "{eaten} von {target} Kalorien, {left}",
   "diary.saved_meals": "Gespeicherte Mahlzeiten",
-  "saved_meals.search_placeholder": 'Gespeicherte Lebensmittel suchen',
+  "saved_meals.search_placeholder": "Eigene Lebensmittel oder Open Food Facts suchen",
   "saved_meals.sort_recent": 'Zuletzt',
   "saved_meals.sort_name": 'A–Z',
   "saved_meals.sort_size": 'Größe',
