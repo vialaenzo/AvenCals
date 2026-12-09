@@ -70,6 +70,7 @@ import app.chompass.models.FoodSource
 import app.chompass.models.MealType
 import app.chompass.models.Recipe
 import app.chompass.models.RecipeIngredient
+import app.chompass.models.SubRecipes
 import app.chompass.models.fillMissingFrom
 import app.chompass.models.gapReport
 import app.chompass.services.FillGapsFeature
@@ -115,6 +116,8 @@ fun RecipeBuilderSheet(
     var mealMenuExpanded by remember { mutableStateOf(false) }
     var ingredients by remember(recipe.id) { mutableStateOf(recipe.ingredients) }
     var showManualEntry by remember { mutableStateOf(false) }
+    val allRecipes by container.recipeRepository.recipes.collectAsState(initial = emptyList())
+    val subRecipeCandidates = remember(recipe.id, allRecipes) { SubRecipes.candidates(recipe, allRecipes) }
 
     fun current(): Recipe = recipe.copy(name = name.trim(), mealType = mealType, ingredients = ingredients)
 
@@ -259,6 +262,10 @@ fun RecipeBuilderSheet(
                     onAdd = { ingredient -> ingredients = ingredients + ingredient },
                     onManualEntry = { showManualEntry = true },
                     modifier = Modifier.padding(horizontal = 20.dp),
+                    // Other recipes as sub-recipes; never one that already
+                    // uses this recipe (no cycles).
+                    recipes = subRecipeCandidates,
+                    onPickRecipe = { sub -> ingredients = ingredients + SubRecipes.asIngredient(sub) },
                 )
             }
 

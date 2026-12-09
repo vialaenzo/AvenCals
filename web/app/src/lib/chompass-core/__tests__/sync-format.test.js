@@ -503,6 +503,7 @@ test("recipe ingredients round-trip weight, unit, emoji and every micro (AvenCal
         baseQuantityG: 100,
         unit: /** @type {"ml"} */ ("ml"),
         gramsPerMl: 1.03,
+        subRecipeId: "8f0c2b7e-5d1a-4c3e-9a2b-1f4e6d7c8b9a",
         baseFiberG: null,
         baseSugarG: 4.8,
         baseSodiumMg: 44,
@@ -531,5 +532,7 @@ test("recipe ingredients round-trip weight, unit, emoji and every micro (AvenCal
   assert.equal(oats.baseMicros?.calciumMg, null);
   assert.equal(milk.unit, "ml");
   assert.equal(milk.gramsPerMl, 1.03);
+  assert.equal(milk.subRecipeId, "8f0c2b7e-5d1a-4c3e-9a2b-1f4e6d7c8b9a");
+  assert.equal(oats.subRecipeId, null);
   assert.equal(milk.baseMicros?.sodiumMg, 44);
 });

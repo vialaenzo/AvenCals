@@ -462,6 +462,7 @@ object SyncDocument {
                                                     putNullableNumber("base_quantity_g", ing.baseGrams)
                                                     put("unit", ing.unit)
                                                     putNullableNumber("grams_per_ml", ing.gramsPerMl)
+                                                    putNullable("sub_recipe_id", ing.subRecipeId?.toString())
                                                     putNullable("emoji", ing.emoji)
                                                     putNullable("amount_text", ing.amountText)
                                                     putNullable("unit_text", ing.unitText)
@@ -1108,6 +1109,7 @@ object SyncDocument {
                 baseGrams = ing["base_quantity_g"]?.asDouble()?.takeIf { it > 0.0 },
                 unit = if (ing["unit"]?.asString() == RecipeIngredient.UNIT_ML) RecipeIngredient.UNIT_ML else RecipeIngredient.UNIT_GRAMS,
                 gramsPerMl = ing["grams_per_ml"]?.asDouble()?.takeIf { it > 0.0 },
+                subRecipeId = ing["sub_recipe_id"]?.asString()?.let { raw -> runCatching { UUID.fromString(raw) }.getOrNull() },
                 emoji = ing["emoji"]?.asString()?.takeIf { it.isNotBlank() },
                 amountText = ing["amount_text"]?.asString(),
                 unitText = ing["unit_text"]?.asString(),

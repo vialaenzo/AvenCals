@@ -162,6 +162,7 @@
  * @property {number|null} [baseQuantityG]  grams the base values describe (null = unknown)
  * @property {"g"|"ml"} [unit]              amount unit shown to the user
  * @property {number|null} [gramsPerMl]     product density for ml (null = 1 ml = 1 g)
+ * @property {string|null} [subRecipeId]   AvenCals: id of the recipe this ingredient snapshots (sub-recipe)
  * @property {string|null} [emoji]
  * @property {string|null} [amountText]     Mealie display amount
  * @property {string|null} [unitText]       Mealie display unit

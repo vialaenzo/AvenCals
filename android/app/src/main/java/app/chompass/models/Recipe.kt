@@ -44,6 +44,13 @@ data class RecipeIngredient(
      * (Open Food Facts serving units); null = 1 ml counts as 1 g.
      */
     val gramsPerMl: Double? = null,
+    /**
+     * AvenCals: set when this ingredient is a snapshot of another recipe
+     * (sub-recipe). The snapshot is refreshed when that recipe is saved; see
+     * [SubRecipes].
+     */
+    @Serializable(with = UuidSerializer::class)
+    val subRecipeId: UUID? = null,
     val baseSugar: Double? = null,
     val baseAddedSugar: Double? = null,
     val baseFiber: Double? = null,
