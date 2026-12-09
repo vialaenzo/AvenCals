@@ -2869,4 +2869,6 @@ macros rééquilibrées au nouveau total calorique</string>
     <string name="progress_sync_scale_done">%1$d nouvelles pesées importées</string>
     <string name="progress_sync_scale_failed">Échec de la synchronisation de la balance : %1$s</string>
         <string name="food_no_weight">sans grammage</string>
+    <string name="recipe_set_weight">Indiquer le poids</string>
+    <string name="recipe_set_weight_label">Poids de cette quantité de %1$s</string>
 </resources>

@@ -9,6 +9,8 @@ import {
   withUnit,
   recipeTotals,
   recipeTotalGrams,
+  withKnownWeight,
+  scaledIngredient,
   recipeToNamedMealEntry,
   duplicateRecipe,
   subRecipeIngredient,
@@ -140,5 +142,17 @@ describe("recipeTotalGrams (AvenCals)", () => {
     assert.equal(recipeTotalGrams({ ingredients: [weighted(100), weighted(50, 2)] }), 200);
     assert.equal(recipeTotalGrams({ ingredients: [weighted(100), { ...weighted(0), baseQuantityG: null }] }), null);
     assert.equal(recipeTotalGrams({ ingredients: [] }), null);
+  });
+});
+
+describe("withKnownWeight (AvenCals)", () => {
+  it("turns a weightless ingredient into a weighted one, same nutrition", () => {
+    const ing = { id: "a", name: "Assiette de pâtes", baseQuantityG: null, quantityScale: 0.5, baseCalories: 600, baseProteinG: 20, baseCarbsG: 100, baseFatG: 10 };
+    const before = scaledIngredient(ing);
+    const w = withKnownWeight(ing, 175);
+    assert.equal(w.baseQuantityG, 350);
+    assert.equal(ingredientGrams(w), 175);
+    assert.deepEqual(scaledIngredient(w), before);
+    assert.equal(withKnownWeight(ing, 0), ing);
   });
 });

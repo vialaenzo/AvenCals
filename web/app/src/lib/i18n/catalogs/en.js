@@ -25,6 +25,8 @@ export const en = Object.freeze({
   "recipe.no_ingredients": "No ingredients yet.",
   "recipe.add_ingredient": "Add an ingredient",
   "food.no_weight": "no weight",
+  "recipe.set_weight": "Set weight",
+  "recipe.set_weight_label": "Weight of this amount of {name}",
   "recipe.search_placeholder": "Search a food (yours or Open Food Facts)",
   "recipe.off_unreachable": "Open Food Facts unreachable. Your foods still work.",
   "recipe.off_searching": "Searching Open Food Facts…",

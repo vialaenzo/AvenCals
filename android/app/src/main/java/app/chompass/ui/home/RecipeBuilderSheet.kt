@@ -430,6 +430,7 @@ internal fun IngredientRow(
     onChange: (RecipeIngredient) -> Unit,
     onRemove: () -> Unit
 ) {
+    var askWeight by remember { mutableStateOf(false) }
     val isDark = isDarkTheme()
     val rowFill = MaterialTheme.colorScheme.surfaceContainerLow.copy(alpha = 0.92f)
     Column(
@@ -524,6 +525,52 @@ internal fun IngredientRow(
             MacroChip(MacroKind.CARBS, ingredient.carbs)
             MacroChip(MacroKind.FAT, ingredient.fat)
         }
+        // AvenCals: weigh a weightless ingredient once; it then edits by grams.
+        if (!ingredient.hasWeight) {
+            TextButton(onClick = { askWeight = true }, modifier = Modifier.padding(start = 42.dp)) {
+                Text(stringResource(R.string.recipe_set_weight))
+            }
+        }
+    }
+    if (askWeight) {
+        SetIngredientWeightDialog(
+            ingredientName = ingredient.name,
+            onConfirm = { grams ->
+                askWeight = false
+                onChange(ingredient.withKnownWeight(grams))
+            },
+            onDismiss = { askWeight = false },
+        )
+    }
+}
+
+/** Asks the weight of an ingredient's current amount (see [RecipeIngredient.withKnownWeight]). */
+@Composable
+private fun SetIngredientWeightDialog(
+    ingredientName: String,
+    onConfirm: (Double) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    var text by remember { mutableStateOf("") }
+    val grams = parseDecimalValue(text)?.takeIf { it > 0.0 }
+    ChompassDialog(onDismissRequest = onDismiss) {
+        Text(stringResource(R.string.recipe_set_weight), fontSize = 20.sp, fontWeight = FontWeight.Bold)
+        OutlinedTextField(
+            value = text,
+            onValueChange = { text = it },
+            label = { Text(stringResource(R.string.recipe_set_weight_label, ingredientName)) },
+            suffix = { Text("g") },
+            singleLine = true,
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+            modifier = Modifier.fillMaxWidth(),
+        )
+        ChompassDialogActions(
+            primaryText = stringResource(R.string.action_save),
+            onPrimary = { grams?.let(onConfirm) },
+            dismissText = stringResource(R.string.action_cancel),
+            onDismiss = onDismiss,
+            primaryEnabled = grams != null,
+        )
     }
 }
 

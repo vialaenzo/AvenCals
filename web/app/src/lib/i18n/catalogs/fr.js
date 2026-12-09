@@ -20,6 +20,8 @@ export const fr = Object.freeze({
   "recipe.no_ingredients": "Aucun ingrédient pour l'instant.",
   "recipe.add_ingredient": "Ajouter un ingrédient",
   "food.no_weight": "sans grammage",
+  "recipe.set_weight": "Indiquer le poids",
+  "recipe.set_weight_label": "Poids de cette quantité de {name}",
   "recipe.search_placeholder": "Chercher un aliment (les tiens ou Open Food Facts)",
   "recipe.off_unreachable": "Open Food Facts injoignable. Tes aliments restent disponibles.",
   "recipe.off_searching": "Recherche dans Open Food Facts…",
