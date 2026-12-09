@@ -221,6 +221,7 @@ export function recipeToNamedMealEntry(recipe, opts) {
     note: null,
     grounding: null,
     recipeLogId: null,
+    recipeId: recipe.id,
   };
   /** @type {any} */ (entry).emoji = recipe.emoji ?? null;
   for (const key of ALL_MICRO_KEYS) entry[key] = sumPresent(constituents, key);

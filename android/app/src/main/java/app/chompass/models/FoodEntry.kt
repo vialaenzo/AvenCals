@@ -52,6 +52,14 @@ data class FoodEntry(
     @Serializable(with = UuidSerializer::class)
     val recipeLogId: UUID? = null,
     /**
+     * AvenCals: the saved recipe this entry was logged from (one named row
+     * whose constituents are the recipe's ingredients). Lets the diary label
+     * and handle it as a recipe; null for every other entry. Not the
+     * multi-row [recipeLogId] grouping.
+     */
+    @Serializable(with = UuidSerializer::class)
+    val recipeId: UUID? = null,
+    /**
      * Optional grounding provenance. Null for legacy / ungrounded entries.
      * Defaults keep older DataStore JSON and diary exports decodable.
      */
@@ -176,6 +184,7 @@ data class FoodEntry(
         customNote = customNote,
         grounding = grounding,
         constituents = constituents,
+        recipeId = recipeId,
         productMetadata = productMetadata,
         microsCompositionSignature = microsCompositionSignature,
     )

@@ -391,6 +391,7 @@ data class Recipe(
                 mealType = mealType,
                 servingSizeGrams = servingGrams,
                 recipeLogId = null,
+                recipeId = id,
                 constituents = constituents,
             )
         )
@@ -444,6 +445,7 @@ data class Recipe(
             fiber = totalFiber,
             sodium = totalSodium,
             recipeLogId = null,
+            recipeId = id,
             constituents = constituents,
         )
     }
