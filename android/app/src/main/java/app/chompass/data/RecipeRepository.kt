@@ -21,13 +21,16 @@ class RecipeRepository(
     val recipes: Flow<List<Recipe>> = prefs.recipes
 
     suspend fun saveRecipe(recipe: Recipe) {
+        // AvenCals: recipes that use this one as a sub-recipe get a fresh
+        // snapshot of it (same grams), in the same write.
+        var refreshed: Set<java.util.UUID> = emptySet()
         prefs.editListPref(Keys.RECIPES, Recipe.serializer()) { current ->
-            val next = current.toMutableList()
-            val idx = next.indexOfFirst { it.id == recipe.id }
-            if (idx >= 0) next[idx] = recipe else next.add(recipe)
+            val (next, changed) = app.chompass.models.SubRecipes.refreshParents(current, recipe)
+            refreshed = changed
             next
         }
         sync?.touch(recipe.id, "recipe")
+        for (id in refreshed) sync?.touch(id, "recipe")
     }
 
     /** Upsert by id. Used by Mealie re-import so slugs replace instead of duplicating. */

@@ -576,6 +576,7 @@ export function exportSyncDocument(input) {
           // micronutrient, so a sync round trip no longer drops them.
           unit: ing.unit === "ml" ? "ml" : "g",
           grams_per_ml: ing.gramsPerMl ?? null,
+          sub_recipe_id: ing.subRecipeId ?? null,
           emoji: ing.emoji ?? null,
           amount_text: ing.amountText ?? null,
           unit_text: ing.unitText ?? null,
@@ -903,6 +904,7 @@ export function liveRecipesFromSync(wires) {
         baseQuantityG: Number(ing.base_quantity_g) > 0 ? Number(ing.base_quantity_g) : null,
         unit: ing.unit === "ml" ? "ml" : "g",
         gramsPerMl: Number(ing.grams_per_ml) > 0 ? Number(ing.grams_per_ml) : null,
+        subRecipeId: typeof ing.sub_recipe_id === "string" && ing.sub_recipe_id ? ing.sub_recipe_id : null,
         emoji: ing.emoji || null,
         amountText: ing.amount_text ?? null,
         unitText: ing.unit_text ?? null,

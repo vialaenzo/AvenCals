@@ -103,7 +103,13 @@ internal fun IngredientSearchPanel(
 
     suspend fun rank(q: String, database: List<DatabaseSearchResult>): List<FoodSuggestion> =
         withContext(Dispatchers.Default) {
-            FoodSuggestionRanker.rank(q, savedIndex, recipes, database)
+            // A logged recipe also sits in the history under its own name; the
+            // ranker would keep that flat snapshot over the recipe itself, so
+            // drop it here and offer the (linked) recipe instead.
+            val recipeNames = recipes.mapTo(HashSet()) { it.name.trim().lowercase() }
+            val saved = if (recipeNames.isEmpty()) savedIndex
+            else savedIndex.filterNot { it.template.name.trim().lowercase() in recipeNames }
+            FoodSuggestionRanker.rank(q, saved, recipes, database)
         }
 
     LaunchedEffect(query, savedIndex, recipes) {
