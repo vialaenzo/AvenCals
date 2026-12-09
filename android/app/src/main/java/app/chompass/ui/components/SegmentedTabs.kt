@@ -23,6 +23,11 @@ fun <T> ChompassSegmentedTabs(
     onSelect: (T) -> Unit,
     label: @Composable (T) -> String,
     modifier: Modifier = Modifier,
+    /**
+     * AvenCals: false drops M3's check mark on the selected segment, so only
+     * the colors mark the selection and the label does not shift.
+     */
+    showSelectedIcon: Boolean = true,
 ) {
     SingleChoiceSegmentedButtonRow(modifier = modifier.fillMaxWidth()) {
         options.forEachIndexed { index, option ->
@@ -51,6 +56,7 @@ fun <T> ChompassSegmentedTabs(
                 selected = isSelected,
                 onClick = { if (!isSelected) onSelect(option) },
                 shape = SegmentedButtonDefaults.itemShape(index = index, count = options.size),
+                icon = { if (showSelectedIcon) SegmentedButtonDefaults.Icon(isSelected) },
                 colors = defaults.copy(
                     activeContainerColor = container,
                     inactiveContainerColor = container,
