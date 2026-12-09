@@ -2007,6 +2007,7 @@ fun HomeScreen(
         )
     }
 
+    val recipeCopyNameFormat = stringResource(R.string.recipe_copy_name)
     editingRecipe?.let { recipe ->
         RecipeBuilderSheet(
             container = container,
@@ -2025,6 +2026,11 @@ fun HomeScreen(
             onDelete = { toDelete ->
                 vm.deleteRecipe(toDelete)
                 editingRecipe = null
+            },
+            onDuplicate = { shown ->
+                val copy = shown.duplicated(String.format(recipeCopyNameFormat, shown.name))
+                vm.saveRecipe(copy)
+                editingRecipe = copy
             },
         )
     }
