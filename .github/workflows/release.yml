@@ -1,7 +1,12 @@
-# AvenCals release: push a tag `vX.Y.Z` (matching versionName in
-# android/app/build.gradle.kts, with a higher versionCode than the last
-# release) and this builds signed release APKs and publishes them as a
-# GitHub release. Obtainium tracks those releases.
+# AvenCals release: every push to main (i.e. every merged pull request)
+# builds a signed release APK and publishes it as a GitHub release, which
+# Obtainium tracks. Work happens on branches; main only moves by merging.
+#
+# Versioning is automatic: the base comes from android/app/build.gradle.kts
+# (versionName "6.3.1.x" -> base 6.3.1, versionCode 124xx -> base 124). The
+# next fork number N is one above the highest existing tag v<base>.N, and the
+# build gets versionName <base>.N and versionCode base*100+N. After merging a
+# new upstream Chompass version, update those literals (e.g. 6.3.2.1 / 12501).
 #
 # Signing key: generated once locally (~/.config/avencals/signing/), stored in
 # the repo secrets AVENCALS_KEYSTORE_B64 / AVENCALS_STORE_PASSWORD /
@@ -11,38 +16,52 @@ name: Release
 
 on:
   push:
-    tags: ["v*"]
+    branches: [main]
   workflow_dispatch:
-    inputs:
-      tag:
-        description: "Existing tag to (re)build, e.g. v6.3.1"
-        required: true
+
+# Merges queue up instead of racing for the same version number.
+concurrency:
+  group: release
+  cancel-in-progress: false
 
 permissions:
   contents: write
 
 jobs:
   release:
-    name: Signed release APKs
+    name: Signed release APK
     runs-on: ubuntu-latest
     timeout-minutes: 60
-    env:
-      TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ env.TAG }}
+          fetch-depth: 0
 
-      - name: Check tag matches versionName
+      - name: Compute next version
         run: |
-          VERSION=$(sed -n 's/^ *versionName = "\(.*\)"/\1/p' android/app/build.gradle.kts | head -1)
-          CODE=$(sed -n 's/^ *versionCode = \([0-9]*\)/\1/p' android/app/build.gradle.kts | head -1)
-          echo "versionName=$VERSION versionCode=$CODE tag=$TAG"
-          if [ "v$VERSION" != "$TAG" ]; then
-            echo "::error::Tag $TAG does not match versionName $VERSION (expected v$VERSION)"
+          F=android/app/build.gradle.kts
+          DEFAULT_NAME=$(sed -n 's/.*avencalsVersionName").orNull ?: "\([0-9.]*\)".*/\1/p' "$F" | head -1)
+          DEFAULT_CODE=$(sed -n 's/.*avencalsVersionCode").orNull?.toInt() ?: \([0-9]*\).*/\1/p' "$F" | head -1)
+          if [ -z "$DEFAULT_NAME" ] || [ -z "$DEFAULT_CODE" ]; then
+            echo "::error::Could not read the base version from $F"
             exit 1
           fi
-          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          BASE_NAME=$(echo "$DEFAULT_NAME" | cut -d. -f1-3)
+          BASE_CODE=$((DEFAULT_CODE / 100))
+          LAST=$(git tag -l "v$BASE_NAME.*" | sed "s/^v$BASE_NAME\.//" | grep -E '^[0-9]+$' | sort -n | tail -1)
+          N=$(( ${LAST:-0} + 1 ))
+          if [ "$N" -ge 100 ]; then
+            echo "::error::Fork number $N would overflow versionCode (max 99 per upstream base)"
+            exit 1
+          fi
+          VERSION="$BASE_NAME.$N"
+          CODE=$((BASE_CODE * 100 + N))
+          echo "base=$BASE_NAME/$BASE_CODE last=${LAST:-none} -> versionName=$VERSION versionCode=$CODE"
+          {
+            echo "VERSION=$VERSION"
+            echo "VERSION_CODE=$CODE"
+            echo "TAG=v$VERSION"
+          } >> "$GITHUB_ENV"
 
       # JDK 21 runs Gradle (litertlm-android ships Java 21 bytecode); the app
       # itself still compiles to Java 17.
@@ -58,8 +77,6 @@ jobs:
           "$SDKM" "platforms;android-36.1" "build-tools;36.0.0" > /dev/null
 
       - uses: gradle/actions/setup-gradle@v4
-        with:
-          cache-read-only: true
 
       - name: Write signing config
         env:
@@ -80,20 +97,28 @@ jobs:
             echo "keyPassword=$KEY_PASSWORD"
           } > android/keystore.properties
 
-      - name: Build release APKs
+      - name: Build release APK
         working-directory: android
-        run: ./gradlew :app:assembleRelease --stacktrace
+        run: >
+          ./gradlew :app:assembleRelease --stacktrace
+          -PavencalsVersionName="$VERSION"
+          -PavencalsVersionCode="$VERSION_CODE"
 
       # ABI splits are off (android/app/build.gradle.kts): one ARM APK
       # (arm64-v8a + armeabi-v7a), published as "-universal" so Obtainium
       # filters like `universal\.apk$` keep matching.
-      - name: Verify signature and rename
+      - name: Verify signature, version and rename
         run: |
-          APKSIGNER="$ANDROID_HOME/build-tools/36.0.0/apksigner"
+          BT="$ANDROID_HOME/build-tools/36.0.0"
           src=android/app/build/outputs/apk/release/app-release.apk
-          mkdir -p dist
-          "$APKSIGNER" verify --print-certs "$src" | grep -E 'SHA-256|Signer #1 certificate DN'
+          "$BT/apksigner" verify --print-certs "$src" | grep -E 'SHA-256|Signer #1 certificate DN'
+          "$BT/aapt2" dump badging "$src" | head -1
+          if ! "$BT/aapt2" dump badging "$src" | head -1 | grep -q "versionCode='$VERSION_CODE'.*versionName='$VERSION'"; then
+            echo "::error::APK version does not match $VERSION / $VERSION_CODE"
+            exit 1
+          fi
           unzip -l "$src" | grep -oE 'lib/[^/]+/' | sort -u
+          mkdir -p dist
           cp "$src" "dist/AvenCals-$VERSION-universal.apk"
           (cd dist && sha256sum *.apk > SHA256SUMS)
           ls -l dist
@@ -106,12 +131,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          SUBJECT=$(git log -1 --format=%s)
           NOTES="AvenCals $VERSION, personal fork of Chompass (AI Coach removed).
+
+          Merged: $SUBJECT
 
           Single APK for ARM phones (arm64-v8a + armeabi-v7a).
           Signing certificate SHA-256: 5E:67:43:3C:36:A5:2C:11:37:95:5B:A3:A1:C3:2F:CA:85:69:84:51:0A:EA:73:9A:CB:8D:30:49:56:73:53:9C"
-          if gh release view "$TAG" > /dev/null 2>&1; then
-            gh release upload "$TAG" dist/* --clobber
-          else
-            gh release create "$TAG" dist/* --title "AvenCals $VERSION" --notes "$NOTES"
-          fi
+          gh release create "$TAG" dist/* --target "$GITHUB_SHA" --title "AvenCals $VERSION" --notes "$NOTES"
