@@ -526,3 +526,94 @@ function nonEmptyString(v) {
   const s = String(v).trim();
   return s ? s : null;
 }
+
+// ---------------------------------------------------------------------------
+// AvenCals: full-text product search (search-a-licious, like Android's
+// OpenFoodFactsService.search). Hits carry per-100 g macros for display; the
+// picked product is then resolved with lookupBarcode(code) for its serving
+// sizes and micronutrients.
+
+const SEARCH_URL = "https://search.openfoodfacts.org/search";
+const SEARCH_FIELDS = "code,product_name,generic_name,brands,serving_quantity,nutriments";
+const SEARCH_TIMEOUT_MS = 6000;
+
+/**
+ * @typedef {{code: string, name: string, brand: string|null, kcal100: number|null,
+ *   protein100: number|null, carbs100: number|null, fat100: number|null}} OffSearchHit
+ */
+
+/**
+ * search-a-licious returns brands as taxonomy tags ("xx:bauck-hof"): drop the
+ * language prefix and turn the slug back into words ("Bauck Hof").
+ * @param {unknown} raw
+ */
+function prettyBrand(raw) {
+  const s = String(raw ?? "").trim().replace(/^[a-z]{2}:/, "");
+  if (!s) return null;
+  if (!/^[a-z0-9-]+$/.test(s)) return s;
+  return s.split("-").filter(Boolean).map((w) => w[0].toUpperCase() + w.slice(1)).join(" ");
+}
+
+/** @param {unknown} v */
+function num(v) {
+  const n = typeof v === "string" ? Number(v.replace(",", ".")) : Number(v);
+  return v == null || v === "" || !Number.isFinite(n) ? null : n;
+}
+
+/**
+ * Maps a search-a-licious reply to hits (pure; exported for tests).
+ * @param {any} json
+ * @param {number} [limit]
+ * @returns {OffSearchHit[]}
+ */
+export function offSearchHitsFrom(json, limit = 8) {
+  /** @type {OffSearchHit[]} */
+  const out = [];
+  for (const hit of Array.isArray(json?.hits) ? json.hits : []) {
+    if (out.length >= limit) break;
+    const code = String(hit?.code ?? "").trim();
+    if (!code) continue;
+    const name = String(hit.product_name || hit.generic_name || "").trim();
+    if (!name) continue;
+    const brands = Array.isArray(hit.brands) ? hit.brands : typeof hit.brands === "string" ? hit.brands.split(",") : [];
+    const brand = prettyBrand(brands[0]);
+    const n = hit.nutriments ?? {};
+    out.push({
+      code,
+      name,
+      brand,
+      kcal100: num(n["energy-kcal_100g"]),
+      protein100: num(n.proteins_100g),
+      carbs100: num(n.carbohydrates_100g),
+      fat100: num(n.fat_100g),
+    });
+  }
+  return out;
+}
+
+/**
+ * Searches Open Food Facts by name. Never throws: a network failure, timeout
+ * or the 429 cooldown answer `{hits: [], unreachable: true}`.
+ * @param {string} query
+ * @param {{limit?: number, signal?: AbortSignal}} [opts]
+ * @returns {Promise<{hits: OffSearchHit[], unreachable: boolean}>}
+ */
+export async function searchOffProducts(query, { limit = 8, signal } = {}) {
+  const q = String(query ?? "").trim();
+  if (q.length < 3) return { hits: [], unreachable: false };
+  if (Date.now() < cooldownUntilMs) return { hits: [], unreachable: true };
+  const url = `${SEARCH_URL}?q=${encodeURIComponent(q)}&fields=${SEARCH_FIELDS}&page_size=${limit}`;
+  try {
+    const timeout = AbortSignal.timeout(SEARCH_TIMEOUT_MS);
+    const res = await fetch(url, { signal: signal ? AbortSignal.any([signal, timeout]) : timeout });
+    if (res.status === 429) {
+      cooldownUntilMs = Date.now() + COOLDOWN_DEFAULT_MS;
+      return { hits: [], unreachable: true };
+    }
+    if (!res.ok) return { hits: [], unreachable: true };
+    return { hits: offSearchHitsFrom(await res.json(), limit), unreachable: false };
+  } catch (err) {
+    if (/** @type {any} */ (err)?.name === "AbortError" && signal?.aborted) return { hits: [], unreachable: false };
+    return { hits: [], unreachable: true };
+  }
+}
