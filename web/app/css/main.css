@@ -5443,3 +5443,16 @@ body.install-banner-open.update-toast-open {
   align-items: center;
   gap: 0.5rem;
 }
+
+/* AvenCals: Open Food Facts results in the recipe ingredient search. */
+.recipe-off-title {
+  margin: 0.75rem 0 0.25rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.recipe-off-status {
+  margin: 0.25rem 0;
+}
