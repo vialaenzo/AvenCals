@@ -25,7 +25,10 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Restaurant
+import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -67,6 +70,8 @@ import app.chompass.services.ai.AiError
 import app.chompass.services.ai.toFoodEntry
 import app.chompass.services.ai.userMessage
 import app.chompass.services.grounding.DatabaseSearchResult
+import app.chompass.ui.components.ChompassDialog
+import app.chompass.ui.components.ChompassDialogActions
 import app.chompass.ui.components.MacroChip
 import app.chompass.ui.components.isDarkTheme
 import app.chompass.ui.components.energyText
@@ -90,9 +95,12 @@ fun RecipeBuilderSheet(
     aiFeaturesEnabled: Boolean = true,
     onDismiss: () -> Unit,
     onSave: (Recipe) -> Unit,
-    onLogNow: (Recipe) -> Unit
+    onLogNow: (Recipe) -> Unit,
+    /** Deletes the stored recipe; null hides the action (e.g. a brand-new recipe). */
+    onDelete: ((Recipe) -> Unit)? = null,
 ) {
     val state = rememberChompassSheetState()
+    var confirmDelete by remember { mutableStateOf(false) }
     var name by remember(recipe.id) { mutableStateOf(recipe.name) }
     var mealType by remember(recipe.id) { mutableStateOf(recipe.mealType) }
     var mealMenuExpanded by remember { mutableStateOf(false) }
@@ -343,7 +351,34 @@ fun RecipeBuilderSheet(
                     }
                 }
             }
+
+            if (onDelete != null && !isNew) {
+                item {
+                    TextButton(
+                        onClick = { confirmDelete = true },
+                        colors = ButtonDefaults.textButtonColors(
+                            contentColor = MaterialTheme.colorScheme.error,
+                        ),
+                        modifier = Modifier.padding(horizontal = 8.dp),
+                    ) {
+                        Icon(Icons.Outlined.Delete, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text(stringResource(R.string.recipe_delete))
+                    }
+                }
+            }
         }
+    }
+
+    if (confirmDelete && onDelete != null) {
+        RecipeDeleteConfirmDialog(
+            recipeName = recipe.name,
+            onConfirm = {
+                confirmDelete = false
+                onDelete(recipe)
+            },
+            onDismiss = { confirmDelete = false },
+        )
     }
 
     if (showFavoritesPicker) {
@@ -690,5 +725,35 @@ private fun DatabaseIngredientPickerSheet(
             }
         }
         Spacer(Modifier.height(16.dp))
+    }
+}
+
+/**
+ * Confirms deleting a saved recipe. Shared by the builder's Delete action and
+ * the Saved Meals swipe, so both paths ask the same question.
+ */
+@Composable
+internal fun RecipeDeleteConfirmDialog(
+    recipeName: String,
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    ChompassDialog(onDismissRequest = onDismiss) {
+        Text(
+            stringResource(R.string.recipe_delete_title, recipeName),
+            fontSize = 20.sp,
+            fontWeight = FontWeight.Bold,
+        )
+        Text(
+            stringResource(R.string.recipe_delete_message),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        ChompassDialogActions(
+            primaryText = stringResource(R.string.action_delete),
+            onPrimary = onConfirm,
+            dismissText = stringResource(R.string.action_cancel),
+            onDismiss = onDismiss,
+            destructive = true,
+        )
     }
 }

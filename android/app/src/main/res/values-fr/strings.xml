@@ -956,6 +956,9 @@
     <string name="cd_copy_entries">Copier les entrées</string>
     <string name="cd_dismiss_paste">Fermer le collage</string>
     <string name="cd_edit_recipe">Modifier la recette</string>
+    <string name="recipe_delete">Supprimer la recette</string>
+    <string name="recipe_delete_title">Supprimer « %1$s » ?</string>
+    <string name="recipe_delete_message">La recette est retirée de vos recettes enregistrées. Les repas déjà ajoutés au journal avec elle y restent.</string>
     <string name="cd_edit_serving">Modifier la portion</string>
     <string name="cd_favorited">Ajouté aux favoris</string>
     <string name="cd_hold_to_record">Maintenir pour enregistrer, toucher pour verrouiller</string>

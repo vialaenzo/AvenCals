@@ -1971,7 +1971,8 @@ fun HomeScreen(
                 savedMealsTab = null
                 addFoodFlowActive = false
                 editingFavorite = favorite
-            }
+            },
+            onDeleteRecipe = { recipe -> vm.deleteRecipe(recipe) },
         )
     }
 
@@ -2010,7 +2011,11 @@ fun HomeScreen(
                 vm.saveRecipe(updated)
                 vm.logRecipe(updated)
                 editingRecipe = null
-            }
+            },
+            onDelete = { toDelete ->
+                vm.deleteRecipe(toDelete)
+                editingRecipe = null
+            },
         )
     }
 

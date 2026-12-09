@@ -38,6 +38,7 @@ import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.Restaurant
 import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Favorite
@@ -125,9 +126,12 @@ fun SavedMealsSheet(
     onCreateRecipe: () -> Unit = {},
     /** Codeberg #66: open the favorite editor for a stored favorite. */
     onEditFavorite: (FoodEntry) -> Unit = {},
+    /** Deletes a saved recipe; the swipe asks for confirmation first. */
+    onDeleteRecipe: (Recipe) -> Unit = {},
 ) {
     val state = rememberChompassSheetState()
     val scope = rememberCoroutineScope()
+    var pendingRecipeDelete by remember { mutableStateOf<Recipe?>(null) }
 
     // Restore the last-selected segment from DataStore so reopening the sheet
     // remembers whether the user was on Recents / Frequent / Favorites.
@@ -413,17 +417,33 @@ fun SavedMealsSheet(
                         EmptyState(icon = if (isSearching) Icons.Outlined.Search else Icons.Filled.Restaurant, text = msg)
                     } else {
                         SavedList(items = filteredRecipes) { recipe ->
-                            RecipeRow(
-                                recipe = recipe,
-                                imageStore = container.imageStore,
-                                onLog = { onLogRecipe(recipe); onDismiss() },
-                                onEdit = { onEditRecipe(recipe) }
-                            )
+                            SwipeActionRow(
+                                key = recipe.id,
+                                onTrigger = { pendingRecipeDelete = recipe },
+                                background = { offset -> RecipeDeleteBackground(offset) },
+                            ) {
+                                RecipeRow(
+                                    recipe = recipe,
+                                    imageStore = container.imageStore,
+                                    onLog = { onLogRecipe(recipe); onDismiss() },
+                                    onEdit = { onEditRecipe(recipe) }
+                                )
+                            }
                         }
                     }
                 }
             }
         }
+    }
+    pendingRecipeDelete?.let { recipe ->
+        RecipeDeleteConfirmDialog(
+            recipeName = recipe.name,
+            onConfirm = {
+                pendingRecipeDelete = null
+                onDeleteRecipe(recipe)
+            },
+            onDismiss = { pendingRecipeDelete = null },
+        )
     }
     if (showMealieImport) {
         MealieImportSheet(
@@ -582,18 +602,38 @@ private fun FavoriteSwipeToUnfavoriteRow(
     onUnfavorite: () -> Unit,
     content: @Composable () -> Unit
 ) {
+    SwipeActionRow(
+        key = entry.favoriteKey,
+        onTrigger = onUnfavorite,
+        background = { offset -> FavoriteUnfavoriteBackground(offset) },
+        content = content,
+    )
+}
+
+/**
+ * Swipe-left-to-act row shared by Favorites (unfavorite) and Recipes
+ * (delete): the foreground slides left over [background], and releasing
+ * past 120 dp fires [onTrigger]; the row always springs back.
+ */
+@Composable
+private fun SwipeActionRow(
+    key: Any,
+    onTrigger: () -> Unit,
+    background: @Composable BoxScope.(offsetPx: Float) -> Unit,
+    content: @Composable () -> Unit
+) {
     val density = LocalDensity.current
     val triggerPx = with(density) { 120.dp.toPx() }
-    var offsetPx by remember(entry.favoriteKey) { mutableFloatStateOf(0f) }
+    var offsetPx by remember(key) { mutableFloatStateOf(0f) }
 
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         val maxSwipePx = with(density) { maxWidth.toPx() * 0.55f }
         Box(Modifier.fillMaxWidth()) {
-            FavoriteUnfavoriteBackground(offsetPx)
+            background(offsetPx)
             Box(
                 modifier = Modifier
                     .offset { IntOffset(offsetPx.roundToInt(), 0) }
-                    .pointerInput(entry.favoriteKey, maxSwipePx) {
+                    .pointerInput(key, maxSwipePx) {
                         detectHorizontalDragGestures(
                             onHorizontalDrag = { change, dragAmount ->
                                 change.consume()
@@ -602,7 +642,7 @@ private fun FavoriteSwipeToUnfavoriteRow(
                             onDragEnd = {
                                 val finalOffset = offsetPx
                                 offsetPx = 0f
-                                if (finalOffset <= -triggerPx) onUnfavorite()
+                                if (finalOffset <= -triggerPx) onTrigger()
                             },
                             onDragCancel = {
                                 offsetPx = 0f
@@ -680,6 +720,32 @@ private fun MoveButtons(
  */
 @Composable
 private fun BoxScope.FavoriteUnfavoriteBackground(offsetPx: Float) {
+    SwipeRevealBackground(
+        offsetPx = offsetPx,
+        color = MaterialTheme.colorScheme.primary,
+        icon = Icons.Outlined.Favorite,
+        contentDescription = stringResource(R.string.cd_unfavorite),
+    )
+}
+
+/** Recipes tab: red strip with a trash icon behind the swiped row. */
+@Composable
+private fun BoxScope.RecipeDeleteBackground(offsetPx: Float) {
+    SwipeRevealBackground(
+        offsetPx = offsetPx,
+        color = MaterialTheme.colorScheme.error,
+        icon = Icons.Outlined.Delete,
+        contentDescription = stringResource(R.string.recipe_delete),
+    )
+}
+
+@Composable
+private fun BoxScope.SwipeRevealBackground(
+    offsetPx: Float,
+    color: Color,
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    contentDescription: String,
+) {
     if (offsetPx == 0f) {
         Box(Modifier.matchParentSize())
         return
@@ -691,7 +757,7 @@ private fun BoxScope.FavoriteUnfavoriteBackground(offsetPx: Float) {
         Box(
             Modifier
                 .matchParentSize()
-                .background(MaterialTheme.colorScheme.primary, MaterialTheme.shapes.large)
+                .background(color, MaterialTheme.shapes.large)
         )
         Box(
             Modifier
@@ -701,7 +767,7 @@ private fun BoxScope.FavoriteUnfavoriteBackground(offsetPx: Float) {
             contentAlignment = Alignment.Center
         ) {
             if (revealWidthPx > 24f) {
-                Icon(Icons.Outlined.Favorite, contentDescription = stringResource(R.string.cd_unfavorite), tint = Color.White)
+                Icon(icon, contentDescription = contentDescription, tint = Color.White)
             }
         }
     }
