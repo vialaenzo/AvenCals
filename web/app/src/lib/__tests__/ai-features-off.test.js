@@ -4,12 +4,11 @@ import assert from "node:assert/strict";
 import { analyzeFoodEntry } from "../ai/food-analyze.js";
 import { calculateGoalsWithAi } from "../ai/calculate-goals.js";
 import { dailyTargets } from "../chompass-core/formulas.js";
-import { runCoachTurn } from "../ai/coach.js";
 import { PROVIDERS } from "../ai/providers.js";
 
 /**
  * Codeberg #20 phase 2 (PWA mirror): with `aiFeaturesEnabled: false`, no data
- * may reach an LLM provider — food analysis and the coach throw before any
+ * may reach an LLM provider — food analysis throws before any
  * request, and goal calculation returns the deterministic formula values.
  */
 
@@ -47,27 +46,6 @@ test("analyzeFoodEntry_runsNormallyWhenAiFeaturesOn", async () => {
       prefsOverride: /** @type {any} */ ({ aiFeaturesEnabled: true, aiFallbackEnabled: false }),
     });
     assert.equal(result.name, "Oatmeal");
-  } finally {
-    PROVIDERS.anthropic.send = original;
-  }
-});
-
-test("runCoachTurn_throwsWhenAiFeaturesOff", async () => {
-  const original = PROVIDERS.anthropic.send;
-  PROVIDERS.anthropic.send = async () => {
-    throw new Error("provider must not be called with AI features off");
-  };
-  try {
-    await assert.rejects(
-      runCoachTurn({
-        providerId: "anthropic",
-        config: { apiKey: "test-key" },
-        history: [],
-        userText: "hello",
-        prefsOverride: /** @type {any} */ ({ aiFeaturesEnabled: false }),
-      }),
-      /AI features are turned off/
-    );
   } finally {
     PROVIDERS.anthropic.send = original;
   }

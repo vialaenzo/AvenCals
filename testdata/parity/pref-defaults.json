@@ -15,7 +15,6 @@
   "fastingAutoWindows": true,
   "fastingStartHour": 20,
   "fastingStartMinute": 0,
-  "coachTabEnabled": true,
   "aiFeaturesEnabled": true,
   "waterGoalMl": 2000,
   "aiFallbackEnabled": true,

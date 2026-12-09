@@ -178,10 +178,6 @@ internal object Keys {
         val PREFER_GRAMS_BY_DEFAULT = booleanPreferencesKey("foodMeasurementPreferGramsByDefault")
         val APPEARANCE_MODE = stringPreferencesKey("appearanceMode")
         val APP_LANGUAGE = stringPreferencesKey("appLanguage")
-        /** Codeberg #20 (phase 1): View-only coach-tab toggle; default ON. */
-        val COACH_TAB_ENABLED = booleanPreferencesKey("coachTabEnabled")
-        /** Codeberg #155: stored coach quick-prompt strip (JSON; null = goal defaults). */
-        val COACH_QUICK_PROMPTS = stringPreferencesKey("coachQuickPrompts")
         /** Codeberg #20 (phase 2): master AI-features switch; default ON. When off,
          *  no data is sent to any LLM provider and AI entry points are hidden. */
         val AI_FEATURES_ENABLED = booleanPreferencesKey("aiFeaturesEnabled")
@@ -332,7 +328,6 @@ internal object Keys {
         val WEIGHT_ENTRIES = stringPreferencesKey("weightEntries")
         val BODY_FAT_ENTRIES = stringPreferencesKey("bodyFatEntries")
         val BODY_MEASUREMENTS = stringPreferencesKey("bodyMeasurements")
-        val CHAT_HISTORY = stringPreferencesKey("coachChatHistory")
         val WIDGET_SNAPSHOT = stringPreferencesKey("widget_snapshot_v1")
         val TEST_SEED_BACKUP = stringPreferencesKey("test_seed_backup_v1")
         val DEBUG_ACTIVITY_DAYS = stringPreferencesKey("debugActivityDays")

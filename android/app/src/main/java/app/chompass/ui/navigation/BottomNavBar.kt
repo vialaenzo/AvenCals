@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.BarChart
-import androidx.compose.material.icons.filled.Forum
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Badge
@@ -33,13 +32,11 @@ data class BottomTab(val route: String, val icon: ImageVector, @get:StringRes va
 val BottomTabs = listOf(
     BottomTab(ChompassRoutes.HOME, Icons.Filled.Home, R.string.nav_home),
     BottomTab(ChompassRoutes.PROGRESS, Icons.Filled.BarChart, R.string.nav_progress),
-    BottomTab(ChompassRoutes.COACH, Icons.Filled.Forum, R.string.nav_coach),
     BottomTab(ChompassRoutes.SETTINGS, Icons.Filled.Settings, R.string.nav_settings),
 )
 
-/** Codeberg #20 phase 1: drops the coach tab when the user hides it. */
-fun bottomTabs(showCoachTab: Boolean = true): List<BottomTab> =
-    if (showCoachTab) BottomTabs else BottomTabs.filter { it.route != ChompassRoutes.COACH }
+/** AvenCals fork: the Coach tab is gone, so every tab always shows. */
+fun bottomTabs(): List<BottomTab> = BottomTabs
 
 /**
  * Content padding above the floating bottom pill: nav inset + 16 + 64 dp. The

@@ -1,7 +1,7 @@
 // @ts-check
 // Thin fetch() clients for the three BYOK provider families, each normalized
-// to one shape so coach.js doesn't need to know which provider it's talking
-// to. No SDKs — these are plain REST calls, matching the public Messages /
+// to one shape so callers (food analysis, goals) don't need to know which provider
+// they are talking to. No SDKs — these are plain REST calls, matching the public Messages /
 // generateContent / chat.completions APIs directly.
 import { escapeAttr } from "../ui/html.js";
 import { t } from "../i18n/index.js";
@@ -25,7 +25,7 @@ import { t } from "../i18n/index.js";
  * @typedef {Object} AiMessage
  * @property {"user"|"assistant"} role
  * @property {string} [text]
- * @property {{mimeType: string, base64: string}} [image] single image (coach / legacy)
+ * @property {{mimeType: string, base64: string}} [image] single image (legacy)
  * @property {{mimeType: string, base64: string}[]} [images] multi-angle meal photos
  * @property {AiToolCall[]} [toolCalls]           assistant turn requesting tool use
  * @property {{id: string, output: any}[]} [toolResults]  user turn answering tool calls

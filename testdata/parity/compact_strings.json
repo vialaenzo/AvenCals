@@ -21,7 +21,6 @@
     "progress_range_all",
     "nav_home",
     "nav_progress",
-    "nav_coach",
     "nav_settings",
     "meal_breakfast",
     "meal_lunch",
@@ -66,7 +65,6 @@
   "pwaKeyMap": {
     "nav_home": "nav.home",
     "nav_progress": "nav.progress",
-    "nav_coach": "nav.coach",
     "nav_settings": "nav.settings",
     "action_log": "action.log",
     "progress_range_week": "progress.range_1w",

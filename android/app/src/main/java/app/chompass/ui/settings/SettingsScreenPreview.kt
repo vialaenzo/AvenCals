@@ -11,7 +11,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.BugReport
 import androidx.compose.material.icons.outlined.Equalizer
 import androidx.compose.material.icons.outlined.Favorite
-import androidx.compose.material.icons.outlined.Forum
 import androidx.compose.material.icons.filled.UnfoldMore
 import androidx.compose.material.icons.outlined.FolderOpen
 import androidx.compose.material.icons.outlined.Height
@@ -215,13 +214,6 @@ internal fun SettingsScreenPreviewContent(
                         label = stringResource(R.string.settings_section_speech),
                         summary = stringResource(R.string.settings_section_speech_summary),
                         icon = Icons.Outlined.Mic,
-                        onClick = {},
-                    )
-                    HorizontalDivider()
-                    SettingsHubRow(
-                        label = stringResource(R.string.settings_group_coach),
-                        summary = stringResource(R.string.settings_group_coach_summary),
-                        icon = Icons.Outlined.Forum,
                         onClick = {},
                     )
                     HorizontalDivider()

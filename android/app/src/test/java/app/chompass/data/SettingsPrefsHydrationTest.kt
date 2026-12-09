@@ -33,7 +33,6 @@ class SettingsPrefsHydrationTest {
         assertEquals(0, snap.dailySummaryMinute)
         assertFalse(snap.waterTrackingEnabled)
         assertEquals(2_000, snap.waterDailyGoalMl)
-        assertTrue(snap.coachTabEnabled)
         assertTrue(snap.aiFeaturesEnabled)
         assertEquals("system", snap.appearanceMode)
         assertEquals("1W", snap.progressDefaultRangeId)

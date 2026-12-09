@@ -42,9 +42,10 @@ object OpenFoodFactsService {
     private const val FIELDS = "product_name,generic_name,brands,quantity,product_quantity,product_quantity_unit,serving_size,serving_quantity,nutriments,ingredients_text,allergens_tags,traces_tags,nutriscore_grade,nova_group,ecoscore_grade,labels_tags,categories_tags,image_front_url"
     private const val SEARCH_FIELDS =
         "code,product_name,generic_name,brands,serving_size,serving_quantity,nutriments"
-    // Contact address per OFF's API usage policy (product page asks who is
-    // hitting them); version identifies the app release in their logs.
-    private val USER_AGENT = "Chompass/Android/${BuildConfig.VERSION_NAME} (fitguy@chompass.app)"
+    // OFF asks clients to identify themselves; the AvenCals fork names the app
+    // and version only (upstream's contact address would point OFF at the
+    // Chompass maintainer for traffic that isn't theirs).
+    private val USER_AGENT = "AvenCals/Android/${BuildConfig.VERSION_NAME}"
     private const val OFF_BASE_URL = "https://world.openfoodfacts.org"
 
     /** `datasetVersion` a live lookup stamps on its provenance; pack results carry their pack id instead. */

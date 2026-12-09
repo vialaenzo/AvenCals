@@ -168,30 +168,4 @@ class AiFeaturesGateTest {
             assertTrue("expected Disabled, got $e", e is AiError.Disabled)
         }
     }
-
-    @Test
-    fun chatService_sendMessage_throwsDisabled_whenMasterSwitchOff() = runBlocking {
-        prefs.setAiFeaturesEnabled(false)
-        val chat = ChatService(
-            prefs = prefs,
-            foodAnalysisService = serviceWithKeys(),
-            keyLookup = { "test-key" },
-        )
-
-        try {
-            chat.sendMessage(
-                history = emptyList(),
-                newUserMessage = "hello",
-                profile = UserProfile(),
-                weights = emptyList(),
-                bodyFats = emptyList(),
-                foods = emptyList(),
-                heightMetric = true,
-                weightMetric = true,
-            )
-            fail("expected AiError.Disabled")
-        } catch (e: AiError) {
-            assertTrue("expected Disabled, got $e", e is AiError.Disabled)
-        }
-    }
 }

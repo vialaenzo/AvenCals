@@ -67,15 +67,6 @@ class SampleDataGeneratorsTest {
     }
 
     @Test
-    fun sampleChat_alternatesRoles() {
-        val chat = SampleDataGenerators.sampleChat(now = Instant.parse("2026-08-19T12:00:00Z"))
-        assertEquals(16, chat.size)
-        assertTrue(chat.size in 10..20)
-        assertEquals(8, chat.count { it.role.name == "USER" })
-        assertEquals(8, chat.count { it.role.name == "ASSISTANT" })
-    }
-
-    @Test
     fun legacyFoodEntries_unchangedShape() {
         val foods = SampleDataGenerators.foodEntries(totalDays = 30, today = today)
         assertTrue(foods.isNotEmpty())
@@ -198,18 +189,6 @@ class SampleDataGeneratorsTest {
         // No name collision with the plain favorites set (identity is the name).
         val plain = SampleDataGenerators.sampleFavorites(now = Instant.parse("2026-08-19T12:00:00Z"))
         assertTrue(favorites.none { rich -> plain.any { it.favoriteKey == rich.favoriteKey } })
-    }
-
-    @Test
-    fun sampleChat_withAttachmentAddsOneImageBubble() {
-        val plain = SampleDataGenerators.sampleChat(now = Instant.parse("2026-08-19T12:00:00Z"))
-        assertEquals(16, plain.size)
-        val withAttachment = SampleDataGenerators.sampleChat(
-            now = Instant.parse("2026-08-19T12:00:00Z"),
-            withAttachment = true,
-        )
-        assertEquals(17, withAttachment.size)
-        assertEquals(1, withAttachment.count { it.attachmentImageBase64 != null })
     }
 
     @Test

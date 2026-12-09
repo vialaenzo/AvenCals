@@ -531,7 +531,6 @@ export class OnboardingView extends HTMLElement {
           <p>${t("onboarding.ai.privacy_lead")}</p>
           <ul>
             <li>${t("onboarding.ai.privacy_food")}</li>
-            <li>${t("onboarding.ai.privacy_coach")}</li>
             <li>${t("onboarding.ai.privacy_goals")}</li>
           </ul>
           <p>${t("onboarding.ai.privacy_private")}</p>

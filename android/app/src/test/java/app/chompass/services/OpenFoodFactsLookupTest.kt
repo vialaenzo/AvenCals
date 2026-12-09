@@ -174,7 +174,7 @@ class OpenFoodFactsLookupTest {
         lookup()
 
         assertEquals(
-            "Chompass/Android/${app.chompass.BuildConfig.VERSION_NAME} (fitguy@chompass.app)",
+            "AvenCals/Android/${app.chompass.BuildConfig.VERSION_NAME}",
             server.takeRequest().getHeader("User-Agent"),
         )
     }

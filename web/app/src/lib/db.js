@@ -487,7 +487,6 @@ export const profile = {
  * @property {boolean} [showCaffeine]
  * @property {number} [caffeineDailyLimitMg] Legacy alias of `optionalNutrientGoals.caffeineMg` (pre-WS5); migrated once and never written again
  * @property {boolean} [showNotes]
- * @property {boolean} [coachTabEnabled] Hide the coach tab (Android parity; default true)
  * @property {boolean} [aiFeaturesEnabled] Master AI-features switch; off = no data to any LLM provider (default true)
  * @property {boolean} [allowInsecureHttp] Opt-in to send API keys over plain http:// to non-loopback custom endpoints (default false)
  * @property {"static"|"add_active"} [calorieGaugeMode]
@@ -555,7 +554,6 @@ export const DEFAULT_PREFS = /** @type {AppPrefs} */ ({
   nicotineDailyLimit: ANDROID_PREF_DEFAULTS.nicotineDailyLimit,
   showCaffeine: ANDROID_PREF_DEFAULTS.showCaffeine,
   showNotes: ANDROID_PREF_DEFAULTS.showNotes,
-  coachTabEnabled: true,
   aiFeaturesEnabled: true,
   allowInsecureHttp: ANDROID_PREF_DEFAULTS.allowInsecureHttp,
   calorieGaugeMode: "static",

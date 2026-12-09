@@ -67,7 +67,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "app.chompass"
+        applicationId = "app.avencals"
         minSdk = 26
         targetSdk = 36
         versionCode = 124

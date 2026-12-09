@@ -15,7 +15,6 @@ class ChompassRoutesTest {
     fun knownPlainRoutes_areGoDestinations() {
         assertTrue(ChompassRoutes.isGoDestination(ChompassRoutes.PROGRESS))
         assertTrue(ChompassRoutes.isGoDestination(ChompassRoutes.HOME))
-        assertTrue(ChompassRoutes.isGoDestination(ChompassRoutes.COACH))
         assertTrue(ChompassRoutes.isGoDestination(ChompassRoutes.SETTINGS))
         assertTrue(ChompassRoutes.isGoDestination(ChompassRoutes.SETTINGS_AI))
         assertTrue(ChompassRoutes.isGoDestination(ChompassRoutes.BODY_MEASUREMENTS))

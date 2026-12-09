@@ -4,7 +4,6 @@ object ChompassRoutes {
     const val ONBOARDING = "onboarding"
     const val HOME = "home"
     const val PROGRESS = "progress"
-    const val COACH = "coach"
     const val PLAN_WEEK = "plan-week"
     const val SETTINGS = "settings"
     const val SETTINGS_PERSONAL = "settings/personal"
@@ -16,7 +15,6 @@ object ChompassRoutes {
     const val SETTINGS_DATA = "settings/data"
     const val SETTINGS_NUTRITION_TARGETS = "settings/nutrition-targets"
     const val SETTINGS_SPEECH = "settings/speech"
-    const val SETTINGS_COACH = "settings/coach"
     const val SETTINGS_HEALTH = "settings/health"
     const val SETTINGS_FOOD_LIBRARY = "settings/food-library"
     const val SETTINGS_ABOUT = "settings/about"
@@ -46,7 +44,7 @@ object ChompassRoutes {
     fun notificationsRoute(from: String) = "settings/notifications?from=$from"
     fun syncRoute(from: String) = "settings/sync?from=$from"
 
-    val bottomTabs = listOf(HOME, PROGRESS, COACH, SETTINGS)
+    val bottomTabs = listOf(HOME, PROGRESS, SETTINGS)
 
     /**
      * Destinations reachable via `chompass://go/<dest>` (notification taps, deep
@@ -60,7 +58,6 @@ object ChompassRoutes {
     private val GO_DESTINATIONS = setOf(
         HOME,
         PROGRESS,
-        COACH,
         SETTINGS,
         SETTINGS_PERSONAL,
         SETTINGS_GOALS,
@@ -71,7 +68,6 @@ object ChompassRoutes {
         SETTINGS_DATA,
         SETTINGS_NUTRITION_TARGETS,
         SETTINGS_SPEECH,
-        SETTINGS_COACH,
         SETTINGS_HEALTH,
         SETTINGS_ABOUT,
         SETTINGS_SUPPORT,

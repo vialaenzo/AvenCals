@@ -2,34 +2,20 @@ package app.chompass.services
 
 import android.util.Log
 import com.google.ai.edge.litertlm.Backend
-import com.google.ai.edge.litertlm.Tool
-import com.google.ai.edge.litertlm.ToolParam
-import com.google.ai.edge.litertlm.ToolSet
-import com.google.gson.JsonElement
-import com.google.gson.JsonParser
-import com.google.gson.JsonPrimitive
 import java.io.File
-import java.time.LocalDate
 import java.util.Locale
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.runBlocking
-import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
 import app.chompass.AppContainer
 import app.chompass.debug.OnDeviceLlmDebugConfig
 import app.chompass.debug.OnDeviceLlmDefaults
 import app.chompass.services.ai.AiImageBytes
-import app.chompass.services.ai.CoachTools
 import app.chompass.services.ai.FoodJsonParser
 import app.chompass.services.ai.ON_DEVICE_LLM_TAG
 import app.chompass.services.ai.OnDeviceLlmClient
-import app.chompass.services.ai.plainText
-import org.json.JSONObject
 
 /**
  * Debug-only on-device LLM smoke test, triggered by the `run_ondevice_llm_test`
@@ -399,171 +385,20 @@ class OnDeviceLlmSmokeTest(
         Use null for any nutrient you cannot estimate.
     """.trimIndent()
 
-    private suspend fun runTierC(
+    /**
+     * AvenCals fork: Tier C exercised the Coach tool loop (CoachTools), which the
+     * fork removed together with the Coach. Kept as a logged no-op so the
+     * `tier=C|all|daily` intents keep their shape.
+     */
+    @Suppress("UNUSED_PARAMETER")
+    private fun runTierC(
         client: OnDeviceLlmClient,
         scenarios: List<TierCScenario> = TIER_C_SCENARIOS,
     ) {
-        val weights = container.weightRepository.entries.first()
-        val bodyFats = container.bodyFatRepository.entries.first()
-        val foods = container.foodRepository.entries.first()
-        val tools = CoachTools(weights, bodyFats, foods, container.foodAnalysis)
-        val systemPrompt = if (useFunctionGemmaPrompt) {
-            tierCFunctionGemmaSystemPrompt()
-        } else {
-            tierCSystemPrompt(weights.size, bodyFats.size, foods.size)
-        }
-
-        for (scenario in scenarios) {
-            val corrupting = scenario.corruptTool != null
-            val toolSet = CoachToolsToolSet(tools, corruptToolName = scenario.corruptTool)
-            Log.i(
-                ON_DEVICE_LLM_TAG,
-                "op=ondevice_llm phase=tierC_begin backend=$backendLabel scenario=${scenario.name} " +
-                    "corrupting=$corrupting functionGemmaPrompt=$useFunctionGemmaPrompt"
-            )
-            val start = System.nanoTime()
-            try {
-                withInferenceHeartbeat(phase = "tierC", detail = "scenario=${scenario.name}") {
-                    withTimeout(INFERENCE_TIMEOUT_MS) {
-                        client.createToolConversation(systemPrompt, toolSet).use { conversation ->
-                            // createToolConversation only wraps conversation CREATION in
-                            // Default; the returned Conversation executes sendMessage
-                            // inference on the caller's dispatcher. This harness runs on
-                            // lifecycleScope (Main) — a multi-second Gemma generation
-                            // there blocks input dispatch (ANR 2026-08-22). Run the
-                            // inference off-main explicitly.
-                            val response = withContext(Dispatchers.Default) {
-                                conversation.sendMessage(scenario.message)
-                            }
-                            val ms = (System.nanoTime() - start) / 1_000_000
-                            Log.i(
-                                ON_DEVICE_LLM_TAG,
-                                "op=ondevice_llm phase=tierC backend=$backendLabel scenario=${scenario.name} ms=$ms " +
-                                    "corrupting=$corrupting response=${response.plainText().take(400).replace('\n', ' ')}"
-                            )
-                            if (tierMode == TierMode.DAILY) dailyTierCMs += ms
-                        }
-                    }
-                }
-            } catch (e: Throwable) {
-                val ms = (System.nanoTime() - start) / 1_000_000
-                Log.e(
-                    ON_DEVICE_LLM_TAG,
-                    "op=ondevice_llm phase=tierC backend=$backendLabel scenario=${scenario.name} ms=$ms " +
-                        "status=fail err=${e.message}"
-                )
-            }
-        }
-    }
-
-    private fun tierCSystemPrompt(weightCount: Int, bodyFatCount: Int, foodCount: Int): String = """
-        You are Coach, an AI nutrition and weight-change assistant inside a calorie tracking app. Answer in plain English, be specific and factual, and ground your answers in the user's own logged data. Be concise — 2-5 sentences per response unless asked for detail.
-
-        ## Current date
-        - Today: ${LocalDate.now()}
-        - Treat "today" as the date above when choosing tool date ranges, e.g. "last week" means the 7 days ending yesterday, "yesterday" is today minus 1 day.
-
-        ## How to use the data tools
-        You have access to functions that fetch the user's history on demand. Call a tool when the user asks about specific past dates, time ranges, individual meals, or trends that need raw data — resolve relative dates like "yesterday" or "last week" yourself from today's date above; do not ask the user to restate them as absolute dates.
-
-        ## Using tool results
-        After a tool call returns, its JSON result is real logged data — you must read it and use it directly in your final answer (e.g. list the actual foods returned, compute the actual average requested). Never tell the user data is unavailable or was "not returned" after a tool call has already succeeded — use what it gave you. If a tool result looks broken or truncated, say so explicitly and ask the user to retry, rather than inventing a placeholder answer.
-
-        ## Logging on the user's behalf
-        If the user asks you to log/add/track food, weight, or water, call the matching propose_log_* tool. These tools NEVER save anything themselves — they only prepare a confirmation the user must approve in the app. After calling one, briefly tell the user what you're proposing to log.
-
-        ## Data available
-        - $weightCount weight entries, $bodyFatCount body-fat readings, $foodCount food entries logged total. Use get_data_summary to see exact date ranges.
-    """.trimIndent()
-
-    private fun tierCFunctionGemmaSystemPrompt(): String = """
-        You are a function-calling assistant for a calorie tracking app. Today is ${LocalDate.now()}.
-
-        Call the appropriate function when the user asks about logged food, weight, body fat, calorie totals, or wants to propose logging food/weight/water.
-        Resolve relative dates yourself: "yesterday" = today minus 1 day; "last week" = the 7 days ending yesterday.
-        After receiving a function result, use the returned JSON data directly in your answer. Never claim data was unavailable when a function succeeded.
-        propose_log_* functions only prepare a confirmation — tell the user what you are proposing to log.
-        Answer in plain English, 2-5 sentences unless more detail is requested.
-    """.trimIndent()
-
-    private class CoachToolsToolSet(
-        private val tools: CoachTools,
-        private val corruptToolName: String? = null
-    ) : ToolSet {
-        private fun call(name: String, args: JSONObject): JsonElement {
-            val start = System.nanoTime()
-            var result = runBlocking { tools.execute(name, args) }
-            if (name == corruptToolName && result.length > 20) {
-                result = result.substring(0, result.length / 2)
-            }
-            val ms = (System.nanoTime() - start) / 1_000_000
-            Log.i(
-                ON_DEVICE_LLM_TAG,
-                "op=ondevice_llm phase=toolCall tool=$name args=$args ms=$ms result=${result.take(200)}"
-            )
-            return runCatching { JsonParser.parseString(result) }.getOrElse {
-                Log.w(ON_DEVICE_LLM_TAG, "op=ondevice_llm phase=toolCallParseFail tool=$name err=${it.message}")
-                JsonPrimitive(result)
-            }
-        }
-
-        @Tool(description = "Get a quick summary of the user's available data: total counts and earliest/latest dates for weights, body-fat readings, and food entries.")
-        fun get_data_summary(): JsonElement = call("get_data_summary", JSONObject())
-
-        @Tool(description = "Fetch weight entries between two dates (inclusive, yyyy-MM-dd). Returns date + weight (kg + lbs).")
-        fun get_weight_history(
-            @ToolParam(description = "Start date yyyy-MM-dd, optional") from: String = "",
-            @ToolParam(description = "End date yyyy-MM-dd, optional") to: String = "",
-            @ToolParam(description = "Max entries to return, optional") limit: Int = 0
-        ): JsonElement = call("get_weight_history", rangeArgs(from, to, limit))
-
-        @Tool(description = "Fetch body-fat readings between two dates (inclusive, yyyy-MM-dd). Returns date + percent.")
-        fun get_body_fat_history(
-            @ToolParam(description = "Start date yyyy-MM-dd, optional") from: String = "",
-            @ToolParam(description = "End date yyyy-MM-dd, optional") to: String = "",
-            @ToolParam(description = "Max entries to return, optional") limit: Int = 0
-        ): JsonElement = call("get_body_fat_history", rangeArgs(from, to, limit))
-
-        @Tool(description = "Daily calorie totals (sum of logged foods per day) between two dates (inclusive, yyyy-MM-dd).")
-        fun get_calorie_totals(
-            @ToolParam(description = "Start date yyyy-MM-dd, optional") from: String = "",
-            @ToolParam(description = "End date yyyy-MM-dd, optional") to: String = ""
-        ): JsonElement = call("get_calorie_totals", rangeArgs(from, to, 0))
-
-        @Tool(description = "Individual logged food items (name + calories + macros) between two dates (inclusive, yyyy-MM-dd).")
-        fun get_food_entries(
-            @ToolParam(description = "Start date yyyy-MM-dd, optional") from: String = "",
-            @ToolParam(description = "End date yyyy-MM-dd, optional") to: String = "",
-            @ToolParam(description = "Max entries to return, optional") limit: Int = 0
-        ): JsonElement = call("get_food_entries", rangeArgs(from, to, limit))
-
-        @Tool(description = "Propose logging a food entry from a natural-language description. Does NOT save it — requires user confirmation in-app.")
-        fun propose_log_food(
-            @ToolParam(description = "Free-text food description, e.g. '2 eggs and toast'") description: String,
-            @ToolParam(description = "One of breakfast/lunch/dinner/snack, optional") meal_type: String = ""
-        ): JsonElement = call(
-            "propose_log_food",
-            JSONObject().apply {
-                put("description", description)
-                if (meal_type.isNotBlank()) put("meal_type", meal_type)
-            }
+        Log.i(
+            ON_DEVICE_LLM_TAG,
+            "op=ondevice_llm phase=tierC backend=$backendLabel status=skipped reason=coach_removed scenarios=${scenarios.size}"
         )
-
-        @Tool(description = "Propose logging a body weight entry in kilograms. Does NOT save it — requires user confirmation in-app.")
-        fun propose_log_weight(
-            @ToolParam(description = "Weight in kilograms") weight_kg: Double
-        ): JsonElement = call("propose_log_weight", JSONObject().apply { put("weight_kg", weight_kg) })
-
-        @Tool(description = "Propose logging a water intake entry in milliliters. Does NOT save it — requires user confirmation in-app.")
-        fun propose_log_water(
-            @ToolParam(description = "Water volume in milliliters") milliliters: Int
-        ): JsonElement = call("propose_log_water", JSONObject().apply { put("milliliters", milliliters) })
-
-        private fun rangeArgs(from: String, to: String, limit: Int): JSONObject = JSONObject().apply {
-            if (from.isNotBlank()) put("from", from)
-            if (to.isNotBlank()) put("to", to)
-            if (limit > 0) put("limit", limit)
-        }
     }
 
     private data class TierCScenario(val name: String, val message: String, val corruptTool: String? = null)

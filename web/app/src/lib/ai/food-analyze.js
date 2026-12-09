@@ -1,5 +1,5 @@
 // @ts-check
-// Diary-oriented food analysis (photo or text) — separate from Coach chat.
+// Diary-oriented food analysis (photo or text).
 // Always returns a proposal object for entry-form review; never writes.
 import { PROVIDERS, resolveProviderModel, resolveVisionModel, assertCleartextAllowed } from "./providers.js";
 import { prefs } from "../db.js";

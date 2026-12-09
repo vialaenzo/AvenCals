@@ -21,7 +21,6 @@ import androidx.compose.material.icons.outlined.BugReport
 import androidx.compose.material.icons.outlined.Equalizer
 import androidx.compose.material.icons.outlined.FolderOpen
 import androidx.compose.material.icons.outlined.Favorite
-import androidx.compose.material.icons.outlined.Forum
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.LocalFireDepartment
 import androidx.compose.material.icons.outlined.Lock
@@ -159,13 +158,6 @@ fun SettingsScreen(container: AppContainer, nav: NavHostController) {
                             summary = stringResource(R.string.settings_section_speech_summary),
                             icon = Icons.Outlined.Mic,
                             onClick = { nav.navigate(ChompassRoutes.SETTINGS_SPEECH) },
-                        )
-                        HorizontalDivider()
-                        SettingsHubRow(
-                            label = stringResource(R.string.settings_group_coach),
-                            summary = stringResource(R.string.settings_group_coach_summary),
-                            icon = Icons.Outlined.Forum,
-                            onClick = { nav.navigate(ChompassRoutes.SETTINGS_COACH) },
                         )
                         HorizontalDivider()
                         SettingsHubRow(

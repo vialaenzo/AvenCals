@@ -829,7 +829,6 @@ internal fun DisclaimersStep() {
                     listOf(
                         R.string.onboarding_privacy_cloud_food,
                         R.string.onboarding_privacy_cloud_whatif,
-                        R.string.onboarding_privacy_cloud_coach,
                         R.string.onboarding_privacy_cloud_goals
                     ).forEach { res ->
                         Text(

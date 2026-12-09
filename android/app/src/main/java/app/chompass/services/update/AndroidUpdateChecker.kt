@@ -11,19 +11,21 @@ import org.json.JSONObject
 import java.util.concurrent.TimeUnit
 
 /**
- * Update check for the single F-Droid / Codeberg distribution. One anonymous
- * GET of the Forgejo "latest release" endpoint; nothing app-specific is sent
+ * AvenCals fork: update check against the fork's own GitHub releases, never
+ * upstream Chompass (whose APK would install as a different app). One anonymous
+ * GET of the GitHub "latest release" endpoint; nothing app-specific is sent
  * (no version, no identifiers). The installed version is only ever compared
- * locally. Replaces the removed Play-flavor checker (42076fc77c).
+ * locally. While the fork repo is private or has no release, the check fails
+ * quietly. Both APIs expose the version as `tag_name`.
  */
 object AndroidUpdateChecker {
-    const val RELEASE_PACKAGE_NAME = "app.chompass"
+    const val RELEASE_PACKAGE_NAME = "app.avencals"
     const val PLAY_STORE_WEB_URL =
-        "https://codeberg.org/fitguy/chompass/releases"
+        "https://github.com/vialaenzo/AvenCals/releases"
     const val PLAY_STORE_MARKET_URL = PLAY_STORE_WEB_URL
 
     private const val LATEST_RELEASE_API =
-        "https://codeberg.org/api/v1/repos/fitguy/chompass/releases/latest"
+        "https://api.github.com/repos/vialaenzo/AvenCals/releases/latest"
 
     /** Short budget: the check rides the app start and must never hold it. */
     private val client: OkHttpClient by lazy {

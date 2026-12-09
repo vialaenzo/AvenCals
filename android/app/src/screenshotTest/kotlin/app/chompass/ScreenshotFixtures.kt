@@ -2,7 +2,6 @@ package app.chompass
 
 import app.chompass.models.ActivityLevel
 import app.chompass.models.BodyMeasurement
-import app.chompass.models.ChatMessage
 import app.chompass.models.FoodConstituent
 import app.chompass.models.NutrientSourceKind
 import app.chompass.services.grounding.DatabaseSearchResult
@@ -24,8 +23,6 @@ import app.chompass.models.WeightGoal
 import app.chompass.services.ai.PartialFoodAnalysis
 import app.chompass.services.health.ActivityDataSource
 import app.chompass.services.health.HomeActivitySnapshot
-import app.chompass.ui.coach.CoachPromptChip
-import app.chompass.ui.coach.CoachUiState
 import app.chompass.ui.home.HomeUiState
 import app.chompass.services.SampleDataGenerators
 import app.chompass.ui.progress.TimeRange
@@ -458,31 +455,6 @@ internal object ScreenshotFixtures {
         untrackedDays = setOf(
             snapshotDate.minusDays(11).toString(),
             snapshotDate.minusDays(10).toString(),
-        ),
-    )
-
-    fun coachUiState(): CoachUiState = CoachUiState(
-        messages = listOf(
-            ChatMessage(
-                id = UUID.fromString("00000000-0000-4000-8000-000000000010"),
-                role = ChatMessage.Role.USER,
-                content = "How am I doing toward my weight goal this week?",
-                timestamp = atNoon(snapshotDate),
-            ),
-            ChatMessage(
-                id = UUID.fromString("00000000-0000-4000-8000-000000000011"),
-                role = ChatMessage.Role.ASSISTANT,
-                content = "You are averaging about 1,680 kcal/day over the last 7 days, " +
-                    "which is on track for roughly 0.5 kg/week loss. Protein is solid at 128 g/day. " +
-                    "If dinner calories creep up, try logging snacks right after eating.",
-                timestamp = atNoon(snapshotDate).plusSeconds(30),
-            ),
-        ),
-        suggestions = listOf(
-            CoachPromptChip.Builtin("predict_30_days", app.chompass.R.string.coach_chip_predict_30_days),
-            CoachPromptChip.Builtin("lose_faster", app.chompass.R.string.coach_chip_lose_faster),
-            CoachPromptChip.Builtin("eating_too_much", app.chompass.R.string.coach_chip_eating_too_much),
-            CoachPromptChip.Builtin("what_dinner", app.chompass.R.string.coach_chip_what_dinner),
         ),
     )
 

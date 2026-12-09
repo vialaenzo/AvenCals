@@ -7,7 +7,6 @@ import app.chompass.data.AnalysisQueueStore
 import app.chompass.data.BodyFatRepository
 import app.chompass.data.BodyCompositionRepository
 import app.chompass.data.BodyMeasurementRepository
-import app.chompass.data.ChatRepository
 import app.chompass.data.FastingRepository
 import app.chompass.data.FoodRepository
 import app.chompass.data.KeyStore
@@ -43,7 +42,6 @@ import app.chompass.services.ShortcutEntryAction
 import app.chompass.services.TestDataSeeder
 import app.chompass.services.WaterReminderPlanner
 import app.chompass.services.WidgetSnapshotWriter
-import app.chompass.services.ai.ChatService
 import app.chompass.services.ai.FoodAnalysisService
 import app.chompass.services.ai.ProviderDirectory
 import app.chompass.services.grounding.FoodDatabaseSearch
@@ -277,7 +275,6 @@ class AppContainer(app: ChompassApp) {
         bodyFatRepository,
         bodyCompositionRepository,
     )
-    val chatRepository = ChatRepository(prefs)
     val waterRepository = WaterRepository(prefs, health, syncRepository).apply {
         // Re-arm the adaptive reminder chain after every water entry so the next
         // reminder reflects the new pace immediately (issue #3). `app.container`
@@ -363,13 +360,6 @@ class AppContainer(app: ChompassApp) {
             usdaIndex = usdaFoodIndex,
         )
     }
-    val chatService = ChatService(
-        prefs,
-        keyStore,
-        foodAnalysis,
-        fastingRepository = fastingRepository,
-        providerDirectory = { providerDirectory },
-    )
     val speechService = SpeechService(prefs, keyStore)
 
     /**

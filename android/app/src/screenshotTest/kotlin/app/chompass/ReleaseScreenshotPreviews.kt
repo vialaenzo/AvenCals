@@ -13,7 +13,6 @@ import androidx.compose.ui.tooling.preview.Preview
 import com.android.tools.screenshot.PreviewTest
 import app.chompass.models.HomeCalorieHeroLayout
 import app.chompass.models.HomeMacroCardLayout
-import app.chompass.ui.coach.CoachScreenPreviewContent
 import app.chompass.ui.home.EntryAnalysisOverlay
 import app.chompass.ui.home.EntryAnalysisPhase
 import app.chompass.ui.home.HomeAddFoodScreenshotContent
@@ -107,15 +106,6 @@ fun ProgressLightScreenshot() {
 }
 
 @PreviewTest
-@Preview(name = "03-coach-light", device = PHONE)
-@Composable
-fun CoachLightScreenshot() {
-    ReleaseScreenshotFrame(currentRoute = ChompassRoutes.COACH, darkTheme = false) {
-        CoachScreenPreviewContent(ui = ScreenshotFixtures.coachUiState())
-    }
-}
-
-@PreviewTest
 @Preview(name = "04-settings-light", device = PHONE)
 @Composable
 fun SettingsLightScreenshot() {
@@ -187,15 +177,6 @@ fun ProgressiveMealOverflowScreenshot() {
     // keep Add another / Log meal reachable when the list overflows.
     ReleaseScreenshotFrame(currentRoute = ChompassRoutes.HOME, darkTheme = true, showNavBar = false) {
         HomeProgressiveMealScreenshotContent(ui = ScreenshotFixtures.homeUiState())
-    }
-}
-
-@PreviewTest
-@Preview(name = "08-coach-dark", device = PHONE)
-@Composable
-fun CoachDarkScreenshot() {
-    ReleaseScreenshotFrame(currentRoute = ChompassRoutes.COACH, darkTheme = true) {
-        CoachScreenPreviewContent(ui = ScreenshotFixtures.coachUiState())
     }
 }
 

@@ -1,7 +1,6 @@
 package app.chompass.services
 
 import app.chompass.models.CaffeineEntry
-import app.chompass.models.ChatMessage
 import app.chompass.models.DailyNote
 import app.chompass.models.FoodEntry
 import app.chompass.models.FoodSource
@@ -29,7 +28,6 @@ class SeedBackupRoundTripTest {
     @Test
     fun newFieldsSurviveEncodeDecode() {
         val water = listOf(WaterEntry(date = Instant.parse("2026-08-19T08:00:00Z"), milliliters = 300))
-        val chat = SampleDataGenerators.sampleChat(now = Instant.parse("2026-08-19T12:00:00Z"))
         val favorites = listOf(
             FoodEntry(
                 name = "Oats",
@@ -52,7 +50,6 @@ class SeedBackupRoundTripTest {
             waterJson = json.encodeToString(ListSerializer(WaterEntry.serializer()), water),
             recipesJson = json.encodeToString(ListSerializer(app.chompass.models.Recipe.serializer()), recipes),
             favoritesJson = json.encodeToString(ListSerializer(FoodEntry.serializer()), favorites),
-            chatJson = json.encodeToString(ListSerializer(ChatMessage.serializer()), chat),
             measurementsJson = "[]",
             settings = SeedSettingsSnapshot(
                 waterTrackingEnabled = true,
@@ -172,7 +169,6 @@ class SeedBackupRoundTripTest {
         assertEquals(1, json.decodeFromString(ListSerializer(WaterEntry.serializer()), decoded.waterJson!!).size)
         assertEquals(4, json.decodeFromString(ListSerializer(app.chompass.models.Recipe.serializer()), decoded.recipesJson!!).size)
         assertEquals("oats", json.decodeFromString(ListSerializer(FoodEntry.serializer()), decoded.favoritesJson!!).single().favoriteKey)
-        assertEquals(16, json.decodeFromString(ListSerializer(ChatMessage.serializer()), decoded.chatJson!!).size)
 
         val notes = json.decodeFromString(ListSerializer(DailyNote.serializer()), decoded.notesJson!!)
         assertEquals(3, notes.size)
@@ -226,7 +222,6 @@ class SeedBackupRoundTripTest {
         assertNull(decoded.waterJson)
         assertNull(decoded.recipesJson)
         assertNull(decoded.favoritesJson)
-        assertNull(decoded.chatJson)
         assertNull(decoded.settings)
         assertNull(decoded.notesJson)
         assertNull(decoded.nicotineJson)

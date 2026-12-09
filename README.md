@@ -1,3 +1,16 @@
+# AvenCals
+
+> **AvenCals is a personal fork of [Chompass](https://codeberg.org/fitguy/Chompass)** (itself based on Fud AI), under the same GPL-3.0-or-later license.
+>
+> Differences from upstream Chompass 6.3.1:
+> - App name **AvenCals**, application id `app.avencals` (installs next to the official Chompass app).
+> - **The AI Coach (chat tab) is removed** from both the Android app and the PWA. Food logging AI (photo, voice, text), "What if?", and AI goal suggestions stay. Custom AI instructions moved to **Settings → AI**.
+> - The Android update check points at this fork's releases, not upstream's.
+>
+> Everything below is the upstream Chompass README, kept for reference.
+
+---
+
 <div align="center">
 
 <img src="website/static/img/banner.svg" alt="Chompass — private calorie tracking" width="600" />

@@ -216,26 +216,17 @@ internal fun SettingsAiSection(
                 val showReasoningEffort = OpenAICompatibleClient.usesReasoningEffort(ui.activeProvider)
                 val showReadTimeout = ui.activeProvider.usesConfigurableRequestTimeout && ui.directoryEntry == null
                 // Per-feature model slots: routing is provider-generic
-                // (resolveModelForRequest / coachSelectedModel), so any
-                // non-on-device provider can pin a vision, a Coach, and a
-                // meal-analysis model.
+                // (resolveModelForRequest), so any non-on-device provider can
+                // pin a vision and a meal-analysis model. (AvenCals fork: the
+                // Coach slot left with the Coach.)
                 if (showVisionModel) {
                     SettingRow(
                         stringResource(R.string.settings_ai_vision_model),
                         ui.activeProfile?.visionModel.orEmpty().ifEmpty { stringResource(R.string.settings_ai_vision_model_unset) },
                         icon = Icons.Outlined.Tune,
                     ) { onOpenSheet(SettingsSheet.VISION_MODEL) }
-                    // Coach slot: same routing freedom, scoped to chat so a
-                    // cheap model can log food while Coach stays on the good one.
-                    HorizontalDivider()
-                    SettingRow(
-                        stringResource(R.string.settings_ai_coach_model),
-                        ui.activeProfile?.coachModel.orEmpty().ifEmpty { stringResource(R.string.settings_ai_coach_model_unset) },
-                        icon = Icons.Outlined.Tune,
-                    ) { onOpenSheet(SettingsSheet.COACH_MODEL) }
-                    // Meal-analysis slot (#148): the other half of the same
-                    // trade — pin a cheap model for high-volume logging while
-                    // Coach keeps the strong one.
+                    // Meal-analysis slot (#148): pin a cheap model for
+                    // high-volume logging.
                     HorizontalDivider()
                     SettingRow(
                         stringResource(R.string.settings_ai_analysis_model),

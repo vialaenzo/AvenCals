@@ -38,15 +38,14 @@ fun AiSettingsScreen(
             vm = vm,
             onOpenSheet = { sheet = it },
         )
-        // Speech and Coach are their own screens now; serving-unit behavior is
-        // edited in Food & Entry.
+        // AvenCals fork: Custom AI Instructions feed every AI request (food
+        // analysis included); they used to live on the removed Coach screen.
+        SettingsCustomInstructionsSection(ui = ui, vm = vm)
+        // Speech is its own screen; serving-unit behavior is edited in Food & Entry.
         RelatedLinks(
             rows = listOf(
                 RelatedLink(label = stringResource(R.string.settings_section_speech)) {
                     nav.navigate(ChompassRoutes.SETTINGS_SPEECH)
-                },
-                RelatedLink(label = stringResource(R.string.settings_group_coach)) {
-                    nav.navigate(ChompassRoutes.SETTINGS_COACH)
                 },
                 RelatedLink(label = stringResource(R.string.settings_group_food)) {
                     nav.navigate(ChompassRoutes.SETTINGS_FOOD)

@@ -3,7 +3,6 @@ package app.chompass.services
 import app.chompass.models.BodyFatEntry
 import app.chompass.models.BodyCompositionEntry
 import app.chompass.models.BodyMeasurement
-import app.chompass.models.ChatMessage
 import app.chompass.models.DailyNote
 import app.chompass.models.FoodConstituent
 import app.chompass.models.FoodEntry
@@ -543,43 +542,6 @@ internal object SampleDataGenerators {
                 sugar = t.sugar,
             )
         }
-    }
-
-    fun sampleChat(now: Instant = Instant.now(), withAttachment: Boolean = false): List<ChatMessage> {
-        val turns = listOf(
-            ChatMessage.Role.USER to "How am I doing on protein this week?",
-            ChatMessage.Role.ASSISTANT to "You are averaging about 140 g of protein a day, a bit under your 150 g target. A Greek yogurt or an extra chicken serving at lunch would close the gap.",
-            ChatMessage.Role.USER to "Any ideas for a 500 calorie lunch?",
-            ChatMessage.Role.ASSISTANT to "A turkey sandwich with a side salad lands around 480 calories and keeps carbs moderate. Swap the chips for fruit if you want more fiber.",
-            ChatMessage.Role.USER to "I walked 12k steps yesterday. Should I eat more?",
-            ChatMessage.Role.ASSISTANT to "That is a solid active day. If the home gauge is in add-active mode, the extra burn is already in the ring. A 200 calorie snack is optional, not required.",
-            ChatMessage.Role.USER to "Remind me of my water goal.",
-            ChatMessage.Role.ASSISTANT to "Your dynamic goal is based on weight, activity, and food water. Aim for the cup reminders through the afternoon and you will hit it.",
-            ChatMessage.Role.USER to "Is pizza okay tonight?",
-            ChatMessage.Role.ASSISTANT to "Yes. Log two slices, add a side salad, and keep the rest of the day closer to target. One meal does not break the week.",
-            ChatMessage.Role.USER to "What should I hit for fiber?",
-            ChatMessage.Role.ASSISTANT to "Your optional fiber goal is 30 g. Oats at breakfast and a burrito bowl at lunch usually get you most of the way there.",
-            ChatMessage.Role.USER to "How is my weight trend?",
-            ChatMessage.Role.ASSISTANT to "Down about 4 kg over the last year with normal day-to-day noise. Stay the course.",
-            ChatMessage.Role.USER to "Thanks.",
-            ChatMessage.Role.ASSISTANT to "Anytime. Log dinner when you can and I will keep an eye on the macros.",
-        )
-        val messages = turns.mapIndexed { i, (role, content) ->
-            ChatMessage(
-                role = role,
-                content = content,
-                timestamp = now.minusSeconds(120L * (turns.size - i).toLong()),
-            )
-        }
-        if (!withAttachment) return messages
-        // One image bubble (Coach attachment rendering); default off so the
-        // 16-message pin in SampleDataGeneratorsTest stays true.
-        return messages + ChatMessage(
-            role = ChatMessage.Role.USER,
-            content = "Here is the plate, does the portion look right?",
-            attachmentImageBase64 = ONE_PIXEL_PNG_BASE64,
-            timestamp = now,
-        )
     }
 
     // ---- Coverage layer: full micros, serving units, composites, imports ----

@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "Chompass",
-  "short_name": "Chompass",
+  "name": "AvenCals",
+  "short_name": "AvenCals",
   "description": "Ad-free calorie tracker. Installable PWA for any modern browser (Chromium works best).",
   "start_url": "./",
   "scope": "./",

@@ -1,7 +1,7 @@
 # Chompass PWA (dev notes)
 
 Companion web app for Chompass: diary logging, manual/photo/barcode food entry,
-AI coach, progress, onboarding, settings. Data-interoperable with the Android
+progress, onboarding, settings (the AI Coach is removed in the AvenCals fork). Data-interoperable with the Android
 app's JSON diary/body-metrics export format. Parity work targets daily-driver
 UX (Home / Progress / Settings) while staying a no-bundler Web Components app.
 
@@ -44,8 +44,8 @@ cd web && tsc --checkJs --noEmit -p tsconfig.json
   [`testdata/parity/`](../testdata/parity/) (and schemas in [`contracts/`](../contracts/)).
   If Android's formula register changes, mirror here: see
   `docs/CALCULATION_METHODS.md`'s change checklist and `docs/PARITY.md`.
-- `app/src/lib/ai/`: BYOK AI coach + diary food analysis (`food-analyze.js`),
-  encrypted key storage, providers, tools.
+- `app/src/lib/ai/`: BYOK diary food analysis (`food-analyze.js`),
+  encrypted key storage, providers.
 - `app/src/lib/off-client.js` + `barcode-scanner.js`: Open Food Facts + camera
   (`BarcodeDetector`, zxing-wasm fallback via `lib/barcode-detect.js`) with
   manual digit fallback.
@@ -57,7 +57,7 @@ Canonical matrix: [`docs/PARITY.md`](../docs/PARITY.md). Summary below for quick
 
 | Area | Notes |
 |------|--------|
-| Shell | Home / Progress / Coach / Settings nav, SVG icons, Compose-like tokens; **desktop (≥900px): left nav rail + `56rem` column** |
+| Shell | Home / Progress / Settings nav, SVG icons, Compose-like tokens; **desktop (≥900px): left nav rail + `56rem` column** |
 | Home | Semicircle gauge, pref-driven nutrient tubes (default P/C/F/**Fiber**, count 4), meal glass cards, **week snap pager** (past + 8 weeks ahead), day swipe + **prev/next day buttons**, water **off by default** (goal 2000 ml), Add Food sheet (Photo/Note/Recents heroes), tap gauge → nutrition detail |
 | Food rows | Overflow sheet (edit / meal / favorite / share / duplicate / delete), swipe-left delete + undo, swipe-right **favorite**; pref-driven macro chips |
 | Entry | Manual, barcode (OFF + live reticle on Chromium), **in-app camera** + multi-photo review (≤10, all images to model), text/voice AI with phased wait overlay + single-flight lock → Review food / **Log**; **progressive meal draft**; expandable micros; Recents/Frequent/Favorites/Recipes; **manual active burn** |
@@ -65,7 +65,6 @@ Canonical matrix: [`docs/PARITY.md`](../docs/PARITY.md). Summary below for quick
 | Copy / share | Copy-from-day multi-select; meal share encode + `#/add-meal?d=` import (https/hash bridge) |
 | Progress | Glass chart cards, equal range chips (default 1W), tap tips, log weight/BF dialogs, history delete confirm, forecast, measurements; P/C/F/**fiber** averages |
 | Settings | Profile/goals (custom kcal + P/C/F)/optional nutrients/units+meal times/home tubes/speech language/data/AI/about; Install (pwa-only); Android-only note for HC/notifications/widgets/on-device LLM |
-| Coach | Broader read tools, persistent chat, glass proposals, SVG camera + Web Speech voice; propose_log_food micros; uses `primaryAiProvider` |
 | UI polish | Bottom sheets (drag-dismiss; **desktop: centered ≤32rem**) + glass dialogs; Manrope; reduced-motion; home date persisted across tabs; calorie hero eaten/goal/remaining; colored meal P/C/F chips (fiber when selected) |
 | Onboarding | Branded welcome, birthday/age, selection cards, optional body fat + goal BF, AI key step, building-plan animation, **editable** plan-ready targets |
 | Deploy | `deploy_pages.sh` rsyncs `web/app/` → `website/public/app/` |
@@ -84,7 +83,7 @@ asset change: the cache is cache-first, so an unchanged name serves the old CSS)
 ### Desktop layout
 
 At `min-width: 900px` the bottom tab bar becomes a **left nav rail**, `main.view`
-widens to `56rem`, and fixed chrome (FAB, coach composer, install banner, toasts)
+widens to `56rem`, and fixed chrome (FAB, install banner, toasts)
 pins to the content column. Bottom sheets stay phone-height but cap at `32rem`
 wide and center. Camera/webcam UX still uses pointer/hover detection (not this
 breakpoint). Chromium (Chrome/Edge) is preferred for install + standalone windows;

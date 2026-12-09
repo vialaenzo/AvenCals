@@ -165,17 +165,6 @@
       ]
     },
     {
-      "key": "coach_title",
-      "locales": [
-        "de",
-        "es",
-        "fr",
-        "it",
-        "nl",
-        "pt-BR"
-      ]
-    },
-    {
       "key": "confirm_tape_source_navy",
       "locales": [
         "nl",
@@ -402,16 +391,6 @@
       "key": "month_september",
       "locales": [
         "de"
-      ]
-    },
-    {
-      "key": "nav_coach",
-      "locales": [
-        "es",
-        "fr",
-        "it",
-        "nl",
-        "pt-BR"
       ]
     },
     {
@@ -739,17 +718,6 @@
         "nl",
         "pt-BR",
         "ro"
-      ]
-    },
-    {
-      "key": "settings_group_coach",
-      "locales": [
-        "de",
-        "es",
-        "fr",
-        "it",
-        "nl",
-        "pt-BR"
       ]
     },
     {

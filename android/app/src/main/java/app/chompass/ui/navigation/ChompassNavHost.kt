@@ -52,7 +52,6 @@ import app.chompass.services.update.AndroidUpdateState
 import app.chompass.ui.about.AboutSettingsScreen
 import app.chompass.ui.about.LegalSettingsScreen
 import app.chompass.ui.about.SupportSettingsScreen
-import app.chompass.ui.coach.CoachScreen
 import app.chompass.ui.home.HomeScreen
 import app.chompass.ui.home.PlanWeekScreen
 import app.chompass.ui.onboarding.OnboardingScreen
@@ -61,7 +60,6 @@ import app.chompass.ui.progress.ProgressScreen
 import app.chompass.ui.settings.AiSettingsScreen
 import app.chompass.ui.settings.AppSettingsScreen
 import app.chompass.ui.settings.CalculationMethodsScreen
-import app.chompass.ui.settings.CoachSettingsScreen
 import app.chompass.ui.settings.CustomizeProgressScreen
 import app.chompass.ui.settings.GoalPhasesScreen
 import app.chompass.ui.settings.DataSettingsScreen
@@ -247,11 +245,6 @@ fun ChompassNavHost(
         LocalBottomBarHaze provides bottomBarHaze,
         LocalBackdropHaze provides backdropHaze,
     ) {
-    // Codeberg #20: phase 1 hides the coach tab (View-only); phase 2's master
-    // AI-off switch hides it too — with AI off the coach has nothing to say.
-    val coachTabEnabled by container.prefs.coachTabEnabled.collectAsState(initial = true)
-    val aiFeaturesEnabled by container.prefs.aiFeaturesEnabled.collectAsState(initial = true)
-    val showCoachTab = coachTabEnabled && aiFeaturesEnabled
     // Codeberg #158: floating pill (default) or classic docked bottom bar.
     val navBarStyle by container.prefs.navBarStyle.collectAsState(initial = NAV_BAR_STYLE_PILL)
     Scaffold(
@@ -259,7 +252,7 @@ fun ChompassNavHost(
             if (showTabs) {
                 // Shared mapping keeps the HOME popBackStack quirk and the update badge
                 // identical across both bar styles (Codeberg #158).
-                val pillItems = bottomTabs(showCoachTab).map { tab ->
+                val pillItems = bottomTabs().map { tab ->
                     FloatingPillItem(
                         icon = tab.icon,
                         label = stringResource(tab.labelRes),
@@ -375,18 +368,6 @@ fun ChompassNavHost(
                         },
                     )
                 }
-                composable(ChompassRoutes.COACH) {
-                    if (showCoachTab) {
-                        CoachScreen(container = container)
-                    } else {
-                        // Deep link or stale back stack with the tab off: pop back to
-                        // Home instead of pushing a second HOME entry on top of COACH
-                        // (that stack made back bounce off COACH and then exit).
-                        LaunchedEffect(Unit) {
-                            nav.popBackStack(ChompassRoutes.HOME, inclusive = false)
-                        }
-                    }
-                }
                 composable(ChompassRoutes.SETTINGS) { SettingsScreen(container = container, nav = nav) }
                 composable(ChompassRoutes.SETTINGS_PERSONAL) {
                     PersonalSettingsScreen(
@@ -446,13 +427,6 @@ fun ChompassNavHost(
                 }
                 composable(ChompassRoutes.SETTINGS_SPEECH) {
                     SpeechSettingsScreen(
-                        container = container,
-                        nav = nav,
-                        onBack = { nav.popBackStack() },
-                    )
-                }
-                composable(ChompassRoutes.SETTINGS_COACH) {
-                    CoachSettingsScreen(
                         container = container,
                         nav = nav,
                         onBack = { nav.popBackStack() },

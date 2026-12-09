@@ -63,8 +63,7 @@ describe("pref defaults (parity fixture)", () => {
     assert.equal(DEFAULT_NUTRIENT_CARD_COUNT, fixture.homeNutrientCardCount);
   });
 
-  it("DEFAULT_PREFS coach tab / AI-features defaults match fixture", () => {
-    assert.equal(DEFAULT_PREFS.coachTabEnabled, fixture.coachTabEnabled);
+  it("DEFAULT_PREFS AI-features defaults match fixture", () => {
     assert.equal(DEFAULT_PREFS.aiFeaturesEnabled, fixture.aiFeaturesEnabled);
     assert.equal(DEFAULT_PREFS.allowInsecureHttp, fixture.allowInsecureHttp);
     assert.equal(DEFAULT_PREFS.fillMissingRemindersEnabled, fixture.fillMissingRemindersEnabled);

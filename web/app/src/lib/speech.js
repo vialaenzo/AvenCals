@@ -1,6 +1,6 @@
 // @ts-check
 /**
- * Web Speech API helper for Add Food / Coach voice capture.
+ * Web Speech API helper for Add Food voice capture.
  * @returns {{supported: boolean, start: (onResult: (text: string) => void, onError?: (msg: string) => void, opts?: { lang?: string }) => () => void}}
  */
 export function createSpeechCapture() {

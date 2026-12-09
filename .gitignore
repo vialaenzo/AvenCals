@@ -63,3 +63,7 @@ website/.hugo_build.lock
 # Kotlin compiler session junk (Kotlin 2.x writes here during builds)
 android/.kotlin/
 
+
+# AvenCals fork: local PWA dev tooling (npm i in web/ for tsc)
+web/node_modules/
+web/package-lock.json

@@ -8,7 +8,6 @@ import androidx.compose.material.icons.automirrored.outlined.ShowChart
 import androidx.compose.material.icons.outlined.Brightness6
 import androidx.compose.material.icons.outlined.Calculate
 import androidx.compose.material.icons.outlined.CalendarToday
-import androidx.compose.material.icons.outlined.Chat
 import androidx.compose.material.icons.outlined.Dashboard
 import androidx.compose.material.icons.outlined.DeleteForever
 import androidx.compose.material.icons.outlined.Equalizer
@@ -16,7 +15,6 @@ import androidx.compose.material.icons.outlined.Favorite
 import androidx.compose.material.icons.outlined.FilterAlt
 import androidx.compose.material.icons.outlined.Flag
 import androidx.compose.material.icons.outlined.Schedule
-import androidx.compose.material.icons.outlined.Forum
 import androidx.compose.material.icons.outlined.Key
 import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material.icons.outlined.Link
@@ -256,8 +254,6 @@ internal val SETTINGS_INDEX: List<SettingsIndexEntry> = listOf(
         R.array.settings_search_kw_ai_model, ChompassRoutes.SETTINGS_AI, Icons.Outlined.Tune),
     SettingsIndexEntry(R.string.settings_group_ai, R.string.settings_ai_vision_model,
         R.array.settings_search_kw_ai_vision_model, ChompassRoutes.SETTINGS_AI, Icons.Outlined.Tune),
-    SettingsIndexEntry(R.string.settings_group_ai, R.string.settings_ai_coach_model,
-        R.array.settings_search_kw_ai_model, ChompassRoutes.SETTINGS_AI, Icons.Outlined.Tune),
     SettingsIndexEntry(R.string.settings_group_ai, R.string.settings_ai_analysis_model,
         R.array.settings_search_kw_ai_model, ChompassRoutes.SETTINGS_AI, Icons.Outlined.Tune),
     SettingsIndexEntry(R.string.settings_group_ai, R.string.settings_api_key,
@@ -274,18 +270,12 @@ internal val SETTINGS_INDEX: List<SettingsIndexEntry> = listOf(
         R.array.settings_search_kw_gemini_google_search, ChompassRoutes.SETTINGS_AI, Icons.Outlined.Search),
     SettingsIndexEntry(R.string.settings_group_ai, R.string.settings_section_fallback,
         R.array.settings_search_kw_section_fallback, ChompassRoutes.SETTINGS_AI, Icons.Outlined.SmartToy),
+    SettingsIndexEntry(R.string.settings_group_ai, R.string.settings_section_custom_instructions,
+        R.array.settings_search_kw_section_custom_instructions, ChompassRoutes.SETTINGS_AI, Icons.Outlined.SmartToy),
 
     // — Speech-to-Text —
     SettingsIndexEntry(R.string.settings_section_speech, R.string.settings_section_speech,
         R.array.settings_search_kw_section_speech, ChompassRoutes.SETTINGS_SPEECH, Icons.Outlined.Mic),
-
-    // — Coach —
-    SettingsIndexEntry(R.string.settings_group_coach, R.string.settings_show_coach_tab,
-        R.array.settings_search_kw_show_coach_tab, ChompassRoutes.SETTINGS_COACH, Icons.Outlined.Forum),
-    SettingsIndexEntry(R.string.settings_group_coach, R.string.settings_section_custom_instructions,
-        R.array.settings_search_kw_section_custom_instructions, ChompassRoutes.SETTINGS_COACH, Icons.Outlined.SmartToy),
-    SettingsIndexEntry(R.string.settings_group_coach, R.string.settings_coach_quick_prompts,
-        R.array.settings_search_kw_coach_quick_prompts, ChompassRoutes.SETTINGS_COACH, Icons.Outlined.Chat),
 
     // — Health Data —
     SettingsIndexEntry(R.string.settings_section_health, R.string.settings_health_connect,

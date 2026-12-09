@@ -2,7 +2,6 @@
 import "./components/diary-view.js";
 import "./components/entry-form.js";
 import "./components/settings-view.js";
-import "./components/coach-view.js";
 import "./components/barcode-scanner.js";
 import "./components/progress-view.js";
 import "./components/analyze-view.js";
@@ -26,7 +25,6 @@ function applyNavLabels() {
   const labels = {
     home: t("nav.home"),
     progress: t("nav.progress"),
-    coach: t("nav.coach"),
     settings: t("nav.settings"),
   };
   navLinks().forEach((a) => {
@@ -54,7 +52,6 @@ const ROUTES = {
   diary: () => "<diary-view></diary-view>",
   entry: () => "<entry-form></entry-form>",
   analyze: () => "<analyze-view></analyze-view>",
-  coach: () => "<coach-view></coach-view>",
   scan: () => "<barcode-scanner></barcode-scanner>",
   progress: () => "<progress-view></progress-view>",
   settings: () => "<settings-view></settings-view>",
@@ -77,10 +74,6 @@ async function applyThemeAndLocale() {
   const p = await prefs.load();
   await activateFromPrefs(p);
   applyNavLabels();
-  // Codeberg #20: coach tab hidden when the tab toggle or the master
-  // AI-features switch is off; the route redirect below lands on Home.
-  const coachLink = document.getElementById("nav-coach");
-  if (coachLink) coachLink.hidden = p.coachTabEnabled === false || p.aiFeaturesEnabled === false;
   const root = document.documentElement;
   if (p.theme === "system") root.removeAttribute("data-theme");
   else root.setAttribute("data-theme", p.theme);
@@ -116,14 +109,10 @@ async function render() {
   if (!ok && currentRoute() !== "onboarding") return;
 
   const route = currentRoute();
-  // Codeberg #20: with the coach tab or AI features off, a stale #/coach
-  // deep link (or tab hidden mid-session) lands on Home like on Android.
+  // AvenCals fork: the Coach was removed; a stale #/coach link lands on Home.
   if (route === "coach") {
-    const p = await prefs.load();
-    if (p.coachTabEnabled === false || p.aiFeaturesEnabled === false) {
-      location.hash = "#/home";
-      return;
-    }
+    location.hash = "#/home";
+    return;
   }
   document.body.classList.toggle("hide-nav", HIDE_NAV.has(route));
   // The fill-gaps banner belongs to Home: left mounted, its fixed strip

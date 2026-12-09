@@ -1,9 +1,9 @@
 <resources>
 
     <!-- Widgets -->
-    <string name="widget_calorie_label">Calorii Chompass</string>
+    <string name="widget_calorie_label">Calorii AvenCals</string>
     <string name="widget_calorie_description">Vezi caloriile și macros de azi dintr-o privire.</string>
-    <string name="widget_protein_label">Proteine Chompass</string>
+    <string name="widget_protein_label">Proteine AvenCals</string>
     <string name="widget_protein_description">Vezi progresul proteinelor de azi dintr-o privire.</string>
     <string name="widget_today">Astăzi</string>
     <string name="widget_protein">Proteine</string>
@@ -99,7 +99,6 @@
     <!-- Bottom navigation -->
     <string name="nav_home">Acasă</string>
     <string name="nav_progress">Progres</string>
-    <string name="nav_coach">Antrenor</string>
     <string name="nav_settings">Setări</string>
     <string name="nav_about">Despre</string>
 
@@ -126,7 +125,7 @@
 
     <!-- Onboarding -->
     <string name="onboarding_back">Înapoi</string>
-    <string name="onboarding_logo_description">Logo Chompass</string>
+    <string name="onboarding_logo_description">Logo AvenCals</string>
     <string name="onboarding_welcome_line1">Înregistrează mesele,</string>
     <string name="onboarding_welcome_line2">Menține echilibrul</string>
     <string name="onboarding_welcome_subtitle">Înregistrează mesele cu poză, voce sau text.\nNutriția ta, dintr-o privire.</string>
@@ -373,33 +372,7 @@
     <string name="nutrition_label_sodium">Sodiu</string>
     <string name="nutrition_label_potassium">Potasiu</string>
 
-    <!-- Coach -->
-    <string name="coach_title">Antrenor</string>
-    <string name="coach_reset_chat_a11y">Resetează chatul</string>
-    <string name="coach_send_a11y">Trimite</string>
-    <string name="coach_input_voice_a11y">Introducere vocală</string>
-    <string name="coach_input_placeholder">Întreabă Antrenorul...</string>
-    <string name="coach_empty_title">Întreabă-ți Antrenorul</string>
-    <string name="coach_empty_subtitle">Antrenorul tău îți vede istoricul greutății, jurnalul de calorii și obiectivele. Întreabă despre greutatea estimată, ce să mănânci sau cum să îți atingi ținta.</string>
-    <string name="coach_reset_dialog_title">Resetează chatul</string>
-    <string name="coach_reset_dialog_message">Ștergi toate mesajele și o iei de la capăt? Această acțiune nu poate fi anulată.</string>
-    <string name="coach_reset_confirm">Resetează</string>
-    <string name="coach_no_profile_error">Niciun profil încă. Termină mai întâi onboarding-ul.</string>
-    <string name="coach_chat_failed">Chatul a eșuat</string>
 
-    <string name="coach_chip_predict_30_days">Ce greutate voi avea peste 30 de zile?</string>
-    <string name="coach_chip_lose_faster">Cum slăbesc mai repede în siguranță?</string>
-    <string name="coach_chip_eating_too_much">Mănânc prea mult?</string>
-    <string name="coach_chip_what_dinner">Ce să mănânc la cină?</string>
-    <string name="coach_chip_gain_healthy">Cum mă îngraș sănătos?</string>
-    <string name="coach_chip_eating_enough">Mănânc suficient?</string>
-    <string name="coach_chip_high_protein">Alimente bogate în proteine de adăugat?</string>
-    <string name="coach_chip_holding_weight">Îmi mențin greutatea?</string>
-    <string name="coach_chip_average_intake">Care e aportul meu mediu?</string>
-    <string name="coach_chip_macro_suggestions">Sugestii pentru macros?</string>
-    <string name="coach_chip_trend">Cum e tendința mea?</string>
-    <string name="coach_chip_doing_this_week">Cum mă descurc săptămâna asta?</string>
-    <string name="coach_chip_log_advice">Vreun sfat pe baza jurnalului meu?</string>
 
     <!-- Progress -->
     <string name="progress_range_week">1S</string>
@@ -452,8 +425,6 @@
     <string name="settings_section_health_summary">Health Connect, sincronizare în fundal</string>
     <string name="settings_group_app_display">Aplicație și afișare</string>
     <string name="settings_group_ai">Furnizor AI</string>
-    <string name="settings_group_coach">Antrenor</string>
-    <string name="settings_group_coach_summary">Fila antrenorului, instrucțiuni personalizate</string>
     <string name="settings_group_data">Date și backup</string>
     <string name="settings_group_personal_summary">Gen, înălțime, greutate, măsurători</string>
     <string name="settings_group_goals_summary">Dietă, activitate, greutate obiectiv</string>
@@ -496,7 +467,7 @@
     <string name="settings_week_saturday">Sâmbătă</string>
     <string name="settings_notifications">Notificări</string>
     <string name="settings_battery_opt">Optimizare baterie</string>
-    <string name="settings_battery_opt_value">Adaugă Chompass în lista albă</string>
+    <string name="settings_battery_opt_value">Adaugă AvenCals în lista albă</string>
 
     <string name="settings_ai_provider">Furnizor</string>
     <string name="settings_ai_model_unset">(setează unul mai jos)</string>
@@ -538,12 +509,12 @@
     <string name="settings_invalid_goal_gain">Un obiectiv de îngrășare necesită o țintă peste greutatea actuală.</string>
     <string name="settings_permission_title">Este necesară permisiunea</string>
 
-    <string name="settings_notifications_denied">Permisiunea pentru notificări a fost refuzată. Activează-o în Setări sistem → Aplicații → Chompass → Notificări pentru a primi mementouri.</string>
+    <string name="settings_notifications_denied">Permisiunea pentru notificări a fost refuzată. Activează-o în Setări sistem → Aplicații → AvenCals → Notificări pentru a primi mementouri.</string>
 
     <!-- Notification copy -->
     <string name="notif_weight_log_title">Este ora cântăririi</string>
     <string name="notif_weight_log_text">Înregistrează greutatea de azi pentru a menține graficul tău de progres precis.</string>
-    <string name="settings_health_unavailable">Health Connect nu este disponibil pe acest dispozitiv. Pe Android 14 și versiuni ulterioare vine cu sistemul. Folosește export/import de fișiere dacă ROM-ul nu îl expune. Chompass nu necesită niciodată aplicația Health Connect din Play Store pe Android 14+.</string>
+    <string name="settings_health_unavailable">Health Connect nu este disponibil pe acest dispozitiv. Pe Android 14 și versiuni ulterioare vine cu sistemul. Folosește export/import de fișiere dacă ROM-ul nu îl expune. AvenCals nu necesită niciodată aplicația Health Connect din Play Store pe Android 14+.</string>
 
     <!-- Settings sheets / pickers -->
     <string name="sheet_ai_provider">Furnizor AI</string>
@@ -587,8 +558,8 @@
     <string name="about_privacy">Politica de confidențialitate</string>
     <string name="about_made_by">Chompass de fitguy</string>
     <string name="about_with_care">Bazat pe Fud AI de Apoorv Darshan</string>
-    <string name="about_share_message">Îmi urmăresc mesele cu Chompass, un fork fără reclame al Fud AI. Fă o poză, spune-o sau tasteaz-o, iar AI înregistrează caloriile. Open source, iar datele rămân pe dispozitivul tău.\n\nSursă: https://codeberg.org/fitguy/chompass</string>
-    <string name="about_share_chooser">Distribuie Chompass</string>
+    <string name="about_share_message">Îmi urmăresc mesele cu AvenCals, un fork fără reclame al Fud AI. Fă o poză, spune-o sau tasteaz-o, iar AI înregistrează caloriile. Open source, iar datele rămân pe dispozitivul tău.\n\nSursă: https://codeberg.org/fitguy/chompass</string>
+    <string name="about_share_chooser">Distribuie AvenCals</string>
 
     <!-- Notifications -->
     <string name="notif_channel_streak">Memento serie</string>
@@ -649,20 +620,18 @@
     <string name="queue_last_attempt">Ultima încercare: %1$s · %2$s</string>
     <string name="queue_run_with_direct_note">„%1$s” a fost folosit direct — profilul de rezervă a fost omis.</string>
     <string name="queue_run_refused_busy">O altă analiză rulează deja. Așteaptă să se termine, apoi rulează din nou intrarea.</string>
-    <string name="widget_all_metrics_label">Chompass Astăzi</string>
+    <string name="widget_all_metrics_label">AvenCals Astăzi</string>
     <string name="widget_all_metrics_description">Vezi caloriile, proteinele, carbohidrații și grăsimile de azi într-un singur widget.</string>
     <string name="settings_needs_health_connect">Necesită Health Connect</string>
-    <string name="settings_energy_goals_info">Când este activat, Chompass folosește caloriile arse măsurate din Health Connect, o medie pe 14 zile a energiei active + bazale, ca ancoră de întreținere (TDEE) la calcularea obiectivelor, în locul estimării prin formulă. Nu se folosește IA pentru citirea consumului. Necesită Health Connect. Funcționează cu butonul Recalculează și cu obiectivele adaptive.</string>
-    <string name="settings_adaptive_goals_info">Aproximativ o dată pe săptămână, la deschiderea aplicației, Chompass reia automat calculul complet al obiectivelor, același folosit de butonul Recalculează, pe baza profilului tău, a alimentelor înregistrate recent și a tendinței greutății. Dacă energia consumată este activată, consumul tău măsurat este folosit ca ancoră de întreținere. Dacă IA nu este disponibilă, rularea este omisă silențios. Dezactivarea restaurează obiectivele de dinainte de prima modificare făcută de această funcție. Acesta nu este un sfat medical.</string>
+    <string name="settings_energy_goals_info">Când este activat, AvenCals folosește caloriile arse măsurate din Health Connect, o medie pe 14 zile a energiei active + bazale, ca ancoră de întreținere (TDEE) la calcularea obiectivelor, în locul estimării prin formulă. Nu se folosește IA pentru citirea consumului. Necesită Health Connect. Funcționează cu butonul Recalculează și cu obiectivele adaptive.</string>
+    <string name="settings_adaptive_goals_info">Aproximativ o dată pe săptămână, la deschiderea aplicației, AvenCals reia automat calculul complet al obiectivelor, același folosit de butonul Recalculează, pe baza profilului tău, a alimentelor înregistrate recent și a tendinței greutății. Dacă energia consumată este activată, consumul tău măsurat este folosit ca ancoră de întreținere. Dacă IA nu este disponibilă, rularea este omisă silențios. Dezactivarea restaurează obiectivele de dinainte de prima modificare făcută de această funcție. Acesta nu este un sfat medical.</string>
     <string name="onboarding_plan_adaptive_note">Planul tău se ajustează automat săptămânal pe măsură ce înregistrezi. Dezactivează obiectivele adaptive din Setări pentru a-l păstra fix.</string>
     <string name="onboarding_feature_snap">Fă o poză. IA o înregistrează.</string>
-    <string name="onboarding_feature_coach">Antrenor care îți cunoaște datele</string>
     <string name="onboarding_feature_library">Health Connect pentru cântare și wearables</string>
     <string name="onboarding_feature_widgets">Widgeturi pe ecranul principal</string>
     <string name="whats_new_v30_workouts">Fila Antrenamente a fost eliminată.</string>
     <string name="whats_new_v30_home">Ecran principal reproiectat: vitezometru pentru calorii, bare verticale de macronutrienți, patru carduri de nutrienți și un buton plutitor de adăugare.</string>
-    <string name="whats_new_v30_coach_voice">Întreabă Coach-ul cu vocea, cu noul recorder integrat.</string>
-    <string name="whats_new_v30_share">Trimite orice masă ca link care se deschide direct în Chompass, pe iPhone sau Android.</string>
+    <string name="whats_new_v30_share">Trimite orice masă ca link care se deschide direct în AvenCals, pe iPhone sau Android.</string>
     <string name="whats_new_v30_export">Exportă jurnalul alimentar ca JSON, Markdown sau CSV din Setări.</string>
     <string name="whats_new_v30_reprocess">Reprocesează o masă înregistrată cu AI: ajustează numele, porția sau nota și analizează din nou.</string>
     <string name="whats_new_v30_camera">Cameră + Cameră păstrează ambele cadre, lipite una lângă alta.</string>
@@ -763,7 +732,7 @@
     <string name="protein_target_mode_grams">Grame pe zi</string>
     <string name="protein_target_mode_label">Țintă proteică</string>
     <string name="settings_gemini_google_search_footer">Când este activat, Gemini poate căuta pe web când ajută la răspunsul unui prompt. Interogările de căutare sunt trimise la Google. Google facturează proiectul tău API Gemini. Pe modelele Gemini 3, fiecare căutare executată contează la utilizare; pe Gemini 2.5 și mai vechi, facturarea e per prompt care folosește căutarea.</string>
-    <string name="settings_health_unavailable_platform">Health Connect nu este disponibil pentru aplicații pe acest dispozitiv. Pe Android 14 și versiuni ulterioare este modul de sistem. Dacă Setările arată Health Connect dar Chompass nu se poate conecta, ROM-ul poate să nu expună serviciul (frecvent pe unele build-uri de-Googled). Chompass nu necesită Play Store sau Play în sandbox. Folosește export/import pentru jurnal și metrici corporale, sau WebDAV opțional.</string>
+    <string name="settings_health_unavailable_platform">Health Connect nu este disponibil pentru aplicații pe acest dispozitiv. Pe Android 14 și versiuni ulterioare este modul de sistem. Dacă Setările arată Health Connect dar AvenCals nu se poate conecta, ROM-ul poate să nu expună serviciul (frecvent pe unele build-uri de-Googled). AvenCals nu necesită Play Store sau Play în sandbox. Folosește export/import pentru jurnal și metrici corporale, sau WebDAV opțional.</string>
     <string name="settings_meal_constituents_footer_on_device">Indisponibil pentru Gemma on-device: defalcarea ingredientelor necesită un model mai puternic. Treci la un furnizor cloud pentru a activa.</string>
     <string name="settings_offline_index_section">Date de produse offline</string>
     <string name="settings_offline_pack_usda_name">Alimente de marcă USDA (GTIN)</string>
@@ -853,8 +822,6 @@
     <string name="saved_to_favorites">Salvat în favorite</string>
     <string name="action_what_if">Ce-ar fi?</string>
     <string name="add_food_relog_kcal">%1$d %2$s</string>
-    <string name="ai_error_coach_on_device">Antrenorul nu este încă disponibil cu furnizorul local. Comută la un furnizor cloud în Setări → Furnizor IA.</string>
-    <string name="ai_error_coach_round_limit">Antrenorul nu a putut răspunde. Încearcă să reformulezi întrebarea.</string>
     <string name="ai_error_grounded_on_device">Modul Grounded nu este disponibil pentru modelele locale.</string>
     <string name="ai_error_grounded_requires_provider">Modul Grounded necesită un furnizor IA activ.</string>
     <string name="ai_error_image_conversion_failed">Procesarea imaginii a eșuat.</string>
@@ -949,14 +916,6 @@
     <string name="cd_edit_meal_name">Editează numele mesei</string>
     <string name="cd_set_meal_start">Setează ora de start</string>
 
-    <string name="coach_confirm_log_food_summary">%1$s: %2$s (proteine %3$s, carbohidrați %4$s, grăsimi %5$s)</string>
-    <string name="coach_logged_food">Înregistrat: %1$s (%2$s %3$s).</string>
-    <string name="coach_logged_weight">Greutate înregistrată: %1$s kg.</string>
-    <string name="coach_logged_water">Apă înregistrată: %1$d ml.</string>
-    <string name="coach_logged_discard">OK, nu înregistrez.</string>
-    <string name="coach_confirm_log_food_title">Înregistrezi această mâncare?</string>
-    <string name="coach_confirm_log_water_title">Înregistrezi această apă?</string>
-    <string name="coach_confirm_log_weight_title">Înregistrezi această greutate?</string>
     <string name="context_note_weight_hint">Dacă ai cântărit porția, introdu gramajul aici. Greutatea exactă îmbunătățește acuratețea mai mult decât un titlu sau o listă de ingrediente.</string>
     <string name="context_note_weight_placeholder">ex.: 280</string>
     <string name="context_note_weight_section">Greutate totală (opțional)</string>
@@ -1188,7 +1147,7 @@
     <string name="import_body_metrics_success">Importate %1$d înregistrări de greutate, %2$d de grăsime și %3$d măsurători.</string>
     <string name="import_body_metrics_success_composition">S-au importat și %1$d înregistrări de măsurători de cântar.</string>
     <string name="import_body_metrics_title">Importă greutatea și datele corporale</string>
-    <string name="import_body_metrics_unsupported">Fișier nesuportat. Suportate: JSON/CSV Chompass, CSV openScale sau un CSV generic de greutate.</string>
+    <string name="import_body_metrics_unsupported">Fișier nesuportat. Suportate: JSON/CSV AvenCals, CSV openScale sau un CSV generic de greutate.</string>
     <string name="import_diary_empty">Acest fișier nu are înregistrări de jurnal de importat.</string>
     <string name="import_diary_failed">Importul a eșuat: %1$s</string>
     <string name="import_diary_malformed">JSON nevalid: %1$s</string>
@@ -1243,18 +1202,18 @@
     <string name="notif_channel_body_fat">Memento grăsime corporală</string>
     <string name="notif_channel_body_fat_desc">Memento zilnic pentru a înregistra grăsimea corporală.</string>
     <string name="notif_channel_updates">Actualizări aplicație</string>
-    <string name="notif_channel_updates_desc">O nouă versiune a Chompass este disponibilă.</string>
+    <string name="notif_channel_updates_desc">O nouă versiune a AvenCals este disponibilă.</string>
     <string name="notif_channel_water">Memento apă</string>
     <string name="notif_channel_water_desc">Memento zilnic pentru a bea și a înregistra apa.</string>
     <string name="notif_channel_weight_log">Memento greutate</string>
     <string name="notif_channel_weight_log_desc">Memento zilnic pentru a te cântări și a înregistra greutatea.</string>
     <string name="notif_goal_weight_text">Ți-ai atins greutatea obiectiv.</string>
     <string name="notif_goal_weight_title">Obiectiv atins 🎉</string>
-    <string name="notif_update_text">O nouă versiune a Chompass este gata. Atinge pentru a actualiza.</string>
+    <string name="notif_update_text">O nouă versiune a AvenCals este gata. Atinge pentru a actualiza.</string>
     <string name="notif_update_title">Actualizare disponibilă</string>
-    <string name="notif_water_text">Bea apă și înregistreaz-o în Chompass.</string>
+    <string name="notif_water_text">Bea apă și înregistreaz-o în AvenCals.</string>
     <string name="notif_water_text_next_qty">Bea %1$s · următoarea în ~%2$d min</string>
-    <string name="notif_water_text_qty">Bea %1$s și înregistrează în Chompass.</string>
+    <string name="notif_water_text_qty">Bea %1$s și înregistrează în AvenCals.</string>
     <string name="notif_water_title">E timpul să te hidratezi</string>
     <string name="nutrient_cholesterol_format">Colesterol: %1$smg</string>
     <string name="nutrient_fiber_format">Fibre: %1$sg</string>
@@ -1331,7 +1290,6 @@
     <string name="onboarding_disclaimers_subtitle">Te rugăm să citești aceste mențiuni importante</string>
     <string name="onboarding_disclaimers_title">Înainte să începi</string>
     <string name="onboarding_imperial">Imperiale</string>
-    <string name="onboarding_privacy_cloud_coach">Chat cu antrenorul, inclusiv profilul tău și înregistrările recente</string>
     <string name="onboarding_privacy_cloud_food">Fotografii cu mâncare și note la mese (analiza alimentelor)</string>
     <string name="onboarding_privacy_cloud_goals">Profilul tău când IA estimează obiectivele (plan, recalculare, obiective adaptive)</string>
     <string name="onboarding_privacy_cloud_lead">Cu un furnizor cloud, aceste date părăsesc dispozitivul tău către acel furnizor:</string>
@@ -1344,7 +1302,7 @@
     <string name="onboarding_privacy_ondevice_body">Analiza alimentelor, «Ce-ar fi?» și estimările obiectivelor rulează pe acest telefon; nimic nu îl părăsește. Antrenorul nu este încă disponibil local. Descărcarea modelului vine de la Hugging Face.</string>
     <string name="onboarding_privacy_ondevice_title">Gemma 4 local (complet privat)</string>
     <string name="onboarding_privacy_title">Confidențialitate și furnizorul tău IA</string>
-    <string name="onboarding_safety_body">Chompass este un ajutor de urmărire, nu un instrument clinic. Dacă ai un istoric de tulburări alimentare, sau urmărirea crește anxietatea legată de mâncare sau imaginea corporală, fă o pauză și vorbește cu un medic sau terapeut înainte de a continua.</string>
+    <string name="onboarding_safety_body">AvenCals este un ajutor de urmărire, nu un instrument clinic. Dacă ai un istoric de tulburări alimentare, sau urmărirea crește anxietatea legată de mâncare sau imaginea corporală, fă o pauză și vorbește cu un medic sau terapeut înainte de a continua.</string>
     <string name="onboarding_safety_low_bf">Atenție la grăsimea corporală scăzută: a rămâne prea slab mult timp poate afecta hormonii, refacerea și sănătatea generală, atât la femei, cât și la bărbați.</string>
     <string name="onboarding_safety_not_medical">Acesta nu este un sfat medical. Estimările prin formule pot fi greșite. Consultă un nutriționist, medic sau specialist în medicină sportivă înainte de schimbări majore de dietă, mai ales cu o afecțiune medicală, sarcină, alăptare sau vârstă sub 18 ani.</string>
     <string name="onboarding_safety_settings_hint">Poți revedea ghidurile complete de Siguranță și Medicină în Setări.</string>
@@ -1453,7 +1411,7 @@
     <string name="settings_breakfast_starts">Începutul micului dejun</string>
     <string name="settings_calc_adaptive_formula">ajustare = (schimbare săptămânală țintă − schimbare săptămânală observată) × 7700 ÷ 7\nlimitat la ±150 kcal/zi</string>
     <string name="settings_calc_adaptive_name">Obiective adaptive (săptămânal)</string>
-    <string name="settings_calc_adaptive_used">Când este activ, Chompass compară tendința ta de greutate observată cu ritmul săptămânal ales și ajustează caloriile cu până la ±150 kcal/zi (minimum 25 kcal). Prag de siguranță: max(BMR, 1200 kcal). Plafon de siguranță: 125%% din menținerea măsurată sau din formulă. Necesită cel puțin 4 zile cu mâncare înregistrată și 3 cântăriri, sau date de energie din Health Connect.</string>
+    <string name="settings_calc_adaptive_used">Când este activ, AvenCals compară tendința ta de greutate observată cu ritmul săptămânal ales și ajustează caloriile cu până la ±150 kcal/zi (minimum 25 kcal). Prag de siguranță: max(BMR, 1200 kcal). Plafon de siguranță: 125%% din menținerea măsurată sau din formulă. Necesită cel puțin 4 zile cu mâncare înregistrată și 3 cântăriri, sau date de energie din Health Connect.</string>
     <string name="settings_calc_body_formula">Talie/șolduri = talie ÷ șolduri\nTalie/înălțime = talie ÷ înălțime\n%BF Marina SUA: ecuații logaritmice pe sexe (gât, talie, șolduri, înălțime)</string>
     <string name="settings_calc_rfm_name">% grăsime RFM</string>
     <string name="settings_calc_rfm_used">Afișat din talie și înălțime când sunt înregistrate. Nu scrie grăsimea corporală până confirmi Folosește ca grăsimea mea. Genul altul folosește coeficientul masculin, ca Navy.</string>
@@ -1467,7 +1425,7 @@
     <string name="settings_calc_home_gauge_formula">activ estimat = TDEE − BMR\nbuget sedentar = obiectiv caloric − activ estimat\nobiectiv cu activitate = buget sedentar + (activ măsurat sau estimat)\nCreditarea completă, oprită implicit, sare peste această împărțire și adaugă arderea măsurată de azi peste obiectivul caloric complet. Fără măsurătoare, obiectivul rămâne cel complet.</string>
     <string name="settings_calc_home_gauge_name">Ardere activă pe inelul principal</string>
     <string name="settings_calc_home_gauge_used">Aspectul ecranului principal îți permite să adaugi arderea activă la obiectiv, să urmărești consumul net sau să arăți o sugestie de ardere. Estimarea nivelului de activitate este TDEE minus BMR (partea din multiplicatorul PAL). «Adaugă active» și «Dublu» folosesc această estimare când Health Connect este oprit; «Net» necesită ardere măsurată din Health Connect. «Adaugă active» împarte obiectivul salvat într-o bază sedentară plus stratul activ de azi, ca activitatea să nu fie numărată de două ori. Cu «Adaugă active», setează nivelul de activitate ca viață cotidiană fără antrenamente; activitatea măsurată sau estimată acoperă antrenamentele, ca să nu se adune peste un PAL ridicat.</string>
-    <string name="settings_calc_intro">Obiectivele tale zilnice de calorii și macrouri sunt setate de IA. Când atingi «Recalculează obiectivele», sau automat cam o dată pe săptămână dacă obiectivele adaptive sunt active, Chompass trimite profilul tău, formulele de referință de mai jos, mâncarea înregistrată recent și tendința de greutate către furnizorul tău IA. Pornește de la aceste formule verificate, apoi le ajustează la datele tale pentru a estima menținerea și obiectivele.</string>
+    <string name="settings_calc_intro">Obiectivele tale zilnice de calorii și macrouri sunt setate de IA. Când atingi «Recalculează obiectivele», sau automat cam o dată pe săptămână dacă obiectivele adaptive sunt active, AvenCals trimite profilul tău, formulele de referință de mai jos, mâncarea înregistrată recent și tendința de greutate către furnizorul tău IA. Pornește de la aceste formule verificate, apoi le ajustează la datele tale pentru a estima menținerea și obiectivele.</string>
     <string name="settings_calc_katch_formula">BMR = 370 + 21,6 × LBM(kg)\nLBM = greutate × (1 − %grăsime)</string>
     <string name="settings_calc_katch_name">Ecuația Katch-McArdle</string>
     <string name="settings_calc_katch_used">Folosită automat când ai introdus un % de grăsime corporală. Mai precisă pentru utilizatorii slabi și sportivi, deoarece derivă BMR din masa slabă în loc de greutatea totală. Măsurătorile mai vechi de 90 de zile trec la Mifflin-St Jeor. O citire recentă a masei slabe de la cântar calculează BMR la fel și are prioritate față de grăsimea corporală.</string>
@@ -1538,10 +1496,10 @@
     <string name="settings_group_data_summary">Export, import, sincronizare, zonă de pericol</string>
     <string name="settings_group_food">Mâncare și înregistrare</string>
     <string name="settings_group_food_summary">Înregistrare, mărimi de porții, analiza fotografiilor</string>
-    <string name="settings_health_background_denied">Sincronizarea în fundal necesită permisiunea de a citi Health Connect când Chompass este închis. Atinge din nou comutatorul și acord-o.</string>
+    <string name="settings_health_background_denied">Sincronizarea în fundal necesită permisiunea de a citi Health Connect când AvenCals este închis. Atinge din nou comutatorul și acord-o.</string>
     <string name="settings_health_background_sync">Sincronizare în fundal</string>
-    <string name="settings_health_background_sync_desc">Verifică Health Connect pentru date noi la fiecare câteva ore, chiar și când Chompass este închis. Dezactivat implicit. Necesită permisiune de citire în fundal când modulul tău Health Connect o suportă.</string>
-    <string name="settings_health_background_sync_unsupported">Sincronizarea în fundal nu este suportată de modulul Health Connect al acestui dispozitiv. Sincronizarea în prim-plan funcționează când deschizi Chompass.</string>
+    <string name="settings_health_background_sync_desc">Verifică Health Connect pentru date noi la fiecare câteva ore, chiar și când AvenCals este închis. Dezactivat implicit. Necesită permisiune de citire în fundal când modulul tău Health Connect o suportă.</string>
+    <string name="settings_health_background_sync_unsupported">Sincronizarea în fundal nu este suportată de modulul Health Connect al acestui dispozitiv. Sincronizarea în prim-plan funcționează când deschizi AvenCals.</string>
     <string name="settings_health_companions">Se sincronizează cu orice vorbește Health Connect: Gadgetbridge (Huawei, Honor, Amazfit, Mi Band și alte wearables), openScale (cântare Bluetooth), Samsung Health, Fitbit și altele. Greutatea și grăsimea corporală intră automat; mesele și apa pe care le înregistrezi ies, iar mesele din alte aplicații intră. Somnul, ritmul cardiac de repaus și hidratarea apar în fila Progres.</string>
     <string name="settings_health_connect">Health Connect</string>
     <string name="settings_health_denied">Health Connect necesită Greutate, Grăsime corporală, Calorii active, Calorii totale și permisiunea de a scrie Nutriție și Apă. Atinge din nou comutatorul și acordă toate permisiunile cerute pentru a sincroniza și estima obiectivele energetice.</string>
@@ -1578,7 +1536,7 @@
     <string name="settings_meal_times_help">Fiecare masă durează până începe următoarea. Gustarea târzie durează noaptea până începe micul dejun. Poți schimba oricând masa manual înainte de înregistrare.</string>
     <string name="settings_needs_water_tracking">Necesită urmărirea apei</string>
     <string name="settings_not_medical_advice">Nu este sfat medical</string>
-    <string name="settings_not_medical_body">Chompass este un instrument de estimare, nu un instrument clinic. Estimările prin formule pot fi greșite (adesea în jur de ±10% pentru BMR). Consultă un nutriționist, medic sau specialist în medicină sportivă înainte de schimbări majore de dietă, mai ales cu o afecțiune medicală, sarcină, alăptare, vârstă sub 18 ani sau tulburare alimentară.</string>
+    <string name="settings_not_medical_body">AvenCals este un instrument de estimare, nu un instrument clinic. Estimările prin formule pot fi greșite (adesea în jur de ±10% pentru BMR). Consultă un nutriționist, medic sau specialist în medicină sportivă înainte de schimbări majore de dietă, mai ales cu o afecțiune medicală, sarcină, alăptare, vârstă sub 18 ani sau tulburare alimentară.</string>
     <string name="settings_not_medical_title">Nu este sfat medical</string>
     <string name="settings_not_synced">Încă nesincronizat</string>
     <string name="settings_notif_app_updates">Actualizări aplicație</string>
@@ -1593,7 +1551,7 @@
     <string name="settings_notif_weight_reminder">Memento greutate</string>
     <string name="settings_notif_weight_reminder_time">Oră</string>
     <string name="settings_notification_types">Tipuri de notificare</string>
-    <string name="settings_notifications_intro">Alege ce mementouri trimite Chompass și când apar.</string>
+    <string name="settings_notifications_intro">Alege ce mementouri trimite AvenCals și când apar.</string>
     <string name="settings_off">Oprit</string>
     <string name="settings_on">Activat</string>
     <string name="settings_on_device_accuracy_footer">Modelele locale rulează pe dispozitiv pentru confidențialitate. Sunt mult mai mici decât modelele cloud (Gemini, GPT, Claude etc.) și adesea citesc greșit porțiile, numele de branduri și fotografiile. Activează Furnizorul de rezervă ca un model cloud să reîncerce când cel local eșuează.</string>
@@ -1608,7 +1566,7 @@
     <string name="settings_pace_gain_format">+%1$s/săptămână</string>
     <string name="settings_pace_loss_format">−%1$s/săptămână</string>
     <string name="settings_permissions">Permisiuni</string>
-    <string name="settings_personal_intro">Bazele pe care Chompass le folosește pentru a estima nevoile tale de energie și obiectivele.</string>
+    <string name="settings_personal_intro">Bazele pe care AvenCals le folosește pentru a estima nevoile tale de energie și obiectivele.</string>
     <string name="settings_picker_custom_placeholder">Valoare în %1$s</string>
     <string name="settings_picker_enter_custom">Introdu valoare personalizată…</string>
     <string name="settings_picker_confirm_above_title">Cantitate neobișnuită</string>
@@ -1631,7 +1589,7 @@
     <string name="settings_reset_autobalance">Resetează la autoechilibrare</string>
     <string name="settings_reset_defaults">Resetează la implicit</string>
     <string name="settings_restore_default_times">Restaurează orele implicite</string>
-    <string name="settings_safety_body">Chompass te ajută să urmărești mâncarea și greutatea, dar nu este un dispozitiv medical și nu înlocuiește îngrijirea unui medic, terapeut sau nutriționist.</string>
+    <string name="settings_safety_body">AvenCals te ajută să urmărești mâncarea și greutatea, dar nu este un dispozitiv medical și nu înlocuiește îngrijirea unui medic, terapeut sau nutriționist.</string>
     <string name="settings_safety_consult">Dacă planifici schimbări majore de dietă sau compoziție corporală, consultă mai întâi un medic sau nutriționist, ca planul să se potrivească istoricului tău de sănătate.</string>
     <string name="settings_safety_ed">Dacă ai o tulburare alimentară actuală sau trecută, sau urmărirea începe să crească anxietatea legată de mâncare sau imaginea corporală, fă o pauză de la utilizare și vorbește cu echipa ta medicală.</string>
     <string name="settings_safety_escalate">Dacă observi oboseală, amețeli, tulburări de somn, schimbări de dispoziție, modificări menstruale sau libido redus, cere prompt sfat medical.</string>
@@ -1645,8 +1603,6 @@
     <string name="settings_section_home_display">Aspectul ecranului principal</string>
     <string name="settings_serving_unit_heuristics">Reguli pentru mărimea porției</string>
     <string name="settings_serving_unit_mode">Detectarea mărimii porției</string>
-    <string name="settings_show_coach_tab">Arată fila antrenorului</string>
-    <string name="settings_show_coach_tab_footer">Ascunde fila antrenorului din bara de jos. Funcția antrenor rămâne activă; comutatorul de funcții IA de mai sus oprește totul.</string>
     <string name="settings_speech_language">Limbă</string>
     <string name="settings_suggestion_action_connect">Conectează</string>
     <string name="settings_suggestion_action_setup">Configurează</string>
@@ -1659,7 +1615,7 @@
     <string name="settings_suggestion_water_tracking">Urmărește apa ca să îți atingi obiectivul de hidratare</string>
     <string name="settings_suggestions">Sugestii</string>
     <string name="settings_suggestions_dismiss">Respinge</string>
-    <string name="settings_sync_blurb">Sincronizare opțională pe serverul tău. Indică Android și PWA același fișier WebDAV (de exemplu Nextcloud) sau partajează un JSON de sincronizare. Chompass nu operează un server de sincronizare. Cheile API și fotografiile cu mâncare nu sunt incluse.</string>
+    <string name="settings_sync_blurb">Sincronizare opțională pe serverul tău. Indică Android și PWA același fișier WebDAV (de exemplu Nextcloud) sau partajează un JSON de sincronizare. AvenCals nu operează un server de sincronizare. Cheile API și fotografiile cu mâncare nu sunt incluse.</string>
     <string name="settings_sync_now">Sincronizează acum</string>
     <string name="settings_sync_section">Sincronizare</string>
     <string name="settings_tap_to_update">Atinge pentru a actualiza</string>
@@ -1711,7 +1667,7 @@
     <string name="settings_water_use_profile_activity">Folosește nivelul de activitate din profil</string>
     <string name="settings_weather_attribution">Date meteo © Open-Meteo (CC BY 4.0)</string>
     <string name="settings_weather_city">Oraș</string>
-    <string name="settings_weather_city_help">Caută orașul tău, iar Chompass preia prognoza de azi. Doar numele orașului și coordonatele sunt trimise către Open-Meteo. Fără cont, cheie sau permisiune de locație.</string>
+    <string name="settings_weather_city_help">Caută orașul tău, iar AvenCals preia prognoza de azi. Doar numele orașului și coordonatele sunt trimise către Open-Meteo. Fără cont, cheie sau permisiune de locație.</string>
     <string name="settings_weather_city_none">Alege un oraș</string>
     <string name="settings_weather_city_search">Caută</string>
     <string name="settings_weather_city_search_hint">Numele orașului…</string>
@@ -1828,7 +1784,7 @@
     <string name="unit_cup_plural">căni</string>
     <string name="unit_tbsp">ling.</string>
     <string name="unit_tsp">ling.ț</string>
-    <string name="vm_adaptive_on_message">Obiectivele adaptive sunt active. Chompass va verifica o dată pe săptămână după ce există suficiente date de mâncare și greutate.</string>
+    <string name="vm_adaptive_on_message">Obiectivele adaptive sunt active. AvenCals va verifica o dată pe săptămână după ce există suficiente date de mâncare și greutate.</string>
     <string name="vm_adaptive_updated">Actualizat la %1$d %2$s din cele mai recente date ale tale.</string>
     <string name="vm_goals_recalculated">Obiective recalculate</string>
         <string name="recalc_sheet_new_targets">Obiective noi</string>
@@ -1862,9 +1818,9 @@
         <string name="recalc_sheet_reason">De ce</string>
     <string name="vm_goals_updated">Actualizat la %1$d %2$s.</string>
     <string name="vm_health_connect_needed">Health Connect necesar</string>
-    <string name="vm_health_connect_needed_msg">Permite Chompass să citească caloriile tale active și totale în Health Connect, apoi activează din nou Cheltuiala energetică.</string>
+    <string name="vm_health_connect_needed_msg">Permite AvenCals să citească caloriile tale active și totale în Health Connect, apoi activează din nou Cheltuiala energetică.</string>
     <string name="vm_not_enough_energy">Date energetice insuficiente</string>
-    <string name="vm_not_enough_energy_msg">Chompass are nevoie de cel puțin 3 zile recente de date energetice din Health Connect înainte să poată folosi arderea ta măsurată.</string>
+    <string name="vm_not_enough_energy_msg">AvenCals are nevoie de cel puțin 3 zile recente de date energetice din Health Connect înainte să poată folosi arderea ta măsurată.</string>
     <string name="voice_native_unavailable">Niciun serviciu de recunoaștere a vorbirii utilizabil în acest profil. Alege un motor de vorbire cloud în Setări (Whisper, Groq, Gemini, …) sau instalează o aplicație de vorbire în text care oferă Android RecognitionService aici.</string>
     <string name="voice_release_to_cancel">Eliberează pentru a anula</string>
     <string name="voice_slide_to_cancel">‹ glisează pentru a anula</string>
@@ -1900,9 +1856,9 @@
     <string name="widget_ml_left_format">%1$d ml rămași</string>
     <string name="widget_unit_left_format">%1$s%2$s rămase</string>
     <string name="widget_water_description">Vezi progresul apei de azi dintr-o privire.</string>
-    <string name="widget_water_disabled">Activează urmărirea apei în Chompass</string>
-    <string name="widget_water_enable_short">Activează în Chompass</string>
-    <string name="widget_water_label">Chompass Apă</string>
+    <string name="widget_water_disabled">Activează urmărirea apei în AvenCals</string>
+    <string name="widget_water_enable_short">Activează în AvenCals</string>
+    <string name="widget_water_label">AvenCals Apă</string>
     <string name="widget_water_tracking">Urmărirea apei</string>
     <string name="ai_provider_anthropic">Anthropic Claude</string>
     <string name="ai_provider_deepinfra">DeepInfra</string>
@@ -1915,7 +1871,7 @@
     <string name="ai_provider_openrouter">OpenRouter</string>
     <string name="ai_provider_together">Together AI</string>
     <string name="ai_provider_xai">xAI Grok</string>
-    <string name="app_name">Chompass</string>
+    <string name="app_name">AvenCals</string>
     <string name="bullet">·</string>
     <string name="dow_narrow_saturday">S</string>
     <string name="entry_analysis_placeholder_name">····</string>
@@ -1994,7 +1950,7 @@
     <string name="settings_fasting_goal_wheel_help">Alege un protocol popular sau setează propriile ferestre de post și de mese. 0 = fără țintă.</string>
     <string name="settings_fasting_section_notification">Notificare</string>
     <string name="settings_fasting_notification">Obiectiv atins</string>
-    <string name="fasting_local_only_note">Cronometrul de post rămâne pe acest dispozitiv — nu este niciodată sincronizat, exportat sau inclus în mesele partajate. Notificarea de atingere a țintei este singurul lucru pe care Chompass îl publică despre el.</string>
+    <string name="fasting_local_only_note">Cronometrul de post rămâne pe acest dispozitiv — nu este niciodată sincronizat, exportat sau inclus în mesele partajate. Notificarea de atingere a țintei este singurul lucru pe care AvenCals îl publică despre el.</string>
     <string name="shortcut_fasting_short">Post</string>
     <string name="shortcut_fasting_long">Începe sau oprește postul</string>
     <string name="fasting_goal_unit_h">h</string>
@@ -2229,7 +2185,6 @@ macro-urile reechilibrate la noul total caloric</string>
   <string name="cd_discard_recovered_review">Renunță la analiza recuperată</string>
     <string name="health_sync_failed">Nu s-a putut sincroniza cu Health Connect. Se reîncearcă automat.</string>
     <string name="plan_week_load_failed">Nu s-a putut încărca această săptămână.</string>
-    <string name="coach_image_only_message">Analizează această imagine.</string>
     <string name="a11y_chart_inspection">%1$s la %2$s: %3$s</string>
     <string name="cd_ingredient_decrease">Redu cantitatea ingredientului</string>
     <string name="cd_ingredient_increase">Mărește cantitatea ingredientului</string>
@@ -2748,11 +2703,6 @@ macro-urile reechilibrate la noul total caloric</string>
         <item>dezactivat</item>
         <item>confidențialitate</item>
     </string-array>
-    <string-array name="settings_search_kw_show_coach_tab">
-        <item>antrenor</item>
-        <item>filă</item>
-        <item>ascunde</item>
-    </string-array>
     <string-array name="settings_search_kw_ai_provider">
         <item>gemini</item>
         <item>openai</item>
@@ -2899,7 +2849,7 @@ macro-urile reechilibrate la noul total caloric</string>
     <string name="export_settings_success">Setări exportate.</string>
     <string name="export_settings_failed">Exportul setărilor a eșuat: %1$s</string>
     <string name="progress_sync_scale_metrics">Sincronizează din cântar</string>
-    <string name="progress_sync_scale_rationale">Chompass are nevoie de permisiunea pentru dispozitivele din apropiere pentru a comunica cu cântarul tău.</string>
+    <string name="progress_sync_scale_rationale">AvenCals are nevoie de permisiunea pentru dispozitivele din apropiere pentru a comunica cu cântarul tău.</string>
     <string name="progress_sync_scale_grant">Permite</string>
     <string name="progress_sync_scale_scanning">Se caută cântarul… urcă pe el</string>
     <string name="progress_sync_scale_reading">Se citește de la %1$s…</string>

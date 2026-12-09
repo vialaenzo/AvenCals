@@ -1,6 +1,6 @@
 // @ts-check
 // Demo shell entry for the marketing hero (web/app/demo.html). Imports only
-// the views the hero beats need (no coach/settings/measurements, no sw.js,
+// the views the hero beats need (no settings/measurements, no sw.js,
 // no install/update prompts), seeds the throwaway demo database, and starts
 // the beat driver.
 import "../components/diary-view.js";

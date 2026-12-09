@@ -11,7 +11,6 @@ import app.chompass.models.BodyMeasurement
 import app.chompass.models.CaffeineEntry
 import app.chompass.models.CaffeineKind
 import app.chompass.models.CalorieSafety
-import app.chompass.models.ChatMessage
 import app.chompass.models.DailyNote
 import app.chompass.models.DietMode
 import app.chompass.models.FoodEntry
@@ -494,8 +493,6 @@ class TestDataSeeder(private val container: AppContainer) {
             }
             container.prefs.setMealCatalog(SampleDataGenerators.sampleMealCatalog())
             container.prefs.setMealPlanningEnabled(true)
-            container.chatRepository.replaceAll(SampleDataGenerators.sampleChat(withAttachment = true))
-            container.prefs.setCoachTabEnabled(true)
 
             // Water dynamic goal: a fresh Open-Meteo cache for today, so the
             // temperature factor actually applies (31 °C → factor 1.24).
@@ -858,10 +855,6 @@ class TestDataSeeder(private val container: AppContainer) {
                 ListSerializer(FoodEntry.serializer()),
                 container.prefs.favoriteFoodEntries.first(),
             ),
-            chatJson = json.encodeToString(
-                ListSerializer(ChatMessage.serializer()),
-                container.prefs.chatHistory.first(),
-            ),
             measurementsJson = json.encodeToString(
                 ListSerializer(BodyMeasurement.serializer()),
                 container.bodyMeasurementRepository.entries.first(),
@@ -875,7 +868,6 @@ class TestDataSeeder(private val container: AppContainer) {
                 notificationsEnabled = container.prefs.notificationsEnabled.first(),
                 streakReminderEnabled = container.prefs.streakReminderEnabled.first(),
                 dailySummaryEnabled = container.prefs.dailySummaryEnabled.first(),
-                coachTabEnabled = container.prefs.coachTabEnabled.first(),
                 progressMeasurementSites = container.prefs.progressMeasurementSites.first(),
                 optionalNutrientGoalsJson = json.encodeToString(
                     OptionalNutrientGoals.serializer(),
@@ -1024,11 +1016,6 @@ class TestDataSeeder(private val container: AppContainer) {
             container.prefs.setFavoriteFoodEntries(favorites)
             container.prefs.setFavoriteKeys(favorites.map { fav -> fav.favoriteKey }.toSet())
         }
-        backup.chatJson?.let {
-            container.chatRepository.replaceAll(
-                json.decodeFromString(ListSerializer(ChatMessage.serializer()), it)
-            )
-        }
         backup.measurementsJson?.let {
             container.bodyMeasurementRepository.replaceAll(
                 json.decodeFromString(ListSerializer(BodyMeasurement.serializer()), it)
@@ -1122,7 +1109,6 @@ class TestDataSeeder(private val container: AppContainer) {
             container.prefs.setNotificationsEnabled(settings.notificationsEnabled)
             container.prefs.setStreakReminderEnabled(settings.streakReminderEnabled)
             container.prefs.setDailySummaryEnabled(settings.dailySummaryEnabled)
-            container.prefs.setCoachTabEnabled(settings.coachTabEnabled)
             container.prefs.setProgressMeasurementSites(settings.progressMeasurementSites)
             settings.optionalNutrientGoalsJson?.let { raw ->
                 json.decodeFromString(OptionalNutrientGoals.serializer(), raw).let {
@@ -1592,7 +1578,6 @@ internal data class SeedBackup(
     val waterJson: String? = null,
     val recipesJson: String? = null,
     val favoritesJson: String? = null,
-    val chatJson: String? = null,
     val measurementsJson: String? = null,
     val settings: SeedSettingsSnapshot? = null,
     // Added with the full coverage pass (seed_full writes these too, and the
@@ -1674,7 +1659,6 @@ internal data class SeedSettingsSnapshot(
     val notificationsEnabled: Boolean = false,
     val streakReminderEnabled: Boolean = false,
     val dailySummaryEnabled: Boolean = false,
-    val coachTabEnabled: Boolean = true,
     val progressMeasurementSites: Set<String> = emptySet(),
     val optionalNutrientGoalsJson: String? = null,
     val homeShowSteps: Boolean = false,

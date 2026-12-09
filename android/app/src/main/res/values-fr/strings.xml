@@ -2,7 +2,7 @@
 
     <!-- Widgets -->
     <string name="widget_calorie_description">Voyez les calories et macros du jour en un coup d\'œil.</string>
-    <string name="widget_protein_label">Chompass Protéines</string>
+    <string name="widget_protein_label">AvenCals Protéines</string>
     <string name="widget_protein_description">Voyez votre progression en protéines du jour en un coup d\'œil.</string>
     <string name="widget_today">Aujourd\'hui</string>
     <string name="widget_protein">Protéines</string>
@@ -126,7 +126,7 @@
 
     <!-- Onboarding -->
     <string name="onboarding_back">Retour</string>
-    <string name="onboarding_logo_description">Logo Chompass</string>
+    <string name="onboarding_logo_description">Logo AvenCals</string>
     <string name="onboarding_welcome_line1">Enregistrez vos repas,</string>
     <string name="onboarding_welcome_line2">Restez en équilibre</string>
     <string name="onboarding_welcome_subtitle">Enregistrez vos repas avec photo, voix ou texte.\nVotre nutrition en un coup d\'œil.</string>
@@ -195,7 +195,7 @@
     <string name="onboarding_health_connect">Connecter</string>
 
     <string name="onboarding_provider_title">Utilisez votre propre IA</string>
-    <string name="onboarding_provider_subtitle">Clé API facultative pour les photos de repas et le coach.\nGoogle AI Studio est gratuit et recommandé.</string>
+    <string name="onboarding_provider_subtitle">Clé API facultative pour les photos de repas et la saisie par IA.\nGoogle AI Studio est gratuit et recommandé.</string>
     <string name="onboarding_provider_recommended_title">Recommandé : Google AI Studio</string>
     <string name="onboarding_provider_recommended_subtitle">Gratuit et de haute qualité. Idéal pour les photos de repas.</string>
     <string name="onboarding_provider_howto_title">Comment obtenir une clé Google AI Studio gratuite</string>
@@ -206,7 +206,7 @@
     <string name="onboarding_skip_ai">Passer pour l\'instant</string>
     <string name="onboarding_skip_ai_title">Continuer sans clé cloud ?</string>
     <string name="onboarding_skip_ai_body">L\'IA sur l\'appareil tourne en privé sur votre téléphone, mais elle est bien moins précise que Google AI Studio ou d\'autres modèles cloud. Attendez-vous à des calories incorrectes, des éléments manqués ou de mauvaises lectures de photos. Vous pouvez ajouter une clé AI Studio gratuite à tout moment dans Réglages.</string>
-    <string name="onboarding_skip_ai_later_body">L\'IA photo et le coach nécessitent une clé API ou un modèle sur l\'appareil. Vous pouvez configurer l\'un ou l\'autre à tout moment dans Réglages.</string>
+    <string name="onboarding_skip_ai_later_body">L\'IA photo nécessite une clé API ou un modèle sur l\'appareil. Vous pouvez configurer l\'un ou l\'autre à tout moment dans Réglages.</string>
     <string name="onboarding_skip_ai_confirm">Continuer quand même</string>
 
     <string name="onboarding_building_carbs">Glucides</string>
@@ -368,32 +368,7 @@
     <string name="nutrition_label_poly_fat">Lipides poly-insat.</string>
     <string name="nutrition_label_cholesterol">Cholestérol</string>
 
-    <!-- Coach -->
-    <string name="coach_reset_chat_a11y">Réinitialiser la conversation</string>
-    <string name="coach_send_a11y">Envoyer</string>
-    <string name="coach_input_voice_a11y">Saisie vocale</string>
-    <string name="coach_input_placeholder">Demander au Coach...</string>
-    <string name="coach_empty_title">Demandez à votre Coach</string>
-    <string name="coach_empty_subtitle">Votre coach voit votre historique de poids, votre journal calorique et vos objectifs. Demandez-lui le poids attendu, quoi manger ou comment atteindre votre but.</string>
-    <string name="coach_reset_dialog_title">Réinitialiser</string>
-    <string name="coach_reset_dialog_message">Effacer tous les messages et recommencer ? Cette action est irréversible.</string>
-    <string name="coach_reset_confirm">Réinitialiser</string>
-    <string name="coach_no_profile_error">Aucun profil pour le moment. Terminez d\'abord l\'intégration.</string>
-    <string name="coach_chat_failed">Échec de la conversation</string>
 
-    <string name="coach_chip_predict_30_days">Quel est mon poids prévu dans 30 jours ?</string>
-    <string name="coach_chip_lose_faster">Comment perdre du poids plus vite en toute sécurité ?</string>
-    <string name="coach_chip_eating_too_much">Est-ce que je mange trop ?</string>
-    <string name="coach_chip_what_dinner">Que manger au dîner ?</string>
-    <string name="coach_chip_gain_healthy">Comment prendre du poids sainement ?</string>
-    <string name="coach_chip_eating_enough">Est-ce que je mange assez ?</string>
-    <string name="coach_chip_high_protein">Aliments riches en protéines à ajouter ?</string>
-    <string name="coach_chip_holding_weight">Est-ce que je maintiens mon poids ?</string>
-    <string name="coach_chip_average_intake">Quel est mon apport moyen ?</string>
-    <string name="coach_chip_macro_suggestions">Suggestions de macros ?</string>
-    <string name="coach_chip_trend">Quelle est ma tendance ?</string>
-    <string name="coach_chip_doing_this_week">Comment je m\'en sors cette semaine ?</string>
-    <string name="coach_chip_log_advice">Des conseils basés sur mon journal ?</string>
 
     <!-- Progress -->
     <string name="progress_range_week">1S</string>
@@ -443,8 +418,6 @@
     <string name="settings_section_health_summary">Health Connect, synchronisation en arrière-plan</string>
     <string name="settings_group_app_display">App et affichage</string>
     <string name="settings_group_ai">Fournisseur d\'IA</string>
-    <string name="settings_group_coach">Coach</string>
-    <string name="settings_group_coach_summary">Onglet Coach, instructions personnalisées</string>
     <string name="settings_group_data">Données et sauvegarde</string>
     <string name="settings_group_personal_summary">Genre, taille, poids, mesures</string>
     <string name="settings_group_goals_summary">Régime, activité, poids cible</string>
@@ -489,7 +462,7 @@
     <string name="settings_week_sunday">Dimanche</string>
     <string name="settings_week_saturday">Samedi</string>
     <string name="settings_battery_opt">Optimisation de la batterie</string>
-    <string name="settings_battery_opt_value">Mettre Chompass en liste blanche</string>
+    <string name="settings_battery_opt_value">Mettre AvenCals en liste blanche</string>
 
     <string name="settings_ai_provider">Fournisseur</string>
     <string name="settings_ai_model">Modèle</string>
@@ -532,12 +505,12 @@
     <string name="settings_invalid_goal_gain">Un objectif de prise nécessite une cible supérieure à votre poids actuel.</string>
     <string name="settings_permission_title">Autorisation requise</string>
 
-    <string name="settings_notifications_denied">Autorisation des notifications refusée. Activez-la dans Réglages système → Applis → Chompass → Notifications pour recevoir les rappels.</string>
+    <string name="settings_notifications_denied">Autorisation des notifications refusée. Activez-la dans Réglages système → Applis → AvenCals → Notifications pour recevoir les rappels.</string>
 
     <!-- Notification copy -->
     <string name="notif_weight_log_title">Il est temps de te peser</string>
     <string name="notif_weight_log_text">Enregistre ton poids du jour pour garder ton graphique de progression précis.</string>
-    <string name="settings_health_unavailable">Health Connect n\'est pas disponible sur cet appareil. À partir d\'Android 14, il est inclus dans le système. Utilisez l\'export/import de fichiers si votre ROM ne l\'expose pas. Chompass n\'exige jamais l\'app Health Connect du Play Store sur Android 14+.</string>
+    <string name="settings_health_unavailable">Health Connect n\'est pas disponible sur cet appareil. À partir d\'Android 14, il est inclus dans le système. Utilisez l\'export/import de fichiers si votre ROM ne l\'expose pas. AvenCals n\'exige jamais l\'app Health Connect du Play Store sur Android 14+.</string>
 
     <!-- Settings sheets / pickers -->
     <string name="sheet_ai_provider">Fournisseur d\'IA</string>
@@ -591,8 +564,8 @@
     <string name="about_donate">Offrez-moi un yaourt</string>
     <string name="about_made_by">Chompass par fitguy</string>
     <string name="about_with_care">Basé sur Fud AI par Apoorv Darshan</string>
-    <string name="about_share_message">Je suis mes repas avec Chompass - prends une photo, parle ou tape, l\'IA enregistre les calories. C\'est gratuit, open source, et tes données restent sur ton appareil.\n\nTélécharger : https://codeberg.org/fitguy/chompass</string>
-    <string name="about_share_chooser">Partager Chompass</string>
+    <string name="about_share_message">Je suis mes repas avec AvenCals - prends une photo, parle ou tape, l\'IA enregistre les calories. C\'est gratuit, open source, et tes données restent sur ton appareil.\n\nTélécharger : https://codeberg.org/fitguy/chompass</string>
+    <string name="about_share_chooser">Partager AvenCals</string>
 
     <!-- Notifications -->
     <string name="notif_channel_streak">Rappel de série</string>
@@ -653,20 +626,18 @@
     <string name="queue_last_attempt">Dernier essai : %1$s · %2$s</string>
     <string name="queue_run_with_direct_note">« %1$s » a été utilisé directement — le profil de secours a été ignoré.</string>
     <string name="queue_run_refused_busy">Une autre analyse est déjà en cours. Attendez qu\'elle se termine, puis relancez l\'entrée.</string>
-    <string name="widget_all_metrics_label">Chompass Aujourd\'hui</string>
+    <string name="widget_all_metrics_label">AvenCals Aujourd\'hui</string>
     <string name="widget_all_metrics_description">Voyez les calories, protéines, glucides et lipides du jour dans un seul widget.</string>
     <string name="settings_needs_health_connect">Nécessite Health Connect</string>
-    <string name="settings_energy_goals_info">Lorsqu\'il est activé, Chompass utilise vos calories brûlées mesurées depuis Health Connect - une moyenne sur 14 jours de l\'énergie active + basale - comme ancre de maintenance (TDEE) lors du calcul des objectifs, au lieu de l\'estimation par formule. Aucune IA n\'est utilisée pour lire votre dépense. Nécessite Health Connect. Fonctionne avec le bouton Recalculer et avec Adaptive Goals.</string>
-    <string name="settings_adaptive_goals_info">Environ une fois par semaine, à l\'ouverture de l\'app, Chompass relance automatiquement le calcul complet des objectifs - le même que le bouton Recalculer - à partir de votre profil, de vos repas récemment enregistrés et de votre tendance de poids. Si Energy Burn est activé, votre dépense mesurée sert d\'ancre de maintenance. Si l\'IA est indisponible, l\'exécution est ignorée silencieusement. La désactivation restaure les objectifs antérieurs au premier changement effectué par cette fonction. Ceci n\'est pas un avis médical.</string>
+    <string name="settings_energy_goals_info">Lorsqu\'il est activé, AvenCals utilise vos calories brûlées mesurées depuis Health Connect - une moyenne sur 14 jours de l\'énergie active + basale - comme ancre de maintenance (TDEE) lors du calcul des objectifs, au lieu de l\'estimation par formule. Aucune IA n\'est utilisée pour lire votre dépense. Nécessite Health Connect. Fonctionne avec le bouton Recalculer et avec Adaptive Goals.</string>
+    <string name="settings_adaptive_goals_info">Environ une fois par semaine, à l\'ouverture de l\'app, AvenCals relance automatiquement le calcul complet des objectifs - le même que le bouton Recalculer - à partir de votre profil, de vos repas récemment enregistrés et de votre tendance de poids. Si Energy Burn est activé, votre dépense mesurée sert d\'ancre de maintenance. Si l\'IA est indisponible, l\'exécution est ignorée silencieusement. La désactivation restaure les objectifs antérieurs au premier changement effectué par cette fonction. Ceci n\'est pas un avis médical.</string>
     <string name="onboarding_plan_adaptive_note">Votre plan s\'ajuste automatiquement chaque semaine selon vos repas - désactivez Adaptive Goals dans Réglages pour le garder fixe.</string>
     <string name="onboarding_feature_snap">Prenez une photo - l\'IA l\'enregistre</string>
-    <string name="onboarding_feature_coach">Un coach qui connaît vos données</string>
     <string name="onboarding_feature_library">Health Connect pour balances et wearables</string>
     <string name="onboarding_feature_widgets">Widgets d\'écran d\'accueil</string>
     <string name="whats_new_v30_workouts">L\'onglet Entraînements a été retiré.</string>
     <string name="whats_new_v30_home">Refonte de l\'accueil : compteur de calories façon tachymètre, barres de macros verticales, quatre cartes de nutriments et un bouton d\'ajout flottant.</string>
-    <string name="whats_new_v30_coach_voice">Interrogez le Coach à la voix avec le nouvel enregistreur intégré.</string>
-    <string name="whats_new_v30_share">Partagez un repas sous forme de lien qui s\'ouvre directement dans Chompass, sur iPhone ou Android.</string>
+    <string name="whats_new_v30_share">Partagez un repas sous forme de lien qui s\'ouvre directement dans AvenCals, sur iPhone ou Android.</string>
     <string name="whats_new_v30_export">Exportez votre journal alimentaire en JSON, Markdown ou CSV depuis les Réglages.</string>
     <string name="whats_new_v30_reprocess">Retraitez un repas enregistré avec l\'IA - ajustez le nom, la portion ou la note, puis relancez l\'analyse.</string>
     <string name="whats_new_v30_camera">Caméra + Caméra conserve les deux prises, assemblées côte à côte.</string>
@@ -699,7 +670,7 @@
     <string name="grounded_review_unit">Unité</string>
 
     <string name="widget_water_tracking">Suivi de l\'eau</string>
-    <string name="widget_water_enable_short">Activer dans Chompass</string>
+    <string name="widget_water_enable_short">Activer dans AvenCals</string>
     <string name="widget_ml_left_format">%1$d ml restants</string>
     <string name="widget_fl_oz_left_format">%1$d fl oz restants</string>
     <string name="widget_unit_left_format">%1$s%2$s restants</string>
@@ -798,7 +769,7 @@
     <string name="protein_target_mode_grams">Grammes par jour</string>
     <string name="protein_target_mode_label">Objectif protéines</string>
     <string name="settings_gemini_google_search_footer">Si activé, Gemini peut effectuer une recherche web lorsque cela aide à répondre à une requête. Les recherches sont envoyées à Google. Google facture cela à votre projet API Gemini. Sur les modèles Gemini 3, chaque recherche exécutée compte dans l\'utilisation ; sur Gemini 2.5 et versions antérieures, la facturation est par requête utilisant la recherche.</string>
-    <string name="settings_health_unavailable_platform">Health Connect n\'est pas disponible pour les apps sur cet appareil. À partir d\'Android 14, c\'est un module système. Si Réglages affiche Health Connect mais Chompass ne peut pas se connecter, votre ROM n\'expose peut-être pas le service Health Connect (fréquent sur certaines builds de-Googled). Chompass n\'exige ni Play Store ni Play sandboxé. Utilisez plutôt l\'export/import du journal et des mesures corporelles, ou WebDAV en option.</string>
+    <string name="settings_health_unavailable_platform">Health Connect n\'est pas disponible pour les apps sur cet appareil. À partir d\'Android 14, c\'est un module système. Si Réglages affiche Health Connect mais AvenCals ne peut pas se connecter, votre ROM n\'expose peut-être pas le service Health Connect (fréquent sur certaines builds de-Googled). AvenCals n\'exige ni Play Store ni Play sandboxé. Utilisez plutôt l\'export/import du journal et des mesures corporelles, ou WebDAV en option.</string>
     <string name="settings_meal_constituents_footer_on_device">Indisponible pour Gemma sur l\'appareil : le détail des ingrédients nécessite un modèle plus puissant. Passez à un fournisseur cloud pour activer cette option.</string>
     <string name="settings_offline_index_section">Données produits hors ligne</string>
     <string name="settings_offline_pack_usda_name">Produits de marque USDA (GTIN)</string>
@@ -898,8 +869,6 @@
     <string name="add_food_hero_note">Note</string>
     <string name="add_food_hero_photo">Photo</string>
     <string name="add_food_relog_kcal">%1$d %2$s</string>
-    <string name="ai_error_coach_on_device">Le Coach n\'est pas encore disponible avec le fournisseur sur l\'appareil. Passez à un fournisseur cloud dans Réglages → Fournisseur d\'IA.</string>
-    <string name="ai_error_coach_round_limit">Le Coach n\'a pas pu répondre. Essayez de reformuler votre question.</string>
     <string name="ai_error_grounded_on_device">La boucle d\'outils de la saisie ancrée n\'est pas disponible pour les modèles sur l\'appareil.</string>
     <string name="ai_error_grounded_requires_provider">La boucle d\'outils de la saisie ancrée nécessite un fournisseur d\'IA actif.</string>
     <string name="ai_error_image_conversion_failed">Impossible de traiter l\'image.</string>
@@ -960,7 +929,7 @@
     <string name="ai_reasoning_effort_disabled">Désactivé (sans raisonnement)</string>
     <string name="ai_reasoning_effort_low">Faible</string>
     <string name="ai_reasoning_effort_medium">Moyen</string>
-    <string name="app_name">Chompass</string>
+    <string name="app_name">AvenCals</string>
     <string name="barcode_hint">Pointez la caméra vers le code-barres</string>
     <string name="barcode_off_note">Les aliments emballés utilisent Open Food Facts quand c\'est disponible.</string>
     <string name="body_measurements_title">Mesures corporelles</string>
@@ -1007,15 +976,6 @@
     <string name="cd_edit_meal_name">Modifier le nom du repas</string>
     <string name="cd_set_meal_start">Définir l\'heure de début</string>
 
-    <string name="coach_confirm_log_food_title">Enregistrer cet aliment ?</string>
-    <string name="coach_confirm_log_water_title">Enregistrer cette eau ?</string>
-    <string name="coach_confirm_log_food_summary">%1$s : %2$s (%3$s protéines, %4$s glucides, %5$s lipides)</string>
-    <string name="coach_logged_food">Enregistré : %1$s (%2$s %3$s).</string>
-    <string name="coach_logged_weight">Poids enregistré : %1$s kg.</string>
-    <string name="coach_logged_water">Eau enregistrée : %1$d ml.</string>
-    <string name="coach_logged_discard">D\'accord, je n\'enregistre pas.</string>
-    <string name="coach_confirm_log_weight_title">Enregistrer ce poids ?</string>
-    <string name="coach_title">Coach</string>
     <string name="context_note_weight_hint">Si vous avez pesé la portion, saisissez les grammes ici. Le poids exact améliore la précision plus qu\'un titre ou une liste d\'ingrédients seuls.</string>
     <string name="context_note_weight_placeholder">ex. 280</string>
     <string name="context_note_weight_section">Poids total (facultatif)</string>
@@ -1235,7 +1195,7 @@
     <string name="import_body_metrics_success">%1$d entrées de poids, %2$d de masse grasse et %3$d de mesures importées.</string>
     <string name="import_body_metrics_success_composition">%1$d mesures de balance également importées.</string>
     <string name="import_body_metrics_title">Importer le poids et les données corporelles</string>
-    <string name="import_body_metrics_unsupported">Fichier non pris en charge. Pris en charge : JSON/CSV Chompass, CSV openScale ou CSV de poids générique.</string>
+    <string name="import_body_metrics_unsupported">Fichier non pris en charge. Pris en charge : JSON/CSV AvenCals, CSV openScale ou CSV de poids générique.</string>
     <string name="import_diary_empty">Ce fichier ne contient aucune entrée de journal à importer.</string>
     <string name="import_diary_failed">Échec de l\'import : %1$s</string>
     <string name="import_diary_malformed">JSON invalide : %1$s</string>
@@ -1294,22 +1254,21 @@
     <string name="measure_calf_short">Mol</string>
     <string name="measure_wrist_short">Poig</string>
     <string name="measurement_history">Historique des mesures</string>
-    <string name="nav_coach">Coach</string>
     <string name="notif_channel_body_fat">Rappel de masse grasse</string>
     <string name="notif_channel_body_fat_desc">Rappel quotidien pour enregistrer une mesure de masse grasse.</string>
     <string name="notif_channel_updates">Mises à jour de l\'app</string>
-    <string name="notif_channel_updates_desc">Une nouvelle version de Chompass est disponible.</string>
+    <string name="notif_channel_updates_desc">Une nouvelle version de AvenCals est disponible.</string>
     <string name="notif_channel_water">Rappel d\'eau</string>
     <string name="notif_channel_water_desc">Rappel quotidien pour boire et enregistrer de l\'eau.</string>
     <string name="notif_channel_weight_log">Rappel de pesée</string>
     <string name="notif_channel_weight_log_desc">Rappel quotidien pour vous peser et enregistrer votre poids.</string>
     <string name="notif_goal_weight_text">Vous avez atteint votre poids cible.</string>
     <string name="notif_goal_weight_title">Objectif atteint 🎉</string>
-    <string name="notif_update_text">Une nouvelle version de Chompass est prête. Touchez pour mettre à jour.</string>
+    <string name="notif_update_text">Une nouvelle version de AvenCals est prête. Touchez pour mettre à jour.</string>
     <string name="notif_update_title">Mise à jour disponible</string>
-    <string name="notif_water_text">Buvez un peu d\'eau et enregistrez-la dans Chompass.</string>
+    <string name="notif_water_text">Buvez un peu d\'eau et enregistrez-la dans AvenCals.</string>
     <string name="notif_water_text_next_qty">Buvez %1$s · prochain dans ~%2$d min</string>
-    <string name="notif_water_text_qty">Buvez %1$s et enregistrez-le dans Chompass.</string>
+    <string name="notif_water_text_qty">Buvez %1$s et enregistrez-le dans AvenCals.</string>
     <string name="notif_water_title">Il est temps de vous hydrater</string>
     <string name="nutrient_cholesterol_format">Cholestérol : %1$smg</string>
     <string name="nutrient_fiber_format">Fibres : %1$sg</string>
@@ -1394,7 +1353,6 @@
     <string name="onboarding_diet_mode_title">Suivez-vous un mode alimentaire ?</string>
     <string name="onboarding_disclaimers_subtitle">Veuillez lire ces avis importants</string>
     <string name="onboarding_disclaimers_title">Avant de commencer</string>
-    <string name="onboarding_privacy_cloud_coach">Conversation du Coach, y compris votre profil et vos journaux récents</string>
     <string name="onboarding_privacy_cloud_food">Photos d\'aliments et notes de repas (analyse alimentaire)</string>
     <string name="onboarding_privacy_cloud_goals">Votre profil quand l\'IA estime les objectifs (plan, recalcul, objectifs adaptatifs)</string>
     <string name="onboarding_privacy_cloud_lead">Avec un fournisseur cloud, ces données quittent votre appareil vers ce fournisseur :</string>
@@ -1404,10 +1362,10 @@
     <string name="onboarding_privacy_note_cloud">Avec un fournisseur cloud, les photos d\'aliments, les notes de repas, la conversation et les données de profil sont envoyées à ce fournisseur. Seuls les modèles Gemma 4 sur l\'appareil gardent tout sur votre téléphone.</string>
     <string name="onboarding_privacy_note_ollama">Ollama tourne sur votre propre ordinateur. Rien n\'est envoyé à un fournisseur cloud.</string>
     <string name="onboarding_privacy_note_ondevice">Gemma 4 tourne entièrement sur cet appareil. Rien de ce que vous saisissez ou photographiez n\'est envoyé à un serveur.</string>
-    <string name="onboarding_privacy_ondevice_body">L\'analyse alimentaire, « Et si… ? » et les estimations d\'objectifs tournent sur ce téléphone ; rien n\'en sort. Le Coach n\'est pas encore disponible sur l\'appareil. Le téléchargement du modèle vient de Hugging Face.</string>
+    <string name="onboarding_privacy_ondevice_body">L\'analyse alimentaire, « Et si… ? » et les estimations d\'objectifs tournent sur ce téléphone ; rien n\'en sort. Le téléchargement du modèle vient de Hugging Face.</string>
     <string name="onboarding_privacy_ondevice_title">Gemma 4 sur l\'appareil (entièrement privé)</string>
     <string name="onboarding_privacy_title">Confidentialité et votre fournisseur d\'IA</string>
-    <string name="onboarding_safety_body">Chompass est une aide au suivi, pas un outil clinique. Si vous avez des antécédents de troubles alimentaires, ou si le suivi augmente votre stress autour de la nourriture ou de l\'image corporelle, faites une pause et parlez-en à un médecin ou un thérapeute avant de continuer.</string>
+    <string name="onboarding_safety_body">AvenCals est une aide au suivi, pas un outil clinique. Si vous avez des antécédents de troubles alimentaires, ou si le suivi augmente votre stress autour de la nourriture ou de l\'image corporelle, faites une pause et parlez-en à un médecin ou un thérapeute avant de continuer.</string>
     <string name="onboarding_safety_low_bf">Prudence en cas de masse grasse faible : rester trop mince trop longtemps peut affecter les hormones, la récupération et la santé générale, chez les femmes comme chez les hommes.</string>
     <string name="onboarding_safety_not_medical">Ceci n\'est pas un avis médical. Les estimations par formule peuvent être fausses. Consultez un diététicien diplômé, un médecin ou un professionnel de médecine du sport avant des changements alimentaires importants, surtout si vous avez une condition médicale, êtes enceinte ou allaitez, ou avez moins de 18 ans.</string>
     <string name="onboarding_safety_settings_hint">Vous pouvez consulter l\'intégralité des consignes de sécurité et médicales dans les Réglages.</string>
@@ -1515,7 +1473,7 @@
     <string name="settings_breakfast_starts">Le petit-déjeuner commence</string>
     <string name="settings_calc_adaptive_formula">ajustement = (changementHebdoCible − changementHebdoObservé) × 7 700 ÷ 7\nplafonné à ±150 kcal/jour</string>
     <string name="settings_calc_adaptive_name">Objectifs adaptatifs (hebdomadaire)</string>
-    <string name="settings_calc_adaptive_used">Lorsqu\'il est activé, Chompass compare votre tendance de poids observée à votre rythme hebdomadaire choisi et ajuste les calories jusqu\'à ±150 kcal/jour (changement minimal de 25 kcal). Plancher de sécurité : max(BMR, 1 200 kcal). Plafond de sécurité : 125%% du maintien mesuré ou calculé par formule. Nécessite au moins 4 jours d\'aliments enregistrés et 3 pesées, ou des données d\'énergie Health Connect.</string>
+    <string name="settings_calc_adaptive_used">Lorsqu\'il est activé, AvenCals compare votre tendance de poids observée à votre rythme hebdomadaire choisi et ajuste les calories jusqu\'à ±150 kcal/jour (changement minimal de 25 kcal). Plancher de sécurité : max(BMR, 1 200 kcal). Plafond de sécurité : 125%% du maintien mesuré ou calculé par formule. Nécessite au moins 4 jours d\'aliments enregistrés et 3 pesées, ou des données d\'énergie Health Connect.</string>
     <string name="settings_calc_body_formula">Taille-hanches = taille ÷ hanches\nTaille-hauteur = taille ÷ hauteur\nMasse grasse US Navy : équations logarithmiques selon le sexe (cou, taille, hanches, hauteur)</string>
     <string name="settings_calc_rfm_name">% de masse grasse RFM</string>
     <string name="settings_calc_rfm_used">Affiché à partir de la taille et de la hauteur lorsqu’elles sont saisies. N’enregistre pas la masse grasse tant que vous ne confirmez pas Utiliser comme ma masse grasse. Le genre autre utilise le coefficient masculin, comme Navy.</string>
@@ -1529,7 +1487,7 @@
     <string name="settings_calc_home_gauge_formula">activité estimée = TDEE − BMR\nbudget sédentaire = objectif calorique − activité estimée\nobjectif « Ajouter actif » = budget sédentaire + (activité mesurée ou estimée)\nLe crédit complet, désactivé par défaut, saute ce partage et ajoute le brûlage mesuré du jour à l\'objectif calorique complet. Sans mesure, l\'objectif reste le complet.</string>
     <string name="settings_calc_home_gauge_name">Dépense active sur l\'anneau de l\'accueil</string>
     <string name="settings_calc_home_gauge_used">L\'affichage de l\'accueil vous permet d\'ajouter la dépense active à votre objectif, de suivre l\'apport net ou d\'afficher une indication de dépense. Votre estimation de niveau d\'activité est TDEE moins BMR (la part du multiplicateur PAL). « Ajouter actif » et « Double » utilisent cette estimation quand Health Connect est désactivé ; « Net » nécessite la dépense mesurée de Health Connect. « Ajouter actif » divise votre objectif stocké en une base sédentaire plus la couche active du jour, pour que l\'activité ne soit pas comptée deux fois. Avec « Ajouter actif », réglez le niveau d\'activité sur votre vie quotidienne sans entraînement ; l\'activité mesurée ou estimée couvre les séances pour qu\'elles ne s\'empilent pas sur un PAL élevé.</string>
-    <string name="settings_calc_intro">Vos objectifs quotidiens de calories et de macros sont définis par l\'IA. Quand vous touchez Recalculer les objectifs, ou automatiquement environ une fois par semaine si les Objectifs adaptatifs sont activés, Chompass envoie votre profil, les équations de référence ci-dessous, vos aliments récemment enregistrés et votre tendance de poids à votre fournisseur d\'IA. Il part de ces formules évaluées par les pairs, puis les ajuste à vos données pour estimer votre maintien et vos objectifs.</string>
+    <string name="settings_calc_intro">Vos objectifs quotidiens de calories et de macros sont définis par l\'IA. Quand vous touchez Recalculer les objectifs, ou automatiquement environ une fois par semaine si les Objectifs adaptatifs sont activés, AvenCals envoie votre profil, les équations de référence ci-dessous, vos aliments récemment enregistrés et votre tendance de poids à votre fournisseur d\'IA. Il part de ces formules évaluées par les pairs, puis les ajuste à vos données pour estimer votre maintien et vos objectifs.</string>
     <string name="settings_calc_katch_formula" formatted="false">BMR = 370 + 21,6 × MM (kg)\nMM = poids × (1 − % de masse grasse)</string>
     <string name="settings_calc_katch_name">Équation de Katch-McArdle</string>
     <string name="settings_calc_katch_used" formatted="false">Utilisée automatiquement quand vous avez saisi un % de masse grasse. Plus précise pour les utilisateurs minces et sportifs car elle dérive le BMR de la masse maigre au lieu du poids total. Les mesures de plus de 90 jours repassent à Mifflin-St Jeor. Une mesure récente de masse maigre par une balance sert au même calcul et prime sur la masse grasse.</string>
@@ -1601,10 +1559,10 @@
     <string name="settings_group_data_summary">Export, import, synchronisation, zone de danger</string>
     <string name="settings_group_food">Aliments et saisie</string>
     <string name="settings_group_food_summary">Enregistrement, tailles de portion, analyse photo</string>
-    <string name="settings_health_background_denied">La synchronisation en arrière-plan nécessite l\'autorisation de lire Health Connect quand Chompass est fermé. Retouchez l\'interrupteur et accordez-la.</string>
+    <string name="settings_health_background_denied">La synchronisation en arrière-plan nécessite l\'autorisation de lire Health Connect quand AvenCals est fermé. Retouchez l\'interrupteur et accordez-la.</string>
     <string name="settings_health_background_sync">Synchronisation en arrière-plan</string>
-    <string name="settings_health_background_sync_desc">Vérifie Health Connect toutes les quelques heures pour de nouvelles données, même quand Chompass est fermé. Désactivé par défaut. Nécessite l\'autorisation de lecture en arrière-plan quand votre module Health Connect la prend en charge.</string>
-    <string name="settings_health_background_sync_unsupported">La synchronisation en arrière-plan n\'est pas prise en charge par le module Health Connect de cet appareil. La synchronisation au premier plan fonctionne toujours quand vous ouvrez Chompass.</string>
+    <string name="settings_health_background_sync_desc">Vérifie Health Connect toutes les quelques heures pour de nouvelles données, même quand AvenCals est fermé. Désactivé par défaut. Nécessite l\'autorisation de lecture en arrière-plan quand votre module Health Connect la prend en charge.</string>
+    <string name="settings_health_background_sync_unsupported">La synchronisation en arrière-plan n\'est pas prise en charge par le module Health Connect de cet appareil. La synchronisation au premier plan fonctionne toujours quand vous ouvrez AvenCals.</string>
     <string name="settings_health_companions">Se synchronise avec tout ce qui parle Health Connect : Gadgetbridge (Huawei, Honor, Amazfit, Mi Band et autres wearables), openScale (balances Bluetooth), Samsung Health, Fitbit et plus. Le poids et la masse grasse entrent automatiquement ; les repas et l\'eau que vous enregistrez sortent, et les repas d\'autres apps entrent. Le sommeil, la fréquence cardiaque au repos et l\'hydratation apparaissent dans l\'onglet Progrès.</string>
     <string name="settings_health_connect">Health Connect</string>
     <string name="settings_health_denied">Health Connect a besoin du Poids, de la Masse grasse, des Calories actives, des Calories totales et de l\'autorisation d\'écrire la Nutrition et l\'Eau. Retouchez l\'interrupteur et accordez toutes les autorisations demandées pour synchroniser et estimer les objectifs d\'énergie.</string>
@@ -1638,7 +1596,7 @@
     <string name="settings_meal_times_help">Chaque repas dure jusqu\'au début du suivant. La collation tardive dure toute la nuit jusqu\'au petit-déjeuner. Vous pouvez toujours changer le repas manuellement avant d\'enregistrer.</string>
     <string name="settings_needs_water_tracking">Nécessite le suivi de l\'eau</string>
     <string name="settings_not_medical_advice">Pas un avis médical</string>
-    <string name="settings_not_medical_body">Chompass est un outil d\'estimation, pas un instrument clinique. Les estimations par formule peuvent être fausses (souvent autour de ±10 % pour le BMR). Consultez un diététicien diplômé, un médecin ou un professionnel de médecine du sport avant des changements alimentaires importants, surtout si vous avez une condition médicale, êtes enceinte ou allaitez, avez moins de 18 ans ou suivez un traitement pour un trouble alimentaire.</string>
+    <string name="settings_not_medical_body">AvenCals est un outil d\'estimation, pas un instrument clinique. Les estimations par formule peuvent être fausses (souvent autour de ±10 % pour le BMR). Consultez un diététicien diplômé, un médecin ou un professionnel de médecine du sport avant des changements alimentaires importants, surtout si vous avez une condition médicale, êtes enceinte ou allaitez, avez moins de 18 ans ou suivez un traitement pour un trouble alimentaire.</string>
     <string name="settings_not_medical_title">Pas un avis médical</string>
     <string name="settings_not_synced">Pas encore synchronisé</string>
     <string name="settings_notif_app_updates">Mises à jour de l\'app</string>
@@ -1654,7 +1612,7 @@
     <string name="settings_notif_weight_reminder_time">Heure</string>
     <string name="settings_notification_types">Types de notification</string>
     <string name="settings_notifications">Notifications</string>
-    <string name="settings_notifications_intro">Choisissez les rappels que Chompass envoie et quand ils apparaissent.</string>
+    <string name="settings_notifications_intro">Choisissez les rappels que AvenCals envoie et quand ils apparaissent.</string>
     <string name="settings_off">Désactivé</string>
     <string name="settings_on">Activé</string>
     <string name="settings_on_device_accuracy_footer">Les modèles sur l\'appareil tournent localement pour la confidentialité. Ils sont bien plus petits que les modèles cloud (Gemini, GPT, Claude, etc.) et lisent souvent mal les portions, les marques et les photos. Activez le Fournisseur de secours pour qu\'un modèle cloud puisse réessayer quand le modèle sur l\'appareil échoue.</string>
@@ -1669,7 +1627,7 @@
     <string name="settings_pace_gain_format">%1$s/semaine de prise</string>
     <string name="settings_pace_loss_format">%1$s/semaine de perte</string>
     <string name="settings_permissions">Autorisations</string>
-    <string name="settings_personal_intro">Les bases que Chompass utilise pour estimer vos besoins énergétiques et vos objectifs.</string>
+    <string name="settings_personal_intro">Les bases que AvenCals utilise pour estimer vos besoins énergétiques et vos objectifs.</string>
     <string name="settings_picker_custom_placeholder">Valeur en %1$s</string>
     <string name="settings_picker_enter_custom">Saisir une valeur personnalisée…</string>
     <string name="settings_picker_confirm_above_title">Montant inhabituel</string>
@@ -1699,7 +1657,7 @@
     <string name="settings_reset_autobalance">Rétablir l\'équilibrage auto</string>
     <string name="settings_reset_defaults">Rétablir les valeurs par défaut</string>
     <string name="settings_restore_default_times">Restaurer les heures par défaut</string>
-    <string name="settings_safety_body">Chompass vous aide à suivre votre alimentation et votre poids, mais ce n\'est pas un dispositif médical ni un remplacement des soins d\'un médecin, thérapeute ou diététicien.</string>
+    <string name="settings_safety_body">AvenCals vous aide à suivre votre alimentation et votre poids, mais ce n\'est pas un dispositif médical ni un remplacement des soins d\'un médecin, thérapeute ou diététicien.</string>
     <string name="settings_safety_consult">Si vous planifiez des changements importants de régime ou de composition corporelle, parlez-en d\'abord à un médecin ou un diététicien pour que votre plan corresponde à vos antécédents de santé.</string>
     <string name="settings_safety_ed">Si vous avez ou avez eu un trouble alimentaire, ou si le suivi commence à augmenter votre anxiété autour de la nourriture ou de l\'image corporelle, faites une pause dans l\'utilisation de l\'app et parlez-en à votre équipe soignante.</string>
     <string name="settings_safety_escalate">Si vous remarquez de la fatigue, des vertiges, des troubles du sommeil, des changements d\'humeur, des changements menstruels ou une baisse de libido, consultez rapidement un médecin.</string>
@@ -1714,9 +1672,7 @@
     <string name="settings_serving_unit_heuristics">Règles de taille de portion</string>
     <string name="settings_serving_unit_mode">Détection de la taille de portion</string>
     <string name="settings_ai_features_master">Fonctions IA</string>
-    <string name="settings_ai_features_master_footer">Désactive tout ce qui envoie des données à un fournisseur d\'IA : le Coach, la saisie par photo/texte/voix, « Et si... ? » et les suggestions d\'objectifs par IA. Le code-barres, la recherche d\'aliments, la saisie manuelle, les repas enregistrés, l\'eau, la synchronisation et Health Connect continuent de fonctionner normalement.</string>
-    <string name="settings_show_coach_tab">Afficher l\'onglet Coach</string>
-    <string name="settings_show_coach_tab_footer">Masque l\'onglet Coach de la barre inférieure. La fonction Coach reste activée ; l\'interrupteur des fonctions IA ci-dessus désactive tout.</string>
+    <string name="settings_ai_features_master_footer">Désactive tout ce qui envoie des données à un fournisseur d\'IA : la saisie par photo/texte/voix, « Et si... ? » et les suggestions d\'objectifs par IA. Le code-barres, la recherche d\'aliments, la saisie manuelle, les repas enregistrés, l\'eau, la synchronisation et Health Connect continuent de fonctionner normalement.</string>
     <string name="settings_speech_language">Langue</string>
     <string name="settings_suggestion_action_connect">Connecter</string>
     <string name="settings_suggestion_action_setup">Configurer</string>
@@ -1729,7 +1685,7 @@
     <string name="settings_suggestion_water_tracking">Suivez votre eau pour atteindre votre objectif d\'hydratation</string>
     <string name="settings_suggestions">Suggestions</string>
     <string name="settings_suggestions_dismiss">Fermer</string>
-    <string name="settings_sync_blurb">Synchronisation facultative hébergée par l\'utilisateur. Pointez Android et la PWA vers le même fichier WebDAV (par exemple Nextcloud), ou partagez un JSON de synchronisation. Chompass n\'exécute pas de serveur de synchronisation. Les clés API et les photos d\'aliments ne sont pas incluses.</string>
+    <string name="settings_sync_blurb">Synchronisation facultative hébergée par l\'utilisateur. Pointez Android et la PWA vers le même fichier WebDAV (par exemple Nextcloud), ou partagez un JSON de synchronisation. AvenCals n\'exécute pas de serveur de synchronisation. Les clés API et les photos d\'aliments ne sont pas incluses.</string>
     <string name="settings_sync_now">Synchroniser maintenant</string>
     <string name="settings_sync_section">Synchronisation</string>
     <string name="settings_tap_to_update">Touchez pour mettre à jour</string>
@@ -1781,7 +1737,7 @@
     <string name="settings_water_use_profile_activity">Utiliser le niveau d\'activité du profil</string>
     <string name="settings_weather_attribution">Données météo © Open-Meteo (CC BY 4.0)</string>
     <string name="settings_weather_city">Ville</string>
-    <string name="settings_weather_city_help">Recherchez votre ville, puis Chompass récupère ses prévisions pour aujourd\'hui. Seuls le nom et les coordonnées de la ville sont envoyés à Open-Meteo. Pas de compte, pas de clé, pas d\'autorisation de localisation.</string>
+    <string name="settings_weather_city_help">Recherchez votre ville, puis AvenCals récupère ses prévisions pour aujourd\'hui. Seuls le nom et les coordonnées de la ville sont envoyés à Open-Meteo. Pas de compte, pas de clé, pas d\'autorisation de localisation.</string>
     <string name="settings_weather_city_none">Choisissez une ville</string>
     <string name="settings_weather_city_search">Rechercher</string>
     <string name="settings_weather_city_search_hint">Nom de la ville…</string>
@@ -1921,7 +1877,7 @@
     <string name="unit_tbsp">c. à s.</string>
     <string name="unit_tsp">c. à c.</string>
     <string name="value_unit_format">%1$d %2$s</string>
-    <string name="vm_adaptive_on_message">Les Objectifs adaptatifs sont activés. Chompass vérifiera une fois par semaine une fois que suffisamment de données alimentaires et de poids existeront.</string>
+    <string name="vm_adaptive_on_message">Les Objectifs adaptatifs sont activés. AvenCals vérifiera une fois par semaine une fois que suffisamment de données alimentaires et de poids existeront.</string>
 
     <string name="vm_adaptive_updated">Mis à jour à %1$d %2$s d\'après vos dernières données.</string>
     <string name="vm_goals_updated">Mis à jour à %1$d %2$s.</string>
@@ -1957,9 +1913,9 @@
         <string name="recalc_sheet_new_with_delta">Après : %1$s %3$s (%2$s)</string>
         <string name="recalc_sheet_reason">Pourquoi</string>
     <string name="vm_health_connect_needed">Health Connect requis</string>
-    <string name="vm_health_connect_needed_msg">Autorisez Chompass à lire vos Calories actives et totales dans Health Connect, puis réactivez Énergie brûlée.</string>
+    <string name="vm_health_connect_needed_msg">Autorisez AvenCals à lire vos Calories actives et totales dans Health Connect, puis réactivez Énergie brûlée.</string>
     <string name="vm_not_enough_energy">Pas assez de données d\'énergie</string>
-    <string name="vm_not_enough_energy_msg">Chompass a besoin d\'au moins 3 jours récents de données d\'énergie Health Connect avant de pouvoir utiliser votre dépense mesurée.</string>
+    <string name="vm_not_enough_energy_msg">AvenCals a besoin d\'au moins 3 jours récents de données d\'énergie Health Connect avant de pouvoir utiliser votre dépense mesurée.</string>
     <string name="voice_native_unavailable">Aucun service de reconnaissance vocale utilisable dans ce profil. Choisissez un moteur vocal cloud dans les Réglages (Whisper, Groq, Gemini, …), ou installez une app de dictée qui fournit le RecognitionService Android ici.</string>
     <string name="voice_release_to_cancel">Relâchez pour annuler</string>
     <string name="voice_slide_to_cancel">‹ glissez pour annuler</string>
@@ -1987,14 +1943,14 @@
     <string name="what_if_no_suggestion">Aucune suggestion disponible.</string>
     <string name="what_if_subtitle">Aperçu de l\'impact de ce repas sur aujourd\'hui avant de l\'enregistrer.</string>
     <string name="what_if_title">Et si…?</string>
-    <string name="widget_calorie_label">Chompass Calories</string>
+    <string name="widget_calorie_label">AvenCals Calories</string>
     <string name="widget_calories">Calories</string>
     <string name="widget_center_small_format">/ %1$d</string>
     <string name="widget_kcal">kcal</string>
     <string name="widget_value_unit_format">%1$d%2$s / %3$d%4$s</string>
     <string name="widget_water_description">Voyez votre progression d\'eau du jour en un coup d\'œil.</string>
-    <string name="widget_water_disabled">Activez le suivi de l\'eau dans Chompass</string>
-    <string name="widget_water_label">Chompass Eau</string>
+    <string name="widget_water_disabled">Activez le suivi de l\'eau dans AvenCals</string>
+    <string name="widget_water_label">AvenCals Eau</string>
     <string name="fasting">Jeûne</string>
     <string name="fasting_idle">Aucun jeûne en cours</string>
     <string name="fasting_goal_reached">Objectif atteint</string>
@@ -2015,7 +1971,7 @@
     <string name="settings_fasting_goal_wheel_help">Choisissez un protocole populaire ou réglez vos propres fenêtres de jeûne et de repas. 0 = aucun objectif.</string>
     <string name="settings_fasting_section_notification">Notifications</string>
     <string name="settings_fasting_notification">Objectif atteint</string>
-    <string name="fasting_local_only_note">Le minuteur de jeûne reste sur cet appareil : il n\'est jamais synchronisé, exporté ni inclus dans les repas partagés. La notification d\'objectif atteint est la seule chose que Chompass publie à son sujet.</string>
+    <string name="fasting_local_only_note">Le minuteur de jeûne reste sur cet appareil : il n\'est jamais synchronisé, exporté ni inclus dans les repas partagés. La notification d\'objectif atteint est la seule chose que AvenCals publie à son sujet.</string>
     <string name="shortcut_fasting_short">Jeûne</string>
     <string name="shortcut_fasting_long">Démarrer ou arrêter le jeûne</string>
     <string name="fasting_goal_unit_h">h</string>
@@ -2224,7 +2180,7 @@
     <string name="settings_calc_daytypes_resolve_formula">affectation du jour → planning (manuel / jour de semaine / cycle) → défaut → objectifs de base
 position du cycle = floorMod(jour epoch − jour d\'ancre, longueur du motif)</string>
     <string name="settings_calc_daytypes_avg_name">Moyennes des types de journée</string>
-    <string name="settings_calc_daytypes_avg_used">Les chiffres de planification (Adaptatif, recalcul IA, Coach) utilisent la moyenne sur une fenêtre à venir : la longueur du cycle ou 7 jours, changements ponctuels prévus inclus. L\'historique et l\'analyse utilisent les objectifs réellement en vigueur chaque jour, tirés du journal d\'objectifs ; les jours sans entrée sont ignorés, jamais remplis.</string>
+    <string name="settings_calc_daytypes_avg_used">Les chiffres de planification (Adaptatif, recalcul IA) utilisent la moyenne sur une fenêtre à venir : la longueur du cycle ou 7 jours, changements ponctuels prévus inclus. L\'historique et l\'analyse utilisent les objectifs réellement en vigueur chaque jour, tirés du journal d\'objectifs ; les jours sans entrée sont ignorés, jamais remplis.</string>
     <string name="settings_calc_daytypes_avg_formula">à venir : moyenne des objectifs résolus, d\'aujourd\'hui à aujourd\'hui + fenêtre − 1
 journal : moyenne des objectifs consignés dans la plage, trous ignorés</string>
     <string name="settings_calc_daytypes_clamp_name">Garde de sécurité par type de journée</string>
@@ -2250,7 +2206,6 @@ macros rééquilibrées au nouveau total calorique</string>
   <string name="cd_discard_recovered_review">Effacer cette analyse récupérée</string>
     <string name="health_sync_failed">Impossible de synchroniser avec Health Connect. Nouvelle tentative automatique.</string>
     <string name="plan_week_load_failed">Impossible de charger cette semaine.</string>
-    <string name="coach_image_only_message">Analyse cette image.</string>
     <string name="a11y_chart_inspection">%1$s le %2$s : %3$s</string>
     <string name="cd_ingredient_decrease">Diminuer la quantité de l\'ingrédient</string>
     <string name="cd_ingredient_increase">Augmenter la quantité de l\'ingrédient</string>
@@ -2745,11 +2700,6 @@ macros rééquilibrées au nouveau total calorique</string>
         <item>désactivé</item>
         <item>confidentialité</item>
     </string-array>
-    <string-array name="settings_search_kw_show_coach_tab">
-        <item>coach</item>
-        <item>onglet</item>
-        <item>masquer</item>
-    </string-array>
     <string-array name="settings_search_kw_ai_provider">
         <item>gemini</item>
         <item>openai</item>
@@ -2809,7 +2759,6 @@ macros rééquilibrées au nouveau total calorique</string>
     <string-array name="settings_search_kw_section_custom_instructions">
         <item>contexte</item>
         <item>prompt</item>
-        <item>coach</item>
         <item>personnalité</item>
     </string-array>
     <string-array name="settings_search_kw_section_fallback">
@@ -2896,7 +2845,7 @@ macros rééquilibrées au nouveau total calorique</string>
     <string name="export_settings_success">Réglages exportés.</string>
     <string name="export_settings_failed">Échec de l\'export des réglages : %1$s</string>
     <string name="progress_sync_scale_metrics">Synchroniser depuis la balance</string>
-    <string name="progress_sync_scale_rationale">Chompass a besoin de l\'autorisation des appareils à proximité pour communiquer avec votre balance.</string>
+    <string name="progress_sync_scale_rationale">AvenCals a besoin de l\'autorisation des appareils à proximité pour communiquer avec votre balance.</string>
     <string name="progress_sync_scale_grant">Accorder</string>
     <string name="progress_sync_scale_scanning">Recherche de votre balance… montez dessus</string>
     <string name="progress_sync_scale_reading">Lecture depuis %1$s…</string>

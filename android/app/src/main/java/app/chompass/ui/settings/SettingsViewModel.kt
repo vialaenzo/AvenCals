@@ -237,8 +237,6 @@ data class SettingsUiState(
     val appearanceMode: String = "system",
     /** "" = system default, or locale tag like "de", "zh-CN". */
     val appLanguage: String = "",
-    /** Codeberg #20 phase 1: show the coach tab in the bottom bar; default ON. */
-    val coachTabEnabled: Boolean = true,
     /** Codeberg #20 phase 2: master AI-features switch; default ON. */
     val aiFeaturesEnabled: Boolean = true,
     /** Issue #8 follow-up: release cleartext opt-in for user-entered endpoints; default OFF. */
@@ -678,7 +676,6 @@ class SettingsViewModel(val container: AppContainer) : ViewModel() {
                     onDeviceModels = early.onDeviceModels,
                     appearanceMode = snap.appearanceMode,
                     appLanguage = snap.appLanguage,
-                    coachTabEnabled = snap.coachTabEnabled,
                     aiFeaturesEnabled = snap.aiFeaturesEnabled,
                     allowInsecureHttp = snap.allowInsecureHttp,
                     appThemeColor = AppThemeColor.fromKey(snap.appThemeColorKey),
@@ -1104,11 +1101,6 @@ class SettingsViewModel(val container: AppContainer) : ViewModel() {
         { copy(appLanguage = languageTag) },
     )
 
-    fun setCoachTabEnabled(v: Boolean) = updateUiPref(
-        { container.prefs.setCoachTabEnabled(v) },
-        { copy(coachTabEnabled = v) },
-    )
-
     /** Codeberg #20 phase 2: master AI-features switch. Off = no data to any LLM provider. */
     fun setAiFeaturesEnabled(v: Boolean) = updateUiPref(
         { container.prefs.setAiFeaturesEnabled(v) },
@@ -1469,16 +1461,6 @@ class SettingsViewModel(val container: AppContainer) : ViewModel() {
             val active = _ui.value.activeProfile ?: return@launch
             val model = m?.takeIf { it.isNotBlank() }?.let { active.provider.supportedModelOrDefault(it) }
             container.prefs.editActiveProfile { it.copy(visionModel = model) }
-            refreshAiState()
-        }
-    }
-
-    /** Sets the per-profile Coach slot; null/blank clears it back to "same as Model". */
-    fun setProfileCoachModel(m: String?) {
-        viewModelScope.launch {
-            val active = _ui.value.activeProfile ?: return@launch
-            val model = m?.takeIf { it.isNotBlank() }?.let { active.provider.supportedModelOrDefault(it) }
-            container.prefs.editActiveProfile { it.copy(coachModel = model) }
             refreshAiState()
         }
     }

@@ -92,9 +92,6 @@ internal suspend fun PreferencesStore.setAppearanceModeImpl(v: String) { dataSto
 internal val PreferencesStore.appLanguageImpl: Flow<String> get() = dataStore.data.map { it[Keys.APP_LANGUAGE] ?: "" }
 internal suspend fun PreferencesStore.setAppLanguageImpl(v: String) { dataStore.edit { it[Keys.APP_LANGUAGE] = v } }
 
-    /** Codeberg #20 (phase 1): show the coach tab in the bottom bar; default ON. */
-internal val PreferencesStore.coachTabEnabledImpl: Flow<Boolean> get() = dataStore.data.map { it[Keys.COACH_TAB_ENABLED] ?: true }
-internal suspend fun PreferencesStore.setCoachTabEnabledImpl(v: Boolean) { dataStore.edit { it[Keys.COACH_TAB_ENABLED] = v } }
 
     /** User-selected accent; legacy keys are migrated to the curated 8-color set. */
 internal val PreferencesStore.appThemeColorImpl: Flow<String> get() = dataStore.data.map {

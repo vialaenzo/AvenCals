@@ -1,6 +1,6 @@
 // @ts-check
 // Canvas-based resize/JPEG-encode for photo analysis — keeps upload payloads
-// small and normalizes format before it's attached to a coach message.
+// small and normalizes format before it is sent for analysis.
 
 /**
  * @param {File} file
