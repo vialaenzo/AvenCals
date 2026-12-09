@@ -177,6 +177,39 @@ function round1(n) {
   return Math.round(n * 10) / 10;
 }
 
+/**
+ * Recipe ingredient micros (base, 1x) as `base_<wire>` keys. Reads the
+ * ingredient's `baseMicros` map, falling back to the legacy single fields
+ * (baseFiberG / baseSugarG / baseSodiumMg) older rows carry.
+ * @param {any} ing
+ * @returns {Record<string, number|null>}
+ */
+function recipeIngredientMicrosToWire(ing) {
+  /** @type {Record<string, number|null|undefined>} */
+  const legacy = { fiberG: ing.baseFiberG, sugarG: ing.baseSugarG, sodiumMg: ing.baseSodiumMg };
+  /** @type {Record<string, number|null>} */
+  const out = {};
+  for (const [wire, key] of MICRO_FIELDS) {
+    out[`base_${wire}`] = microOrNull(ing.baseMicros?.[key] ?? legacy[key] ?? null);
+  }
+  return out;
+}
+
+/**
+ * Inverse of {@link recipeIngredientMicrosToWire}: `base_<wire>` keys into a
+ * camelCase `baseMicros` map (null when absent).
+ * @param {any} ing
+ * @returns {Record<string, number|null>}
+ */
+function recipeIngredientMicrosFromWire(ing) {
+  /** @type {Record<string, number|null>} */
+  const out = {};
+  for (const [wire, key] of MICRO_FIELDS) {
+    out[key] = microOrNull(ing[`base_${wire}`]);
+  }
+  return out;
+}
+
 function round2(n) {
   if (n == null) return null;
   return Math.round(n * 100) / 100;
@@ -538,11 +571,18 @@ export function exportSyncDocument(input) {
           base_carbs_g: round1(ing.baseCarbsG),
           base_fat_g: round1(ing.baseFatG),
           quantity_scale: ing.quantityScale ?? 1,
-          base_fiber_g: round1(ing.baseFiberG ?? null),
-          base_sugar_g: round1(ing.baseSugarG ?? null),
-          base_sodium_mg: round1(ing.baseSodiumMg ?? null),
           base_quantity_g: round1(ing.baseQuantityG ?? null),
+          // AvenCals: display unit + density, provenance text, emoji and every
+          // micronutrient, so a sync round trip no longer drops them.
+          unit: ing.unit === "ml" ? "ml" : "g",
+          grams_per_ml: ing.gramsPerMl ?? null,
+          emoji: ing.emoji ?? null,
+          amount_text: ing.amountText ?? null,
+          unit_text: ing.unitText ?? null,
+          ...recipeIngredientMicrosToWire(ing),
         })),
+        emoji: r.emoji ?? null,
+        servings_per_recipe: r.servingsPerRecipe ?? null,
       };
     }),
     goal_journal: (input.goalJournal ?? []).map((e) => {
@@ -860,7 +900,15 @@ export function liveRecipesFromSync(wires) {
         baseFiberG: ing.base_fiber_g ?? null,
         baseSugarG: ing.base_sugar_g ?? null,
         baseSodiumMg: ing.base_sodium_mg ?? null,
-        baseQuantityG: ing.base_quantity_g ?? null,
+        baseQuantityG: Number(ing.base_quantity_g) > 0 ? Number(ing.base_quantity_g) : null,
+        unit: ing.unit === "ml" ? "ml" : "g",
+        gramsPerMl: Number(ing.grams_per_ml) > 0 ? Number(ing.grams_per_ml) : null,
+        emoji: ing.emoji || null,
+        amountText: ing.amount_text ?? null,
+        unitText: ing.unit_text ?? null,
+        baseMicros: recipeIngredientMicrosFromWire(ing),
       })),
+      emoji: w.emoji || null,
+      servingsPerRecipe: Number(w.servings_per_recipe) > 0 ? Number(w.servings_per_recipe) : null,
     }));
 }

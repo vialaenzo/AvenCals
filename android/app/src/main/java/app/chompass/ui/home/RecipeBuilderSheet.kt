@@ -10,6 +10,8 @@ import app.chompass.ui.components.pressScale
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -52,7 +54,11 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -279,10 +285,8 @@ fun RecipeBuilderSheet(
                 items(ingredients, key = { it.id }) { ingredient ->
                     IngredientRow(
                         ingredient = ingredient,
-                        onScaleChange = { newScale ->
-                            ingredients = ingredients.map {
-                                if (it.id == ingredient.id) it.copy(quantityScale = newScale) else it
-                            }
+                        onChange = { updated ->
+                            ingredients = ingredients.map { if (it.id == updated.id) updated else it }
                         },
                         onRemove = {
                             ingredients = ingredients.filterNot { it.id == ingredient.id }
@@ -398,14 +402,21 @@ fun RecipeBuilderSheet(
             onDismiss = { showManualEntry = false },
             useSystemDateTimePickers = useSystemDateTimePickers,
             // Recipe ingredients ignore meal/time — the log stamps its own.
-            onSave = { ingredientName, kcal, p, c, f, _, _, _, _, _, _, _ ->
-                ingredients = ingredients + RecipeIngredient(
-                    name = ingredientName,
-                    baseCalories = kcal,
-                    baseProtein = p,
-                    baseCarbs = c,
-                    baseFat = f
+            onSave = { ingredientName, kcal, p, c, f, micros, _, servingGrams, unitOptions, selectedUnit, _, _ ->
+                val entry = micros.applyTo(
+                    FoodEntry(
+                        name = ingredientName,
+                        calories = kcal,
+                        protein = p,
+                        carbs = c,
+                        fat = f,
+                        source = FoodSource.MANUAL,
+                        servingSizeGrams = servingGrams.takeIf { it > 0.0 },
+                        servingUnitOptions = unitOptions,
+                        selectedServingUnit = selectedUnit,
+                    )
                 )
+                ingredients = ingredients + RecipeIngredient.fromFoodEntry(entry)
                 showManualEntry = false
             }
         )
@@ -426,7 +437,7 @@ fun RecipeBuilderSheet(
 @Composable
 private fun IngredientRow(
     ingredient: RecipeIngredient,
-    onScaleChange: (Double) -> Unit,
+    onChange: (RecipeIngredient) -> Unit,
     onRemove: () -> Unit
 ) {
     val isDark = isDarkTheme()
@@ -457,9 +468,15 @@ private fun IngredientRow(
 
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(ingredient.name, fontSize = 14.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            val amountUnit = listOfNotNull(ingredient.amountText, ingredient.unitText)
-                .joinToString(" ")
-                .takeIf { it.isNotEmpty() }
+            // Weighted ingredients show their kcal only (the amount is the
+            // field on the right); legacy rows keep the imported text.
+            val amountUnit = if (ingredient.hasWeight) {
+                null
+            } else {
+                listOfNotNull(ingredient.amountText, ingredient.unitText)
+                    .joinToString(" ")
+                    .takeIf { it.isNotEmpty() }
+            }
             Text(
                 listOfNotNull(amountUnit, energyText(ingredient.calories)).joinToString(" · "),
                 fontSize = 13.sp,
@@ -467,22 +484,28 @@ private fun IngredientRow(
             )
         }
 
-        IconButton(
-            onClick = { onScaleChange((ingredient.quantityScale - 0.25).coerceAtLeast(0.25)) },
-            modifier = Modifier.minimumInteractiveComponentSize().size(28.dp)
-        ) { Icon(Icons.Filled.Remove, contentDescription = stringResource(R.string.cd_ingredient_decrease), modifier = Modifier.size(16.dp)) }
+        if (ingredient.hasWeight) {
+            IngredientAmountField(ingredient = ingredient, onChange = onChange)
+        } else {
+            // Unknown weight (older recipes, Mealie imports): the previous
+            // ×0.25 multiplier stays the only way to scale.
+            IconButton(
+                onClick = { onChange(ingredient.copy(quantityScale = (ingredient.quantityScale - 0.25).coerceAtLeast(0.25))) },
+                modifier = Modifier.minimumInteractiveComponentSize().size(28.dp)
+            ) { Icon(Icons.Filled.Remove, contentDescription = stringResource(R.string.cd_ingredient_decrease), modifier = Modifier.size(16.dp)) }
 
-        Text(
-            stringResource(R.string.recipe_builder_scale_format, ingredient.quantityScale),
-            fontSize = 13.sp,
-            fontWeight = FontWeight.Medium,
-            modifier = Modifier.padding(horizontal = 2.dp)
-        )
+            Text(
+                stringResource(R.string.recipe_builder_scale_format, ingredient.quantityScale),
+                fontSize = 13.sp,
+                fontWeight = FontWeight.Medium,
+                modifier = Modifier.padding(horizontal = 2.dp)
+            )
 
-        IconButton(
-            onClick = { onScaleChange(ingredient.quantityScale + 0.25) },
-            modifier = Modifier.minimumInteractiveComponentSize().size(28.dp)
-        ) { Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.cd_ingredient_increase), modifier = Modifier.size(16.dp)) }
+            IconButton(
+                onClick = { onChange(ingredient.copy(quantityScale = ingredient.quantityScale + 0.25)) },
+                modifier = Modifier.minimumInteractiveComponentSize().size(28.dp)
+            ) { Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.cd_ingredient_increase), modifier = Modifier.size(16.dp)) }
+        }
 
         IconButton(onClick = onRemove, modifier = Modifier.size(28.dp)) {
             Icon(
@@ -492,6 +515,64 @@ private fun IngredientRow(
             )
         }
     }
+}
+
+/**
+ * Amount editor for an ingredient with a known weight: a decimal field
+ * ("45") plus a unit chip that toggles g / ml (1 ml = 1 g unless the product
+ * gives its density). Every valid edit updates the ingredient at once, so the
+ * recipe totals follow live.
+ */
+@Composable
+internal fun IngredientAmountField(
+    ingredient: RecipeIngredient,
+    onChange: (RecipeIngredient) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    var text by remember(ingredient.id, ingredient.unit) {
+        mutableStateOf(formatIngredientAmount(ingredient.amount))
+    }
+    val gramsLabel = stringResource(R.string.unit_g)
+    val mlLabel = stringResource(R.string.unit_ml)
+    val amountLabel = stringResource(R.string.recipe_ingredient_amount_label, ingredient.name)
+    Row(modifier, verticalAlignment = Alignment.CenterVertically) {
+        OutlinedTextField(
+            value = text,
+            onValueChange = { raw ->
+                text = raw
+                parseDecimalValue(raw)?.takeIf { it > 0.0 }?.let { onChange(ingredient.withAmount(it)) }
+            },
+            singleLine = true,
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+            textStyle = MaterialTheme.typography.bodyMedium.copy(textAlign = TextAlign.End),
+            shape = MaterialTheme.shapes.medium,
+            modifier = Modifier
+                .width(76.dp)
+                .semantics { contentDescription = amountLabel },
+        )
+        TextButton(
+            onClick = {
+                val next = if (ingredient.unit == RecipeIngredient.UNIT_ML) RecipeIngredient.UNIT_GRAMS else RecipeIngredient.UNIT_ML
+                onChange(ingredient.withUnit(next))
+            },
+            contentPadding = PaddingValues(horizontal = 6.dp),
+            modifier = Modifier.width(44.dp),
+        ) {
+            Text(
+                if (ingredient.unit == RecipeIngredient.UNIT_ML) mlLabel else gramsLabel,
+                fontSize = 14.sp,
+                fontWeight = FontWeight.Medium,
+            )
+        }
+    }
+}
+
+/** "45", "12.5": whole numbers without a trailing `.0`, otherwise one decimal. */
+internal fun formatIngredientAmount(value: Double?): String {
+    if (value == null || !value.isFinite()) return ""
+    val rounded = Math.round(value * 10.0) / 10.0
+    val asLong = rounded.toLong()
+    return if (rounded == asLong.toDouble()) asLong.toString() else rounded.toString()
 }
 
 /** Servings count for display: whole numbers without a trailing `.0`. */

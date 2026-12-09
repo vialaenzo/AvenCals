@@ -159,7 +159,13 @@
  * @property {number|null} [baseFiberG]
  * @property {number|null} [baseSugarG]
  * @property {number|null} [baseSodiumMg]
- * @property {number|null} [baseQuantityG]
+ * @property {number|null} [baseQuantityG]  grams the base values describe (null = unknown)
+ * @property {"g"|"ml"} [unit]              amount unit shown to the user
+ * @property {number|null} [gramsPerMl]     product density for ml (null = 1 ml = 1 g)
+ * @property {string|null} [emoji]
+ * @property {string|null} [amountText]     Mealie display amount
+ * @property {string|null} [unitText]       Mealie display unit
+ * @property {Record<string, number|null>} [baseMicros]  every micro at 1x, camelCase keys
  */
 
 /**
@@ -177,6 +183,8 @@
  * @property {number|null} [nutritionFiber]
  * @property {number|null} [nutritionSugar]
  * @property {number|null} [nutritionSodium]
+ * @property {string|null} [emoji]
+ * @property {number|null} [servingsPerRecipe]  Mealie servings, display only
  */
 
 /**

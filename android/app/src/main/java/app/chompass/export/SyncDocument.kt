@@ -442,6 +442,8 @@ object SyncDocument {
                                 putNullableNumber("nutrition_fiber_g", r.nutritionFiber)
                                 putNullableNumber("nutrition_sugar_g", r.nutritionSugar)
                                 putNullableNumber("nutrition_sodium_mg", r.nutritionSodium)
+                                putNullable("emoji", r.emoji)
+                                putNullableNumber("servings_per_recipe", r.servingsPerRecipe)
                                 put(
                                     "ingredients",
                                     buildJsonArray {
@@ -455,9 +457,37 @@ object SyncDocument {
                                                     put("base_carbs_g", ing.baseCarbs)
                                                     put("base_fat_g", ing.baseFat)
                                                     put("quantity_scale", ing.quantityScale)
-                                                    putNullableNumber("base_fiber_g", ing.baseFiber)
+                                                    // AvenCals: weight basis + display unit; same key the
+                                                    // PWA already writes (base_quantity_g).
+                                                    putNullableNumber("base_quantity_g", ing.baseGrams)
+                                                    put("unit", ing.unit)
+                                                    putNullableNumber("grams_per_ml", ing.gramsPerMl)
+                                                    putNullable("emoji", ing.emoji)
+                                                    putNullable("amount_text", ing.amountText)
+                                                    putNullable("unit_text", ing.unitText)
                                                     putNullableNumber("base_sugar_g", ing.baseSugar)
+                                                    putNullableNumber("base_added_sugar_g", ing.baseAddedSugar)
+                                                    putNullableNumber("base_fiber_g", ing.baseFiber)
+                                                    putNullableNumber("base_saturated_fat_g", ing.baseSaturatedFat)
+                                                    putNullableNumber("base_monounsaturated_fat_g", ing.baseMonounsaturatedFat)
+                                                    putNullableNumber("base_polyunsaturated_fat_g", ing.basePolyunsaturatedFat)
+                                                    putNullableNumber("base_cholesterol_mg", ing.baseCholesterol)
                                                     putNullableNumber("base_sodium_mg", ing.baseSodium)
+                                                    putNullableNumber("base_potassium_mg", ing.basePotassium)
+                                                    putNullableNumber("base_trans_fat_g", ing.baseTransFat)
+                                                    putNullableNumber("base_calcium_mg", ing.baseCalcium)
+                                                    putNullableNumber("base_iron_mg", ing.baseIron)
+                                                    putNullableNumber("base_magnesium_mg", ing.baseMagnesium)
+                                                    putNullableNumber("base_zinc_mg", ing.baseZinc)
+                                                    putNullableNumber("base_vitamin_a_mcg", ing.baseVitaminA)
+                                                    putNullableNumber("base_vitamin_c_mg", ing.baseVitaminC)
+                                                    putNullableNumber("base_vitamin_d_mcg", ing.baseVitaminD)
+                                                    putNullableNumber("base_vitamin_b12_mcg", ing.baseVitaminB12)
+                                                    putNullableNumber("base_vitamin_e_mg", ing.baseVitaminE)
+                                                    putNullableNumber("base_vitamin_k_mcg", ing.baseVitaminK)
+                                                    putNullableNumber("base_folate_mcg", ing.baseFolate)
+                                                    putNullableNumber("base_omega3_g", ing.baseOmega3)
+                                                    putNullableNumber("base_caffeine_mg", ing.baseCaffeine)
                                                 },
                                             )
                                         }
@@ -1075,9 +1105,35 @@ object SyncDocument {
                 baseCarbs = ing["base_carbs_g"]?.asDouble() ?: 0.0,
                 baseFat = ing["base_fat_g"]?.asDouble() ?: 0.0,
                 quantityScale = ing["quantity_scale"]?.asDouble() ?: 1.0,
-                baseFiber = ing["base_fiber_g"]?.asDouble(),
+                baseGrams = ing["base_quantity_g"]?.asDouble()?.takeIf { it > 0.0 },
+                unit = if (ing["unit"]?.asString() == RecipeIngredient.UNIT_ML) RecipeIngredient.UNIT_ML else RecipeIngredient.UNIT_GRAMS,
+                gramsPerMl = ing["grams_per_ml"]?.asDouble()?.takeIf { it > 0.0 },
+                emoji = ing["emoji"]?.asString()?.takeIf { it.isNotBlank() },
+                amountText = ing["amount_text"]?.asString(),
+                unitText = ing["unit_text"]?.asString(),
                 baseSugar = ing["base_sugar_g"]?.asDouble(),
+                baseAddedSugar = ing["base_added_sugar_g"]?.asDouble(),
+                baseFiber = ing["base_fiber_g"]?.asDouble(),
+                baseSaturatedFat = ing["base_saturated_fat_g"]?.asDouble(),
+                baseMonounsaturatedFat = ing["base_monounsaturated_fat_g"]?.asDouble(),
+                basePolyunsaturatedFat = ing["base_polyunsaturated_fat_g"]?.asDouble(),
+                baseCholesterol = ing["base_cholesterol_mg"]?.asDouble(),
                 baseSodium = ing["base_sodium_mg"]?.asDouble(),
+                basePotassium = ing["base_potassium_mg"]?.asDouble(),
+                baseTransFat = ing["base_trans_fat_g"]?.asDouble(),
+                baseCalcium = ing["base_calcium_mg"]?.asDouble(),
+                baseIron = ing["base_iron_mg"]?.asDouble(),
+                baseMagnesium = ing["base_magnesium_mg"]?.asDouble(),
+                baseZinc = ing["base_zinc_mg"]?.asDouble(),
+                baseVitaminA = ing["base_vitamin_a_mcg"]?.asDouble(),
+                baseVitaminC = ing["base_vitamin_c_mg"]?.asDouble(),
+                baseVitaminD = ing["base_vitamin_d_mcg"]?.asDouble(),
+                baseVitaminB12 = ing["base_vitamin_b12_mcg"]?.asDouble(),
+                baseVitaminE = ing["base_vitamin_e_mg"]?.asDouble(),
+                baseVitaminK = ing["base_vitamin_k_mcg"]?.asDouble(),
+                baseFolate = ing["base_folate_mcg"]?.asDouble(),
+                baseOmega3 = ing["base_omega3_g"]?.asDouble(),
+                baseCaffeine = ing["base_caffeine_mg"]?.asDouble(),
             )
         }.orEmpty()
         val entry = Recipe(
@@ -1094,6 +1150,8 @@ object SyncDocument {
             nutritionFiber = o["nutrition_fiber_g"]?.asDouble(),
             nutritionSugar = o["nutrition_sugar_g"]?.asDouble(),
             nutritionSodium = o["nutrition_sodium_mg"]?.asDouble(),
+            emoji = o["emoji"]?.asString()?.takeIf { it.isNotBlank() },
+            servingsPerRecipe = o["servings_per_recipe"]?.asDouble()?.takeIf { it > 0.0 },
         )
         return RecipeWire(id, updatedAt, null, entry)
     }

@@ -14,6 +14,7 @@ import {
   liveGoalJournalFromSync,
   liveNicotineFromSync,
   liveCaffeineFromSync,
+  liveRecipesFromSync,
   appendTombstones,
   UnsupportedSyncFormatError,
 } from "../sync-format.js";
@@ -467,4 +468,68 @@ test("composition tombstones drop out of the live projection", () => {
   const parsed = parseSyncDocument(doc);
   assert.equal(parsed.body_composition.length, 1);
   assert.equal(liveBodyCompositionFromSync(parsed.body_composition).length, 0);
+});
+
+test("recipe ingredients round-trip weight, unit, emoji and every micro (AvenCals)", () => {
+  const recipe = {
+    id: "77777777-7777-4777-8777-777777777777",
+    name: "Porridge",
+    mealType: /** @type {"breakfast"} */ ("breakfast"),
+    createdAt: "2026-12-09T08:00:00Z",
+    emoji: "🥣",
+    servingsPerRecipe: 2,
+    ingredients: [
+      {
+        id: "88888888-8888-4888-8888-888888888888",
+        name: "Oats",
+        emoji: "🌾",
+        baseCalories: 379,
+        baseProteinG: 13.2,
+        baseCarbsG: 67.7,
+        baseFatG: 6.5,
+        quantityScale: 0.45,
+        baseQuantityG: 100,
+        unit: /** @type {"g"} */ ("g"),
+        baseMicros: { fiberG: 10.1, ironMg: 4.25, vitaminDMcg: 0.05 },
+      },
+      {
+        id: "99999999-9999-4999-8999-999999999990",
+        name: "Milk",
+        baseCalories: 64,
+        baseProteinG: 3.4,
+        baseCarbsG: 4.8,
+        baseFatG: 3.6,
+        quantityScale: 1.2,
+        baseQuantityG: 100,
+        unit: /** @type {"ml"} */ ("ml"),
+        gramsPerMl: 1.03,
+        baseFiberG: null,
+        baseSugarG: 4.8,
+        baseSodiumMg: 44,
+      },
+    ],
+  };
+  const doc = exportSyncDocument({ recipes: [recipe] });
+  const wire = /** @type {any} */ (doc.recipes[0]);
+  assert.equal(wire.emoji, "🥣");
+  assert.equal(wire.servings_per_recipe, 2);
+  assert.equal(wire.ingredients[0].base_quantity_g, 100);
+  assert.equal(wire.ingredients[0].base_iron_mg, 4.25);
+  assert.equal(wire.ingredients[0].base_vitamin_d_mcg, 0.05);
+  assert.equal(wire.ingredients[1].unit, "ml");
+  assert.equal(wire.ingredients[1].base_sugar_g, 4.8, "legacy single fields still exported");
+
+  const [back] = liveRecipesFromSync(JSON.parse(JSON.stringify(doc.recipes)));
+  assert.equal(back.emoji, "🥣");
+  assert.equal(back.servingsPerRecipe, 2);
+  const [oats, milk] = back.ingredients;
+  assert.equal(oats.baseQuantityG, 100);
+  assert.equal(oats.unit, "g");
+  assert.equal(oats.emoji, "🌾");
+  assert.equal(oats.baseMicros?.ironMg, 4.25);
+  assert.equal(oats.baseMicros?.vitaminDMcg, 0.05);
+  assert.equal(oats.baseMicros?.calciumMg, null);
+  assert.equal(milk.unit, "ml");
+  assert.equal(milk.gramsPerMl, 1.03);
+  assert.equal(milk.baseMicros?.sodiumMg, 44);
 });
