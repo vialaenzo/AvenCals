@@ -1,5 +1,6 @@
 // @ts-check
 import "./components/diary-view.js";
+import { backfillRecipeIds } from "./lib/recipes.js";
 import "./components/entry-form.js";
 import "./components/settings-view.js";
 import "./components/barcode-scanner.js";
@@ -152,6 +153,9 @@ maybeSeedFromUrl()
   // App-start journal trigger (#60): gap-fill days missed while the app was
   // closed; no-op while the day plan is off.
   .then(() => refreshGoalJournal().catch(() => null))
+  // AvenCals: link entries logged from a recipe before the recipe marker
+  // existed back to their recipe (before sync, so the marker ships with it).
+  .then(() => backfillRecipeIds().catch(() => 0))
   .then(() => maybeAutoSyncWebDav().catch(() => null));
 
 if ("serviceWorker" in navigator) {
