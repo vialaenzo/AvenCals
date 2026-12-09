@@ -4005,6 +4005,16 @@ class HomeViewModel(private val container: AppContainer) : ViewModel() {
     }
 
     /**
+     * Removes a saved recipe (sync tombstone included). Diary rows already
+     * logged from it are snapshots and stay untouched.
+     */
+    fun deleteRecipe(recipe: app.chompass.models.Recipe) {
+        viewModelScope.launch {
+            container.recipeRepository.deleteRecipe(recipe)
+        }
+    }
+
+    /**
      * Copy [entries] onto [targetDate] at the current logging time.
      * The paste sheet's day circles pick [targetDate].
      */
