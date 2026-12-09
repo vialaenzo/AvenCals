@@ -126,7 +126,15 @@ android {
             // Suffix the package + version so the debug build installs side-by-side
             // with a release build on the same device.
             applicationIdSuffix = ".debug"
-            versionNameSuffix = "-debug"
+            // AvenCals dev channel (CI pre-releases tracked by Obtainium): the
+            // CI passes -PavencalsDevBuild=true with a "dev-<run>" versionName,
+            // which must match the release tag exactly, so no suffix; and signs
+            // with the release key so every dev build updates the previous one.
+            val devBuild = providers.gradleProperty("avencalsDevBuild").orNull == "true"
+            versionNameSuffix = if (devBuild) null else "-debug"
+            if (devBuild) {
+                signingConfigs.findByName("release")?.let { signingConfig = it }
+            }
             // Seeded into the encrypted KeyStore on first launch (see ChompassApp).
             buildConfigField("String", "GEMINI_API_KEY", bcString(geminiDebugApiKey))
             buildConfigField("String", "JEV_API_KEY", bcString(jevDebugApiKey))

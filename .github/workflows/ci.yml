@@ -5,6 +5,12 @@
 # requests, so this keeps the Gradle and Robolectric caches warm for them.
 # Run it by hand on any branch via "Run workflow". The debug APK is kept as a
 # workflow artifact for quick manual installs (app.avencals.debug).
+#
+# Dev channel: on pull requests and manual runs, the debug APK is also signed
+# with the release key, versioned "dev-<run number>" and published as a GitHub
+# PRE-release with that tag. Obtainium tracks it as a second app "AvenCals
+# (Dev)" (include pre-releases, APK filter `dev-[0-9]+\.apk$`); the normal
+# app ignores pre-releases. Only the 5 newest dev pre-releases are kept.
 name: CI
 
 on:
@@ -27,6 +33,12 @@ jobs:
     name: Android (unit tests + debug APK)
     runs-on: ubuntu-latest
     timeout-minutes: 75
+    # contents: write only to publish the dev pre-release (see header).
+    permissions:
+      contents: write
+    env:
+      DEV_CHANNEL: ${{ github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch' }}
+      DEV_VERSION: dev-${{ github.run_number }}
     steps:
       - uses: actions/checkout@v4
 
@@ -78,9 +90,80 @@ jobs:
           path: ~/.m2/repository/org/robolectric
           key: robolectric-${{ hashFiles('android/gradle/libs.versions.toml') }}-${{ github.run_id }}
 
+      - name: Write signing config (dev channel)
+        if: env.DEV_CHANNEL == 'true'
+        env:
+          KEYSTORE_B64: ${{ secrets.AVENCALS_KEYSTORE_B64 }}
+          STORE_PASSWORD: ${{ secrets.AVENCALS_STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.AVENCALS_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.AVENCALS_KEY_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE_B64" ]; then
+            echo "::warning::Signing secrets unavailable: no dev pre-release for this run"
+            echo "DEV_CHANNEL=false" >> "$GITHUB_ENV"
+            exit 0
+          fi
+          echo "$KEYSTORE_B64" | base64 -d > android/avencals-release.jks
+          {
+            echo "storeFile=../avencals-release.jks"
+            echo "storePassword=$STORE_PASSWORD"
+            echo "keyAlias=$KEY_ALIAS"
+            echo "keyPassword=$KEY_PASSWORD"
+          } > android/keystore.properties
+
       - name: Debug APK
         working-directory: android
-        run: ./gradlew :app:assembleDebug
+        run: |
+          if [ "$DEV_CHANNEL" = "true" ]; then
+            DEV_VERSION_CODE=$((100000 + GITHUB_RUN_NUMBER))
+            ./gradlew :app:assembleDebug -PavencalsDevBuild=true \
+              -PavencalsVersionName="$DEV_VERSION" -PavencalsVersionCode="$DEV_VERSION_CODE"
+          else
+            ./gradlew :app:assembleDebug
+          fi
+
+      - name: Remove signing material
+        if: always()
+        run: rm -f android/avencals-release.jks android/keystore.properties
+
+      - name: Publish dev pre-release
+        if: env.DEV_CHANNEL == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          HEAD_REF: ${{ github.head_ref || github.ref_name }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          BT="$ANDROID_HOME/build-tools/36.0.0"
+          src=$(ls android/app/build/outputs/apk/debug/*.apk | head -1)
+          "$BT/apksigner" verify --print-certs "$src" | grep -E 'SHA-256'
+          if ! "$BT/aapt2" dump badging "$src" | head -1 | grep -q "versionName='$DEV_VERSION'"; then
+            echo "::error::APK versionName is not $DEV_VERSION"
+            exit 1
+          fi
+          mkdir -p dist
+          cp "$src" "dist/AvenCals-$DEV_VERSION.apk"
+          if [ -n "$PR_NUMBER" ]; then
+            ORIGIN="PR #$PR_NUMBER: $PR_TITLE"
+          else
+            ORIGIN="manual run"
+          fi
+          NOTES="AvenCals (Dev) $DEV_VERSION, debug build for testing (app.avencals.debug, installs next to AvenCals).
+
+          From: $ORIGIN
+          Branch: $HEAD_REF @ ${HEAD_SHA:0:8}
+
+          Pre-release: not offered to the normal AvenCals app in Obtainium."
+          gh release create "$DEV_VERSION" "dist/AvenCals-$DEV_VERSION.apk" \
+            --prerelease --target "$HEAD_SHA" \
+            --title "AvenCals (Dev) $DEV_VERSION — $HEAD_REF" --notes "$NOTES"
+          # Keep the 5 newest dev pre-releases (and their tags).
+          gh release list --limit 100 --json tagName,isPrerelease,createdAt \
+            --jq '[.[] | select(.isPrerelease and (.tagName | test("^dev-[0-9]+$")))] | sort_by(.createdAt) | reverse | .[5:] | .[].tagName' |
+          while read -r old; do
+            gh release delete "$old" --yes --cleanup-tag || true
+          done
 
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
