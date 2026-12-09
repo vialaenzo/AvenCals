@@ -20,7 +20,8 @@ import {
   toPrefill,
 } from "../lib/saved-meals.js";
 import { weekDates as weekDatesForPrefs, guessMealTypeFromPrefs } from "../lib/meal-schedule.js";
-import { listRecipes, logRecipe } from "../lib/recipes.js";
+import { listRecipes, newRecipe, recipeTotals } from "../lib/recipes.js";
+import { openRecipeEditor, openRecipeReview } from "./recipe-sheets.js";
 import { mealShareText } from "../lib/meal-share.js";
 import {
   normalizeHomeTopNutrients,
@@ -1488,7 +1489,7 @@ export class DiaryView extends HTMLElement {
         ${tile("frequent", t("add_food.frequent"), "", ICONS.frequent)}
         ${tile("favorites", t("add_food.favorites"), "", ICONS.favorites)}
         ${tile("active", t("manual_active.title_short"), "", ICONS.active)}
-        <span class="add-food-tile add-food-tile--spacer" aria-hidden="true"></span>
+        ${tile("recipes", t("diary.tab_recipes"), "", ICONS.recipe)}
       </div>
       ${
         showWater
@@ -1540,6 +1541,7 @@ export class DiaryView extends HTMLElement {
     sheet.body.querySelector('[data-add="log-again"]')?.addEventListener("click", () => openSaved("RECENTS"));
     sheet.body.querySelector('[data-add="frequent"]')?.addEventListener("click", () => openSaved("FREQUENT"));
     sheet.body.querySelector('[data-add="favorites"]')?.addEventListener("click", () => openSaved("FAVORITES"));
+    sheet.body.querySelector('[data-add="recipes"]')?.addEventListener("click", () => openSaved("RECIPES"));
     sheet.body.querySelector('[data-add="manual"]')?.addEventListener("click", () => go(`#/entry/new?date=${this.date}`));
     sheet.body.querySelector('[data-add="active"]')?.addEventListener("click", () => {
       sheet.close();
@@ -1906,18 +1908,26 @@ export class DiaryView extends HTMLElement {
         }));
       } else {
         const recipeList = await listRecipes();
+        // AvenCals: create / edit (✎) recipes here; tapping one opens the
+        // review sheet (grams per ingredient, meal) before logging.
         root.innerHTML = `
           ${tabsHtml()}
+          <div class="recipe-tab-actions">
+            <button type="button" class="btn btn--ghost btn--sm" data-recipe-new>+ ${t("recipe.new")}</button>
+          </div>
           ${
             recipeList.length
               ? `<div class="recents-list sheet-recents">
                   ${recipeList
                     .map(
                       (r) => `
-                    <button type="button" data-recipe-id="${r.id}">
-                      <strong>${escapeHtml(r.name)}</strong><br/>
-                      <span class="recents-meta">${t("diary.recipe_ingredients_kcal", { count: r.ingredients.length, kcal: formatNumber(energyQuantity(r.ingredients.reduce((s, i) => s + Math.round(i.baseCalories * (i.quantityScale ?? 1)), 0), unit)), unit: energyUnitLabel(unit) })}</span>
-                    </button>`,
+                    <div class="saved-row">
+                      <button type="button" class="saved-row__main" data-recipe-id="${escapeAttr(r.id)}">
+                        <strong>${r.emoji ? `${escapeHtml(r.emoji)} ` : ""}${escapeHtml(r.name)}</strong><br/>
+                        <span class="recents-meta">${t("diary.recipe_ingredients_kcal", { count: r.ingredients.length, kcal: formatNumber(energyQuantity(Math.round(recipeTotals(r).calories), unit)), unit: energyUnitLabel(unit) })}</span>
+                      </button>
+                      <button type="button" class="saved-row__edit" data-recipe-edit="${escapeAttr(r.id)}" aria-label="${escapeAttr(t("recipe.edit"))}" title="${escapeAttr(t("recipe.edit"))}">✎</button>
+                    </div>`,
                     )
                     .join("")}
                 </div>`
@@ -1930,6 +1940,8 @@ export class DiaryView extends HTMLElement {
             renderTab();
           });
         });
+        const openReview = (/** @type {any} */ recipe) =>
+          openRecipeReview({ recipe, appPrefs, date: this.date, onLogged: () => this.render() });
         root.querySelectorAll("[data-recipe-id]").forEach((btn) => {
           btn.addEventListener("click", async () => {
             const id = btn.getAttribute("data-recipe-id");
@@ -1937,9 +1949,30 @@ export class DiaryView extends HTMLElement {
             const recipe = all.find((r) => r.id === id);
             if (!recipe) return;
             sheet.close();
-            parentSheet.close();
-            await logRecipe(recipe, this.date, appPrefs);
-            this.render();
+            parentSheet?.close();
+            openReview(recipe);
+          });
+        });
+        const openEditor = (/** @type {any} */ recipe, /** @type {boolean} */ isNew) =>
+          openRecipeEditor({
+            recipe,
+            isNew,
+            appPrefs,
+            onChanged: () => renderTab(),
+            onLog: (r) => {
+              sheet.close();
+              parentSheet?.close();
+              openReview(r);
+            },
+          });
+        root.querySelector("[data-recipe-new]")?.addEventListener("click", () =>
+          openEditor(newRecipe(guessMealTypeFromPrefs(appPrefs)), true),
+        );
+        root.querySelectorAll("[data-recipe-edit]").forEach((btn) => {
+          btn.addEventListener("click", async () => {
+            const id = btn.getAttribute("data-recipe-edit");
+            const recipe = (await listRecipes()).find((r) => r.id === id);
+            if (recipe) openEditor(recipe, false);
           });
         });
         return;
