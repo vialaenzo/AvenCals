@@ -1,0 +1,86 @@
+# AvenCals CI: compile + unit tests on every push, so Kotlin changes are
+# verified without a local Android SDK. The debug APK is kept as a workflow
+# artifact for quick manual installs (package app.avencals.debug).
+name: CI
+
+on:
+  push:
+    branches: [avencals]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  android:
+    name: Android (unit tests + debug APK)
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Install Android SDK packages
+        run: |
+          SDKM="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDKM" --licenses > /dev/null
+          "$SDKM" "platforms;android-36.1" "build-tools;36.0.0" > /dev/null
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Unit tests
+        working-directory: android
+        run: ./gradlew :app:testDebugUnitTest --stacktrace
+
+      - name: Debug APK
+        working-directory: android
+        run: ./gradlew :app:assembleDebug
+
+      - name: Upload debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: AvenCals-debug-apk
+          path: android/app/build/outputs/apk/debug/*.apk
+          retention-days: 14
+
+      - name: Upload test reports on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: unit-test-reports
+          path: android/app/build/reports/tests/
+          retention-days: 7
+
+  pwa:
+    name: PWA (node tests + typecheck)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install dev tooling
+        working-directory: web
+        run: npm install --no-audit --no-fund
+
+      - name: Tests
+        working-directory: web
+        env:
+          TZ: UTC
+        run: node --test app/src/lib/chompass-core/__tests__/*.test.js app/src/lib/__tests__/*.test.js
+
+      - name: Typecheck
+        working-directory: web
+        run: npx tsc --checkJs --noEmit -p tsconfig.json

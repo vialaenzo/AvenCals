@@ -7,6 +7,8 @@
 > - **The AI Coach (chat tab) is removed** from both the Android app and the PWA. Food logging AI (photo, voice, text), "What if?", and AI goal suggestions stay. Custom AI instructions moved to **Settings → AI**.
 > - The Android update check points at this fork's releases, not upstream's.
 >
+> **Builds (GitHub Actions):** every push to `avencals` runs the unit tests and builds a debug APK (workflow artifact). To ship a release for Obtainium: bump `versionName` and `versionCode` in `android/app/build.gradle.kts` (fork scheme: `6.3.1.N`, versionCode `124xx`), commit, then push a tag `v<versionName>`; `.github/workflows/release.yml` publishes signed APKs to GitHub Releases. The signing key lives outside the repo in `~/.config/avencals/signing/` and in the repo secrets — back it up, losing it means a reinstall.
+>
 > Everything below is the upstream Chompass README, kept for reference.
 
 ---

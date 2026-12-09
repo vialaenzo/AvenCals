@@ -70,8 +70,10 @@ android {
         applicationId = "app.avencals"
         minSdk = 26
         targetSdk = 36
-        versionCode = 124
-        versionName = "6.3.1"
+        // AvenCals fork: upstream versionCode * 100 + fork release number, so a later
+        // upstream merge (125 -> 12500) still sorts above every fork release.
+        versionCode = 12401
+        versionName = "6.3.1.1"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         if (releaseAbi != null) {
