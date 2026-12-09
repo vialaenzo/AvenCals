@@ -55,6 +55,7 @@ import android.text.TextPaint
 import android.text.format.DateFormat
 
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 
 import androidx.compose.runtime.remember
@@ -315,6 +316,12 @@ fun EditFoodEntrySheet(
     var showDatePicker by remember { mutableStateOf(false) }
     var showTimePicker by remember { mutableStateOf(false) }
     var applyTimeToMeal by remember(entry.id) { mutableStateOf(false) }
+    // AvenCals: a recipe is defined by its ingredients, so its total weight is
+    // shown read-only; the ingredient rows below change it. Ticking the box
+    // unlocks the total for a deliberate whole-recipe rescale.
+    val isRecipeEntry = entry.recipeId != null
+    var recipeWeightUnlocked by remember(entry.id) { mutableStateOf(false) }
+    val servingLocked = isRecipeEntry && !recipeWeightUnlocked
     val siblingCount = remember(entry.id, entry.mealType, entry.timestamp, dayEntries) {
         siblingEntriesForTimeApply(dayEntries, entry, zone).size
     }
@@ -789,8 +796,11 @@ fun EditFoodEntrySheet(
 
             item { SheetSectionHeader(stringResource(R.string.sheet_serving)) }
             item(key = "serving-quantity") {
+              // Re-keyed on the lock so locking also collapses the card.
+              key(servingLocked) {
                 ServingQuantityCard(
-                    focusAmountOnOpen = focusServingOnOpen,
+                    enabled = !servingLocked,
+                    focusAmountOnOpen = focusServingOnOpen && !servingLocked,
                     quantityText = servingQuantityText,
                     onQuantityChange = { newValue ->
                         servingQuantityText = newValue
@@ -820,7 +830,30 @@ fun EditFoodEntrySheet(
                     },
                     onQuantityEditingDone = resolveServingDraft,
                 )
+              }
                 LaunchedEffect(Unit) { servingFocusConsumed = true }
+            }
+            if (isRecipeEntry) {
+                item(key = "recipe-weight-unlock") {
+                    Row(
+                        Modifier
+                            .fillMaxWidth()
+                            .clickable { recipeWeightUnlocked = !recipeWeightUnlocked }
+                            .padding(horizontal = 10.dp, vertical = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Checkbox(
+                            checked = recipeWeightUnlocked,
+                            onCheckedChange = { recipeWeightUnlocked = it },
+                        )
+                        Text(
+                            stringResource(R.string.recipe_entry_edit_total_weight),
+                            fontSize = 14.sp,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            modifier = Modifier.padding(end = 8.dp),
+                        )
+                    }
+                }
             }
             if (nutritionUnlocked) {
                 item {
