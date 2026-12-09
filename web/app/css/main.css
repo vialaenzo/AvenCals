@@ -5375,3 +5375,76 @@ body.update-toast-open {
 body.install-banner-open.update-toast-open {
   padding-bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 9.25rem);
 }
+
+/* AvenCals: recipe editor / review sheets (components/recipe-sheets.js). */
+.recipe-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.recipe-totals {
+  margin: 0;
+  font-weight: 600;
+}
+
+.recipe-ing {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  padding: 0.45rem 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--muted) 20%, transparent);
+}
+
+.recipe-ing__text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1 1 10rem;
+}
+
+.recipe-ing__controls {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.recipe-ing__amount {
+  width: 5rem;
+  text-align: right;
+}
+
+.recipe-ing__scale {
+  min-width: 5.5rem;
+  text-align: center;
+}
+
+.recipe-barcode,
+.recipe-actions,
+.recipe-tab-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.recipe-barcode input {
+  flex: 1;
+}
+
+.recipe-tab-actions {
+  justify-content: flex-end;
+  margin: 0.4rem 0;
+}
+
+.recipe-actions__danger {
+  color: var(--danger);
+}
+
+.recipe-update {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
