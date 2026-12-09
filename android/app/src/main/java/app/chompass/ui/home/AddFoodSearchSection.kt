@@ -1212,7 +1212,7 @@ internal fun suggestionCalories(suggestion: FoodSuggestion): Int = when (suggest
 }
 
 @Composable
-private fun suggestionSubtitle(suggestion: FoodSuggestion): String = when (suggestion) {
+internal fun suggestionSubtitle(suggestion: FoodSuggestion): String = when (suggestion) {
     is FoodSuggestion.SavedFood -> when (suggestion.kind) {
         SuggestionKind.FAVORITE -> stringResource(R.string.home_swipe_favorite)
         SuggestionKind.FREQUENT -> stringResource(R.string.saved_meals_tab_frequent)
