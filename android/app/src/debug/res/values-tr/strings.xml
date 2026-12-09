@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- AvenCals: the debug build shows as "AvenCals (Dev)" next to the release app.
+     One file per locale that translates app_name, or that locale would win. -->
+<resources>
+    <string name="app_name">AvenCals (Dev)</string>
+</resources>
