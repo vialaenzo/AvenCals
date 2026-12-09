@@ -192,20 +192,12 @@ android {
         includeInApk = false
         includeInBundle = false
     }
-    // Full releases: per-ABI APKs + universal (ARM only). Single-ABI
-    // (-PreleaseAbi=…): no splits — plain APK name + abiFilters only.
-    // splits.include does not filter the universal APK; release ndk.abiFilters
-    // is what keeps x86/x86_64 out of Chompass-fdroid-*.apk.
+    // AvenCals fork: no ABI splits, one APK per build. Release ndk.abiFilters
+    // keep it ARM-only (arm64-v8a + armeabi-v7a), i.e. the same content as
+    // upstream's "universal" APK; -PreleaseAbi=… still pins a single ABI.
     splits {
         abi {
-            if (releaseAbi != null) {
-                isEnable = false
-            } else {
-                isEnable = true
-                reset()
-                include("arm64-v8a", "armeabi-v7a")
-                isUniversalApk = true
-            }
+            isEnable = false
         }
     }
 }

@@ -84,16 +84,17 @@ jobs:
         working-directory: android
         run: ./gradlew :app:assembleRelease --stacktrace
 
-      - name: Verify signatures and rename
+      # ABI splits are off (android/app/build.gradle.kts): one ARM APK
+      # (arm64-v8a + armeabi-v7a), published as "-universal" so Obtainium
+      # filters like `universal\.apk$` keep matching.
+      - name: Verify signature and rename
         run: |
           APKSIGNER="$ANDROID_HOME/build-tools/36.0.0/apksigner"
-          OUT=android/app/build/outputs/apk/release
+          src=android/app/build/outputs/apk/release/app-release.apk
           mkdir -p dist
-          for abi in arm64-v8a armeabi-v7a universal; do
-            src="$OUT/app-$abi-release.apk"
-            "$APKSIGNER" verify --print-certs "$src" | grep -E 'SHA-256|Signer #1 certificate DN'
-            cp "$src" "dist/AvenCals-$VERSION-$abi.apk"
-          done
+          "$APKSIGNER" verify --print-certs "$src" | grep -E 'SHA-256|Signer #1 certificate DN'
+          unzip -l "$src" | grep -oE 'lib/[^/]+/' | sort -u
+          cp "$src" "dist/AvenCals-$VERSION-universal.apk"
           (cd dist && sha256sum *.apk > SHA256SUMS)
           ls -l dist
 
@@ -107,7 +108,7 @@ jobs:
         run: |
           NOTES="AvenCals $VERSION, personal fork of Chompass (AI Coach removed).
 
-          Pick AvenCals-$VERSION-arm64-v8a.apk for most phones, or the universal APK if unsure.
+          Single APK for ARM phones (arm64-v8a + armeabi-v7a).
           Signing certificate SHA-256: 5E:67:43:3C:36:A5:2C:11:37:95:5B:A3:A1:C3:2F:CA:85:69:84:51:0A:EA:73:9A:CB:8D:30:49:56:73:53:9C"
           if gh release view "$TAG" > /dev/null 2>&1; then
             gh release upload "$TAG" dist/* --clobber

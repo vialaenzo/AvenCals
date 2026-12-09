@@ -89,8 +89,9 @@ resolve_apk() {
     printf '%s\n' "${APK_OVERRIDE}"
     return
   fi
-  # ABI splits: there is no app-debug.apk — only per-ABI + universal.
-  local candidates=()
+  # AvenCals fork: ABI splits are off, so the build emits a single
+  # app-debug.apk; the split names stay as fallbacks for older build dirs.
+  local candidates=("${DEBUG_APK_DIR}/app-debug.apk")
   if [ "${PREFER_UNIVERSAL}" -eq 1 ]; then
     candidates+=(
       "${DEBUG_APK_DIR}/app-universal-debug.apk"
@@ -132,7 +133,7 @@ fi
 if [ "${DO_INSTALL}" -eq 1 ]; then
   if ! APK="$(resolve_apk)"; then
     echo "APK not found under ${DEBUG_APK_DIR}/" >&2
-    echo "Expected app-arm64-v8a-debug.apk or app-universal-debug.apk (ABI splits)." >&2
+    echo "Expected app-debug.apk." >&2
     echo "Build first: build-debug   (or omit --no-build)" >&2
     exit 1
   fi
