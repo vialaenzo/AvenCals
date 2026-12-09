@@ -435,7 +435,7 @@ fun RecipeBuilderSheet(
 }
 
 @Composable
-private fun IngredientRow(
+internal fun IngredientRow(
     ingredient: RecipeIngredient,
     onChange: (RecipeIngredient) -> Unit,
     onRemove: () -> Unit

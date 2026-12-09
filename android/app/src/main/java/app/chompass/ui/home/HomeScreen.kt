@@ -1953,7 +1953,7 @@ fun HomeScreen(
             },
             onLogRecipe = { recipe ->
                 addFoodFlowActive = false
-                vm.logRecipe(recipe)
+                vm.reviewRecipe(recipe)
             },
             onEditRecipe = { recipe ->
                 savedMealsTab = null
@@ -1994,6 +1994,16 @@ fun HomeScreen(
                 editingFavorite = null
             },
             onDismiss = { editingFavorite = null }
+        )
+    }
+
+    ui.reviewingRecipe?.let { recipe ->
+        RecipeLogSheet(
+            recipe = recipe,
+            onDismiss = vm::dismissRecipeReview,
+            onLog = { adjusted, mealType, updateRecipe ->
+                vm.logReviewedRecipe(adjusted, mealType, updateRecipe)
+            },
         )
     }
 
