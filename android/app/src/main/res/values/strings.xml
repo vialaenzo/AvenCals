@@ -952,6 +952,7 @@
     <string name="cd_edit_recipe">Edit recipe</string>
     <string name="recipe_delete">Delete recipe</string>
     <string name="recipe_duplicate">Duplicate</string>
+    <string name="recipe_more_actions">Recipe actions</string>
     <string name="recipe_entry_edit_total_weight">Change the total weight (rescales every ingredient)</string>
     <string name="recipe_new">New recipe</string>
     <string name="recipe_manage">Manage recipes</string>

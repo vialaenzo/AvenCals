@@ -20,7 +20,7 @@ import {
   toPrefill,
 } from "../lib/saved-meals.js";
 import { weekDates as weekDatesForPrefs, guessMealTypeFromPrefs } from "../lib/meal-schedule.js";
-import { listRecipes, newRecipe, recipeTotals } from "../lib/recipes.js";
+import { duplicateRecipe, listRecipes, newRecipe, recipeTotals, saveRecipe } from "../lib/recipes.js";
 import { openRecipeEditor, openRecipeReview } from "./recipe-sheets.js";
 import { createOffSearch } from "../lib/ui/off-search.js";
 import { mealShareText } from "../lib/meal-share.js";
@@ -1946,6 +1946,7 @@ export class DiaryView extends HTMLElement {
                         <strong>${r.emoji ? `${escapeHtml(r.emoji)} ` : ""}${escapeHtml(r.name)}</strong><br/>
                         <span class="recents-meta">${t("diary.recipe_ingredients_kcal", { count: r.ingredients.length, kcal: formatNumber(energyQuantity(Math.round(recipeTotals(r).calories), unit)), unit: energyUnitLabel(unit) })}</span>
                       </button>
+                      <button type="button" class="saved-row__edit" data-recipe-duplicate="${escapeAttr(r.id)}" aria-label="${escapeAttr(t("recipe.duplicate"))}" title="${escapeAttr(t("recipe.duplicate"))}">⧉</button>
                       <button type="button" class="saved-row__edit" data-recipe-edit="${escapeAttr(r.id)}" aria-label="${escapeAttr(t("recipe.edit"))}" title="${escapeAttr(t("recipe.edit"))}">✎</button>
                     </div>`,
                     )
@@ -1988,6 +1989,19 @@ export class DiaryView extends HTMLElement {
         root.querySelector("[data-recipe-new]")?.addEventListener("click", () =>
           openEditor(newRecipe(guessMealTypeFromPrefs(appPrefs)), true),
         );
+        // AvenCals: duplicate straight from the list (was only at the bottom of
+        // the editor); the copy opens in the editor to rename / tweak it.
+        root.querySelectorAll("[data-recipe-duplicate]").forEach((btn) => {
+          btn.addEventListener("click", async () => {
+            const id = btn.getAttribute("data-recipe-duplicate");
+            const recipe = (await listRecipes()).find((r) => r.id === id);
+            if (!recipe) return;
+            const copy = duplicateRecipe(recipe, t("recipe.copy_name", { name: recipe.name }));
+            await saveRecipe(copy);
+            await renderTab();
+            openEditor(copy, false);
+          });
+        });
         root.querySelectorAll("[data-recipe-edit]").forEach((btn) => {
           btn.addEventListener("click", async () => {
             const id = btn.getAttribute("data-recipe-edit");

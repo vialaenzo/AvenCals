@@ -1981,6 +1981,13 @@ fun HomeScreen(
                 editingFavorite = favorite
             },
             onDeleteRecipe = { recipe -> vm.deleteRecipe(recipe) },
+            onDuplicateRecipe = { recipe ->
+                val copy = recipe.duplicated(ctx.getString(R.string.recipe_copy_name, recipe.name))
+                vm.saveRecipe(copy)
+                savedMealsTab = null
+                addFoodFlowActive = false
+                editingRecipe = copy
+            },
         )
     }
 
