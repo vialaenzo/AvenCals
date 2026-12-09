@@ -692,6 +692,7 @@ object SyncDocument {
             put("source", sourceToWire(e.source))
             putNullable("note", e.customNote)
             putNullable("recipe_log_id", e.recipeLogId?.toString())
+            putNullable("recipe_id", e.recipeId?.toString())
             putNullableNumber("sugar_g", e.sugar)
             putNullableNumber("added_sugar_g", e.addedSugar)
             putNullableNumber("fiber_g", e.fiber)
@@ -857,6 +858,9 @@ object SyncDocument {
             selectedServingQuantity = o["selected_serving_quantity"]?.asDouble(),
             customNote = o["note"]?.asString()?.takeIf { it.isNotBlank() },
             recipeLogId = o["recipe_log_id"]?.asString()?.let {
+                runCatching { UUID.fromString(it) }.getOrNull()
+            },
+            recipeId = o["recipe_id"]?.asString()?.let {
                 runCatching { UUID.fromString(it) }.getOrNull()
             },
             grounding = parseGrounding(o["grounding"]?.asObjectOrNull()),

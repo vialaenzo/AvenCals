@@ -14,6 +14,7 @@ import {
   refreshParents,
   subRecipeCandidates,
 } from "../recipes.js";
+import { foodEntryToSyncWire, foodEntryFromSyncWire } from "../chompass-core/sync-format.js";
 
 /** @returns {import('../chompass-core/models.js').RecipeIngredient} */
 function ing(name, kcalPer100, grams, extra = {}) {
@@ -84,6 +85,9 @@ describe("recipe logging", () => {
     assert.equal(e.calories, Math.round(379 * 0.45) + Math.round(64 * 1.2));
     assert.ok(Math.abs((e.ironMg ?? 0) - (0.45 + 1.2)) < 1e-9);
     assert.equal(e.recipeLogId, null);
+    assert.equal(e.recipeId, r.id, "entry remembers its recipe");
+    const back = foodEntryFromSyncWire(JSON.parse(JSON.stringify(foodEntryToSyncWire(e, "2026-12-09T08:00:00Z"))));
+    assert.equal(back.recipeId, r.id, "recipe_id survives sync");
   });
 
   it("keeps imported totals and 0 g rows when the recipe has a nutrition override", () => {
