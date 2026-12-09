@@ -28,6 +28,7 @@ export const fr = Object.freeze({
   "recipe.delete_confirm": "Supprimer « {name} » ?",
   "recipe.log_add": "Ajouter au journal",
   "recipe.update_recipe": "Mettre aussi à jour la recette",
+  "recipe.unlock_weight": "Modifier le poids total (ajuste tous les ingrédients)",
   "recipe.amount_label": "Quantité de {name}",
   "recipe.portion": "portion(s)",
   "diary.tab_recipes": "Recettes",
