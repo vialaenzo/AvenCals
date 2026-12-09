@@ -33,6 +33,7 @@ export const en = Object.freeze({
   "recipe.delete_confirm": "Delete “{name}”?",
   "recipe.log_add": "Add to diary",
   "recipe.update_recipe": "Also update the recipe",
+  "recipe.unlock_weight": "Change the total weight (rescales every ingredient)",
   "recipe.amount_label": "Amount of {name}",
   "recipe.portion": "portion",
   "action.continue": "Continue",
