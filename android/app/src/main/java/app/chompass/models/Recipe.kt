@@ -125,6 +125,17 @@ data class RecipeIngredient(
         return copy(quantityScale = newGrams / base)
     }
 
+    /**
+     * AvenCals: "Set weight" for an ingredient without one. The user weighs
+     * the current amount (base × [quantityScale]) as [grams]; [baseGrams]
+     * follows, so the ingredient edits by grams from now on with the same
+     * nutrition. Ignored for a non-positive weight.
+     */
+    fun withKnownWeight(grams: Double): RecipeIngredient {
+        if (!grams.isFinite() || grams <= 0.0 || quantityScale <= 0.0) return this
+        return copy(baseGrams = grams / quantityScale, unit = UNIT_GRAMS)
+    }
+
     /** Switches between g and ml, keeping the same weight (so the same nutrition). */
     fun withUnit(newUnit: String): RecipeIngredient =
         if (newUnit == UNIT_ML || newUnit == UNIT_GRAMS) copy(unit = newUnit) else this

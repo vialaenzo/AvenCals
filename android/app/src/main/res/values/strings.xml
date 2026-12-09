@@ -2980,4 +2980,6 @@
     <string name="notif_scale_sync_awaiting_user">Pick the profile slot on your phone</string>
     <string name="notif_scale_sync_awaiting_consent">Enter the scale\'s 4-digit code on your phone</string>
         <string name="food_no_weight">no weight</string>
+    <string name="recipe_set_weight">Set weight</string>
+    <string name="recipe_set_weight_label">Weight of this amount of %1$s</string>
 </resources>

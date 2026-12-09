@@ -6,7 +6,7 @@
  * constituents stay editable by grams in the entry form.
  */
 import { openSheet } from "../lib/ui/sheet.js";
-import { openConfirm } from "../lib/ui/dialog.js";
+import { openConfirm, openInput } from "../lib/ui/dialog.js";
 import { escapeHtml, escapeAttr } from "../lib/ui/html.js";
 import { showToast } from "../lib/ui/toast.js";
 import { t } from "../lib/i18n/index.js";
@@ -34,6 +34,7 @@ import {
   subRecipeCandidates,
   subRecipeIngredient,
   withAmount,
+  withKnownWeight,
   withUnit,
 } from "../lib/recipes.js";
 
@@ -89,7 +90,12 @@ function ingredientRowsHtml(ingredients, unit) {
         <div class="recipe-ing__text">
           <strong>${label}</strong>
           <span class="recents-meta" data-meta>${escapeHtml(macroLine(scaledIngredient(ing), unit))}</span>
-          ${hasWeight(ing) ? "" : `<span class="recents-meta">${escapeHtml(t("food.no_weight"))}</span>`}
+          ${
+            hasWeight(ing)
+              ? ""
+              : `<span class="recents-meta">${escapeHtml(t("food.no_weight"))}</span>
+                 <button type="button" class="btn btn--ghost btn--sm recipe-ing__set-weight" data-set-weight>${escapeHtml(t("recipe.set_weight"))}</button>`
+          }
         </div>
         <div class="recipe-ing__controls">
           ${amount}
@@ -138,6 +144,24 @@ function bindIngredientRows(root, state, unit, onChange, rerender) {
         rerender();
       }),
     );
+    // AvenCals: weigh a weightless ingredient once; it then edits by grams.
+    row.querySelector("[data-set-weight]")?.addEventListener("click", async () => {
+      const i = index();
+      if (i < 0) return;
+      const raw = await openInput({
+        title: t("recipe.set_weight"),
+        label: t("recipe.set_weight_label", { name: state.ingredients[i].name }),
+        unit: "g",
+        inputMode: "decimal",
+        confirmLabel: t("action.save"),
+      });
+      if (raw == null) return;
+      const grams = parseQuantity(String(raw));
+      const j = index();
+      if (grams == null || grams <= 0 || j < 0) return;
+      state.ingredients[j] = withKnownWeight(state.ingredients[j], grams);
+      rerender();
+    });
     row.querySelector("[data-remove]")?.addEventListener("click", () => {
       const i = index();
       if (i < 0) return;

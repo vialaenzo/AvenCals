@@ -103,6 +103,18 @@ export function withAmount(ing, value) {
   return { ...ing, quantityScale: grams / Number(ing.baseQuantityG) };
 }
 
+/**
+ * AvenCals: "Set weight" for an ingredient without one. The user weighs the
+ * current amount (base × quantityScale) as `grams`; the base weight follows,
+ * so the ingredient edits by grams from now on with the same nutrition.
+ * @param {RecipeIngredient} ing @param {number} grams
+ */
+export function withKnownWeight(ing, grams) {
+  const scale = Number(ing.quantityScale ?? 1);
+  if (!Number.isFinite(grams) || grams <= 0 || !(scale > 0)) return ing;
+  return { ...ing, baseQuantityG: grams / scale, unit: /** @type {"g"} */ (UNIT_GRAMS) };
+}
+
 /** Switches g ↔ ml, keeping the same weight. @param {RecipeIngredient} ing @param {string} unit */
 export function withUnit(ing, unit) {
   return unit === UNIT_ML || unit === UNIT_GRAMS ? { ...ing, unit: /** @type {"g"|"ml"} */ (unit) } : ing;
