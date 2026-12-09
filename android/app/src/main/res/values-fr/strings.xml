@@ -958,6 +958,10 @@
     <string name="cd_edit_recipe">Modifier la recette</string>
     <string name="recipe_delete">Supprimer la recette</string>
     <string name="recipe_ingredient_amount_label">Quantité de %1$s</string>
+    <string name="recipe_log_add">Ajouter au journal</string>
+    <string name="recipe_log_ingredients_header">Ingrédients pour ce repas</string>
+    <string name="recipe_log_no_ingredients">Tous les ingrédients ont été retirés. Gardez-en au moins un pour ajouter le repas.</string>
+    <string name="recipe_log_update_recipe">Enregistrer aussi ces quantités dans la recette</string>
     <string name="recipe_delete_title">Supprimer « %1$s » ?</string>
     <string name="recipe_delete_message">La recette est retirée de vos recettes enregistrées. Les repas déjà ajoutés au journal avec elle y restent.</string>
     <string name="cd_edit_serving">Modifier la portion</string>

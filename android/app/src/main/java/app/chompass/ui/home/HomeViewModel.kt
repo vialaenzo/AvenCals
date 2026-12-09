@@ -406,6 +406,12 @@ data class HomeUiState(
      * an existing one is not undoable because the previous copy is not kept.
      */
     val savedFavoriteAck: SavedFavoriteAck? = null,
+    /**
+     * AvenCals: recipe awaiting review before it is logged. Every log path
+     * (Saved Meals, Add Food suggestions) opens the review sheet so each
+     * ingredient's amount can be adjusted for this meal.
+     */
+    val reviewingRecipe: app.chompass.models.Recipe? = null,
     /** ISO dates marked not tracked (#106). */
     val untrackedDays: Set<String> = emptySet(),
     /** True once the diary flow has emitted at least once; gates the empty-diary text. */
@@ -2625,7 +2631,7 @@ class HomeViewModel(private val container: AppContainer) : ViewModel() {
     ) {
         when (suggestion) {
             is FoodSuggestion.SavedFood -> relogMeal(suggestion.template, onSavedFoodLogged)
-            is FoodSuggestion.SavedRecipe -> logRecipe(suggestion.recipe)
+            is FoodSuggestion.SavedRecipe -> reviewRecipe(suggestion.recipe)
             is FoodSuggestion.DatabaseHit -> selectFoodSearchResult(suggestion.result)
         }
     }
@@ -2634,7 +2640,7 @@ class HomeViewModel(private val container: AppContainer) : ViewModel() {
     fun reviewSuggestion(suggestion: FoodSuggestion) {
         when (suggestion) {
             is FoodSuggestion.SavedFood -> reviewSavedMeal(suggestion.template)
-            is FoodSuggestion.SavedRecipe -> logRecipe(suggestion.recipe)
+            is FoodSuggestion.SavedRecipe -> reviewRecipe(suggestion.recipe)
             is FoodSuggestion.DatabaseHit -> selectFoodSearchResult(suggestion.result)
         }
     }
@@ -3979,12 +3985,40 @@ class HomeViewModel(private val container: AppContainer) : ViewModel() {
         }
     }
 
+    /** Opens the review sheet for [recipe] (Home shows it from [HomeUiState.reviewingRecipe]). */
+    fun reviewRecipe(recipe: app.chompass.models.Recipe) {
+        _ui.update { it.copy(reviewingRecipe = recipe) }
+    }
+
+    fun dismissRecipeReview() {
+        _ui.update { it.copy(reviewingRecipe = null) }
+    }
+
+    /**
+     * Logs the reviewed recipe: [adjusted] carries this meal's ingredient
+     * amounts (and any ingredient removed for this meal). With
+     * [updateRecipe], those amounts also become the saved recipe's new base;
+     * otherwise the saved recipe is untouched.
+     */
+    fun logReviewedRecipe(
+        adjusted: app.chompass.models.Recipe,
+        mealType: String,
+        updateRecipe: Boolean,
+    ) {
+        _ui.update { it.copy(reviewingRecipe = null) }
+        viewModelScope.launch {
+            if (updateRecipe) container.recipeRepository.saveRecipe(adjusted)
+        }
+        logRecipe(adjusted, mealType)
+    }
+
     /** Log a Recipe as one named diary row (constituents inside), timestamped to the selected day. */
-    fun logRecipe(recipe: app.chompass.models.Recipe) {
+    fun logRecipe(recipe: app.chompass.models.Recipe, mealType: String = recipe.mealType) {
         viewModelScope.launch {
             val entries = container.recipeRepository.logRecipe(
                 recipe,
                 timestampForFoodLog(),
+                mealType = mealType,
                 planned = plannedFor(
                     _ui.value.mealPlanningEnabled,
                     planAction = false,

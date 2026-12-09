@@ -952,6 +952,10 @@
     <string name="cd_edit_recipe">Edit recipe</string>
     <string name="recipe_delete">Delete recipe</string>
     <string name="recipe_ingredient_amount_label">Amount of %1$s</string>
+    <string name="recipe_log_add">Add to diary</string>
+    <string name="recipe_log_ingredients_header">Ingredients for this meal</string>
+    <string name="recipe_log_no_ingredients">Every ingredient was removed. Keep at least one to log the meal.</string>
+    <string name="recipe_log_update_recipe">Also save these amounts in the recipe</string>
     <string name="recipe_delete_title">Delete “%1$s”?</string>
     <string name="recipe_delete_message">The recipe is removed from your saved recipes. Meals you already logged with it stay in your diary.</string>
     <string name="cd_import_mealie">Import from Mealie</string>
