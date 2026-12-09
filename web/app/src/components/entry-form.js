@@ -353,9 +353,16 @@ export class EntryForm extends HTMLElement {
 
     const defaultMeal = e.mealType || guessMealTypeFromPrefs(appPrefs);
     const isNew = !this.existing;
+    // AvenCals: an entry logged from a recipe is edited as a recipe: title,
+    // ingredients above the macros, total weight read-only unless unlocked.
+    const isRecipe = !this.favoriteMode && !!this.existing?.recipeId;
+    const weightLocked = isRecipe && !this.recipeWeightUnlocked;
+    const lockedAttr = weightLocked ? "disabled" : "";
     const title = this.favoriteMode
       ? t("entry.title_edit_saved_food")
-      : this.existing
+      : isRecipe
+        ? t("recipe.edit")
+        : this.existing
         ? t("entry.title_edit_entry")
         : this.prefill
           ? t("entry.title_review_food")
@@ -435,8 +442,9 @@ export class EntryForm extends HTMLElement {
                   autocomplete="off"
                   value="${escapeAttr(this.quantityText)}"
                   aria-label="${escapeAttr(t("entry.serving_quantity_aria"))}"
+                  data-recipe-weight ${lockedAttr}
                 />
-                <select id="servingUnit" name="servingUnit" class="serving-quantity-card__unit" aria-label="${escapeAttr(t("entry.serving_unit_aria"))}">
+                <select id="servingUnit" name="servingUnit" class="serving-quantity-card__unit" aria-label="${escapeAttr(t("entry.serving_unit_aria"))}" data-recipe-weight ${lockedAttr}>
                   ${picker
                     .map((opt) => {
                       const id = optionId(opt);
@@ -451,7 +459,7 @@ export class EntryForm extends HTMLElement {
               ${["+", "-", "×", "÷"]
                 .map(
                   (op) =>
-                    `<button type="button" class="serving-quantity-card__op" data-qty-op="${op}" aria-label="${escapeAttr(t("entry.insert_op_aria", { op }))}">${op}</button>`
+                    `<button type="button" class="serving-quantity-card__op" data-qty-op="${op}" aria-label="${escapeAttr(t("entry.insert_op_aria", { op }))}" data-recipe-weight ${lockedAttr}>${op}</button>`
                 )
                 .join("")}
               <span class="serving-quantity-card__result" data-qty-result hidden></span>
@@ -466,7 +474,17 @@ export class EntryForm extends HTMLElement {
             }
           </div>
           <input type="hidden" name="quantityG" id="quantityG" value="${servingGrams}" />
+          ${
+            isRecipe
+              ? `<label class="recipe-update">
+                   <input type="checkbox" data-recipe-weight-unlock ${weightLocked ? "" : "checked"} />
+                   ${escapeHtml(t("recipe.unlock_weight"))}
+                 </label>`
+              : ""
+          }
         </section>
+
+        ${isRecipe ? this.renderConstituentsSection(appPrefs.optionalNutrientGoals) : ""}
 
         <section class="entry-section ${lockClass}">
           <div class="entry-section__head">
@@ -501,7 +519,7 @@ export class EntryForm extends HTMLElement {
           </div>
         </section>
 
-        ${this.renderConstituentsSection(appPrefs.optionalNutrientGoals)}
+        ${isRecipe ? "" : this.renderConstituentsSection(appPrefs.optionalNutrientGoals)}
 
         <details class="micros-details">
           <summary>${escapeHtml(t("entry.more_nutrition"))}</summary>
@@ -1281,6 +1299,12 @@ export class EntryForm extends HTMLElement {
   }
 
   bindServingHandlers() {
+    this.querySelector("[data-recipe-weight-unlock]")?.addEventListener("change", (ev) => {
+      this.recipeWeightUnlocked = /** @type {HTMLInputElement} */ (ev.target).checked;
+      for (const el of this.querySelectorAll("[data-recipe-weight]")) {
+        /** @type {HTMLInputElement} */ (el).disabled = !this.recipeWeightUnlocked;
+      }
+    });
     const qtyInput = /** @type {HTMLInputElement|null} */ (this.querySelector("#servingQuantity"));
     const unitSelect = /** @type {HTMLSelectElement|null} */ (this.querySelector("#servingUnit"));
     const nameInput = /** @type {HTMLInputElement|null} */ (this.querySelector("#name"));
