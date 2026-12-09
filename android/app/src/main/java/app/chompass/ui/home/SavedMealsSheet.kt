@@ -497,6 +497,8 @@ internal fun SegmentedTabs(selected: SavedTab, onSelect: (SavedTab) -> Unit) {
         options = SavedTab.entries,
         selected = selected,
         onSelect = onSelect,
+        // AvenCals: color-only selection, no check mark shifting the label.
+        showSelectedIcon = false,
         label = { tab ->
             stringResource(
                 when (tab) {
