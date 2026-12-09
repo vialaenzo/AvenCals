@@ -22,6 +22,7 @@ import {
 import { weekDates as weekDatesForPrefs, guessMealTypeFromPrefs } from "../lib/meal-schedule.js";
 import { listRecipes, newRecipe, recipeTotals } from "../lib/recipes.js";
 import { openRecipeEditor, openRecipeReview } from "./recipe-sheets.js";
+import { createOffSearch } from "../lib/ui/off-search.js";
 import { mealShareText } from "../lib/meal-share.js";
 import {
   normalizeHomeTopNutrients,
@@ -1825,6 +1826,25 @@ export class DiaryView extends HTMLElement {
       body: `<div class="saved-meals" data-saved-root><p class="empty-state">${t("diary.loading")}</p></div>`,
     });
 
+    // AvenCals: the Recents search also finds products on Open Food Facts by
+    // name, listed below your own foods; a pick opens the entry form like a
+    // scanned barcode.
+    const paintOff = () => {
+      const box = sheet.body.querySelector("[data-off-results]");
+      if (!box) return;
+      const block = off.html(unit);
+      box.innerHTML = block;
+      const empty = sheet.body.querySelector("p.empty-state[data-saved-list]");
+      if (empty) /** @type {HTMLElement} */ (empty).hidden = !!block;
+      off.bind(box, (product) => {
+        sheet.close();
+        parentSheet.close();
+        const prefill = { ...product, mealType: guessMealTypeFromPrefs(appPrefs), source: "barcode" };
+        location.hash = `#/entry/new?date=${encodeURIComponent(this.date)}&prefill=${encodeURIComponent(JSON.stringify(prefill))}`;
+      });
+    };
+    const off = createOffSearch(paintOff);
+
     const tabsHtml = () => `
         <div class="saved-tabs" role="tablist">
           ${["RECENTS", "FREQUENT", "FAVORITES", "RECIPES"]
@@ -1994,7 +2014,9 @@ export class DiaryView extends HTMLElement {
       root.innerHTML = `
         ${tabsHtml()}
         ${recentsChrome}
-        ${foodRowsHtml(rows, segment === "RECENTS" ? ` data-saved-list` : "")}`;
+        ${foodRowsHtml(rows, segment === "RECENTS" ? ` data-saved-list` : "")}
+        ${segment === "RECENTS" ? `<div class="recents-list sheet-recents" data-off-results></div>` : ""}`;
+      if (segment === "RECENTS") paintOff();
 
       root.querySelectorAll("[data-seg]").forEach((btn) => {
         btn.addEventListener("click", async () => {
@@ -2006,7 +2028,9 @@ export class DiaryView extends HTMLElement {
       bindPrefills(root);
       root.querySelector("[data-saved-search]")?.addEventListener("input", (ev) => {
         recentsQuery = /** @type {HTMLInputElement} */ (ev.target).value;
+        off.schedule(recentsQuery);
         paintRecentsList(root);
+        paintOff();
       });
       root.querySelectorAll("[data-sort]").forEach((btn) => {
         btn.addEventListener("click", async () => {
