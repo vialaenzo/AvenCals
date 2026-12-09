@@ -389,6 +389,20 @@ data class Recipe(
         )
     }
 
+    /**
+     * AvenCals: an independent copy to tweak into a variant — new ids for the
+     * recipe and every ingredient (so sync treats it as a new record), fresh
+     * creation time, and no import [source] (a Mealie re-import must not
+     * overwrite the copy).
+     */
+    fun duplicated(newName: String, now: Instant = Instant.now()): Recipe = copy(
+        id = UUID.randomUUID(),
+        name = newName,
+        createdAt = now,
+        source = null,
+        ingredients = ingredients.map { it.copy(id = UUID.randomUUID()) },
+    )
+
     /** True when imported recipe-level nutrition replaces the ingredient sum. */
     val hasNutritionOverride: Boolean
         get() = nutritionCalories != null || nutritionProtein != null ||

@@ -27,6 +27,7 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Restaurant
+import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.ButtonDefaults
@@ -104,6 +105,8 @@ fun RecipeBuilderSheet(
     onLogNow: (Recipe) -> Unit,
     /** Deletes the stored recipe; null hides the action (e.g. a brand-new recipe). */
     onDelete: ((Recipe) -> Unit)? = null,
+    /** Saves a copy of the recipe as shown (edits included) and opens it; null hides the action. */
+    onDuplicate: ((Recipe) -> Unit)? = null,
 ) {
     val state = rememberChompassSheetState()
     var confirmDelete by remember { mutableStateOf(false) }
@@ -356,18 +359,33 @@ fun RecipeBuilderSheet(
                 }
             }
 
-            if (onDelete != null && !isNew) {
+            if (!isNew && (onDelete != null || onDuplicate != null)) {
                 item {
-                    TextButton(
-                        onClick = { confirmDelete = true },
-                        colors = ButtonDefaults.textButtonColors(
-                            contentColor = MaterialTheme.colorScheme.error,
-                        ),
-                        modifier = Modifier.padding(horizontal = 8.dp),
+                    Row(
+                        Modifier.fillMaxWidth().padding(horizontal = 8.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
                     ) {
-                        Icon(Icons.Outlined.Delete, contentDescription = null, modifier = Modifier.size(18.dp))
-                        Spacer(Modifier.width(6.dp))
-                        Text(stringResource(R.string.recipe_delete))
+                        if (onDuplicate != null) {
+                            TextButton(onClick = { if (canSave) onDuplicate(current()) }, enabled = canSave) {
+                                Icon(Icons.Outlined.ContentCopy, contentDescription = null, modifier = Modifier.size(18.dp))
+                                Spacer(Modifier.width(6.dp))
+                                Text(stringResource(R.string.recipe_duplicate))
+                            }
+                        } else {
+                            Spacer(Modifier.width(1.dp))
+                        }
+                        if (onDelete != null) {
+                            TextButton(
+                                onClick = { confirmDelete = true },
+                                colors = ButtonDefaults.textButtonColors(
+                                    contentColor = MaterialTheme.colorScheme.error,
+                                ),
+                            ) {
+                                Icon(Icons.Outlined.Delete, contentDescription = null, modifier = Modifier.size(18.dp))
+                                Spacer(Modifier.width(6.dp))
+                                Text(stringResource(R.string.recipe_delete))
+                            }
+                        }
                     }
                 }
             }
