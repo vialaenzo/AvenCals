@@ -1014,6 +1014,13 @@ fun EditFoodEntrySheet(
                             editableProtein = commit.baseAggregate.protein
                             editableCarbs = commit.baseAggregate.carbs
                             editableFat = commit.baseAggregate.fat
+                            // AvenCals: micros follow too wherever every row
+                            // carries the value (logged recipes do), so an
+                            // ingredient amount edit updates the whole meal.
+                            editableMicros = app.chompass.models.ConstituentMicros.recomputeCovered(
+                                editableMicros,
+                                commit.bases.filter { it.name.isNotBlank() && it.servingSizeGrams > 0 },
+                            )
                         }
                         if (commit.baseSum > 0) {
                             baseServingGrams = commit.baseSum
