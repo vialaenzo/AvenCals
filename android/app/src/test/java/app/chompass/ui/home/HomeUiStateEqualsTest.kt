@@ -1,6 +1,7 @@
 package app.chompass.ui.home
 
 import app.chompass.models.FoodEntry
+import app.chompass.models.FoodSource
 import app.chompass.models.Recipe
 import app.chompass.services.ai.FoodAnalysis
 import java.time.LocalTime
@@ -96,7 +97,7 @@ class HomeUiStateEqualsTest {
     @Test
     fun savedFavoriteAckIsUnequal() {
         val a = HomeUiState()
-        val b = a.copy(savedFavoriteAck = SavedFavoriteAck(FoodEntry(name = "Oats", calories = 150, protein = 5.0, carbs = 27.0, fat = 3.0), inserted = true))
+        val b = a.copy(savedFavoriteAck = SavedFavoriteAck(FoodEntry(name = "Oats", calories = 150, protein = 5.0, carbs = 27.0, fat = 3.0, source = FoodSource.MANUAL), inserted = true))
         assertNotEquals(a, b)
     }
 
