@@ -837,7 +837,9 @@ data class HomeUiState(
             untrackedDays == other.untrackedDays &&
             untrackedKcalByDay == other.untrackedKcalByDay &&
             healthSyncFailed == other.healthSyncFailed &&
-            diaryLoaded == other.diaryLoaded
+            diaryLoaded == other.diaryLoaded &&
+            savedFavoriteAck == other.savedFavoriteAck &&
+            reviewingRecipe == other.reviewingRecipe
     }
 
     override fun hashCode(): Int {
@@ -949,6 +951,9 @@ data class HomeUiState(
         result = 31 * result + untrackedKcalByDay.hashCode()
         result = 31 * result + healthSyncFailed.hashCode()
         result = 31 * result + diaryLoaded.hashCode()
+        result = 31 * result + (fillGapsBanner?.hashCode() ?: 0)
+        result = 31 * result + (savedFavoriteAck?.hashCode() ?: 0)
+        result = 31 * result + (reviewingRecipe?.hashCode() ?: 0)
         return result
     }
 }

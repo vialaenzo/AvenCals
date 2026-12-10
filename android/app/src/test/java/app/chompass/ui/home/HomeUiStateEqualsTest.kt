@@ -1,5 +1,7 @@
 package app.chompass.ui.home
 
+import app.chompass.models.FoodEntry
+import app.chompass.models.Recipe
 import app.chompass.services.ai.FoodAnalysis
 import java.time.LocalTime
 import org.junit.Assert.assertEquals
@@ -79,5 +81,31 @@ class HomeUiStateEqualsTest {
         val a = HomeUiState(waterTodayMl = 250)
         val b = a.copy(waterTodayMl = 500)
         assertNotEquals(a, b)
+    }
+
+    // AvenCals: the recipe review sheet only opens when this emits. Left out
+    // of equals, tapping a recipe closed Add Food and nothing else happened.
+    @Test
+    fun openingRecipeReviewIsUnequal() {
+        val a = HomeUiState()
+        val b = a.copy(reviewingRecipe = Recipe(name = "Sauce soja"))
+        assertNotEquals(a, b)
+        assertNotEquals(b, b.copy(reviewingRecipe = null))
+    }
+
+    @Test
+    fun savedFavoriteAckIsUnequal() {
+        val a = HomeUiState()
+        val b = a.copy(savedFavoriteAck = SavedFavoriteAck(FoodEntry(name = "Oats", calories = 150, protein = 5.0, carbs = 27.0, fat = 3.0), inserted = true))
+        assertNotEquals(a, b)
+    }
+
+    @Test
+    fun equalStatesWithRecipeShareHashCode() {
+        val recipe = Recipe(name = "Sauce soja")
+        val a = HomeUiState(reviewingRecipe = recipe)
+        val b = HomeUiState(reviewingRecipe = recipe.copy())
+        assertEquals(a, b)
+        assertEquals(a.hashCode(), b.hashCode())
     }
 }
