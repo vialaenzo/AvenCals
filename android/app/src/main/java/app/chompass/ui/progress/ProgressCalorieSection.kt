@@ -1,5 +1,6 @@
 package app.chompass.ui.progress
 
+import app.chompass.ui.theme.AvenTheme
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.shrinkVertically
@@ -23,7 +24,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.MonitorWeight
 import androidx.compose.material.icons.filled.Percent
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -155,7 +155,7 @@ internal fun CalorieSection(
                         style = AvenType.body,
                         fontWeight = FontWeight.Medium,
                         maxLines = 1,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        color = AvenTheme.colors.onSurfaceVariant,
                     )
                 }
                 Spacer(Modifier.width(8.dp))
@@ -166,7 +166,7 @@ internal fun CalorieSection(
                     pluralStringResource(R.plurals.untracked_days_excluded, untrackedCount, untrackedCount),
                     style = AvenType.body,
                     maxLines = 1,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = AvenTheme.colors.onSurfaceVariant,
                 )
             }
         }
@@ -182,7 +182,7 @@ internal fun CalorieSection(
                             Text(
                                 stringResource(R.string.progress_no_food),
                                 style = AvenType.body,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                color = AvenTheme.colors.onSurfaceVariant
                             )
                         }
                     }
@@ -233,15 +233,22 @@ internal fun CalorieSection(
                         untrackedDays = untrackedDays,
                         typeColorOf = typeColorOf,
                     )
-                    if (untrackedCount > 0) {
-                        Row(
-                            horizontalArrangement = Arrangement.spacedBy(16.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
+                    // Legend (design system v2, 2.2): the goal reads as a
+                    // dashed rule, untracked days as hatched bands.
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(16.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        LegendSwatch(
+                            color = AvenTheme.colors.onSurfaceVariant,
+                            label = stringResource(R.string.progress_stat_goal),
+                            dashed = true,
+                        )
+                        if (untrackedCount > 0) {
                             LegendSwatch(
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                color = AvenTheme.colors.untracked,
                                 label = stringResource(R.string.progress_untracked_legend),
-                                dashed = true,
+                                hatched = true,
                             )
                         }
                     }

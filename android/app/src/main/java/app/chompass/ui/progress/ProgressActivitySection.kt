@@ -1,5 +1,6 @@
 package app.chompass.ui.progress
 
+import app.chompass.ui.theme.AvenTheme
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.shrinkVertically
@@ -12,7 +13,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -45,7 +45,7 @@ internal fun ActivitySection(days: List<DailyActivity>) {
             Text(
                 stringResource(R.string.progress_activity_from_health),
                 style = AvenType.body,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = AvenTheme.colors.onSurfaceVariant
             )
             Spacer(Modifier.width(8.dp))
             CollapseChevron(expanded)
@@ -113,7 +113,7 @@ internal fun WellnessSection(days: List<DailyWellness>) {
             Text(
                 stringResource(R.string.progress_activity_from_health),
                 style = AvenType.body,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = AvenTheme.colors.onSurfaceVariant
             )
             Spacer(Modifier.width(8.dp))
             CollapseChevron(expanded)

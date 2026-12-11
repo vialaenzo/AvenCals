@@ -62,7 +62,10 @@ import app.chompass.models.BodyFatEntry
 import app.chompass.models.BodyMeasurement
 import app.chompass.models.WeightEntry
 import app.chompass.ui.navigation.LocalEnergyUnit
+import app.chompass.ui.theme.AvenTheme
 import app.chompass.ui.theme.AvenType
+import app.chompass.ui.components.rememberHatchBrush
+import androidx.compose.ui.graphics.Brush
 import java.time.DayOfWeek
 import java.time.Instant
 import java.time.LocalDate
@@ -259,22 +262,70 @@ private fun rememberUntrackedSpans(
     }
 }
 
-/** Full-height muted rects behind the plot data; partial weeks draw at half
- *  alpha so a stray untracked day marks its week without overstating it. */
+/** Full-height hatched rects behind the plot data (design system v2: the
+ *  `untracked` role, read by pattern and not by a tint alone); partial weeks
+ *  draw at half alpha so a stray untracked day marks its week without
+ *  overstating it. */
 private fun DrawScope.drawUntrackedBands(
     bands: List<UntrackedBand>,
     tStart: Long,
     tRange: Long,
-    color: Color,
+    brush: Brush,
 ) {
     if (tRange <= 0L) return
     val dayMs = 86_400_000L
     bands.forEach { band ->
-        val tierColor = if (band.partial) color.copy(alpha = color.alpha * 0.5f) else color
         val x0 = ((band.range.start - tStart).toFloat() / tRange * size.width).coerceIn(0f, size.width)
         val x1 = ((band.range.endInclusive + dayMs - tStart).toFloat() / tRange * size.width)
             .coerceIn(0f, size.width)
-        if (x1 > x0) drawRect(tierColor, topLeft = Offset(x0, 0f), size = Size(x1 - x0, size.height))
+        if (x1 > x0) {
+            drawRect(
+                brush = brush,
+                topLeft = Offset(x0, 0f),
+                size = Size(x1 - x0, size.height),
+                alpha = if (band.partial) 0.5f else 1f,
+            )
+        }
+    }
+}
+
+/** Untracked band hatching: `untracked` stripes, faint enough to sit behind
+ *  the data. */
+@Composable
+internal fun rememberUntrackedBrush(): Brush =
+    rememberHatchBrush(AvenTheme.colors.untracked.copy(alpha = UntrackedBandAlpha))
+
+private const val UntrackedBandAlpha = 0.18f
+
+/**
+ * Stroke pattern of the [index]th overlay series, in dp (null = solid). With
+ * the legend swatch drawn the same way, series stay distinguishable without
+ * color (design system v2, section 2.2): solid, long dash, dots, dash-dot.
+ */
+internal fun overlaySeriesDashDp(index: Int): FloatArray? = when (index.mod(4)) {
+    0 -> null
+    1 -> floatArrayOf(8f, 4f)
+    2 -> floatArrayOf(3f, 4f)
+    else -> floatArrayOf(8f, 4f, 3f, 4f)
+}
+
+/** [overlaySeriesDashDp] in pixels, as a [PathEffect]. */
+internal fun Density.overlaySeriesPathEffect(index: Int): PathEffect? =
+    overlaySeriesDashDp(index)?.let { dash ->
+        PathEffect.dashPathEffect(FloatArray(dash.size) { i -> dash[i].dp.toPx() })
+    }
+
+/** Legend swatch: a 16 dp stroke in the series color and pattern. */
+@Composable
+internal fun SeriesLegendSwatch(color: Color, index: Int, modifier: Modifier = Modifier) {
+    Canvas(modifier.width(16.dp).height(8.dp)) {
+        drawLine(
+            color = color,
+            start = Offset(0f, size.height / 2f),
+            end = Offset(size.width, size.height / 2f),
+            strokeWidth = 3.dp.toPx(),
+            pathEffect = overlaySeriesPathEffect(index),
+        )
     }
 }
 
@@ -314,7 +365,7 @@ internal fun MarkerLane(
     modifier: Modifier = Modifier,
 ) {
     if (markers.isEmpty()) return
-    val onVariant = MaterialTheme.colorScheme.onSurfaceVariant
+    val onVariant = AvenTheme.colors.untracked
     val laneDescription = stringResource(R.string.a11y_marker_lane)
     Canvas(
         modifier
@@ -719,9 +770,9 @@ internal fun OverlayChartCanvas(
 ) {
     val zone = remember { ZoneId.systemDefault() }
     val untrackedSpans = rememberUntrackedSpans(model.xFromMs, model.tRange, untrackedDays)
-    val bandColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.05f)
-    val gridColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.10f)
-    val secondaryColor = MaterialTheme.colorScheme.onSurfaceVariant
+    val bandBrush = rememberUntrackedBrush()
+    val gridColor = AvenTheme.colors.outlineVariant
+    val secondaryColor = AvenTheme.colors.onSurfaceVariant
     val reveal = remember(model, immediate) { Animatable(if (immediate) 1f else 0f) }
     LaunchedEffect(model, immediate) {
         if (!immediate) reveal.animateTo(1f, tween(durationMillis = 450, easing = FastOutSlowInEasing))
@@ -746,9 +797,9 @@ internal fun OverlayChartCanvas(
     }
     var inspectedIndex by remember(model) { mutableStateOf<Int?>(null) }
     val textMeasurer = rememberTextMeasurer()
-    val chipBackground = MaterialTheme.colorScheme.onSurface
-    val chipForeground = MaterialTheme.colorScheme.surface
-    val guideColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f)
+    val chipBackground = AvenTheme.colors.onSurface
+    val chipForeground = AvenTheme.colors.surface
+    val guideColor = AvenTheme.colors.outline
     val spanDays = model.tRange / 86_400_000L
     val showsYear = spanDays > 150 &&
         Instant.ofEpochMilli(model.xFromMs).atZone(zone).year !=
@@ -844,7 +895,7 @@ internal fun OverlayChartCanvas(
                 )
             }
             // Untracked bands sit behind every plot layer (#106).
-            drawUntrackedBands(untrackedSpans, model.xFromMs, model.tRange, bandColor)
+            drawUntrackedBands(untrackedSpans, model.xFromMs, model.tRange, bandBrush)
             // Per-series goal rules, right above the data.
             for (s in model.series) {
                 val goal = chartGoal(s.goalDisplayValue, showGoalRules) ?: continue
@@ -857,7 +908,8 @@ internal fun OverlayChartCanvas(
                 )
             }
             clipRect {
-                for (s in model.series) {
+                model.series.forEachIndexed { seriesIndex, s ->
+                    val seriesDash = overlaySeriesPathEffect(seriesIndex)
                     // Smoothed trend is the line; when the series is too sparse
                     // for the moving average, fall back to the raw path so the
                     // series still reads.
@@ -876,7 +928,7 @@ internal fun OverlayChartCanvas(
                             drawPath(
                                 trimmedStraightPath(offsets, reveal.value, pathMeasure, trimDst),
                                 s.color,
-                                style = Stroke(width = 3.dp.toPx()),
+                                style = Stroke(width = 3.dp.toPx(), pathEffect = seriesDash),
                             )
                         }
                     }
@@ -1014,10 +1066,10 @@ internal fun MeasurementChartCanvas(
 ) {
     val chartModel = remember(series) { buildMeasurementChartModel(series) }
     val untrackedSpans = rememberUntrackedSpans(chartModel.tStart, chartModel.tRange, untrackedDays)
-    val bandColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.05f)
-    val rawDotColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.75f)
-    val gridColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.10f)
-    val secondaryColor = MaterialTheme.colorScheme.onSurfaceVariant
+    val bandBrush = rememberUntrackedBrush()
+    val rawDotColor = AvenTheme.colors.onSurfaceVariant.copy(alpha = 0.75f)
+    val gridColor = AvenTheme.colors.outlineVariant
+    val secondaryColor = AvenTheme.colors.onSurfaceVariant
     val reveal = remember(chartModel, immediate) { Animatable(if (immediate) 1f else 0f) }
     LaunchedEffect(chartModel, immediate) {
         if (!immediate) reveal.animateTo(1f, tween(durationMillis = 450, easing = FastOutSlowInEasing))
@@ -1028,8 +1080,8 @@ internal fun MeasurementChartCanvas(
 
     var inspectedPoint by remember(chartModel) { mutableStateOf<Int?>(null) }
     val textMeasurer = rememberTextMeasurer()
-    val chipBackground = MaterialTheme.colorScheme.onSurface
-    val chipForeground = MaterialTheme.colorScheme.surface
+    val chipBackground = AvenTheme.colors.onSurface
+    val chipForeground = AvenTheme.colors.surface
     val metricTitle = title
     val inspectedNow = inspectedPoint?.let { chartModel.points.getOrNull(it) }
     val chartDescription = if (inspectedNow != null) {
@@ -1108,7 +1160,7 @@ internal fun MeasurementChartCanvas(
             )
             val offsets = chartModel.points.map(::pointOffset)
             // Untracked bands sit behind every plot layer (#106).
-            drawUntrackedBands(untrackedSpans, chartModel.tStart, chartModel.tRange, bandColor)
+            drawUntrackedBands(untrackedSpans, chartModel.tStart, chartModel.tRange, bandBrush)
             clipRect {
                 // Smoothed trend is the line; too-few-in-window cadences fall
                 // back to the raw readings path so the site still reads.
@@ -1200,13 +1252,15 @@ internal fun CalorieBarChart(
 ) {
     val maxValue = slots.mapNotNull { it.kcal }.maxOrNull()?.coerceAtLeast(goal)?.toDouble()
         ?: goal.toDouble()
-    val barColor = MaterialTheme.colorScheme.primary
+    val barColor = AvenTheme.colors.kcal
     // Over-goal bars are flat error (no gradient — restyle D1/D10).
-    val overColor = MaterialTheme.colorScheme.error.copy(alpha = 0.85f)
-    val dashColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
-    val goalColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.4f)
-    val gridColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.10f)
-    val secondaryColor = MaterialTheme.colorScheme.onSurfaceVariant
+    // Over goal: hatched `error` (design system v2, 2.2: pattern + color).
+    val overBrush = rememberHatchBrush(AvenTheme.colors.error)
+    val dashColor = AvenTheme.colors.untracked.copy(alpha = 0.5f)
+    val untrackedBrush = rememberUntrackedBrush()
+    val goalColor = AvenTheme.colors.onSurfaceVariant
+    val gridColor = AvenTheme.colors.outlineVariant
+    val secondaryColor = AvenTheme.colors.onSurfaceVariant
     val density = LocalDensity.current
     val ticks = niceAxisTicks(0.0, maxValue, count = 5)
     val yTop = ticks.last().coerceAtLeast(maxValue)
@@ -1224,8 +1278,8 @@ internal fun CalorieBarChart(
 
     var inspectedBar by remember(slots) { mutableStateOf<Int?>(null) }
     val textMeasurer = rememberTextMeasurer()
-    val chipBackground = MaterialTheme.colorScheme.onSurface
-    val chipForeground = MaterialTheme.colorScheme.surface
+    val chipBackground = AvenTheme.colors.onSurface
+    val chipForeground = AvenTheme.colors.surface
     val energyUnit = LocalEnergyUnit.current
     val inspectedTitle = stringResource(R.string.progress_calories_section)
     val inspectedNow = inspectedBar?.let { slots.getOrNull(it) }?.takeIf { it.kcal != null }
@@ -1273,7 +1327,7 @@ internal fun CalorieBarChart(
             )
         }
     }
-    val goalStepColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
+    val goalStepColor = AvenTheme.colors.onSurfaceVariant.copy(alpha = 0.6f)
     // Overlay draw domain: the plotted slot span in epoch-ms plus the series'
     // own min–max scale (plan §4 — no dual axis; legend + tap tag carry real
     // values). Null when off, no data, or no slots.
@@ -1342,16 +1396,31 @@ internal fun CalorieBarChart(
                                 if (barH > 0f) {
                                     val y = pxH - barH
                                     val overGoal = kcal > (dailyGoals[slot.day] ?: goal)
-                                    drawRoundRect(
-                                        color = if (overGoal) overColor else barColor,
-                                        topLeft = Offset(x, y),
-                                        size = Size(barWidth, barH),
-                                        cornerRadius = CornerRadius(4f, 4f)
-                                    )
+                                    if (overGoal) {
+                                        drawRoundRect(
+                                            brush = overBrush,
+                                            topLeft = Offset(x, y),
+                                            size = Size(barWidth, barH),
+                                            cornerRadius = CornerRadius(4f, 4f)
+                                        )
+                                    } else {
+                                        drawRoundRect(
+                                            color = barColor,
+                                            topLeft = Offset(x, y),
+                                            size = Size(barWidth, barH),
+                                            cornerRadius = CornerRadius(4f, 4f)
+                                        )
+                                    }
                                 }
                             }
                             // Untracked day: baseline dash, never a zero bar.
                             slot.untracked && tailAlpha > 0f -> {
+                                drawRect(
+                                    brush = untrackedBrush,
+                                    topLeft = Offset(x, 0f),
+                                    size = Size(barWidth, pxH),
+                                    alpha = tailAlpha,
+                                )
                                 val cx = x + barWidth / 2f
                                 drawLine(
                                     color = dashColor.copy(alpha = 0.5f * tailAlpha),
@@ -1524,7 +1593,7 @@ internal fun ChartPlaceholder(height: Dp = 180.dp) {
         Text(
             text = stringResource(R.string.progress_chart_loading),
             style = AvenType.body,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
+            color = AvenTheme.colors.onSurfaceVariant
         )
     }
 }

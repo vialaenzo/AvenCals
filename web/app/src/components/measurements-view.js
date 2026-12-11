@@ -50,7 +50,7 @@ export class MeasurementsView extends HTMLElement {
 
     this.innerHTML = `
       <h1 class="screen-title">Body measurements</h1>
-      <p style="color:var(--on-surface-variant);font-size:var(--t-body-size);margin:0 0 1rem;">
+      <p class="progress-note progress-note--lead">
         <a href="#/progress">← Progress</a>
       </p>
       <form class="entry-form card" id="m-form">
@@ -73,7 +73,7 @@ export class MeasurementsView extends HTMLElement {
       ${
         navy != null || rfm != null || whr != null || wth != null || smmKg != null
           ? `<div class="card">
-              <h2 class="chart-title">From latest</h2>
+              <h2 class="progress-title progress-title--card">From latest</h2>
               <div class="stat-badges">
                 ${navy != null ? `<div class="stat-badge"><strong>${navy.toFixed(0)}%</strong>${t("measurements.navy_bf")}</div>` : ""}
                 ${rfm != null ? `<div class="stat-badge"><strong>${rfm.toFixed(0)}%</strong>${t("measurements.rfm_bf")}</div>` : ""}
@@ -81,25 +81,25 @@ export class MeasurementsView extends HTMLElement {
                 ${wth != null ? `<div class="stat-badge"><strong>${wth.toFixed(2)}</strong>WTH</div>` : ""}
                 ${smmKg != null ? `<div class="stat-badge"><strong>${smmKg.toFixed(1)} kg</strong>${t("progress.estimated_smm")}</div>` : ""}
               </div>
-              ${smmKg != null ? `<p style="color:var(--on-surface-variant);font-size:var(--t-body-size);margin:0.6rem 0 0;">${t("progress.estimated_smm_note")}</p>` : ""}
+              ${smmKg != null ? `<p class="progress-note">${t("progress.estimated_smm_note")}</p>` : ""}
               ${navy != null || rfm != null
-                ? `<p style="color:var(--on-surface-variant);font-size:var(--t-body-size);margin:0.6rem 0 0;">${t("measurements.tape_caption")}</p>
+                ? `<p class="progress-note">${t("measurements.tape_caption")}</p>
                    ${navy != null && rfm != null
-                     ? `<div class="field-row" style="margin-top:0.5rem;">
+                     ? `<div class="field-row progress-note-gap">
                           <label><input type="radio" name="tapeSrc" value="navy" checked /> ${t("measurements.source_navy")}</label>
                           <label><input type="radio" name="tapeSrc" value="rfm" /> ${t("measurements.source_rfm")}</label>
                         </div>`
                      : ""}
-                   <button type="button" class="btn" id="use-as-bf" style="margin-top:0.5rem;">${t("measurements.use_as_bf")}</button>`
+                   <button type="button" class="btn progress-note-gap" id="use-as-bf">${t("measurements.use_as_bf")}</button>`
                 : ""}
             </div>`
           : ""
       }
       <div class="card">
-        <h2 class="chart-title">History</h2>
+        <h2 class="progress-title progress-title--card">History</h2>
         ${
           sorted.length === 0
-            ? `<p class="empty-state" style="padding:1rem 0;">No measurements yet.</p>`
+            ? `<p class="progress-empty">No measurements yet.</p>`
             : `<div class="history-list">
                 ${sorted
                   .map(

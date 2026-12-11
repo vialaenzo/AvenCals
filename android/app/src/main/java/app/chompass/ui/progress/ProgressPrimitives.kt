@@ -23,13 +23,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.layout.Column
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -40,9 +38,14 @@ import app.chompass.ui.components.AnimatedNumberText
 import app.chompass.ui.components.LocalBackdropHaze
 import app.chompass.ui.components.hazeGlassFill
 import app.chompass.ui.components.pressScale
+import app.chompass.ui.theme.AvenRadius
+import app.chompass.ui.theme.AvenSpace
+import app.chompass.ui.theme.AvenTheme
 import app.chompass.ui.theme.AvenType
+import app.chompass.ui.components.ChompassSegmentedTabs
+import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.RoundedCornerShape
 import app.chompass.ui.theme.AvenCardShape
-import app.chompass.ui.components.AvenFilterChip
 
 /**
  * uiautomator reports every Compose FilterChip as selected="false". Debug
@@ -79,44 +82,24 @@ internal fun MeasurementAddButton(siteLabel: String, onClick: () -> Unit) {
         Icon(
             Icons.Filled.AddCircle,
             contentDescription = null,
-            tint = MaterialTheme.colorScheme.primary,
+            tint = AvenTheme.colors.primary,
             modifier = Modifier.size(17.dp),
         )
     }
 }
 
+/**
+ * Period row (design system v2, step 8): the shared segmented tabs, each
+ * segment as wide as its label (R24); selection in `primary-container`.
+ */
 @Composable
 internal fun TimeRangePicker(selected: TimeRange, onSelect: (TimeRange) -> Unit) {
-    Row(
-        Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        TimeRange.entries.forEach { range ->
-            val labelText = stringResource(range.labelRes)
-            AvenFilterChip(
-                selected = range == selected,
-                onClick = { onSelect(range) },
-                // Single line, sized to fit the 6-chip row at max font scale
-                // (PLAN_UI_STRING_FIT: "Alle" wrapped to "All/e" at 1.3×).
-                label = {
-                    Text(
-                        labelText,
-                        maxLines = 1,
-                        softWrap = false,
-                        overflow = TextOverflow.Clip,
-                        style = AvenType.caption,
-                        // Center within the weight(1f) chip — the label slot
-                        // alone wrap-sizes and sits leading-biased (finding M2).
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                },
-                modifier = Modifier
-                    .weight(1f)
-                    .debugChipState(labelText, range == selected),
-            )
-        }
-    }
+    ChompassSegmentedTabs(
+        options = TimeRange.entries,
+        selected = selected,
+        onSelect = onSelect,
+        label = { range -> stringResource(range.labelRes) },
+    )
 }
 
 @Composable
@@ -128,7 +111,7 @@ internal fun CardSection(content: @Composable () -> Unit) {
         Modifier
             .fillMaxWidth()
             .hazeGlassFill(
-                MaterialTheme.colorScheme.surfaceContainerLow,
+                AvenTheme.colors.surfaceContainerLow,
                 AvenCardShape,
                 LocalBackdropHaze.current,
             ),
@@ -153,34 +136,42 @@ internal fun StatBadgeRow(items: List<Pair<String, String>>) {
     }
 }
 
+/**
+ * StatBadge (design system v2): a `surface-container-high` tile, radius-md,
+ * value in `num-md` (shrinks to fit a 4-tile row, never cut), caption label
+ * in `on-surface-variant`.
+ */
 @Composable
 internal fun StatBadge(label: String, value: String, modifier: Modifier = Modifier) {
     Column(
-        modifier = modifier,
+        modifier = modifier
+            .background(AvenTheme.colors.surfaceContainerHigh, StatBadgeShape)
+            .padding(horizontal = AvenSpace.s8, vertical = AvenSpace.s8),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(2.dp)
     ) {
         AnimatedNumberText(
             value = value,
             modifier = Modifier.fillMaxWidth(),
-            fontSize = AvenType.body.fontSize,
-            fontWeight = FontWeight.SemiBold,
-            color = MaterialTheme.colorScheme.onSurface,
+            style = AvenType.numMd,
+            color = AvenTheme.colors.onSurface,
             textAlign = TextAlign.Center,
-            autoSize = TextAutoSize.StepBased(minFontSize = 10.sp, maxFontSize = 15.sp, stepSize = 0.5.sp)
+            autoSize = TextAutoSize.StepBased(minFontSize = 10.sp, maxFontSize = AvenType.numMd.fontSize, stepSize = 0.5.sp)
         )
         Text(
             label,
             modifier = Modifier.fillMaxWidth(),
-            style = AvenType.overline,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = AvenType.caption,
+            color = AvenTheme.colors.onSurfaceVariant,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             textAlign = TextAlign.Center,
-            autoSize = TextAutoSize.StepBased(minFontSize = 7.sp, maxFontSize = AvenType.overline.fontSize, stepSize = 0.5.sp)
+            autoSize = TextAutoSize.StepBased(minFontSize = 8.sp, maxFontSize = AvenType.caption.fontSize, stepSize = 0.5.sp)
         )
     }
 }
+
+private val StatBadgeShape = RoundedCornerShape(AvenRadius.md)
 
 /**
  * Collapse affordance for Progress section headers (audit M11): the whole
@@ -204,7 +195,7 @@ internal fun CollapseChevron(expanded: Boolean) {
         if (expanded) Icons.Filled.KeyboardArrowDown
         else Icons.AutoMirrored.Filled.KeyboardArrowRight,
         contentDescription = null,
-        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+        tint = AvenTheme.colors.onSurfaceVariant,
         modifier = Modifier.size(18.dp),
     )
 }

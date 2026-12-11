@@ -1,5 +1,6 @@
 package app.chompass.ui.progress
 
+import app.chompass.ui.theme.AvenTheme
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.shrinkVertically
@@ -14,7 +15,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AddCircle
 import androidx.compose.material.icons.filled.Bluetooth
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -145,7 +145,7 @@ internal fun CompositionSection(
                         Icon(
                             Icons.Filled.Bluetooth,
                             contentDescription = stringResource(R.string.progress_sync_scale_metrics),
-                            tint = MaterialTheme.colorScheme.primary,
+                            tint = AvenTheme.colors.primary,
                             modifier = Modifier.width(16.dp),
                         )
                         Spacer(Modifier.width(4.dp))
@@ -153,7 +153,7 @@ internal fun CompositionSection(
                             stringResource(R.string.progress_sync_scale_metrics),
                             style = AvenType.body,
                             fontWeight = FontWeight.Medium,
-                            color = MaterialTheme.colorScheme.primary,
+                            color = AvenTheme.colors.primary,
                             maxLines = 1,
                         )
                     }
@@ -165,7 +165,7 @@ internal fun CompositionSection(
                     Icon(
                         Icons.Filled.AddCircle,
                         contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
+                        tint = AvenTheme.colors.primary,
                         modifier = Modifier.width(16.dp),
                     )
                     Spacer(Modifier.width(4.dp))
@@ -173,7 +173,7 @@ internal fun CompositionSection(
                         stringResource(R.string.progress_log_scale_metrics),
                         style = AvenType.body,
                         fontWeight = FontWeight.Medium,
-                        color = MaterialTheme.colorScheme.primary,
+                        color = AvenTheme.colors.primary,
                         maxLines = 1,
                     )
                 }
@@ -181,7 +181,7 @@ internal fun CompositionSection(
             Text(
                 stringResource(R.string.progress_scale_metrics_note),
                 style = AvenType.caption,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = AvenTheme.colors.onSurfaceVariant,
             )
             for (metric in metrics) {
                 CompositionMetricBlock(
@@ -250,13 +250,13 @@ private fun EstimatedMuscleRow(kg: Double, weightKg: Double?, useMetric: Boolean
                     }
                 },
                 style = AvenType.body,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = AvenTheme.colors.onSurfaceVariant,
             )
         }
         Text(
             stringResource(R.string.progress_estimated_smm_body_note),
             style = AvenType.caption,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            color = AvenTheme.colors.onSurfaceVariant,
         )
     }
 }
@@ -295,7 +295,7 @@ private fun CompositionMetricBlock(
             Text(
                 formatCompositionValue(context, metric, latest, useMetric),
                 style = AvenType.body,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = AvenTheme.colors.onSurfaceVariant,
             )
             Spacer(Modifier.width(4.dp))
             CollapseChevron(expanded)
@@ -307,7 +307,7 @@ private fun CompositionMetricBlock(
                 Text(
                     stringResource(R.string.progress_scale_metrics_tbw_percent, percent),
                     style = AvenType.caption,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = AvenTheme.colors.onSurfaceVariant,
                 )
             }
         }

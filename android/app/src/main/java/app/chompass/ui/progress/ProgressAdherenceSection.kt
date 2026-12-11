@@ -1,5 +1,6 @@
 package app.chompass.ui.progress
 
+import app.chompass.ui.theme.AvenTheme
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -9,7 +10,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -29,7 +29,6 @@ import app.chompass.ui.components.energyUnitLabel
 import app.chompass.ui.navigation.LocalEnergyUnit
 import app.chompass.ui.theme.AvenType
 import app.chompass.ui.theme.dayTypeColor
-import app.chompass.ui.theme.success
 
 /**
  * Adherence card (Progress v2): range intake vs journaled goals — headline,
@@ -72,9 +71,9 @@ internal fun ProgressAdherenceSection(
                     AdherenceFact(
                         text = stringResource(R.string.progress_adherence_net_format, net),
                         color = if (adherence.avgDelta != null && adherence.avgDelta < 0) {
-                            MaterialTheme.colorScheme.primary
+                            AvenTheme.colors.primary
                         } else {
-                            MaterialTheme.colorScheme.onSurface
+                            AvenTheme.colors.onSurface
                         },
                     )
                 }
@@ -86,7 +85,7 @@ internal fun ProgressAdherenceSection(
                             adherence.underDays,
                             adherence.overDays,
                         ),
-                        color = MaterialTheme.colorScheme.onSurface,
+                        color = AvenTheme.colors.onSurface,
                     )
                 }
             }
@@ -94,7 +93,7 @@ internal fun ProgressAdherenceSection(
                 Text(
                     stringResource(R.string.progress_adherence_by_day_type),
                     style = AvenType.body,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = AvenTheme.colors.onSurfaceVariant,
                 )
                 adherence.byDayType.forEach { row ->
                     // Current plan wins for label/color consistency; the
@@ -121,7 +120,7 @@ internal fun ProgressAdherenceSection(
                 Text(
                     stringResource(R.string.progress_adherence_by_phase),
                     style = AvenType.body,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = AvenTheme.colors.onSurfaceVariant,
                 )
                 adherence.byPhase.filter { it.overlapDays > 0 }.forEach { row ->
                     PhaseAdherenceRow(
@@ -158,7 +157,7 @@ private fun DayTypeAdherenceRow(color: Color, name: String, detail: String) {
         Text(
             detail,
             style = AvenType.body,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            color = AvenTheme.colors.onSurfaceVariant,
         )
     }
 }
@@ -171,11 +170,11 @@ private fun PhaseAdherenceRow(
     overlapDays: Int,
 ) {
     val unit = LocalEnergyUnit.current
-    val scheme = MaterialTheme.colorScheme
+    val colors = AvenTheme.colors
     val nameColor = when (phase.intent) {
-        PhaseIntent.CUT -> scheme.error
-        PhaseIntent.MAINTAIN -> scheme.onSurface
-        PhaseIntent.BULK -> scheme.success
+        PhaseIntent.CUT -> colors.error
+        PhaseIntent.MAINTAIN -> colors.onSurface
+        PhaseIntent.BULK -> colors.success
     }
     Row(
         verticalAlignment = Alignment.CenterVertically,
@@ -202,7 +201,7 @@ private fun PhaseAdherenceRow(
         Text(
             detail,
             style = AvenType.body,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            color = AvenTheme.colors.onSurfaceVariant,
         )
     }
 }

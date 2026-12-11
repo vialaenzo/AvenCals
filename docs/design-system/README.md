@@ -156,6 +156,23 @@ La fiche « Ajouter un aliment » et les fiches qu'elle ouvre (revue, modificati
 - **Jetons** : `size-icon-xs` (16), `size-tile` (64), `size-row-suggestion` (64).
 - **Lint** : la fiche web n'a plus de `data-sheet-water` ; `AddFoodSheet.kt` et `AddFoodSearchSection.kt` ne prennent plus de paramètre de suivi, et `HomeScreen.kt` donne toujours les lignes de saisie rapide aux fiches d'historique. Les vues web des fiches d'aliment n'ont plus de `style="…"` statique (sauf les propriétés `--x` ; `diary-view.js` garde 4 styles pour la fiche du type de jour). Les fiches Android n'ajoutent ni `TextButton`, `OutlinedButton` ou `AssistChip` brut, ni fond `.background(… .copy(alpha = …))` : un plafond par fichier, à baisser.
 
+## Progrès
+
+L'écran Progrès (et Mesures corporelles sur le web) lit les rôles réels ; ses données et ses calculs ne changent pas. Règle de la section 2.2 : **aucune série n'est codée par la couleur seule**.
+
+| Élément | Web (`progress-view.js`, `charts.js`, `main.css`) | Android (`ui/progress/`) |
+|---|---|---|
+| Ligne de période | `.seg.range-seg` (onglets segmentés de l'étape 4, `aria-pressed`) | `TimeRangePicker` = `ChompassSegmentedTabs` |
+| Puces de séries | `.chip--filter` (inchangées) | `AvenFilterChip` ; légende sous le graphique : trait de 16 dp au motif de la série (`SeriesLegendSwatch`) |
+| Axes, grille, infobulle | grille `--outline-variant`, libellés `--on-surface-variant` ; `.chart-tip` en `surface-container-highest`, `radius-sm`, `label-sm`, `shadow-fab` | grille `outlineVariant`, libellés `onSurfaceVariant`, repère d'inspection `outline` |
+| Séries (redondance) | brut = trait plein + points (jusqu'à 40) ; tendance = tirets neutres `on-surface-variant` (plus le bleu des protéines) ; objectif = tirets `4 4` | courbes superposées : plein, tirets longs, pointillés, tiret-point (`overlaySeriesDashDp`) ; la pastille de légende reprend le motif |
+| Calories | barres `kcal`, dépassement hachuré `error` (`hatchPatternSvg`) ; légende « Objectif » en tirets | barres `kcal`, dépassement hachuré `error` (`rememberHatchBrush`) ; règle d'objectif `onSurfaceVariant` en tirets ; légende « Objectif » + « Jour non suivi » hachuré |
+| Non suivi | (le web n'affiche pas les jours non suivis sur ses graphiques) | bandes hachurées `untracked` (`rememberUntrackedBrush`, demi-alpha pour une semaine partielle), colonne hachurée sur le graphique des calories, tirets du couloir en `untracked` |
+| StatBadge | tuile `surface-container-high`, `radius-md`, valeur `num-sm` (`num-md` dès 400 px), légende `caption` | tuile `surfaceContainerHigh`, `radius-md`, valeur `numMd` réduite pour tenir, légende `caption` |
+| Cartes | titres `title-section` (`.progress-title--card`), textes `.progress-note`, Prévision et Phases sans style en ligne | lecture d'`AvenTheme.colors` partout (cartes, fiche de synchronisation de la balance, assiduité, moyennes, activité, mesures) |
+
+- **Lint** : aucun `MaterialTheme.colorScheme` dans `ui/progress/` ; `ProgressCharts.kt` hachure les bandes non suivies et donne un motif à chaque série ; `charts.js` hachure le dépassement et ne lit pas `--macro-protein` ; `progress-view.js` et `measurements-view.js` n'ont plus de `style="…"` statique (sauf les propriétés `--x` et la couleur et la largeur des tubes).
+
 ## Plan de migration
 
 1. Jetons de couleur et nommage.
@@ -164,7 +181,7 @@ La fiche « Ajouter un aliment » et les fiches qu'elle ouvre (revue, modificati
 4. Composants.
 5. Fiches, dialogues et messages.
 6. Accueil.
-7. Ajouter un aliment et fiches d'aliment (cette étape).
-8. Graphiques.
+7. Ajouter un aliment et fiches d'aliment.
+8. Progrès et graphiques (cette étape).
 9. Réglages et logo.
 10. Icônes, widgets et nettoyage des alias.

@@ -1,5 +1,6 @@
 package app.chompass.ui.progress
 
+import app.chompass.ui.theme.AvenTheme
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.shrinkVertically
@@ -17,7 +18,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -134,7 +134,7 @@ internal fun MacroProgressRow(
             Text(
                 "$currentLabel / $goalLabel",
                 style = AvenType.body,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = AvenTheme.colors.onSurfaceVariant
             )
         }
         BoxWithConstraints(Modifier.fillMaxWidth().height(8.dp)) {

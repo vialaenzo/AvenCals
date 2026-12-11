@@ -1,5 +1,6 @@
 package app.chompass.ui.progress
 
+import app.chompass.ui.theme.AvenTheme
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.border
@@ -21,7 +22,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.filled.ListAlt
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -37,6 +37,10 @@ import app.chompass.ui.components.ChompassIconBubble
 import app.chompass.ui.components.hazeGlassFill
 import app.chompass.ui.components.pressScale
 import app.chompass.ui.theme.AvenType
+import app.chompass.ui.theme.AvenRadius
+import app.chompass.ui.components.rememberHatchBrush
+import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.RoundedCornerShape
 import app.chompass.ui.theme.AvenCardShape
 
 internal fun formatWeight(kg: Double, useMetric: Boolean): String =
@@ -55,9 +59,17 @@ internal fun LegendSwatch(
     dashed: Boolean = false,
     /** Hollow 8dp ring — raw readings drawn without a connecting line. */
     dot: Boolean = false,
+    /** 12dp hatched tile — the chart's hatched bands (untracked days). */
+    hatched: Boolean = false,
 ) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        if (dot) {
+        if (hatched) {
+            Box(
+                Modifier
+                    .size(12.dp)
+                    .background(rememberHatchBrush(color), RoundedCornerShape(AvenRadius.xs))
+            )
+        } else if (dot) {
             Box(
                 Modifier
                     .size(8.dp)
@@ -83,7 +95,7 @@ internal fun LegendSwatch(
                 )
             }
         }
-        Text(label, style = AvenType.caption, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(label, style = AvenType.caption, color = AvenTheme.colors.onSurfaceVariant)
     }
 }
 
@@ -95,7 +107,7 @@ internal fun WeightHistoryLink(count: Int, onClick: () -> Unit) {
             .fillMaxWidth()
             .pressScale(cardInteraction)
             .clickable(interactionSource = cardInteraction, indication = LocalIndication.current, onClick = onClick)
-            .hazeGlassFill(MaterialTheme.colorScheme.surfaceContainerLow, AvenCardShape, LocalBackdropHaze.current)
+            .hazeGlassFill(AvenTheme.colors.surfaceContainerLow, AvenCardShape, LocalBackdropHaze.current)
     ) {
         Box(Modifier.fillMaxWidth().padding(14.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -110,13 +122,13 @@ internal fun WeightHistoryLink(count: Int, onClick: () -> Unit) {
                     Text(
                         stringResource(R.string.progress_history_count_format, count),
                         style = AvenType.body,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = AvenTheme.colors.onSurfaceVariant
                     )
                 }
                 Icon(
                     Icons.AutoMirrored.Filled.KeyboardArrowRight,
                     null,
-                    tint = MaterialTheme.colorScheme.outline,
+                    tint = AvenTheme.colors.outlineVariant,
                     modifier = Modifier.size(18.dp)
                 )
             }
@@ -132,7 +144,7 @@ internal fun BodyFatHistoryLink(count: Int, onClick: () -> Unit) {
             .fillMaxWidth()
             .pressScale(cardInteraction)
             .clickable(interactionSource = cardInteraction, indication = LocalIndication.current, onClick = onClick)
-            .hazeGlassFill(MaterialTheme.colorScheme.surfaceContainerLow, AvenCardShape, LocalBackdropHaze.current)
+            .hazeGlassFill(AvenTheme.colors.surfaceContainerLow, AvenCardShape, LocalBackdropHaze.current)
     ) {
         Box(Modifier.fillMaxWidth().padding(14.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -147,13 +159,13 @@ internal fun BodyFatHistoryLink(count: Int, onClick: () -> Unit) {
                     Text(
                         stringResource(R.string.progress_history_count_format, count),
                         style = AvenType.body,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = AvenTheme.colors.onSurfaceVariant
                     )
                 }
                 Icon(
                     Icons.AutoMirrored.Filled.KeyboardArrowRight,
                     null,
-                    tint = MaterialTheme.colorScheme.outline,
+                    tint = AvenTheme.colors.outlineVariant,
                     modifier = Modifier.size(18.dp)
                 )
             }

@@ -1,5 +1,6 @@
 package app.chompass.ui.progress
 
+import app.chompass.ui.theme.AvenTheme
 import android.Manifest
 import android.content.Intent
 import android.os.Build
@@ -18,7 +19,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -81,7 +81,7 @@ fun ScaleSyncSheet(
                 Icon(
                     Icons.Filled.Bluetooth,
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
+                    tint = AvenTheme.colors.primary,
                 )
                 Text(
                     stringResource(R.string.progress_sync_scale_metrics),
@@ -96,7 +96,7 @@ fun ScaleSyncSheet(
                     Text(
                         stringResource(R.string.progress_sync_scale_rationale),
                         style = AvenType.body,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        color = AvenTheme.colors.onSurfaceVariant,
                     )
                     Button(
                         onClick = {
@@ -156,7 +156,7 @@ fun ScaleSyncSheet(
                         Text(
                             stringResource(R.string.progress_sync_scale_empty_slots),
                             style = AvenType.body,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            color = AvenTheme.colors.onSurfaceVariant,
                         )
                     }
                     Button(
@@ -176,7 +176,7 @@ fun ScaleSyncSheet(
                         Text(
                             stringResource(R.string.progress_sync_scale_consent_rejected),
                             style = AvenType.body,
-                            color = MaterialTheme.colorScheme.error,
+                            color = AvenTheme.colors.error,
                         )
                     }
                     Text(
@@ -237,7 +237,7 @@ fun ScaleSyncSheet(
                     Text(
                         stringResource(R.string.progress_sync_scale_bt_unpair),
                         style = AvenType.body,
-                        color = MaterialTheme.colorScheme.error,
+                        color = AvenTheme.colors.error,
                     )
                     Button(
                         onClick = { context.startActivity(Intent(Settings.ACTION_BLUETOOTH_SETTINGS)) },
@@ -269,7 +269,7 @@ fun ScaleSyncSheet(
                     Text(
                         stringResource(R.string.progress_sync_scale_failed, state.message),
                         style = AvenType.body,
-                        color = MaterialTheme.colorScheme.error,
+                        color = AvenTheme.colors.error,
                     )
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         AvenButton(

@@ -387,8 +387,8 @@ export class ProgressView extends HTMLElement {
             // TBW-PCT: derived display value, joined to the nearest weigh-in ±12 h.
             const tbw = metric.key === "totalBodyWaterKg" ? totalBodyWaterPercent(filteredComp, allWeights) : null;
             return `
-            <div class="progress-head" style="margin-top:0.75rem;">
-              <h3 class="progress-title" style="font-size:var(--t-title-section-size);">${t(metric.labelKey)}</h3>
+            <div class="progress-head progress-head--sub">
+              <h3 class="progress-title">${t(metric.labelKey)}</h3>
               <button type="button" class="progress-log-btn" data-log-comp="${metric.key}">${ICONS.addCircle}${t(metric.labelKey)}</button>
             </div>
             ${tbw != null ? `<p class="legend-hint">${t("progress.scale_tbw_percent", { pct: tbw.toFixed(1) })}</p>` : ""}
@@ -406,8 +406,8 @@ export class ProgressView extends HTMLElement {
         ${
           estimatedMuscleKg != null
             ? `
-        <div class="progress-head" style="margin-top:0.75rem;">
-          <h3 class="progress-title" style="font-size:var(--t-title-section-size);">${t("progress.scale_muscle_estimated")}</h3>
+        <div class="progress-head progress-head--sub">
+          <h3 class="progress-title">${t("progress.scale_muscle_estimated")}</h3>
         </div>
         <p class="legend-hint">${t("progress.scale_muscle_estimated_note")}</p>
         <div class="stat-badges">
@@ -476,7 +476,6 @@ export class ProgressView extends HTMLElement {
           goal: goalWeight,
           showGoalLine: appPrefs.progressShowGoalRule !== false,
           trend: hasTrend ? trendPoints.map(({ label, value, day }) => ({ label, value, day })) : null,
-          trendColor: "var(--macro-protein)",
           rangeLabel: yearSpanLabel(weightPoints),
           grid: true,
         }
@@ -547,10 +546,10 @@ export class ProgressView extends HTMLElement {
       </div>`;
 
     this.innerHTML = `
-      <div class="range-chips" role="group" aria-label="${t("progress.title")}">
+      <div class="seg range-seg" role="group" aria-label="${t("progress.title")}">
         ${RANGES.map(
           (r) =>
-            `<button type="button" class="chip chip--filter${r.id === this.rangeId ? " is-active" : ""}" data-range="${r.id}" aria-pressed="${r.id === this.rangeId}">${t(r.labelKey)}</button>`
+            `<button type="button" class="${r.id === this.rangeId ? "is-active" : ""}" data-range="${r.id}" aria-pressed="${r.id === this.rangeId}">${t(r.labelKey)}</button>`
         ).join("")}
       </div>
       <div class="chart-tip" hidden data-chart-tip></div>
@@ -598,14 +597,21 @@ export class ProgressView extends HTMLElement {
         ${
           calorieBars.length === 0
             ? `<p class="progress-empty">${t("progress.no_food")}</p>`
-            : barChartSvg(calorieBars, { target: targets?.calories ?? null, energyUnit })
+            : `${barChartSvg(calorieBars, { target: targets?.calories ?? null, energyUnit })}
+              ${
+                targets?.calories != null
+                  ? `<div class="chart-legend chart-legend--below">
+                <span class="legend-swatch"><span class="swatch-line swatch-line--goal"></span>${t("progress.stat_goal")}</span>
+              </div>`
+                  : ""
+              }`
         }
       </div>
 
       ${
         phaseRows.length
           ? `<div class="card card--glass">
-        <h2 class="progress-title">${t("goal_phases.title")}</h2>
+        <h2 class="progress-title progress-title--card">${t("goal_phases.title")}</h2>
         ${phaseRows
           .map(
             ({ phase, detail }) => `
@@ -624,7 +630,7 @@ export class ProgressView extends HTMLElement {
       ${
         targets
           ? `<div class="card card--glass">
-        <h2 class="progress-title">${t("progress.macro_averages")}</h2>
+        <h2 class="progress-title progress-title--card">${t("progress.macro_averages")}</h2>
         ${macroRow(t("onboarding.plan.protein"), macroAvg("proteinG"), targets.proteinG, "protein")}
         ${macroRow(t("onboarding.plan.carbs"), macroAvg("carbsG"), targets.carbsG, "carbs")}
         ${macroRow(t("onboarding.plan.fat"), macroAvg("fatG"), targets.fatG, "fat")}
@@ -634,7 +640,7 @@ export class ProgressView extends HTMLElement {
       ${
         targets && appPrefs.progressNutrientAverages && averagesSelection.length
           ? `<div class="card card--glass">
-        <h2 class="progress-title">${t("progress.nutrient_averages")}</h2>
+        <h2 class="progress-title progress-title--card">${t("progress.nutrient_averages")}</h2>
         ${averagesSelection
           .map((key) => {
             const n = /** @type {NonNullable<ReturnType<typeof nutrientDef>>} */ (nutrientDef(key));
@@ -667,22 +673,22 @@ export class ProgressView extends HTMLElement {
       ${
         forecast
           ? `<div class="card card--glass">
-              <h2 class="chart-title">Weight forecast</h2>
-              <p style="margin:0 0 0.4rem;font-size:var(--t-body-size);">
+              <h2 class="progress-title progress-title--card">Weight forecast</h2>
+              <p class="forecast-line num">
                 Predicted ${forecast.predictedWeeklyChangeKg >= 0 ? "+" : ""}${forecast.predictedWeeklyChangeKg.toFixed(2)} kg/wk
                 ${forecast.observedWeeklyChangeKg != null ? ` · observed ${forecast.observedWeeklyChangeKg >= 0 ? "+" : ""}${forecast.observedWeeklyChangeKg.toFixed(2)} kg/wk` : ""}
               </p>
-              <p style="margin:0;color:var(--on-surface-variant);font-size:var(--t-caption-size);">
+              <p class="forecast-meta num">
                 30d ≈ ${toDisplay(forecast.predictedWeight30dKg).toFixed(1)} ${weightUnit}
                 ${forecast.daysToGoal != null ? ` · ~${forecast.daysToGoal} days to goal` : ""}
                 ${forecast.trendsDisagree ? " · trends disagree" : ""}
               </p>
               ${
                 adaptive
-                  ? `<p style="margin:0.6rem 0 0;font-size:var(--t-body-size);">${escapeHtml(adaptive.message)}</p>
+                  ? `<p class="forecast-advice">${escapeHtml(adaptive.message)}</p>
                      ${
                        adaptive.changed && adaptive.updatedCalories != null
-                         ? `<button type="button" class="btn btn--primary" style="margin-top:0.5rem;" data-apply-adapt="${adaptive.updatedCalories}">Apply ${formatEnergy(adaptive.updatedCalories, energyUnit)}</button>`
+                         ? `<button type="button" class="btn btn--primary forecast-apply" data-apply-adapt="${adaptive.updatedCalories}">Apply ${formatEnergy(adaptive.updatedCalories, energyUnit)}</button>`
                          : ""
                      }`
                   : ""

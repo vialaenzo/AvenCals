@@ -665,6 +665,43 @@ def check_food_sheets() -> None:
                 f"{KOTLIN_FOOD_ALPHA_FILL_BASELINE.get(name, 0)} allowed (read an AvenTheme role or SheetPillFillAlpha)"
             )
 
+PROGRESS_KT = KOTLIN_SRC / "app/chompass/ui/progress"
+PROGRESS_WEB = [WEB / "src/components/progress-view.js", WEB / "src/components/measurements-view.js"]
+CHARTS_JS = WEB / "src/lib/charts.js"
+
+
+def check_progress() -> None:
+    """Step 8: Progress reads real roles; charts never code a series by color alone."""
+    for path in sorted(PROGRESS_KT.glob("*.kt")):
+        text = path.read_text()
+        for match in re.finditer(r"MaterialTheme\.colorScheme", text):
+            line = text.count("\n", 0, match.start()) + 1
+            failures.append(
+                f"{path.relative_to(ROOT)}:{line}: Progress reads AvenTheme.colors, not the Material "
+                "compatibility projection"
+            )
+    charts_kt = (PROGRESS_KT / "ProgressCharts.kt").read_text()
+    if "drawUntrackedBands" in charts_kt and "rememberUntrackedBrush()" not in charts_kt:
+        failures.append("ProgressCharts.kt: untracked bands must be hatched (rememberUntrackedBrush, 2.2)")
+    if "overlaySeriesPathEffect(" not in charts_kt:
+        failures.append("ProgressCharts.kt: overlay series need their stroke pattern (overlaySeriesPathEffect, 2.2)")
+    charts = CHARTS_JS.read_text()
+    if "macro-protein" in charts:
+        failures.append("src/lib/charts.js: charts do not borrow the protein blue (trend is neutral and dashed)")
+    if "hatchPatternSvg(" not in charts:
+        failures.append("src/lib/charts.js: over-target bars must be hatched (hatchPatternSvg, 2.2)")
+    for path in PROGRESS_WEB:
+        text = path.read_text()
+        for match in re.finditer(r'style="([^"]*)"', text):
+            if all(part.strip().startswith("--") or part.strip().startswith(("width:", "background:var(--tube-color)", "color:var(--tube-color)")) or not part.strip()
+                   for part in match.group(1).split(";")):
+                continue
+            line = text.count("\n", 0, match.start()) + 1
+            failures.append(f"{path.relative_to(ROOT)}:{line}: static inline style in a Progress view (use a class)")
+        if "macro-protein" in text:
+            line = text.count("\n", 0, text.index("macro-protein")) + 1
+            failures.append(f"{path.relative_to(ROOT)}:{line}: Progress does not color a non-protein series in protein blue")
+
 
 def main() -> int:
     check_generated()
@@ -681,6 +718,7 @@ def main() -> int:
     check_kotlin_sheets()
     check_home()
     check_food_sheets()
+    check_progress()
     if failures:
         print("Design tokens check failed:")
         for failure in dict.fromkeys(failures):
@@ -690,7 +728,7 @@ def main() -> int:
         "Design tokens OK (generated files; web literals, variables, type sizes, radii, spacing, glass, "
         "focus ring, shared components, the sheet / dialog template, Home roles and bars and the food sheets' "
         "inline styles; Kotlin literals, font sizes, radii, wrapped controls, sheet / dialog containers, R15 "
-        "titles, Home roles and bars, E11 and the food sheets' buttons and fills)"
+        "titles, Home roles and bars, E11, the food sheets' buttons and fills, Progress roles and chart redundancy)"
     )
     return 0
 

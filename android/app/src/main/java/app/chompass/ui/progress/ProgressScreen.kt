@@ -1,5 +1,6 @@
 package app.chompass.ui.progress
 
+import app.chompass.ui.theme.AvenTheme
 import android.os.Build
 import androidx.annotation.StringRes
 import androidx.compose.foundation.clickable
@@ -13,7 +14,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -170,7 +170,7 @@ fun ProgressScreen(container: AppContainer, onOpenCustomize: (() -> Unit)? = nul
                     Box(
                         modifier = Modifier
                             .hazeGlassFill(
-                                MaterialTheme.colorScheme.surfaceContainerLow,
+                                AvenTheme.colors.surfaceContainerLow,
                                 AvenCardShape,
                                 LocalBackdropHaze.current,
                             )
@@ -183,7 +183,7 @@ fun ProgressScreen(container: AppContainer, onOpenCustomize: (() -> Unit)? = nul
                         Icon(
                             Icons.Outlined.Tune,
                             contentDescription = stringResource(R.string.settings_customize_progress),
-                            tint = MaterialTheme.colorScheme.primary,
+                            tint = AvenTheme.colors.primary,
                             modifier = Modifier.size(22.dp),
                         )
                     }
@@ -449,7 +449,7 @@ fun ProgressScreen(container: AppContainer, onOpenCustomize: (() -> Unit)? = nul
             Text(stringResource(R.string.progress_goal_reached_title), style = AvenType.titleSheet, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
             Text(
                 stringResource(R.string.progress_goal_reached_message),
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = AvenTheme.colors.onSurfaceVariant
             )
             ChompassDialogActions(
                 primaryText = stringResource(R.string.action_keep_going),

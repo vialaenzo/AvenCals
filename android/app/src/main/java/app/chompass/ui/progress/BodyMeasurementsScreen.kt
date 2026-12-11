@@ -1,5 +1,6 @@
 package app.chompass.ui.progress
 
+import app.chompass.ui.theme.AvenTheme
 import app.chompass.ui.components.rememberChompassSheetState
 import app.chompass.ui.components.ChompassBottomSheet
 import androidx.compose.foundation.background
@@ -133,7 +134,7 @@ private fun BodyMeasurementsHistorySheet(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(R.string.measurement_history), style = AvenType.bodyLg, fontWeight = FontWeight.SemiBold)
                 Spacer(Modifier.weight(1f))
-                TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_done), color = MaterialTheme.colorScheme.primary) }
+                TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_done), color = AvenTheme.colors.primary) }
             }
             Spacer(Modifier.height(12.dp))
             ChompassSurface(modifier = Modifier.fillMaxWidth(), cornerRadius = AvenCardRadius, padding = 0.dp) {
@@ -148,19 +149,19 @@ private fun BodyMeasurementsHistorySheet(
                                 Text(
                                     measurementHistorySummary(LocalContext.current, entry, gender, heightCm, useMetric),
                                     style = AvenType.body,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    color = AvenTheme.colors.onSurfaceVariant
                                 )
                             }
                             IconButton(onClick = { onDelete(entry.id) }) {
                                 Icon(
                                     Icons.Filled.Delete,
                                     contentDescription = stringResource(R.string.action_delete),
-                                    tint = MaterialTheme.colorScheme.outline,
+                                    tint = AvenTheme.colors.outlineVariant,
                                     modifier = Modifier.size(18.dp)
                                 )
                             }
                         }
-                        Box(Modifier.padding(start = 16.dp).fillMaxWidth().height(0.5.dp).background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f)))
+                        Box(Modifier.padding(start = 16.dp).fillMaxWidth().height(0.5.dp).background(AvenTheme.colors.onSurface.copy(alpha = 0.08f)))
                     }
                 }
             }
@@ -227,7 +228,7 @@ fun BodyMeasurementsScreen(container: AppContainer, onBack: () -> Unit) {
                 Text(
                     "Optional. AvenCals turns these into waist-to-hip, waist-to-height, body-fat %, and frame size, and reads them when it recalculates your goals.",
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = AvenTheme.colors.onSurfaceVariant
                 )
             }
             item {
@@ -242,12 +243,12 @@ fun BodyMeasurementsScreen(container: AppContainer, onBack: () -> Unit) {
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Text(stringResource(site.labelRes), modifier = Modifier.weight(1f), style = AvenType.bodyLg, fontWeight = FontWeight.Medium)
-                                Text(displayValue(site), style = AvenType.body, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Text(displayValue(site), style = AvenType.body, color = AvenTheme.colors.onSurfaceVariant)
                                 Spacer(Modifier.width(6.dp))
-                                Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = MaterialTheme.colorScheme.outline, modifier = Modifier.size(18.dp))
+                                Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = AvenTheme.colors.outlineVariant, modifier = Modifier.size(18.dp))
                             }
                             if (index != BodyMeasurement.Site.values().lastIndex) {
-                                HorizontalDivider(color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f))
+                                HorizontalDivider(color = AvenTheme.colors.onSurface.copy(alpha = 0.08f))
                             }
                         }
                     }
@@ -260,18 +261,18 @@ fun BodyMeasurementsScreen(container: AppContainer, onBack: () -> Unit) {
                     item {
                         ChompassSurface(modifier = Modifier.fillMaxWidth(), cornerRadius = AvenCardRadius, padding = 16.dp) {
                             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                Text(stringResource(R.string.label_derived), style = AvenType.body, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Text(stringResource(R.string.label_derived), style = AvenType.body, fontWeight = FontWeight.SemiBold, color = AvenTheme.colors.onSurfaceVariant)
                                 derived.forEach { (label, value) ->
                                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                                         Text(label, modifier = Modifier.weight(1f), style = AvenType.body)
-                                        Text(value, style = AvenType.body, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.primary)
+                                        Text(value, style = AvenType.body, fontWeight = FontWeight.SemiBold, color = AvenTheme.colors.primary)
                                     }
                                 }
                                 if (navyPercent != null || rfmPercent != null) {
                                     Text(
                                         stringResource(R.string.derived_tape_estimate_caption),
                                         style = AvenType.caption,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        color = AvenTheme.colors.onSurfaceVariant
                                     )
                                     TextButton(
                                         onClick = {
@@ -279,14 +280,14 @@ fun BodyMeasurementsScreen(container: AppContainer, onBack: () -> Unit) {
                                             showUseAsBodyFat = true
                                         }
                                     ) {
-                                        Text(stringResource(R.string.action_use_as_body_fat), color = MaterialTheme.colorScheme.primary)
+                                        Text(stringResource(R.string.action_use_as_body_fat), color = AvenTheme.colors.primary)
                                     }
                                 }
                                 if (latest.estimatedSkeletalMuscleMassKg(gender, ageYears, heightCm) != null) {
                                     Text(
                                         stringResource(R.string.progress_estimated_smm_note),
                                         style = AvenType.caption,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        color = AvenTheme.colors.onSurfaceVariant
                                     )
                                 }
                             }
@@ -298,7 +299,7 @@ fun BodyMeasurementsScreen(container: AppContainer, onBack: () -> Unit) {
                         Text(
                             stringResource(R.string.body_metrics_height_hint),
                             style = AvenType.body,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            color = AvenTheme.colors.onSurfaceVariant,
                             modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
                         )
                     }
@@ -312,9 +313,9 @@ fun BodyMeasurementsScreen(container: AppContainer, onBack: () -> Unit) {
                         ) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Text(stringResource(R.string.measurement_history), modifier = Modifier.weight(1f), style = AvenType.bodyLg, fontWeight = FontWeight.Medium)
-                                Text("${entries.size}", style = AvenType.body, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Text("${entries.size}", style = AvenType.body, color = AvenTheme.colors.onSurfaceVariant)
                                 Spacer(Modifier.width(6.dp))
-                                Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = MaterialTheme.colorScheme.outline, modifier = Modifier.size(18.dp))
+                                Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = AvenTheme.colors.outlineVariant, modifier = Modifier.size(18.dp))
                             }
                         }
                     }

@@ -1,5 +1,6 @@
 package app.chompass.ui.progress
 
+import app.chompass.ui.theme.AvenTheme
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.layout.Arrangement
@@ -10,7 +11,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -96,14 +96,14 @@ internal fun AddWeightDialog(
             Text(
                 text = stringResource(R.string.action_advanced),
                 style = AvenType.body,
-                color = MaterialTheme.colorScheme.primary,
+                color = AvenTheme.colors.primary,
                 fontWeight = FontWeight.Medium
             )
             Spacer(Modifier.weight(1f))
             Text(
                 text = if (advanced) stringResource(R.string.action_hide) else stringResource(R.string.action_show),
                 style = AvenType.body,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = AvenTheme.colors.onSurfaceVariant
             )
         }
         AnimatedVisibility(
@@ -140,7 +140,7 @@ internal fun AddWeightDialog(
             ChompassTextButton(
                 text = stringResource(R.string.action_cancel),
                 onClick = onDismiss,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = AvenTheme.colors.onSurfaceVariant
             )
             Spacer(Modifier.width(8.dp))
             ChompassPrimaryButton(
@@ -198,14 +198,14 @@ internal fun AddBodyFatDialog(
             Text(
                 text = stringResource(R.string.action_advanced),
                 style = AvenType.body,
-                color = MaterialTheme.colorScheme.primary,
+                color = AvenTheme.colors.primary,
                 fontWeight = FontWeight.Medium
             )
             Spacer(Modifier.weight(1f))
             Text(
                 text = if (advanced) stringResource(R.string.action_hide) else stringResource(R.string.action_show),
                 style = AvenType.body,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = AvenTheme.colors.onSurfaceVariant
             )
         }
         AnimatedVisibility(
@@ -242,7 +242,7 @@ internal fun AddBodyFatDialog(
             ChompassTextButton(
                 text = stringResource(R.string.action_cancel),
                 onClick = onDismiss,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = AvenTheme.colors.onSurfaceVariant
             )
             Spacer(Modifier.width(8.dp))
             ChompassPrimaryButton(
@@ -342,7 +342,7 @@ internal fun AddBodyCompositionDialog(
             ChompassTextButton(
                 text = stringResource(R.string.action_cancel),
                 onClick = onDismiss,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = AvenTheme.colors.onSurfaceVariant,
             )
             Spacer(Modifier.width(8.dp))
             ChompassPrimaryButton(
