@@ -733,6 +733,11 @@
     <string name="manual_active_edit_title">Modifier la dépense active</string>
     <string name="manual_active_history_total">%1$s · %2$d %3$s</string>
     <string name="cd_delete_manual_active">Supprimer la dépense active</string>
+    <string name="manual_active_delete_title">Supprimer « %1$s » ?</string>
+    <string name="manual_active_delete_message">Cette dépense active sera retirée du jour et de son budget.</string>
+    <string name="manual_active_deleted">« %1$s » supprimée</string>
+    <string name="manual_active_history_empty">Aucune dépense active enregistrée pour ce jour.</string>
+    <string name="cd_open_manual_active">Voir la dépense active enregistrée ce jour</string>
     <string name="manual_active_subtitle">Ajoutez les calories brûlées d\'une marche, d\'un trajet ou d\'un entraînement. Elles étendent le budget du jour lorsque « Ajouter la dépense active » est activé.</string>
     <string name="manual_active_title">Enregistrer la dépense active</string>
     <string name="meal_photos_add_label">Ajouter une étiquette</string>

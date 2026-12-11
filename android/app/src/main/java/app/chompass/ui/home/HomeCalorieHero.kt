@@ -127,6 +127,8 @@ private data class CalorieHeroInput(
     val onShowRecalcDetails: (() -> Unit)?,
     val goalDerivation: GoalDerivation?,
     val preview: Boolean,
+    /** AvenCals: tapping the burn caption opens the day's active burn list. */
+    val onActiveCaloriesClick: (() -> Unit)? = null,
 )
 
 @Composable
@@ -171,6 +173,8 @@ internal fun CalorieHero(
     layout: HomeCalorieHeroLayout? = null,
     /** Sample render inside pickers/previews: frozen progress, no budget sheet. */
     preview: Boolean = false,
+    /** AvenCals: opens the day's active burn list (add / edit / delete). */
+    onActiveCaloriesClick: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
 ) {
     val input = CalorieHeroInput(
@@ -196,6 +200,7 @@ internal fun CalorieHero(
         displayTarget = displayTarget,
         budgetClass = budgetClass,
         preview = preview,
+        onActiveCaloriesClick = onActiveCaloriesClick.takeUnless { preview },
     )
     when (layout) {
         HomeCalorieHeroLayout.COMPACT_HORIZONTAL -> CompactHorizontalCalorieHero(input, modifier)
@@ -880,7 +885,11 @@ private fun CalorieBurnCaption(
     maxWidth: Dp = Dp.Unspecified,
     animateNumbers: Boolean = false,
 ) {
-    val capped = if (maxWidth == Dp.Unspecified) modifier else modifier.widthIn(max = maxWidth)
+    val bounded = if (maxWidth == Dp.Unspecified) modifier else modifier.widthIn(max = maxWidth)
+    val openLabel = stringResource(R.string.cd_open_manual_active)
+    val capped = input.onActiveCaloriesClick?.let { open ->
+        bounded.clickable(onClickLabel = openLabel, role = Role.Button, onClick = open)
+    } ?: bounded
     with(input) {
         val shade = burnShade
         val cue = budgetClass

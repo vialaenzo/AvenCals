@@ -2482,6 +2482,11 @@
     <string name="manual_active_edit_title">Edit active burn</string>
     <string name="manual_active_history_total">%1$s · %2$d %3$s</string>
     <string name="cd_delete_manual_active">Delete active burn</string>
+    <string name="manual_active_delete_title">Delete “%1$s”?</string>
+    <string name="manual_active_delete_message">This active burn is removed from the day and from its budget.</string>
+    <string name="manual_active_deleted">“%1$s” deleted</string>
+    <string name="manual_active_history_empty">No active burn logged for this day yet.</string>
+    <string name="cd_open_manual_active">Show the active burn logged for this day</string>
     <string name="home_menu_manual_active">Active burn</string>
     <string name="home_calories_active_burn">%1$d active burned</string>
     <string name="home_calories_goal_plus_active">Goal %1$s + %2$s active</string>
