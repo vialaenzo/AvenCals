@@ -40,7 +40,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
 import app.chompass.models.EnergyFormat
 import app.chompass.AppContainer
@@ -56,6 +55,7 @@ import app.chompass.ui.components.energyUnitLabel
 import app.chompass.ui.navigation.ChompassRoutes
 import app.chompass.ui.navigation.LocalEnergyUnit
 import app.chompass.models.GoalJournal
+import app.chompass.ui.theme.AvenType
 import app.chompass.ui.theme.dayTypeColor
 import java.time.DayOfWeek
 import java.time.LocalDate
@@ -556,7 +556,7 @@ private fun DayTypesOverridesCard(
                 if (hasOverride) {
                     Text(
                         stringResource(R.string.settings_day_types_override),
-                        fontSize = 11.sp,
+                        style = AvenType.overline,
                         fontWeight = FontWeight.SemiBold,
                         color = MaterialTheme.colorScheme.primary,
                     )

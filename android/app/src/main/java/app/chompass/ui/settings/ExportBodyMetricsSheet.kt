@@ -19,7 +19,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import app.chompass.ui.theme.AvenType
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import app.chompass.AppContainer
@@ -54,18 +54,18 @@ fun ExportBodyMetricsSheet(
         ) {
             Text(
                 stringResource(R.string.export_body_metrics_title),
-                fontSize = 22.sp,
+                style = AvenType.titleSheet,
                 fontWeight = FontWeight.Bold
             )
             Text(
                 stringResource(R.string.export_body_metrics_subtitle),
-                fontSize = 13.sp,
+                style = AvenType.body,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
 
             Text(
                 stringResource(R.string.export_body_metrics_format),
-                fontSize = 13.sp,
+                style = AvenType.body,
                 fontWeight = FontWeight.SemiBold,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )

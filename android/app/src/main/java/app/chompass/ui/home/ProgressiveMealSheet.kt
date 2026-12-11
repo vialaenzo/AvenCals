@@ -61,6 +61,7 @@ import app.chompass.ui.components.energyText
 import app.chompass.ui.components.gramsText
 import app.chompass.ui.components.culinaryUnitLabels
 import app.chompass.ui.components.isDarkTheme
+import app.chompass.ui.theme.AvenType
 import app.chompass.ui.theme.MacroKind
 
 /**
@@ -227,7 +228,7 @@ private fun ProgressiveMealContentList(
                 SheetPillRow(onClick = { if (!isSaving) mealMenuExpanded = true }) {
                     Text(
                         stringResource(R.string.sheet_meal_type),
-                        fontSize = 16.sp,
+                        style = AvenType.bodyLg,
                         modifier = Modifier.weight(1f),
                     )
                     Box {
@@ -241,7 +242,7 @@ private fun ProgressiveMealContentList(
                             Spacer(Modifier.width(6.dp))
                             Text(
                                 mealLabel(draft.mealType),
-                                fontSize = 16.sp,
+                                style = AvenType.bodyLg,
                                 color = MaterialTheme.colorScheme.primary,
                                 fontWeight = FontWeight.Medium,
                             )
@@ -272,7 +273,7 @@ private fun ProgressiveMealContentList(
             item {
                 Text(
                     stringResource(R.string.progressive_meal_empty),
-                    fontSize = 14.sp,
+                    style = AvenType.body,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = 20.dp),
                 )
@@ -295,12 +296,12 @@ private fun ProgressiveMealContentList(
                 ) {
                     Text(
                         stringResource(R.string.progressive_meal_totals),
-                        fontSize = 13.sp,
+                        style = AvenType.body,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     Text(
                         energyText(draft.totalCalories),
-                        fontSize = 18.sp,
+                        style = AvenType.numMd,
                         fontWeight = FontWeight.SemiBold,
                         color = MaterialTheme.colorScheme.primary,
                     )
@@ -407,7 +408,7 @@ private fun ProgressiveIngredientRow(
         }
 
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(analysis.name, fontSize = 14.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(analysis.name, style = AvenType.body, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
             // Same echo rule as saved rows (Codeberg #65): pending items keep
             // their analyzed unit when resolvable, else grams.
             val echo = ServingUnitOption.homeDisplaySelection(
@@ -428,7 +429,7 @@ private fun ProgressiveIngredientRow(
             } ?: gramsText((analysis.servingSizeGrams ?: 0.0).roundToIntSafe().toDouble())
             Text(
                 "${energyText(analysis.calories)} · $servingText",
-                fontSize = 13.sp,
+                style = AvenType.body,
                 color = MaterialTheme.colorScheme.primary,
             )
         }

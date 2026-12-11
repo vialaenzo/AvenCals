@@ -33,7 +33,6 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import app.chompass.AppContainer
 import app.chompass.R
 import app.chompass.models.LocaleFormat
@@ -44,6 +43,7 @@ import app.chompass.ui.components.ChompassDialog
 import app.chompass.ui.components.ChompassDialogActions
 import app.chompass.ui.components.ChompassPrimaryButton
 import app.chompass.ui.components.ChompassSurface
+import app.chompass.ui.theme.AvenType
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
@@ -130,20 +130,20 @@ internal fun CopyFromDaySheet(
                 Column(Modifier.padding(horizontal = 20.dp)) {
                     SheetSectionHeader(stringResource(R.string.section_source))
                     SheetPillRow(onClick = { showDatePicker = true }) {
-                        Text(stringResource(R.string.copy_from), fontSize = 16.sp, modifier = Modifier.weight(1f))
+                        Text(stringResource(R.string.copy_from), style = AvenType.bodyLg, modifier = Modifier.weight(1f))
                         Text(
                             sourceDate.format(dateFmt),
-                            fontSize = 16.sp,
+                            style = AvenType.bodyLg,
                             fontWeight = FontWeight.Medium,
                             color = MaterialTheme.colorScheme.primary
                         )
                     }
                     Spacer(Modifier.height(8.dp))
                     SheetPillRow(onClick = { showTargetPicker = true }) {
-                        Text(stringResource(R.string.copy_to), fontSize = 16.sp, modifier = Modifier.weight(1f))
+                        Text(stringResource(R.string.copy_to), style = AvenType.bodyLg, modifier = Modifier.weight(1f))
                         Text(
                             targetText,
-                            fontSize = 16.sp,
+                            style = AvenType.bodyLg,
                             fontWeight = FontWeight.Medium,
                             color = MaterialTheme.colorScheme.primary
                         )
@@ -151,7 +151,7 @@ internal fun CopyFromDaySheet(
                     Spacer(Modifier.height(8.dp))
                     Text(
                         stringResource(R.string.copy_hint, targetText),
-                        fontSize = 13.sp,
+                        style = AvenType.body,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(horizontal = 18.dp)
                     )
@@ -168,7 +168,7 @@ internal fun CopyFromDaySheet(
                         ) {
                             Text(
                                 stringResource(R.string.copy_from_loading),
-                                fontSize = 14.sp,
+                                style = AvenType.body,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
@@ -190,7 +190,7 @@ internal fun CopyFromDaySheet(
                             )
                             Text(
                                 stringResource(R.string.copy_no_foods_on_day),
-                                fontSize = 14.sp,
+                                style = AvenType.body,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
@@ -231,7 +231,7 @@ internal fun CopyFromDaySheet(
                                 Text(
                                     stringResource(R.string.copy_meal_format, mealLabel(group.meal)),
                                     color = MaterialTheme.colorScheme.primary,
-                                    fontSize = 14.sp,
+                                    style = AvenType.body,
                                     fontWeight = FontWeight.SemiBold
                                 )
                             }
@@ -257,7 +257,7 @@ internal fun CopyFromDaySheet(
         var pickedDate by remember(sourceDate) { mutableStateOf(sourceDate) }
         var typedDateDigits by remember { mutableStateOf<String?>(null) }
         ChompassDialog(onDismissRequest = { showDatePicker = false }) {
-            Text(stringResource(R.string.copy_from), fontSize = 20.sp, fontWeight = FontWeight.Bold)
+            Text(stringResource(R.string.copy_from), style = AvenType.titleSheet, fontWeight = FontWeight.Bold)
             DateWheelPicker(
                 selected = pickedDate,
                 onSelect = { pickedDate = it },
@@ -283,7 +283,7 @@ internal fun CopyFromDaySheet(
         var pickedTarget by remember(targetDate) { mutableStateOf(targetDate) }
         var typedTargetDigits by remember { mutableStateOf<String?>(null) }
         ChompassDialog(onDismissRequest = { showTargetPicker = false }) {
-            Text(stringResource(R.string.copy_to), fontSize = 20.sp, fontWeight = FontWeight.Bold)
+            Text(stringResource(R.string.copy_to), style = AvenType.titleSheet, fontWeight = FontWeight.Bold)
             DateWheelPicker(
                 selected = pickedTarget,
                 onSelect = { pickedTarget = it },

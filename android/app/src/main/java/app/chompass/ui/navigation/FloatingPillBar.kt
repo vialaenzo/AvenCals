@@ -285,7 +285,7 @@ private fun RowScope.PillAction(
             if (showLabel) {
                 Text(
                     text = item.label,
-                    style = MaterialTheme.typography.labelSmall,
+                    style = MaterialTheme.typography.labelMedium,
                     color = labelColor,
                     maxLines = 1,
                     modifier = Modifier
@@ -321,7 +321,7 @@ private fun RowScope.PillAction(
 @Composable
 private fun pillLabelWeights(labels: List<String>, width: Dp): List<Float>? {
     val measurer = rememberTextMeasurer()
-    val style = MaterialTheme.typography.labelSmall
+    val style = MaterialTheme.typography.labelMedium
     val density = LocalDensity.current
     val labelWidths = remember(labels, style, density) {
         labels.map { label -> with(density) { measurer.measure(label, style).size.width.toDp() } }

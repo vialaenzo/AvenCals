@@ -31,13 +31,13 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import app.chompass.R
 import app.chompass.models.UnitFormat
 import app.chompass.ui.components.LocalBackdropHaze
 import app.chompass.ui.components.ChompassIconBubble
 import app.chompass.ui.components.hazeGlassFill
 import app.chompass.ui.components.pressScale
+import app.chompass.ui.theme.AvenType
 
 internal fun formatWeight(kg: Double, useMetric: Boolean): String =
     UnitFormat.weight(kg, useMetric)
@@ -83,7 +83,7 @@ internal fun LegendSwatch(
                 )
             }
         }
-        Text(label, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(label, style = AvenType.caption, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 
@@ -106,10 +106,10 @@ internal fun WeightHistoryLink(count: Int, onClick: () -> Unit) {
                 )
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text(stringResource(R.string.progress_weight_history), fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                    Text(stringResource(R.string.progress_weight_history), style = AvenType.bodyLg, fontWeight = FontWeight.SemiBold)
                     Text(
                         stringResource(R.string.progress_history_count_format, count),
-                        fontSize = 13.sp,
+                        style = AvenType.body,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
@@ -143,10 +143,10 @@ internal fun BodyFatHistoryLink(count: Int, onClick: () -> Unit) {
                 )
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text(stringResource(R.string.progress_body_fat_history), fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                    Text(stringResource(R.string.progress_body_fat_history), style = AvenType.bodyLg, fontWeight = FontWeight.SemiBold)
                     Text(
                         stringResource(R.string.progress_history_count_format, count),
-                        fontSize = 13.sp,
+                        style = AvenType.body,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }

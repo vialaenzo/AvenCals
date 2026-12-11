@@ -388,7 +388,7 @@ export class ProgressView extends HTMLElement {
             const tbw = metric.key === "totalBodyWaterKg" ? totalBodyWaterPercent(filteredComp, allWeights) : null;
             return `
             <div class="progress-head" style="margin-top:0.75rem;">
-              <h3 class="progress-title" style="font-size:1rem;">${t(metric.labelKey)}</h3>
+              <h3 class="progress-title" style="font-size:var(--t-title-section-size);">${t(metric.labelKey)}</h3>
               <button type="button" class="progress-log-btn" data-log-comp="${metric.key}">${ICONS.addCircle}${t(metric.labelKey)}</button>
             </div>
             ${tbw != null ? `<p class="legend-hint">${t("progress.scale_tbw_percent", { pct: tbw.toFixed(1) })}</p>` : ""}
@@ -407,7 +407,7 @@ export class ProgressView extends HTMLElement {
           estimatedMuscleKg != null
             ? `
         <div class="progress-head" style="margin-top:0.75rem;">
-          <h3 class="progress-title" style="font-size:1rem;">${t("progress.scale_muscle_estimated")}</h3>
+          <h3 class="progress-title" style="font-size:var(--t-title-section-size);">${t("progress.scale_muscle_estimated")}</h3>
         </div>
         <p class="legend-hint">${t("progress.scale_muscle_estimated_note")}</p>
         <div class="stat-badges">
@@ -668,18 +668,18 @@ export class ProgressView extends HTMLElement {
         forecast
           ? `<div class="card card--glass">
               <h2 class="chart-title">Weight forecast</h2>
-              <p style="margin:0 0 0.4rem;font-size:0.9rem;">
+              <p style="margin:0 0 0.4rem;font-size:var(--t-body-size);">
                 Predicted ${forecast.predictedWeeklyChangeKg >= 0 ? "+" : ""}${forecast.predictedWeeklyChangeKg.toFixed(2)} kg/wk
                 ${forecast.observedWeeklyChangeKg != null ? ` · observed ${forecast.observedWeeklyChangeKg >= 0 ? "+" : ""}${forecast.observedWeeklyChangeKg.toFixed(2)} kg/wk` : ""}
               </p>
-              <p style="margin:0;color:var(--on-surface-variant);font-size:0.82rem;">
+              <p style="margin:0;color:var(--on-surface-variant);font-size:var(--t-caption-size);">
                 30d ≈ ${toDisplay(forecast.predictedWeight30dKg).toFixed(1)} ${weightUnit}
                 ${forecast.daysToGoal != null ? ` · ~${forecast.daysToGoal} days to goal` : ""}
                 ${forecast.trendsDisagree ? " · trends disagree" : ""}
               </p>
               ${
                 adaptive
-                  ? `<p style="margin:0.6rem 0 0;font-size:0.85rem;">${escapeHtml(adaptive.message)}</p>
+                  ? `<p style="margin:0.6rem 0 0;font-size:var(--t-body-size);">${escapeHtml(adaptive.message)}</p>
                      ${
                        adaptive.changed && adaptive.updatedCalories != null
                          ? `<button type="button" class="btn btn--primary" style="margin-top:0.5rem;" data-apply-adapt="${adaptive.updatedCalories}">Apply ${formatEnergy(adaptive.updatedCalories, energyUnit)}</button>`

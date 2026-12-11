@@ -89,6 +89,7 @@ import app.chompass.ui.components.MacroChip
 import app.chompass.ui.components.energyText
 import app.chompass.ui.components.rememberFoodThumbnail
 import app.chompass.ui.components.isDarkTheme
+import app.chompass.ui.theme.AvenType
 import app.chompass.ui.theme.MacroKind
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
@@ -245,7 +246,7 @@ fun SavedMealsSheet(
                     SavedTab.FAVORITES -> stringResource(R.string.saved_meals_tab_favorites)
                     SavedTab.RECIPES -> stringResource(R.string.saved_meals_tab_recipes)
                 },
-                fontSize = 16.sp,
+                style = AvenType.bodyLg,
                 fontWeight = FontWeight.SemiBold,
                 modifier = Modifier
                     .fillMaxWidth()
@@ -482,7 +483,7 @@ private fun RecentsSortChips(selected: SavedMealsSort, onSelect: (SavedMealsSort
                         maxLines = 1,
                         softWrap = false,
                         overflow = TextOverflow.Clip,
-                        fontSize = 12.sp,
+                        style = AvenType.caption,
                     )
                 },
                 modifier = Modifier.weight(1f),
@@ -832,7 +833,7 @@ private fun SavedMealRow(
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(
                     entry.name,
-                    fontSize = 16.sp,
+                    style = AvenType.bodyLg,
                     fontWeight = FontWeight.Medium,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
@@ -853,7 +854,7 @@ private fun SavedMealRow(
             ) {
                 Text(
                     energyText(entry.calories),
-                    fontSize = 14.sp,
+                    style = AvenType.body,
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.primary
                 )
@@ -861,7 +862,7 @@ private fun SavedMealRow(
                     Text("·", color = MaterialTheme.colorScheme.outline)
                     Text(
                         subtitle,
-                        fontSize = 12.sp,
+                        style = AvenType.caption,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -944,13 +945,13 @@ private fun RecipeRow(
         Thumbnail(emoji = recipe.emoji ?: recipe.ingredients.firstOrNull()?.emoji, imageFilename = null, imageStore = imageStore)
 
         Column(verticalArrangement = Arrangement.spacedBy(3.dp), modifier = Modifier.weight(1f)) {
-            Text(recipe.name, fontSize = 16.sp, fontWeight = FontWeight.Medium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(recipe.name, style = AvenType.bodyLg, fontWeight = FontWeight.Medium, maxLines = 2, overflow = TextOverflow.Ellipsis)
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text(energyText(recipe.totalCalories), fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.primary)
+                Text(energyText(recipe.totalCalories), style = AvenType.body, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.primary)
                 Text("·", color = MaterialTheme.colorScheme.outline)
                 Text(
                     stringResource(R.string.recipe_ingredient_count_format, recipe.ingredients.size),
-                    fontSize = 12.sp,
+                    style = AvenType.caption,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
@@ -1055,7 +1056,7 @@ private fun EmptyState(icon: ImageVector, text: String) {
             )
             Text(
                 text,
-                fontSize = 14.sp,
+                style = AvenType.body,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = androidx.compose.ui.text.style.TextAlign.Center
             )

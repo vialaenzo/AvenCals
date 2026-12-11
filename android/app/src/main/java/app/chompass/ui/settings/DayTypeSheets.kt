@@ -39,7 +39,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import app.chompass.R
 import app.chompass.models.DayTargets
 import app.chompass.models.EnergyFormat
@@ -52,6 +51,7 @@ import app.chompass.ui.components.ChompassTextField
 import app.chompass.ui.components.NumericWheelPicker
 import app.chompass.ui.components.energyUnitLabel
 import app.chompass.ui.navigation.LocalEnergyUnit
+import app.chompass.ui.theme.AvenType
 import app.chompass.ui.theme.DayTypePaletteKeys
 import app.chompass.ui.theme.dayTypeColor
 import androidx.compose.ui.semantics.Role
@@ -386,7 +386,7 @@ internal fun DayTypeProfileEditorSheet(
         ) {
             Text(
                 stringResource(R.string.settings_day_types_delete_used_title, editing.name),
-                fontSize = 20.sp,
+                style = AvenType.titleSheet,
                 fontWeight = FontWeight.Bold,
             )
             Text(

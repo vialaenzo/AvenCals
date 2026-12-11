@@ -28,7 +28,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import app.chompass.R
 import app.chompass.models.FoodLogMacroChip
 import app.chompass.models.HomeCalorieDisplayMode
@@ -47,6 +46,7 @@ import app.chompass.ui.settings.NutrientCardLayoutPickerDialog
 import app.chompass.ui.settings.calorieHeroLayoutLabel
 import app.chompass.ui.settings.foodLogLayoutLabel
 import app.chompass.ui.settings.nutrientCardLayoutLabel
+import app.chompass.ui.theme.AvenType
 
 @Composable
 internal fun HomeLookStep(
@@ -244,11 +244,11 @@ private fun CountRow(
         Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(label, fontSize = 16.sp, modifier = Modifier.weight(1f))
+        Text(label, style = AvenType.bodyLg, modifier = Modifier.weight(1f))
         IconButton(onClick = onDecrement, enabled = decrementEnabled) {
             Icon(Icons.Filled.Remove, contentDescription = stringResource(R.string.cd_decrease))
         }
-        Text(value, fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
+        Text(value, fontWeight = FontWeight.SemiBold, style = AvenType.bodyLg)
         IconButton(onClick = onIncrement, enabled = incrementEnabled) {
             Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.cd_increase))
         }

@@ -66,6 +66,7 @@ import app.chompass.ui.components.ChompassDialog
 import app.chompass.ui.components.ChompassDialogActions
 import app.chompass.ui.components.isDarkTheme
 import app.chompass.ui.components.rememberChompassSheetState
+import app.chompass.ui.theme.AvenType
 import java.util.UUID
 import kotlinx.coroutines.launch
 
@@ -191,7 +192,7 @@ fun FillGapsSheet(
                     ) {
                         Text(
                             stringResource(R.string.fill_gaps_never_remind),
-                            fontSize = 13.sp,
+                            style = AvenType.body,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
@@ -210,7 +211,7 @@ fun FillGapsSheet(
         ChompassDialog(onDismissRequest = { confirmRunAll = false }) {
             Text(
                 pluralStringResource(confirmRes, pending.size, pending.size),
-                fontSize = 16.sp,
+                style = AvenType.bodyLg,
                 fontWeight = FontWeight.SemiBold,
             )
             ChompassDialogActions(
@@ -246,7 +247,7 @@ private fun GapEmptyState(text: String) {
             )
             Text(
                 text,
-                fontSize = 14.sp,
+                style = AvenType.body,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center
             )
@@ -283,7 +284,7 @@ private fun GapRow(
             Text(
                 item.target.entry.name,
                 fontWeight = FontWeight.Medium,
-                fontSize = 14.sp,
+                style = AvenType.body,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -451,7 +452,7 @@ private fun GapCaption(item: FillQueueItem) {
                 // set the emphasized 13sp convention.
                 Text(
                     stringResource(R.string.fill_gaps_adds_line, labelStrings.joinToString(", ")),
-                    fontSize = 13.sp,
+                    style = AvenType.body,
                     lineHeight = 18.sp,
                     color = MaterialTheme.colorScheme.onSurface,
                     maxLines = 2,
@@ -462,7 +463,7 @@ private fun GapCaption(item: FillQueueItem) {
         FillStatus.FAILED -> item.errorText?.let { error ->
             Text(
                 error,
-                fontSize = 12.sp,
+                style = AvenType.caption,
                 color = MaterialTheme.colorScheme.error,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
@@ -476,7 +477,7 @@ private fun GapCaption(item: FillQueueItem) {
 private fun GapMutedText(text: String) {
     Text(
         text,
-        fontSize = 12.sp,
+        style = AvenType.caption,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         maxLines = 2,
         overflow = TextOverflow.Ellipsis,
@@ -507,7 +508,7 @@ private fun GapCascadeRow(
         )
         Text(
             pluralStringResource(R.plurals.fill_gaps_cascade, cascadeCount, cascadeCount),
-            fontSize = 13.sp,
+            style = AvenType.body,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }

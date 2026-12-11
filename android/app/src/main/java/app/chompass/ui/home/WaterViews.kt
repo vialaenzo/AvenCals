@@ -41,10 +41,10 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import app.chompass.R
 import app.chompass.models.WaterAmountFormat
 import app.chompass.models.WaterEntry
+import app.chompass.ui.theme.AvenType
 import app.chompass.ui.theme.water
 import app.chompass.ui.components.NumericWheelPicker
 import app.chompass.ui.util.clockTimePattern
@@ -107,7 +107,7 @@ fun WaterProgressRow(
                 stringResource(R.string.water),
                 modifier = Modifier.padding(start = 6.dp),
                 fontWeight = FontWeight.SemiBold,
-                fontSize = 14.sp,
+                style = AvenType.body,
             )
             if (auto) {
                 val badgeModifier = if (onAutoClick != null) {
@@ -123,7 +123,7 @@ fun WaterProgressRow(
                     stringResource(R.string.settings_water_auto_badge),
                     modifier = badgeModifier,
                     color = MaterialTheme.colorScheme.water,
-                    fontSize = 10.sp,
+                    style = AvenType.overline,
                     fontWeight = FontWeight.SemiBold,
                 )
             }
@@ -131,7 +131,7 @@ fun WaterProgressRow(
             AnimatedNumberText(
                 value = waterProgressLabel(current, goal, useMetric),
                 color = MaterialTheme.colorScheme.water,
-                fontSize = 12.sp,
+                fontSize = AvenType.caption.fontSize,
             )
         }
         LinearProgressIndicator(
@@ -147,7 +147,7 @@ fun WaterProgressRow(
             Text(
                 nextDrinkLabel,
                 color = MaterialTheme.colorScheme.water,
-                fontSize = 12.sp,
+                style = AvenType.caption,
                 fontWeight = FontWeight.Medium,
             )
         }
@@ -183,7 +183,7 @@ fun WaterCustomAmountSheet(
             Text(
                 stringResource(R.string.water_how_much),
                 fontWeight = FontWeight.SemiBold,
-                fontSize = 18.sp,
+                style = AvenType.titleSection,
             )
 
             if (useMetric) {
@@ -273,7 +273,7 @@ fun WaterHistorySheet(
                         waterHistoryAmountLabel(total, useMetric),
                     ),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    fontSize = 13.sp,
+                    style = AvenType.body,
                 )
             }
 
@@ -334,13 +334,13 @@ private fun WaterHistoryRow(
             timeFmt.format(entry.date),
             modifier = Modifier.padding(start = 10.dp),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            fontSize = 13.sp,
+            style = AvenType.body,
         )
         Spacer(Modifier.weight(1f))
         Text(
             waterHistoryAmountLabel(entry.milliliters, useMetric),
             fontWeight = FontWeight.SemiBold,
-            fontSize = 14.sp,
+            style = AvenType.body,
             color = MaterialTheme.colorScheme.water,
         )
         IconButton(onClick = onDelete) {
@@ -396,7 +396,7 @@ fun WaterEditAmountSheet(
             Text(
                 stringResource(R.string.water_how_much),
                 fontWeight = FontWeight.SemiBold,
-                fontSize = 18.sp,
+                style = AvenType.titleSection,
             )
 
             if (useMetric) {

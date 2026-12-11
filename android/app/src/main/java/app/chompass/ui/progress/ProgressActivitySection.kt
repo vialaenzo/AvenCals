@@ -21,7 +21,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import app.chompass.ui.theme.AvenType
 import kotlin.math.roundToInt
 import app.chompass.R
 import app.chompass.services.health.DailyActivity
@@ -40,11 +40,11 @@ internal fun ActivitySection(days: List<DailyActivity>) {
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier.progressCollapseHeader(expanded) { expanded = !expanded },
         ) {
-            Text(stringResource(R.string.progress_activity_section), fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+            Text(stringResource(R.string.progress_activity_section), style = AvenType.bodyLg, fontWeight = FontWeight.SemiBold)
             Spacer(Modifier.weight(1f))
             Text(
                 stringResource(R.string.progress_activity_from_health),
-                fontSize = 13.sp,
+                style = AvenType.body,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Spacer(Modifier.width(8.dp))
@@ -108,11 +108,11 @@ internal fun WellnessSection(days: List<DailyWellness>) {
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier.progressCollapseHeader(expanded) { expanded = !expanded },
         ) {
-            Text(stringResource(R.string.progress_wellness_section), fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+            Text(stringResource(R.string.progress_wellness_section), style = AvenType.bodyLg, fontWeight = FontWeight.SemiBold)
             Spacer(Modifier.weight(1f))
             Text(
                 stringResource(R.string.progress_activity_from_health),
-                fontSize = 13.sp,
+                style = AvenType.body,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Spacer(Modifier.width(8.dp))

@@ -41,11 +41,11 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import app.chompass.R
 import app.chompass.models.LocaleFormat
 import app.chompass.models.WeekStartDay
 import app.chompass.ui.theme.AppMotion
+import app.chompass.ui.theme.AvenType
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -254,7 +254,7 @@ private fun DayTile(
         // Narrow weekday label; unselected reads as secondary text.
         Text(
             narrowDay(date.dayOfWeek),
-            fontSize = 11.sp,
+            style = AvenType.overline,
             fontWeight = FontWeight.Medium,
             color = if (isSelected) MaterialTheme.colorScheme.primary
                     else MaterialTheme.colorScheme.onSurfaceVariant,
@@ -312,7 +312,7 @@ private fun DayTile(
             )
             Text(
                 date.dayOfMonth.toString(),
-                fontSize = 16.sp,
+                style = AvenType.bodyLg,
                 fontWeight = FontWeight.SemiBold,
                 color = numberColor,
                 modifier = if (untracked) Modifier.alpha(0.45f) else Modifier,

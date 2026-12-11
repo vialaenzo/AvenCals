@@ -19,10 +19,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import app.chompass.R
 import app.chompass.models.LocaleFormat
 import app.chompass.models.WaterAmountFormat
+import app.chompass.ui.theme.AvenType
 import kotlin.math.roundToInt
 
 @Composable
@@ -38,7 +38,7 @@ internal fun TrackedItemsSection(
         ) {
             Text(
                 stringResource(R.string.progress_trackers_title),
-                fontSize = 16.sp,
+                style = AvenType.bodyLg,
                 fontWeight = FontWeight.SemiBold,
             )
             Spacer(Modifier.weight(1f))
@@ -52,7 +52,7 @@ internal fun TrackedItemsSection(
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
                     stringResource(R.string.progress_trackers_subtitle),
-                    fontSize = 12.sp,
+                    style = AvenType.caption,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 StatBadgeRow(

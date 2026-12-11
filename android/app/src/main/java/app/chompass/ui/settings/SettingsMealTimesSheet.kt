@@ -46,7 +46,6 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import app.chompass.R
 import app.chompass.models.LocaleFormat
 import app.chompass.models.MealCatalog
@@ -57,6 +56,7 @@ import app.chompass.ui.components.ChompassTextButton
 import app.chompass.ui.components.TimeWheelPicker
 import app.chompass.ui.components.glassDialogColor
 import app.chompass.ui.home.mealLabel
+import app.chompass.ui.theme.AvenType
 import app.chompass.ui.util.formatMinutesOfDay
 
 @Composable
@@ -278,7 +278,7 @@ private fun MealCatalogRow(
                         editingName = false
                     }),
                     textStyle = TextStyle(
-                        fontSize = 16.sp,
+                        fontSize = AvenType.bodyLg.fontSize,
                         color = MaterialTheme.colorScheme.onSurface,
                     ),
                     cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
@@ -291,7 +291,7 @@ private fun MealCatalogRow(
             } else {
                 Text(
                     if (def.enabled) shownLabel else stringResource(R.string.settings_meals_hidden, shownLabel),
-                    fontSize = 16.sp,
+                    style = AvenType.bodyLg,
                     modifier = Modifier
                         .fillMaxWidth()
                         .minimumInteractiveComponentSize()
@@ -304,7 +304,7 @@ private fun MealCatalogRow(
                 val start = def.startMinutes
                 Text(
                     if (start != null) formatMinutesOfDay(LocalContext.current, start) else stringResource(R.string.settings_meals_no_auto),
-                    fontSize = 13.sp,
+                    style = AvenType.body,
                     color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.55f),
                     modifier = Modifier
                         .fillMaxWidth()

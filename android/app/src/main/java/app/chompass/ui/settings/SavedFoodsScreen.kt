@@ -36,7 +36,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import app.chompass.AppContainer
 import app.chompass.R
 import app.chompass.data.SavedFoodIndexEntry
@@ -46,6 +45,7 @@ import app.chompass.models.LocaleFormat
 import app.chompass.ui.components.ChompassDialog
 import app.chompass.ui.components.ChompassDialogActions
 import app.chompass.ui.home.EditFavoriteSheet
+import app.chompass.ui.theme.AvenType
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
@@ -311,7 +311,7 @@ fun SavedFoodsScreen(container: AppContainer, onBack: () -> Unit) {
         ChompassDialog(onDismissRequest = { pendingDelete = null }) {
             Text(
                 stringResource(R.string.library_delete_rows_title),
-                fontSize = 20.sp,
+                style = AvenType.titleSheet,
                 fontWeight = FontWeight.Bold,
             )
             Text(
@@ -346,7 +346,7 @@ fun SavedFoodsScreen(container: AppContainer, onBack: () -> Unit) {
         ChompassDialog(onDismissRequest = { pendingMerge = null }) {
             Text(
                 stringResource(R.string.library_merge_title),
-                fontSize = 20.sp,
+                style = AvenType.titleSheet,
                 fontWeight = FontWeight.Bold,
             )
             Text(

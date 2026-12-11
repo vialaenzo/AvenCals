@@ -28,12 +28,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import app.chompass.R
 import app.chompass.models.LocaleFormat
 import app.chompass.models.MacroValueFormatter
 import app.chompass.ui.components.macroGramsText
 import app.chompass.ui.theme.AppColors
+import app.chompass.ui.theme.AvenType
 import app.chompass.ui.theme.nutrientAccentColor
 import kotlin.math.roundToInt
 
@@ -48,7 +48,7 @@ internal fun MacroAveragesSection(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier.progressCollapseHeader(expanded) { expanded = !expanded },
         ) {
-            Text(stringResource(R.string.progress_macro_averages), fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+            Text(stringResource(R.string.progress_macro_averages), style = AvenType.bodyLg, fontWeight = FontWeight.SemiBold)
             Spacer(Modifier.weight(1f))
             CollapseChevron(expanded)
         }
@@ -76,7 +76,7 @@ internal fun NutrientAveragesSection(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier.progressCollapseHeader(expanded) { expanded = !expanded },
         ) {
-            Text(stringResource(R.string.progress_nutrient_averages), fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+            Text(stringResource(R.string.progress_nutrient_averages), style = AvenType.bodyLg, fontWeight = FontWeight.SemiBold)
             Spacer(Modifier.weight(1f))
             CollapseChevron(expanded)
         }
@@ -129,11 +129,11 @@ internal fun MacroProgressRow(
     }
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(label, fontSize = 14.sp, fontWeight = FontWeight.Medium, color = accentColor)
+            Text(label, style = AvenType.body, fontWeight = FontWeight.Medium, color = accentColor)
             Spacer(Modifier.weight(1f))
             Text(
                 "$currentLabel / $goalLabel",
-                fontSize = 14.sp,
+                style = AvenType.body,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }

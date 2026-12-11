@@ -58,11 +58,11 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.chompass.ui.components.energyUnitLabel
-import androidx.compose.ui.unit.sp
 import app.chompass.models.BodyFatEntry
 import app.chompass.models.BodyMeasurement
 import app.chompass.models.WeightEntry
 import app.chompass.ui.navigation.LocalEnergyUnit
+import app.chompass.ui.theme.AvenType
 import java.time.DayOfWeek
 import java.time.Instant
 import java.time.LocalDate
@@ -697,7 +697,7 @@ internal fun TrendXAxisLabels(
         Modifier.fillMaxWidth().padding(top = 4.dp, end = endPadding),
         horizontalArrangement = if (labels.size == 1) Arrangement.Center else Arrangement.SpaceBetween
     ) {
-        labels.forEach { Text(it, fontSize = 11.sp, color = color) }
+        labels.forEach { Text(it, style = AvenType.overline, color = color) }
     }
 }
 
@@ -1150,7 +1150,7 @@ internal fun MeasurementChartCanvas(
             chartModel.ticks.reversed().forEach { tick ->
                 Text(
                     formatTick(tick),
-                    fontSize = 11.sp,
+                    style = AvenType.overline,
                     color = secondaryColor
                 )
             }
@@ -1426,7 +1426,7 @@ internal fun CalorieBarChart(
                 verticalArrangement = Arrangement.SpaceBetween
             ) {
                 ticks.reversed().forEach { tick ->
-                    Text(formatTick(EnergyFormat.quantity(tick.toInt(), LocalEnergyUnit.current).toDouble()), fontSize = 11.sp, color = secondaryColor)
+                    Text(formatTick(EnergyFormat.quantity(tick.toInt(), LocalEnergyUnit.current).toDouble()), style = AvenType.overline, color = secondaryColor)
                 }
             }
         }
@@ -1487,7 +1487,7 @@ internal fun CalorieBarChart(
                     ) {
                         Text(
                             xLabelFmt.format(slots[i].day),
-                            fontSize = 11.sp,
+                            style = AvenType.overline,
                             color = secondaryColor,
                             maxLines = 1
                         )
@@ -1523,7 +1523,7 @@ internal fun ChartPlaceholder(height: Dp = 180.dp) {
     ) {
         Text(
             text = stringResource(R.string.progress_chart_loading),
-            fontSize = 13.sp,
+            style = AvenType.body,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
     }
@@ -1575,7 +1575,7 @@ private fun DrawScope.drawInspectionTag(
     val padV = 6.dp.toPx()
     val textLayout = textMeasurer.measure(
         label,
-        TextStyle(fontSize = 12.sp, fontWeight = FontWeight.Medium, color = chipForeground),
+        TextStyle(fontSize = AvenType.caption.fontSize, fontWeight = FontWeight.Medium, color = chipForeground),
     )
     val tagWidth = textLayout.size.width + padH * 2
     val tagHeight = textLayout.size.height + padV * 2

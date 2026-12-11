@@ -848,7 +848,7 @@ function choiceGrid(field, options, selected) {
 function planSafetyNote(draft, targets, unit = "kcal") {
   const note = clampNoteText(draft, targets, unit);
   return note
-    ? `<p style="color:var(--warning);margin:0.6rem 0 0;font-size:0.85rem;">${note}</p>`
+    ? `<p style="color:var(--warning);margin:0.6rem 0 0;font-size:var(--t-body-size);">${note}</p>`
     : "";
 }
 

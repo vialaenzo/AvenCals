@@ -42,7 +42,6 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import app.chompass.R
 import app.chompass.models.ManualActiveEntry
 import app.chompass.models.EnergyFormat
@@ -53,6 +52,7 @@ import app.chompass.ui.components.ChompassTextField
 import app.chompass.ui.components.NumericWheelPicker
 import app.chompass.ui.components.energyUnitLabel
 import app.chompass.ui.navigation.LocalEnergyUnit
+import app.chompass.ui.theme.AvenType
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
@@ -142,7 +142,7 @@ fun ManualActiveSheet(
                 Text(
                     stringResource(R.string.manual_active_history_empty),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    fontSize = 13.sp,
+                    style = AvenType.body,
                 )
                 Spacer(Modifier.height(16.dp))
             }
@@ -161,7 +161,7 @@ fun ManualActiveSheet(
                         energyUnitLabel(),
                     ),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    fontSize = 13.sp,
+                    style = AvenType.body,
                 )
                 Spacer(Modifier.height(8.dp))
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -182,7 +182,7 @@ fun ManualActiveSheet(
         ChompassDialog(onDismissRequest = { pendingDelete = null }) {
             Text(
                 stringResource(R.string.manual_active_delete_title, entry.name),
-                fontSize = 20.sp,
+                style = AvenType.titleSheet,
                 fontWeight = FontWeight.Bold,
             )
             Text(
@@ -231,7 +231,7 @@ private fun DeletedNote(name: String) {
             stringResource(R.string.manual_active_deleted, name),
             modifier = Modifier.padding(start = 10.dp),
             color = MaterialTheme.colorScheme.onSecondaryContainer,
-            fontSize = 14.sp,
+            style = AvenType.body,
             fontWeight = FontWeight.Medium,
         )
     }
@@ -266,12 +266,12 @@ private fun ManualActiveHistoryRow(
                 .weight(1f)
                 .padding(start = 10.dp),
             fontWeight = FontWeight.Medium,
-            fontSize = 14.sp,
+            style = AvenType.body,
         )
         Text(
             "${EnergyFormat.quantity(entry.calories, LocalEnergyUnit.current)} ${energyUnitLabel()}",
             fontWeight = FontWeight.SemiBold,
-            fontSize = 14.sp,
+            style = AvenType.body,
             color = MaterialTheme.colorScheme.tertiary,
         )
         IconButton(onClick = onDelete) {

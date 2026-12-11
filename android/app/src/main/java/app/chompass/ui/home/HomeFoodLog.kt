@@ -77,6 +77,7 @@ import app.chompass.ui.components.isDarkTheme
 import app.chompass.ui.components.energyText
 import app.chompass.ui.components.gramsText
 import app.chompass.ui.components.culinaryUnitLabels
+import app.chompass.ui.theme.AvenType
 import app.chompass.ui.util.clockTimePattern
 import app.chompass.ui.theme.AppSpacing
 import java.time.Instant
@@ -94,7 +95,7 @@ internal fun SectionHeader(title: String) {
     // (no uppercase transform), bold, ~22sp on the iOS calorie/food page. Match that.
     Text(
         title,
-        fontSize = 22.sp,
+        style = AvenType.titleSheet,
         fontWeight = FontWeight.Bold,
         color = MaterialTheme.colorScheme.onBackground,
         modifier = Modifier.padding(start = AppSpacing.Xxl, top = AppSpacing.Md, bottom = AppSpacing.Sm)
@@ -146,7 +147,7 @@ internal fun MealSectionHeader(
             Text(
                 mealLabel(meal),
                 modifier = Modifier.weight(1f),
-                fontSize = 16.sp,
+                style = AvenType.bodyLg,
                 fontWeight = FontWeight.Medium,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -156,7 +157,7 @@ internal fun MealSectionHeader(
             if (calories != null && !summaryOnOwnLine) {
                 Text(
                     mealMacroSummary(calories, macroChips, totalProtein, totalCarbs, totalFat, totalFiber, totalSugar),
-                    fontSize = 12.sp,
+                    style = AvenType.caption,
                     fontWeight = FontWeight.Medium,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -170,7 +171,7 @@ internal fun MealSectionHeader(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(start = 40.dp, end = 16.dp, bottom = 6.dp),
-                fontSize = 12.sp,
+                style = AvenType.caption,
                 fontWeight = FontWeight.Medium,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
@@ -353,7 +354,7 @@ internal fun Divider() {
 internal fun DiaryPlannedChip() {
     Text(
         stringResource(R.string.diary_planned).uppercase(Locale.getDefault()),
-        fontSize = 9.sp,
+        style = AvenType.overline,
         fontWeight = FontWeight.SemiBold,
         color = MaterialTheme.colorScheme.primary,
         modifier = Modifier
@@ -612,7 +613,7 @@ internal fun FoodRow(
                 ) {
                     Text(
                         entry.name,
-                        fontSize = 16.sp,
+                        style = AvenType.bodyLg,
                         fontWeight = FontWeight.SemiBold,
                         maxLines = if (compact) 1 else 2,
                         overflow = TextOverflow.Ellipsis,
@@ -636,7 +637,7 @@ internal fun FoodRow(
                     }
                     Text(
                         timeFmt.format(entry.timestamp).lowercase(Locale.getDefault()),
-                        fontSize = 12.sp,
+                        style = AvenType.caption,
                         color = MaterialTheme.colorScheme.outline,
                     )
                     if (planningMode && entry.planned && onLogNow != null) {
@@ -681,7 +682,7 @@ internal fun FoodRow(
             ) {
                 Text(
                     energyText(entry.calories),
-                    fontSize = 14.sp,
+                    style = AvenType.body,
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.primary,
                     maxLines = 1,
@@ -708,7 +709,7 @@ internal fun FoodRow(
                                     )
                                 }
                             },
-                        fontSize = 12.sp,
+                        style = AvenType.caption,
                         maxLines = 1,
                         softWrap = false,
                         overflow = TextOverflow.Clip,

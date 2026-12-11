@@ -35,7 +35,6 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import app.chompass.R
 import app.chompass.models.BodyFatEntry
 import app.chompass.models.EnergyFormat
@@ -43,6 +42,7 @@ import app.chompass.models.UnitFormat
 import app.chompass.models.WeightEntry
 import app.chompass.ui.components.energyUnitLabel
 import app.chompass.ui.navigation.LocalEnergyUnit
+import app.chompass.ui.theme.AvenType
 import java.time.LocalDate
 import java.time.ZoneId
 
@@ -147,12 +147,12 @@ internal fun CalorieSection(
             modifier = Modifier.progressCollapseHeader(expanded) { expanded = !expanded },
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(R.string.progress_calories_section), fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                Text(stringResource(R.string.progress_calories_section), style = AvenType.bodyLg, fontWeight = FontWeight.SemiBold)
                 Spacer(Modifier.weight(1f))
                 if (calorieAverage != null) {
                     Text(
                         stringResource(R.string.progress_avg_format, EnergyFormat.quantity(calorieAverage, LocalEnergyUnit.current), energyUnitLabel()),
-                        fontSize = 14.sp,
+                        style = AvenType.body,
                         fontWeight = FontWeight.Medium,
                         maxLines = 1,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -164,7 +164,7 @@ internal fun CalorieSection(
             if (untrackedCount > 0) {
                 Text(
                     pluralStringResource(R.plurals.untracked_days_excluded, untrackedCount, untrackedCount),
-                    fontSize = 13.sp,
+                    style = AvenType.body,
                     maxLines = 1,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -181,7 +181,7 @@ internal fun CalorieSection(
                         Box(Modifier.fillMaxWidth().padding(vertical = 24.dp), contentAlignment = Alignment.Center) {
                             Text(
                                 stringResource(R.string.progress_no_food),
-                                fontSize = 14.sp,
+                                style = AvenType.body,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
@@ -270,7 +270,7 @@ private fun OverlayPickChip(
             if (icon != null) {
                 Icon(icon, contentDescription = null, modifier = Modifier.size(18.dp))
             } else {
-                Text(label, fontSize = 12.sp, maxLines = 1)
+                Text(label, style = AvenType.caption, maxLines = 1)
             }
         },
         modifier = Modifier.chipAccessibility(label, selected),

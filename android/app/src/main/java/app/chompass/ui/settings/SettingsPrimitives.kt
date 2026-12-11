@@ -77,6 +77,7 @@ import app.chompass.ui.components.ChompassIconBubble
 import app.chompass.ui.components.pressScale
 import app.chompass.ui.theme.AppThemeColor
 import app.chompass.ui.theme.AppSpacing
+import app.chompass.ui.theme.AvenType
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import app.chompass.models.UnitFormat
@@ -350,7 +351,7 @@ internal fun GoalStatusChip(locked: Boolean, onClick: () -> Unit) {
         Text(
             chipText,
             modifier = Modifier.clearAndSetSemantics { },
-            fontSize = 11.sp,
+            style = AvenType.overline,
             fontWeight = FontWeight.SemiBold,
             color = chipColor,
         )

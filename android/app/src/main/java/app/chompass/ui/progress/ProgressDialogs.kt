@@ -29,7 +29,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import app.chompass.R
 import app.chompass.ui.components.DateWheelPicker
 import app.chompass.ui.components.DecimalWheelPicker
@@ -41,6 +40,7 @@ import app.chompass.ui.components.ChompassTextField
 import app.chompass.ui.components.MagnitudeDrafts
 import app.chompass.ui.components.SplitDecimalWheelPicker
 import app.chompass.ui.components.UnitToggle
+import app.chompass.ui.theme.AvenType
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
@@ -64,7 +64,7 @@ internal fun AddWeightDialog(
     var hourText by remember { mutableStateOf(LocalTime.now().hour.toString().padStart(2, '0')) }
     var minuteText by remember { mutableStateOf(LocalTime.now().minute.toString().padStart(2, '0')) }
     ChompassDialog(onDismissRequest = onDismiss, scrollable = true) {
-        Text(stringResource(R.string.progress_log_weight_title), fontSize = 20.sp, fontWeight = FontWeight.Bold)
+        Text(stringResource(R.string.progress_log_weight_title), style = AvenType.titleSheet, fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(10.dp))
         UnitToggle(stringResource(R.string.unit_kg), stringResource(R.string.unit_lbs), metric, { metric = it; onUnitChange(it) }, Modifier.fillMaxWidth())
         if (metric) {
@@ -94,14 +94,14 @@ internal fun AddWeightDialog(
         ) {
             Text(
                 text = stringResource(R.string.action_advanced),
-                fontSize = 14.sp,
+                style = AvenType.body,
                 color = MaterialTheme.colorScheme.primary,
                 fontWeight = FontWeight.Medium
             )
             Spacer(Modifier.weight(1f))
             Text(
                 text = if (advanced) stringResource(R.string.action_hide) else stringResource(R.string.action_show),
-                fontSize = 13.sp,
+                style = AvenType.body,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
@@ -178,7 +178,7 @@ internal fun AddBodyFatDialog(
     var hourText by remember { mutableStateOf(LocalTime.now().hour.toString().padStart(2, '0')) }
     var minuteText by remember { mutableStateOf(LocalTime.now().minute.toString().padStart(2, '0')) }
     ChompassDialog(onDismissRequest = onDismiss, scrollable = true) {
-        Text(stringResource(R.string.progress_log_body_fat_title), fontSize = 20.sp, fontWeight = FontWeight.Bold)
+        Text(stringResource(R.string.progress_log_body_fat_title), style = AvenType.titleSheet, fontWeight = FontWeight.Bold)
         DecimalWheelPicker(
             value = pct.coerceIn(3.0, 60.0),
             onValueChange = { pct = it },
@@ -196,14 +196,14 @@ internal fun AddBodyFatDialog(
         ) {
             Text(
                 text = stringResource(R.string.action_advanced),
-                fontSize = 14.sp,
+                style = AvenType.body,
                 color = MaterialTheme.colorScheme.primary,
                 fontWeight = FontWeight.Medium
             )
             Spacer(Modifier.weight(1f))
             Text(
                 text = if (advanced) stringResource(R.string.action_hide) else stringResource(R.string.action_show),
-                fontSize = 13.sp,
+                style = AvenType.body,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
@@ -304,7 +304,7 @@ internal fun AddBodyCompositionDialog(
     ) {
         Text(
             stringResource(R.string.progress_log_scale_metrics_title),
-            fontSize = 20.sp,
+            style = AvenType.titleSheet,
             fontWeight = FontWeight.Bold,
         )
         Spacer(Modifier.height(10.dp))

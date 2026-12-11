@@ -35,9 +35,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import app.chompass.R
 import app.chompass.ui.components.ChompassSurface
+import app.chompass.ui.theme.AvenType
 
 /**
  * SettingRow stress layout for release screenshot previews: long label + long
@@ -148,7 +148,7 @@ internal fun SettingsScreenPreviewContent(
         ) {
             Text(
                 stringResource(R.string.nav_settings),
-                fontSize = 28.sp,
+                style = AvenType.titleScreen,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onBackground,
             )

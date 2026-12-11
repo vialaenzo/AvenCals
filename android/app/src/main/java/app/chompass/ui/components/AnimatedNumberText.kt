@@ -19,6 +19,7 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import app.chompass.ui.theme.AppMotion
+import app.chompass.ui.theme.tabular
 
 /**
  * Numeric label that slides half a line up/down with a fade when the value
@@ -60,7 +61,8 @@ fun AnimatedNumberText(
             } else {
                 Modifier
             },
-            style = style,
+            // Tabular figures: the digits keep their width while they slide (R1).
+            style = style.tabular(),
             fontSize = fontSize,
             fontWeight = fontWeight,
             color = color,

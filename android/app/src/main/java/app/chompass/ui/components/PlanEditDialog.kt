@@ -66,7 +66,7 @@ internal fun PlanEditDialog(
     ChompassDialog(onDismissRequest = onDismiss) {
         Text(
             stringResource(field.titleRes),
-            style = MaterialTheme.typography.headlineSmall,
+            style = MaterialTheme.typography.titleLarge,
             color = accent,
         )
         NumericWheelPicker(

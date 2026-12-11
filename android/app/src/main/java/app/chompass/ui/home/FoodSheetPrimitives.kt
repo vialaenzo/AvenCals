@@ -33,6 +33,7 @@ import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
+import app.chompass.ui.theme.AvenType
 import app.chompass.ui.theme.CapsuleShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
@@ -143,7 +144,7 @@ internal fun SheetReviewToolbar(
         }
         Text(
             title,
-            fontSize = 16.sp,
+            style = AvenType.bodyLg,
             fontWeight = FontWeight.SemiBold,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -192,14 +193,14 @@ internal fun StaleCompositionNote(
     ) {
         Text(
             stringResource(R.string.nutrition_stale_composition),
-            fontSize = 13.sp,
+            style = AvenType.body,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             lineHeight = 18.sp,
         )
         if (onReestimate != null) {
             Text(
                 stringResource(R.string.nutrition_stale_reestimate),
-                fontSize = 14.sp,
+                style = AvenType.body,
                 fontWeight = FontWeight.SemiBold,
                 color = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.clickable(onClick = onReestimate),
@@ -226,14 +227,14 @@ internal fun MissingValuesNote(
     ) {
         Text(
             pluralStringResource(R.plurals.edit_ai_missing_values, missingCount, missingCount),
-            fontSize = 13.sp,
+            style = AvenType.body,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             lineHeight = 18.sp,
         )
         if (onFill != null) {
             Text(
                 stringResource(R.string.edit_ai_missing_action),
-                fontSize = 14.sp,
+                style = AvenType.body,
                 fontWeight = FontWeight.SemiBold,
                 color = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.clickable(onClick = onFill),
@@ -313,7 +314,7 @@ internal fun SheetStickyPrimaryBar(
                 Text(
                     primaryLabel,
                     color = MaterialTheme.colorScheme.onPrimary,
-                    fontSize = 16.sp,
+                    style = AvenType.bodyLg,
                     fontWeight = FontWeight.SemiBold,
                 )
             }
@@ -360,7 +361,7 @@ internal fun SheetToolbarPill(
         Text(
             label,
             color = if (bold) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.primary,
-            fontSize = if (compact) 14.sp else 16.sp,
+            fontSize = if (compact) AvenType.body.fontSize else AvenType.bodyLg.fontSize,
             fontWeight = if (bold) FontWeight.SemiBold else FontWeight.Medium,
             maxLines = maxLines,
             softWrap = maxLines > 1,
@@ -375,7 +376,7 @@ internal fun SheetToolbarPill(
 internal fun SheetSectionHeader(title: String) {
     Text(
         title,
-        fontSize = 14.sp,
+        style = AvenType.body,
         fontWeight = FontWeight.SemiBold,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier.padding(start = 18.dp, top = 8.dp, bottom = 4.dp)
@@ -595,7 +596,7 @@ internal fun ServingQuantityCard(
         ) {
             Text(
                 stringResource(R.string.sheet_quantity),
-                fontSize = 16.sp,
+                style = AvenType.bodyLg,
                 modifier = Modifier.weight(1f).padding(end = 8.dp),
             )
             if (isLoadingUnits && unitOptions.isEmpty()) {
@@ -608,7 +609,7 @@ internal fun ServingQuantityCard(
             } else {
                 Text(
                     summaryValue,
-                    fontSize = 16.sp,
+                    style = AvenType.bodyLg,
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.primary,
                     maxLines = 1,
@@ -700,7 +701,7 @@ internal fun ServingQuantityCard(
                         )
                         Text(
                             stringResource(R.string.entry_analysis_inferring_units),
-                            fontSize = 14.sp,
+                            style = AvenType.body,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
@@ -717,7 +718,7 @@ internal fun ServingQuantityCard(
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(
                                 stringResource(R.string.sheet_serving_custom_name),
-                                fontSize = 14.sp,
+                                style = AvenType.body,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.width(92.dp)
                             )
@@ -727,7 +728,7 @@ internal fun ServingQuantityCard(
                                 singleLine = true,
                                 textStyle = TextStyle(
                                     color = MaterialTheme.colorScheme.onSurface,
-                                    fontSize = 16.sp,
+                                    fontSize = AvenType.bodyLg.fontSize,
                                 ),
                                 cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
                                 modifier = Modifier.weight(1f)
@@ -736,7 +737,7 @@ internal fun ServingQuantityCard(
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(
                                 stringResource(R.string.sheet_serving_custom_grams),
-                                fontSize = 14.sp,
+                                style = AvenType.body,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.width(92.dp)
                             )
@@ -749,7 +750,7 @@ internal fun ServingQuantityCard(
                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                                 textStyle = TextStyle(
                                     color = MaterialTheme.colorScheme.onSurface,
-                                    fontSize = 16.sp,
+                                    fontSize = AvenType.bodyLg.fontSize,
                                 ),
                                 cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
                                 modifier = Modifier.weight(1f)
@@ -757,7 +758,7 @@ internal fun ServingQuantityCard(
                             Spacer(Modifier.width(6.dp))
                             Text(
                                 stringResource(R.string.unit_g),
-                                fontSize = 14.sp,
+                                style = AvenType.body,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                             Spacer(Modifier.width(10.dp))
@@ -805,10 +806,10 @@ internal fun ServingQuantityCard(
                         Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 12.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text(stringResource(R.string.label_total), fontSize = 16.sp, modifier = Modifier.weight(1f))
+                        Text(stringResource(R.string.label_total), style = AvenType.bodyLg, modifier = Modifier.weight(1f))
                         Text(
                             "~${MacroValueFormatter.string(servingSizeGrams)} $gramUnit",
-                            fontSize = 16.sp,
+                            style = AvenType.bodyLg,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
@@ -840,20 +841,20 @@ internal fun SheetNutritionRow(
     ) {
         Text(
             label,
-            fontSize = 16.sp,
+            style = AvenType.bodyLg,
             color = labelColor,
             modifier = Modifier.weight(1f)
         )
         Text(
             value,
-            fontSize = 16.sp,
+            style = AvenType.bodyLg,
             fontWeight = FontWeight.SemiBold,
             color = valueColor
         )
         Spacer(Modifier.width(6.dp))
         Text(
             unit,
-            fontSize = 14.sp,
+            style = AvenType.body,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.width(36.dp)
         )
@@ -952,7 +953,7 @@ internal fun SheetGlassDropdownMenuItem(
 
         Text(
             label,
-            fontSize = 16.sp,
+            style = AvenType.bodyLg,
             fontWeight = FontWeight.Medium,
             color = MaterialTheme.colorScheme.onSurface,
             lineHeight = 19.sp,

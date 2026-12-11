@@ -72,7 +72,7 @@ internal fun HomeLookPreview(
         Column(Modifier.fillMaxWidth()) {
             Text(
                 stringResource(R.string.home_look_sample_caption),
-                style = MaterialTheme.typography.labelSmall,
+                style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(start = 16.dp, top = 12.dp, end = 16.dp),
             )

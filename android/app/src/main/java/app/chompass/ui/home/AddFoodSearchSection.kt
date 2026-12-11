@@ -108,7 +108,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.compose.runtime.remember
 import app.chompass.R
 import app.chompass.models.NutrientSourceKind
@@ -120,6 +119,7 @@ import app.chompass.ui.components.hazeGlassFill
 import app.chompass.ui.components.isDarkTheme
 import app.chompass.ui.components.energyText
 import app.chompass.ui.components.gramsText
+import app.chompass.ui.theme.AvenType
 import dev.chrisbanes.haze.hazeSource
 import dev.chrisbanes.haze.rememberHazeState
 import java.util.Locale
@@ -436,7 +436,7 @@ private fun AddFoodToolButton(
         Spacer(Modifier.width(6.dp))
         Text(
             label,
-            fontSize = 13.sp,
+            style = AvenType.body,
             fontWeight = FontWeight.Medium,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -487,7 +487,7 @@ private fun PackagedSearchOffChip(onOff: () -> Unit) {
         Spacer(Modifier.width(4.dp))
         Text(
             stringResource(R.string.food_search_source_off),
-            fontSize = 11.sp,
+            style = AvenType.caption,
             fontWeight = FontWeight.Medium,
             color = MaterialTheme.colorScheme.onSurface,
             maxLines = 1,
@@ -676,7 +676,7 @@ internal fun AddFoodSuggestionList(
                                 ) {
                                     Text(
                                         stringResource(R.string.food_search_source_off),
-                                        fontSize = 11.sp,
+                                        style = AvenType.caption,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     )
                                     Icon(
@@ -776,7 +776,7 @@ internal fun sheetGrowAction(scrolled: Boolean, worthExpanding: Boolean): SheetG
 private fun AddFoodEmptyLine(@StringRes textRes: Int) {
     Text(
         stringResource(textRes),
-        fontSize = 13.sp,
+        style = AvenType.body,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         textAlign = TextAlign.Center,
         modifier = Modifier
@@ -817,7 +817,7 @@ private fun AddFoodSectionLabel(
         ) {
             Text(
                 stringResource(group.labelRes),
-                fontSize = 12.sp,
+                style = AvenType.caption,
                 fontWeight = FontWeight.SemiBold,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
@@ -1011,7 +1011,7 @@ private fun AddFoodSuggestionRow(
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
             Text(
                 suggestion.name,
-                fontSize = 16.sp,
+                style = AvenType.bodyLg,
                 fontWeight = FontWeight.Medium,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -1022,13 +1022,13 @@ private fun AddFoodSuggestionRow(
             ) {
                 Text(
                     energyText(suggestionCalories(suggestion)),
-                    fontSize = 14.sp,
+                    style = AvenType.body,
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.primary,
                 )
                 Text(
                     suggestionSubtitle(suggestion),
-                    fontSize = 12.sp,
+                    style = AvenType.caption,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -1037,7 +1037,7 @@ private fun AddFoodSuggestionRow(
             suggestionMacros(suggestion)?.let { macros ->
                 Text(
                     macros,
-                    fontSize = 11.sp,
+                    style = AvenType.caption,
                     color = MaterialTheme.colorScheme.outline,
                     maxLines = 1,
                 )
@@ -1086,7 +1086,7 @@ private fun SuggestionThumbnail(suggestion: FoodSuggestion) {
     ) {
         val emoji = suggestionEmoji(suggestion)
         if (emoji != null) {
-            Text(emoji, fontSize = 22.sp)
+            Text(emoji, style = AvenType.titleSheet)
         } else {
             Icon(
                 Icons.Filled.Search,

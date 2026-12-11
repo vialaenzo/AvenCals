@@ -48,13 +48,13 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import app.chompass.R
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
 import app.chompass.AppContainer
 import app.chompass.services.update.AndroidUpdateChecker
 import app.chompass.services.update.AndroidUpdateState
 import app.chompass.ui.components.ChompassBrandHeader
 import app.chompass.ui.settings.SettingsSubScreen
+import app.chompass.ui.theme.AvenType
 import kotlinx.coroutines.launch
 
 private const val CODEBERG_REPO = "https://codeberg.org/fitguy/chompass"
@@ -126,13 +126,13 @@ fun AboutSettingsScreen(
             ) {
                 Text(
                     stringResource(R.string.about_made_by),
-                    fontSize = 13.sp,
+                    style = AvenType.body,
                     fontWeight = FontWeight.Medium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Text(
                     stringResource(R.string.about_with_care),
-                    fontSize = 11.sp,
+                    style = AvenType.caption,
                     color = MaterialTheme.colorScheme.outline
                 )
             }
@@ -235,7 +235,7 @@ private fun UpdateRow(
             trailing = {
                 Text(
                     state.current,
-                    fontSize = 14.sp,
+                    style = AvenType.body,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             },
@@ -288,18 +288,18 @@ private fun AboutRow(
         }
         Spacer(Modifier.width(16.dp))
         Column(Modifier.weight(1f)) {
-            Text(label, fontSize = 16.sp, color = MaterialTheme.colorScheme.onSurface)
+            Text(label, style = AvenType.bodyLg, color = MaterialTheme.colorScheme.onSurface)
             if (!subtitle.isNullOrBlank()) {
                 Text(
                     subtitle,
-                    fontSize = 12.sp,
+                    style = AvenType.caption,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
             if (!note.isNullOrBlank()) {
                 Text(
                     note,
-                    fontSize = 12.sp,
+                    style = AvenType.caption,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }

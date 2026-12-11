@@ -84,7 +84,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
@@ -96,6 +95,7 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import app.chompass.ui.theme.AvenType
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
@@ -772,7 +772,7 @@ fun HomeScreen(
                                         ) {
                                             Text(
                                                 stringResource(R.string.home_today),
-                                                style = MaterialTheme.typography.labelSmall,
+                                                style = MaterialTheme.typography.labelMedium,
                                                 color = MaterialTheme.colorScheme.onPrimaryContainer,
                                             )
                                             Icon(
@@ -1451,7 +1451,7 @@ fun HomeScreen(
                                 modifier = Modifier.weight(1f),
                                 color = MaterialTheme.colorScheme.onSurface,
                                 fontWeight = FontWeight.Medium,
-                                fontSize = 14.sp,
+                                style = AvenType.body,
                                 maxLines = 2,
                                 overflow = TextOverflow.Ellipsis,
                             )
@@ -1491,7 +1491,7 @@ fun HomeScreen(
                                 modifier = Modifier.weight(1f, fill = false),
                                 color = MaterialTheme.colorScheme.onSurface,
                                 fontWeight = FontWeight.Medium,
-                                fontSize = 14.sp,
+                                style = AvenType.body,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                             )
@@ -1532,7 +1532,7 @@ fun HomeScreen(
                                 modifier = Modifier.weight(1f, fill = false),
                                 color = MaterialTheme.colorScheme.onSurface,
                                 fontWeight = FontWeight.Medium,
-                                fontSize = 14.sp,
+                                style = AvenType.body,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                             )
@@ -2120,7 +2120,7 @@ fun HomeScreen(
         ) {
             Text(
                 stringResource(R.string.add_food_photo_source_title),
-                fontSize = 20.sp,
+                style = AvenType.titleSheet,
                 fontWeight = FontWeight.Bold,
             )
             ChompassDialogActions(
@@ -2392,14 +2392,14 @@ fun HomeScreen(
         val autoSavedToQueue = ui.pendingQueueEntryId != null
         val uriHandler = LocalUriHandler.current
         ChompassDialog(onDismissRequest = { vm.clearError() }) {
-            Text(stringResource(R.string.error_title), fontSize = 20.sp, fontWeight = FontWeight.Bold)
+            Text(stringResource(R.string.error_title), style = AvenType.titleSheet, fontWeight = FontWeight.Bold)
             Text(err, color = MaterialTheme.colorScheme.onSurfaceVariant)
             ui.errorDetail?.let { detail ->
                 SelectionContainer {
                     Text(
                         detail,
                         fontFamily = FontFamily.Monospace,
-                        fontSize = 13.sp,
+                        style = AvenType.body,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
@@ -2409,7 +2409,7 @@ fun HomeScreen(
                     Text(
                         barcode,
                         fontFamily = FontFamily.Monospace,
-                        fontSize = 16.sp,
+                        style = AvenType.bodyLg,
                         fontWeight = FontWeight.Medium,
                     )
                 }
@@ -2445,7 +2445,7 @@ fun HomeScreen(
                 // the analysis queue — nothing is lost, and it can run later.
                 Text(
                     stringResource(R.string.analysis_queue_saved_note),
-                    fontSize = 12.sp,
+                    style = AvenType.caption,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 TextButton(
@@ -2665,7 +2665,7 @@ private fun PasteQuickActionButton(
             Text(
                 times,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.labelSmall,
+                style = MaterialTheme.typography.bodySmall,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )

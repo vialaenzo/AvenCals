@@ -21,10 +21,10 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.chompass.ui.theme.AppMotion
+import app.chompass.ui.theme.AvenType
 import kotlinx.coroutines.delay
 import kotlin.math.cos
 import kotlin.math.min
@@ -124,12 +124,11 @@ fun RingCenterLabel(primary: String, secondary: String) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         AnimatedNumberText(
             primary,
-            style = MaterialTheme.typography.headlineLarge,
-            fontWeight = FontWeight.Bold
+            style = AvenType.numLg,
         )
         Text(
             secondary,
-            style = MaterialTheme.typography.labelSmall,
+            style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
     }

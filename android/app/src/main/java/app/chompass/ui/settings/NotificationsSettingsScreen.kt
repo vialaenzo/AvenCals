@@ -24,7 +24,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import androidx.navigation.NavHostController
 import app.chompass.AppContainer
@@ -32,6 +31,7 @@ import app.chompass.R
 import app.chompass.ui.components.ChompassDialog
 import app.chompass.ui.components.ChompassDialogActions
 import app.chompass.ui.navigation.ChompassRoutes
+import app.chompass.ui.theme.AvenType
 
 /**
  * Notifications settings: master toggle (with system permission handling),
@@ -161,7 +161,7 @@ fun NotificationsSettingsScreen(
 
     permissionDeniedMessage?.let { msg ->
         ChompassDialog(onDismissRequest = { permissionDeniedMessage = null }) {
-            Text(stringResource(R.string.settings_permission_title), fontSize = 20.sp, fontWeight = FontWeight.Bold)
+            Text(stringResource(R.string.settings_permission_title), style = AvenType.titleSheet, fontWeight = FontWeight.Bold)
             Text(msg, color = MaterialTheme.colorScheme.onSurfaceVariant)
             ChompassDialogActions(
                 primaryText = stringResource(R.string.action_ok),

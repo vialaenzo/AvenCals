@@ -48,6 +48,7 @@ import app.chompass.ui.components.blockSheetDragAtScrollEdges
 import app.chompass.ui.components.energyUnitLabel
 import app.chompass.ui.navigation.LocalEnergyUnit
 import app.chompass.ui.theme.AppColors
+import app.chompass.ui.theme.AvenType
 
 /**
  * Transparency sheet shown after Recalculate Goals: the new targets, who
@@ -116,8 +117,7 @@ internal fun RecalcResultSheet(
             ) {
                 Text(
                     energyText(result.calories),
-                    style = MaterialTheme.typography.headlineMedium,
-                    fontWeight = FontWeight.Bold,
+                    style = AvenType.numLg,
                     color = if (editable && caloriesLocked) {
                         MaterialTheme.colorScheme.outline
                     } else {

@@ -26,6 +26,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import app.chompass.R
 import app.chompass.models.FoodEntry
+import app.chompass.ui.theme.AvenType
 import kotlin.math.roundToInt
 
 /**
@@ -69,16 +70,16 @@ fun ImportSharedMealSheet(
                             Text(it, fontSize = 20.sp, modifier = Modifier.padding(end = 10.dp))
                         }
                         Column(Modifier.weight(1f)) {
-                            Text(meal.name, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                            Text(meal.name, style = AvenType.bodyLg, fontWeight = FontWeight.SemiBold)
                             Text(
                                 "${meal.protein.roundToInt()}P · ${meal.carbs.roundToInt()}C · ${meal.fat.roundToInt()}F",
-                                fontSize = 13.sp,
+                                style = AvenType.body,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
                         Text(
                             energyText(meal.calories),
-                            fontSize = 14.sp,
+                            style = AvenType.body,
                             fontWeight = FontWeight.SemiBold,
                             color = MaterialTheme.colorScheme.primary,
                         )
@@ -87,7 +88,7 @@ fun ImportSharedMealSheet(
 
                 Text(
                     stringResource(R.string.import_note),
-                    fontSize = 12.sp,
+                    style = AvenType.caption,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 }

@@ -38,7 +38,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
@@ -54,6 +53,7 @@ import app.chompass.ui.components.ChompassDialogActions
 import app.chompass.services.grounding.SuggestionKind
 import app.chompass.ui.components.energyText
 import app.chompass.ui.settings.SettingsSubScreen
+import app.chompass.ui.theme.AvenType
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -303,7 +303,7 @@ internal fun PlanWeekScreen(
                     windowStart.format(dateFmt),
                     windowStart.plusDays(6).format(dateFmt),
                 ),
-                fontSize = 13.sp,
+                style = AvenType.body,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.weight(1f),
                 textAlign = androidx.compose.ui.text.style.TextAlign.Center,
@@ -326,7 +326,7 @@ internal fun PlanWeekScreen(
             ) {
                 Text(
                     stringResource(R.string.plan_week_load_failed),
-                    fontSize = 13.sp,
+                    style = AvenType.body,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 TextButton(onClick = { vm.retry() }) {
@@ -389,7 +389,7 @@ private fun PlanWeekDaySection(
         ) {
             Text(
                 day.date.format(dateFmt).replaceFirstChar { it.uppercase(Locale.getDefault()) },
-                fontSize = 13.sp,
+                style = AvenType.body,
                 fontWeight = FontWeight.SemiBold,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.weight(1f),
@@ -408,7 +408,7 @@ private fun PlanWeekDaySection(
                     if (day.date.isAfter(today)) R.string.home_no_foods_planned
                     else R.string.home_no_foods_logged
                 ),
-                fontSize = 12.sp,
+                style = AvenType.caption,
                 color = MaterialTheme.colorScheme.outline,
                 modifier = Modifier.padding(start = 8.dp, bottom = 6.dp),
             )
@@ -450,18 +450,18 @@ private fun PlanWeekEntryChip(
     ) {
         Text(
             mealLabel(entry.mealType),
-            fontSize = 11.sp,
+            style = AvenType.overline,
             fontWeight = FontWeight.SemiBold,
             color = MaterialTheme.colorScheme.primary,
         )
         Text(
             "·",
-            fontSize = 11.sp,
+            style = AvenType.caption,
             color = MaterialTheme.colorScheme.outline,
         )
         Text(
             entry.name,
-            fontSize = 13.sp,
+            style = AvenType.body,
             maxLines = 1,
             overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f),
@@ -485,7 +485,7 @@ private fun PlanWeekPickerDialog(
     ChompassDialog(onDismissRequest = onDismiss) {
         Text(
             stringResource(R.string.plan_week_add_meal) + " · " + day.format(dateFmt),
-            fontSize = 18.sp,
+            style = AvenType.titleSheet,
             fontWeight = FontWeight.Bold,
         )
         Spacer(Modifier.height(8.dp))
@@ -506,14 +506,14 @@ private fun PlanWeekPickerDialog(
                 ) {
                     Text(
                         suggestion.name,
-                        fontSize = 14.sp,
+                        style = AvenType.body,
                         modifier = Modifier.weight(1f),
                         maxLines = 1,
                         overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                     )
                     Text(
                         energyText(suggestionCalories(suggestion)),
-                        fontSize = 13.sp,
+                        style = AvenType.body,
                         fontWeight = FontWeight.SemiBold,
                         color = MaterialTheme.colorScheme.primary,
                     )
@@ -522,7 +522,7 @@ private fun PlanWeekPickerDialog(
             if (rows.isEmpty()) {
                 item { Text(
                     stringResource(R.string.saved_meals_no_match),
-                    fontSize = 12.sp,
+                    style = AvenType.caption,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 ) }
             }

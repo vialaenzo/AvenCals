@@ -36,6 +36,7 @@ import app.chompass.models.Recipe
 import app.chompass.ui.components.MacroChip
 import app.chompass.ui.components.isDarkTheme
 import app.chompass.ui.components.energyText
+import app.chompass.ui.theme.AvenType
 import app.chompass.ui.theme.MacroKind
 
 /**
@@ -75,12 +76,12 @@ internal fun HomeMealComponentsScreenshotContent(
             ) {
                 Text(
                     "$mealEmoji  $mealName",
-                    fontSize = 20.sp,
+                    style = AvenType.titleSheet,
                     fontWeight = FontWeight.Bold,
                 )
                 Text(
                     energyText(mealCalories),
-                    fontSize = 28.sp,
+                    style = AvenType.numLg,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.primary,
                 )
@@ -130,7 +131,7 @@ internal fun HomeRecipesScreenshotContent(
             ) {
                 Text(
                     stringResource(R.string.saved_meals_tab_recipes),
-                    fontSize = 16.sp,
+                    style = AvenType.bodyLg,
                     fontWeight = FontWeight.SemiBold,
                     modifier = Modifier
                         .fillMaxWidth()
@@ -184,7 +185,7 @@ private fun ScreenshotRecipesTabStrip() {
             ) {
                 Text(
                     stringResource(labelRes),
-                    fontSize = 11.sp,
+                    style = AvenType.overline,
                     fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
                     color = if (selected) MaterialTheme.colorScheme.primary
                     else MaterialTheme.colorScheme.onSurfaceVariant,
@@ -228,21 +229,21 @@ private fun ScreenshotRecipeRow(
             verticalArrangement = Arrangement.spacedBy(3.dp),
             modifier = Modifier.weight(1f),
         ) {
-            Text(recipe.name, fontSize = 16.sp, fontWeight = FontWeight.Medium, maxLines = 2)
+            Text(recipe.name, style = AvenType.bodyLg, fontWeight = FontWeight.Medium, maxLines = 2)
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 Text(
                     energyText(recipe.totalCalories),
-                    fontSize = 14.sp,
+                    style = AvenType.body,
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.primary,
                 )
                 Text("·", color = MaterialTheme.colorScheme.outline)
                 Text(
                     stringResource(R.string.recipe_ingredient_count_format, recipe.ingredients.size),
-                    fontSize = 12.sp,
+                    style = AvenType.caption,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }

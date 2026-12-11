@@ -49,6 +49,7 @@ import app.chompass.models.OptionalNutrientGoals
 import app.chompass.services.ai.ConstituentReconcile
 import app.chompass.ui.components.energyText
 import app.chompass.ui.components.gramsText
+import app.chompass.ui.theme.AvenType
 import app.chompass.ui.theme.MacroKind
 import java.util.Locale
 import kotlin.math.roundToInt
@@ -160,7 +161,7 @@ private fun ConstituentRowCard(
                     singleLine = true,
                     textStyle = TextStyle(
                         color = MaterialTheme.colorScheme.onSurface,
-                        fontSize = 16.sp,
+                        fontSize = AvenType.bodyLg.fontSize,
                         fontWeight = FontWeight.Medium,
                     ),
                     cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
@@ -173,7 +174,7 @@ private fun ConstituentRowCard(
                                 Text(
                                     nameLabel,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    fontSize = 16.sp,
+                                    style = AvenType.bodyLg,
                                 )
                             }
                             inner()
@@ -334,18 +335,18 @@ internal fun ConstituentSummaryRow(
             if (!row.emoji.isNullOrBlank()) {
                 Text(row.emoji!!, fontSize = 20.sp, modifier = Modifier.padding(end = 8.dp))
             }
-            Text(row.name, fontSize = 16.sp, modifier = Modifier.weight(1f))
+            Text(row.name, style = AvenType.bodyLg, modifier = Modifier.weight(1f))
             // AvenCals: the ingredient's weight next to its kcal.
             if (row.servingSizeGrams > 0) {
                 Text(
                     text = gramsText(row.servingSizeGrams) + " · ",
-                    fontSize = 14.sp,
+                    style = AvenType.body,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
             Text(
                 text = energyText(row.calories),
-                fontSize = 16.sp,
+                style = AvenType.bodyLg,
                 fontWeight = FontWeight.SemiBold,
                 color = MaterialTheme.colorScheme.primary,
             )

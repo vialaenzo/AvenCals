@@ -46,7 +46,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import app.chompass.R
 import app.chompass.models.HabitPreset
 import app.chompass.models.HabitPresetDomain
@@ -57,6 +56,7 @@ import app.chompass.ui.components.ChompassPinnedFooterSheet
 import app.chompass.ui.components.LocalPinnedToolbarHeight
 import app.chompass.ui.components.NumericWheelPicker
 import app.chompass.ui.components.rememberChompassSheetState
+import app.chompass.ui.theme.AvenType
 import app.chompass.ui.theme.warning
 import app.chompass.ui.util.clockTimePattern
 import java.time.LocalDate
@@ -98,7 +98,7 @@ fun NicotineProgressRow(
             Text(
                 stringResource(R.string.nicotine),
                 fontWeight = FontWeight.SemiBold,
-                fontSize = 14.sp,
+                style = AvenType.body,
             )
             Spacer(Modifier.weight(1f))
             Text(
@@ -108,7 +108,7 @@ fun NicotineProgressRow(
                     stringResource(R.string.nicotine_count_today, current)
                 },
                 color = MaterialTheme.colorScheme.warning,
-                fontSize = 12.sp,
+                style = AvenType.caption,
             )
         }
         if (hasLimit) {
@@ -186,7 +186,7 @@ fun NicotineCustomCountSheet(
                 Text(
                     stringResource(R.string.nicotine_count),
                     fontWeight = FontWeight.SemiBold,
-                    fontSize = 18.sp,
+                    style = AvenType.titleSection,
                 )
                 NumericWheelPicker(
                     value = count,
@@ -199,7 +199,7 @@ fun NicotineCustomCountSheet(
                 Text(
                     stringResource(R.string.nicotine_mg_optional),
                     fontWeight = FontWeight.SemiBold,
-                    fontSize = 18.sp,
+                    style = AvenType.titleSection,
                 )
                 NumericWheelPicker(
                     value = mg,
@@ -278,7 +278,7 @@ fun NicotineHistorySheet(
                 Text(
                     stringResource(R.string.nicotine_history_total, dayLabel, total),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    fontSize = 13.sp,
+                    style = AvenType.body,
                 )
             }
 
@@ -343,13 +343,13 @@ private fun NicotineHistoryRow(
         Text(
             timeFmt.format(entry.date),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            fontSize = 13.sp,
+            style = AvenType.body,
         )
         Spacer(Modifier.width(10.dp))
         Text(
             trackerPresetLabel(presets, entry.kind, HabitPresetDomain.NICOTINE),
             fontWeight = FontWeight.Medium,
-            fontSize = 13.sp,
+            style = AvenType.body,
         )
         Spacer(Modifier.weight(1f))
         Text(
@@ -359,7 +359,7 @@ private fun NicotineHistoryRow(
                 entry.count.toString()
             },
             fontWeight = FontWeight.SemiBold,
-            fontSize = 14.sp,
+            style = AvenType.body,
             color = MaterialTheme.colorScheme.warning,
         )
         IconButton(onClick = onDelete) {
@@ -433,7 +433,7 @@ fun NicotineEditSheet(
                 Text(
                     stringResource(R.string.nicotine_count),
                     fontWeight = FontWeight.SemiBold,
-                    fontSize = 18.sp,
+                    style = AvenType.titleSection,
                 )
                 NumericWheelPicker(
                     value = count,
@@ -446,7 +446,7 @@ fun NicotineEditSheet(
                 Text(
                     stringResource(R.string.nicotine_mg_optional),
                     fontWeight = FontWeight.SemiBold,
-                    fontSize = 18.sp,
+                    style = AvenType.titleSection,
                 )
                 NumericWheelPicker(
                     value = mg,

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Guard the design-system color tokens (docs/design-system/, step 1).
+"""Guard the design-system tokens (docs/design-system/, steps 1 and 2).
 
 1. The generated files (web/app/css/tokens.css, AvenTokens.kt) match
    docs/design-system/tokens/ (runs `design_tokens.py --check`).
@@ -9,6 +9,11 @@
 3. Android: no new `Color(0x…)` outside ui/theme/. The files that still carry
    literals are pinned with their current count; lowering a count is welcome,
    raising one (or adding a file) fails.
+4. Type (step 2): every `font-size` of main.css and of the views' inline styles
+   reads a `--t-<style>-size` token (icon glyphs, emoji and SVG user units are
+   marked `/* glyph: … */`), and `font:` is `inherit` or a `--t-<style>`. On
+   Android no `fontSize = N.sp` outside ui/theme/ (read `AvenType`), with the
+   same per-file baseline as the color literals.
 
 Run from anywhere; stdlib only.
 """
@@ -32,6 +37,36 @@ HEX = re.compile(r"#[0-9a-fA-F]{3,8}\b")
 VAR_USE = re.compile(r"var\(\s*--([a-zA-Z0-9-]+)\s*(,)?")
 VAR_DEF = re.compile(r"(?<![a-zA-Z0-9-])--([a-zA-Z0-9-]+)\s*:")
 JS_SET = re.compile(r"setProperty\(\s*['\"]--([a-zA-Z0-9-]+)")
+
+FONT_SIZE = re.compile(r"font-size\s*:\s*([^;\"'`}]+)")
+FONT_SHORTHAND = re.compile(r"(?<![-\w])font\s*:\s*([^;\"'`}]+)")
+TYPE_SIZE_OK = re.compile(r"^var\(--t-[a-z-]+-size\)$|^inherit$")
+TYPE_FONT_OK = re.compile(r"^var\(--t-[a-z-]+\)$|^inherit$")
+GLYPH_MARK = "/* glyph:"
+KT_FONT_SIZE = re.compile(r"\bfontSize\s*(?::\s*[\w.<>?]+\s*)?=\s*([^,\n]*)")
+KT_SP_LITERAL = re.compile(r"\b\d+(?:\.\d+)?\.sp\b")
+
+# Android files allowed to keep a literal font size, with their count at step 2.
+KOTLIN_FONT_SIZE_BASELINE = {
+    "app/chompass/ui/components/ChompassMark.kt": 1,  # wordmark (brand)
+    "app/chompass/ui/components/MagnitudePicker.kt": 1,  # wheel input, step 4
+    "app/chompass/ui/components/WheelPicker.kt": 4,  # wheel rows and input, step 4
+    "app/chompass/ui/home/ConstituentsSection.kt": 2,  # emoji glyph
+    "app/chompass/ui/home/EditFoodEntrySheet.kt": 2,  # emoji glyphs
+    "app/chompass/ui/home/FoodResultSheet.kt": 1,  # emoji glyph
+    "app/chompass/ui/home/HighlightScreenshotContent.kt": 1,  # emoji glyph
+    "app/chompass/ui/home/HomeFoodLog.kt": 2,  # emoji glyph
+    "app/chompass/ui/home/HomeNutrientPicker.kt": 2,  # dense 10/11 sp pills, step 6
+    "app/chompass/ui/home/ImportSharedMealSheet.kt": 1,  # emoji glyph
+    "app/chompass/ui/home/ProgressiveMealSheet.kt": 1,  # emoji glyph
+    "app/chompass/ui/home/RecipeBuilderSheet.kt": 1,  # emoji glyph
+    "app/chompass/ui/home/SavedMealsSheet.kt": 1,  # emoji glyph
+    "app/chompass/widget/AllMetricsAppWidget.kt": 2,  # Glance widgets, step 10 (R20)
+    "app/chompass/widget/CalorieAppWidget.kt": 3,
+    "app/chompass/widget/ProteinAppWidget.kt": 2,
+    "app/chompass/widget/WaterAppWidget.kt": 4,
+    "app/chompass/widget/WidgetPrimitives.kt": 1,
+}
 
 # Android files allowed to keep color literals, with their count at step 1.
 KOTLIN_LITERAL_BASELINE = {
@@ -97,17 +132,54 @@ def check_kotlin_literals() -> None:
             )
 
 
+def check_web_type() -> None:
+    lines = MAIN_CSS.read_text().splitlines()
+    stripped = strip_css_comments("\n".join(lines)).splitlines()
+    for number, (raw, line) in enumerate(zip(lines, stripped), start=1):
+        for value in FONT_SIZE.findall(line):
+            if not TYPE_SIZE_OK.match(value.strip()) and GLYPH_MARK not in raw:
+                failures.append(f"main.css:{number}: font-size {value.strip()} (use var(--t-<style>-size), see tokens.css)")
+        for value in FONT_SHORTHAND.findall(line):
+            if not TYPE_FONT_OK.match(value.strip()):
+                failures.append(f"main.css:{number}: font: {value.strip()} (use var(--t-<style>) or inherit)")
+    for path in sorted((WEB / "src").rglob("*.js")):
+        if "__tests__" in path.parts:
+            continue
+        for number, line in enumerate(path.read_text().splitlines(), start=1):
+            for value in FONT_SIZE.findall(line):
+                if not TYPE_SIZE_OK.match(value.strip()):
+                    failures.append(
+                        f"{path.relative_to(WEB)}:{number}: font-size {value.strip()} (use var(--t-<style>-size))"
+                    )
+
+
+def check_kotlin_font_sizes() -> None:
+    for path in sorted(KOTLIN_SRC.rglob("*.kt")):
+        relative = path.relative_to(KOTLIN_SRC).as_posix()
+        if relative.startswith("app/chompass/ui/theme/"):
+            continue
+        count = sum(len(KT_SP_LITERAL.findall(m.group(1))) for m in KT_FONT_SIZE.finditer(path.read_text()))
+        allowed = KOTLIN_FONT_SIZE_BASELINE.get(relative, 0)
+        if count > allowed:
+            failures.append(
+                f"{relative}: {count} literal font size(s), {allowed} allowed "
+                "(use style = AvenType.<style> or AvenType.<style>.fontSize)"
+            )
+
+
 def main() -> int:
     check_generated()
     check_web_literals()
     check_web_variables()
     check_kotlin_literals()
+    check_web_type()
+    check_kotlin_font_sizes()
     if failures:
         print("Design tokens check failed:")
         for failure in dict.fromkeys(failures):
             print(f"  - {failure}")
         return 1
-    print("Design tokens OK (generated files, web literals and variables, Kotlin literals)")
+    print("Design tokens OK (generated files, web literals, variables and type sizes, Kotlin literals and font sizes)")
     return 0
 
 

@@ -18,7 +18,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import app.chompass.R
 import app.chompass.models.EnergyFormat
 import app.chompass.models.GoalPhase
@@ -28,6 +27,7 @@ import app.chompass.models.PhaseIntent
 import app.chompass.models.UnitFormat
 import app.chompass.ui.components.energyUnitLabel
 import app.chompass.ui.navigation.LocalEnergyUnit
+import app.chompass.ui.theme.AvenType
 import app.chompass.ui.theme.dayTypeColor
 import app.chompass.ui.theme.success
 
@@ -54,7 +54,7 @@ internal fun ProgressAdherenceSection(
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(
                 stringResource(R.string.progress_adherence_title),
-                fontSize = 16.sp,
+                style = AvenType.bodyLg,
                 fontWeight = FontWeight.SemiBold,
             )
             Text(
@@ -64,7 +64,7 @@ internal fun ProgressAdherenceSection(
                     avgGoalText,
                     deltaText,
                 ),
-                fontSize = 14.sp,
+                style = AvenType.body,
                 fontWeight = FontWeight.Medium,
             )
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -93,7 +93,7 @@ internal fun ProgressAdherenceSection(
             if (adherence.byDayType.isNotEmpty()) {
                 Text(
                     stringResource(R.string.progress_adherence_by_day_type),
-                    fontSize = 13.sp,
+                    style = AvenType.body,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 adherence.byDayType.forEach { row ->
@@ -120,7 +120,7 @@ internal fun ProgressAdherenceSection(
             if (adherence.byPhase.any { it.overlapDays > 0 }) {
                 Text(
                     stringResource(R.string.progress_adherence_by_phase),
-                    fontSize = 13.sp,
+                    style = AvenType.body,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 adherence.byPhase.filter { it.overlapDays > 0 }.forEach { row ->
@@ -140,7 +140,7 @@ internal fun ProgressAdherenceSection(
 private fun AdherenceFact(text: String, color: Color) {
     Text(
         text,
-        fontSize = 13.sp,
+        style = AvenType.body,
         color = color,
     )
 }
@@ -153,11 +153,11 @@ private fun DayTypeAdherenceRow(color: Color, name: String, detail: String) {
         modifier = Modifier.padding(vertical = 2.dp),
     ) {
         Box(Modifier.size(8.dp).background(color, CircleShape))
-        Text(name, fontSize = 14.sp, fontWeight = FontWeight.Medium)
+        Text(name, style = AvenType.body, fontWeight = FontWeight.Medium)
         Spacer(Modifier.weight(1f))
         Text(
             detail,
-            fontSize = 13.sp,
+            style = AvenType.body,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
@@ -182,7 +182,7 @@ private fun PhaseAdherenceRow(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         modifier = Modifier.padding(vertical = 2.dp),
     ) {
-        Text(phase.name, fontSize = 14.sp, fontWeight = FontWeight.Medium, color = nameColor)
+        Text(phase.name, style = AvenType.body, fontWeight = FontWeight.Medium, color = nameColor)
         Spacer(Modifier.weight(1f))
         val detail = buildString {
             if (avgDelta != null) {
@@ -201,7 +201,7 @@ private fun PhaseAdherenceRow(
         }
         Text(
             detail,
-            fontSize = 13.sp,
+            style = AvenType.body,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }

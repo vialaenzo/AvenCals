@@ -55,7 +55,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import app.chompass.R
 import app.chompass.models.AIProvider
 import app.chompass.services.ai.ProviderDirectory.Companion.matchedName
@@ -90,6 +89,7 @@ import app.chompass.ui.components.glassDialogColor
 import app.chompass.ui.home.FoodLogSortOrder
 import app.chompass.ui.theme.AppColors
 import app.chompass.ui.theme.AppThemeColor
+import app.chompass.ui.theme.AvenType
 import app.chompass.ui.theme.macroAccentColor
 import java.time.Instant
 
@@ -128,7 +128,7 @@ private fun ProviderPickerChipLabel(chip: ProviderPickerChip) {
     }
     Text(
         stringResource(labelRes),
-        fontSize = 11.sp,
+        style = AvenType.labelSm,
         color = tone,
         modifier = Modifier
             .border(1.dp, border, MaterialTheme.shapes.small)
@@ -1298,7 +1298,7 @@ internal fun ServingUnitHeuristicRuleRow(
                     horizontalArrangement = Arrangement.End
                 ) {
                     TextButton(onClick = { grams = rule.defaultGramsPerUnit; onGramsPerUnitChange(null) }) {
-                        Text(stringResource(R.string.serving_unit_heuristics_reset), fontSize = 12.sp)
+                        Text(stringResource(R.string.serving_unit_heuristics_reset), style = AvenType.caption)
                     }
                 }
             }

@@ -46,7 +46,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import app.chompass.R
 import app.chompass.models.CaffeineEntry
 import app.chompass.models.CaffeineKind
@@ -59,6 +58,7 @@ import app.chompass.ui.components.ChompassPinnedFooterSheet
 import app.chompass.ui.components.LocalPinnedToolbarHeight
 import app.chompass.ui.components.NumericWheelPicker
 import app.chompass.ui.components.rememberChompassSheetState
+import app.chompass.ui.theme.AvenType
 import app.chompass.ui.theme.caffeine
 import app.chompass.ui.util.clockTimePattern
 import java.time.LocalDate
@@ -105,7 +105,7 @@ fun CaffeineProgressRow(
             Text(
                 stringResource(R.string.caffeine),
                 fontWeight = FontWeight.SemiBold,
-                fontSize = 14.sp,
+                style = AvenType.body,
             )
             Spacer(Modifier.weight(1f))
             Text(
@@ -115,7 +115,7 @@ fun CaffeineProgressRow(
                     stringResource(R.string.caffeine_total_today, formatMg(currentMg))
                 },
                 color = MaterialTheme.colorScheme.caffeine,
-                fontSize = 12.sp,
+                style = AvenType.caption,
             )
         }
         if (hasLimit) {
@@ -199,7 +199,7 @@ fun CaffeineCustomSheet(
                 Text(
                     stringResource(R.string.caffeine_mg),
                     fontWeight = FontWeight.SemiBold,
-                    fontSize = 18.sp,
+                    style = AvenType.titleSection,
                 )
                 NumericWheelPicker(
                     value = mg,
@@ -285,7 +285,7 @@ fun CaffeineHistorySheet(
                 Text(
                     stringResource(R.string.caffeine_history_total, dayLabel, formatMg(totalMg)),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    fontSize = 13.sp,
+                    style = AvenType.body,
                 )
             }
 
@@ -350,19 +350,19 @@ private fun CaffeineHistoryRow(
         Text(
             timeFmt.format(entry.date),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            fontSize = 13.sp,
+            style = AvenType.body,
         )
         Spacer(Modifier.width(10.dp))
         Text(
             trackerPresetLabel(presets, entry.kind, HabitPresetDomain.CAFFEINE),
             fontWeight = FontWeight.Medium,
-            fontSize = 13.sp,
+            style = AvenType.body,
         )
         Spacer(Modifier.weight(1f))
         Text(
             stringResource(R.string.caffeine_mg_value, formatMg(entry.mg)),
             fontWeight = FontWeight.SemiBold,
-            fontSize = 14.sp,
+            style = AvenType.body,
             color = MaterialTheme.colorScheme.caffeine,
         )
         IconButton(onClick = onDelete) {
@@ -435,7 +435,7 @@ fun CaffeineEditSheet(
                 Text(
                     stringResource(R.string.caffeine_mg),
                     fontWeight = FontWeight.SemiBold,
-                    fontSize = 18.sp,
+                    style = AvenType.titleSection,
                 )
                 NumericWheelPicker(
                     value = mg,
@@ -474,7 +474,7 @@ internal fun CaffeineMilkSection(
     Text(
         stringResource(R.string.caffeine_milk_section),
         fontWeight = FontWeight.SemiBold,
-        fontSize = 18.sp,
+        style = AvenType.titleSection,
     )
     FlowRow(
         Modifier.fillMaxWidth(),
@@ -495,7 +495,7 @@ internal fun CaffeineMilkSection(
     Text(
         stringResource(R.string.caffeine_milk_ml),
         fontWeight = FontWeight.SemiBold,
-        fontSize = 18.sp,
+        style = AvenType.titleSection,
     )
     NumericWheelPicker(
         value = milkMl,

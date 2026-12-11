@@ -21,9 +21,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.core.content.FileProvider
 import app.chompass.R
+import app.chompass.ui.theme.AvenType
 import java.io.File
 import java.io.FileOutputStream
 import java.io.OutputStream
@@ -66,7 +66,7 @@ internal fun ExportPrimaryButton(onClick: () -> Unit) {
             stringResource(R.string.export_action),
             color = MaterialTheme.colorScheme.onPrimary,
             fontWeight = FontWeight.Bold,
-            fontSize = 16.sp,
+            style = AvenType.bodyLg,
         )
     }
 }

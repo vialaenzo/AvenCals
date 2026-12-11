@@ -40,14 +40,14 @@ import app.chompass.ui.components.NumericWheelPicker
 import app.chompass.ui.components.SplitDecimalWheelPicker
 import androidx.compose.material3.Icon
 import app.chompass.models.UnitFormat
+import app.chompass.ui.theme.AvenType
 
 @Composable
 internal fun StepHeader(title: String, subtitle: String? = null) {
     Column {
         Text(
             title,
-            style = MaterialTheme.typography.displaySmall,
-            fontWeight = FontWeight.Bold
+            style = AvenType.titleScreen,
         )
         subtitle?.let {
             Spacer(Modifier.height(6.dp))

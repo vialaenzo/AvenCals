@@ -42,6 +42,7 @@ import app.chompass.models.HomeDisplayPreferences
 import app.chompass.models.HomeTopNutrient
 import app.chompass.ui.components.ChompassDialog
 import app.chompass.ui.components.ChompassDialogActions
+import app.chompass.ui.theme.AvenType
 import app.chompass.ui.theme.nutrientAccentColor
 import androidx.compose.foundation.shape.CircleShape
 import app.chompass.models.MacroValueFormatter
@@ -82,7 +83,7 @@ fun HomeTopNutrientPickerDialog(
         Text(
             if (flashMax) stringResource(R.string.home_nutrients_pick_max, maxCards)
             else stringResource(R.string.home_nutrients_pick_count, maxCards),
-            fontSize = 14.sp,
+            style = AvenType.body,
             color = if (flashMax) MaterialTheme.colorScheme.primary
             else MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -131,7 +132,7 @@ fun FoodLogMacroChipPickerDialog(
     }
 
     ChompassDialog(onDismissRequest = onDismiss) {
-        Text(stringResource(R.string.home_display_food_log_chips), fontSize = 22.sp, fontWeight = FontWeight.Bold)
+        Text(stringResource(R.string.home_display_food_log_chips), style = AvenType.titleSheet, fontWeight = FontWeight.Bold)
         LazyColumn(
             Modifier
                 .fillMaxWidth()
@@ -214,10 +215,10 @@ private fun NutrientPickerRow(
         }
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
-            Text(label, fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
+            Text(label, fontWeight = FontWeight.SemiBold, style = AvenType.bodyLg)
             Text(
                 unit,
-                fontSize = 12.sp,
+                style = AvenType.caption,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }

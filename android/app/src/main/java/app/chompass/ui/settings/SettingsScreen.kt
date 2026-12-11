@@ -54,7 +54,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
 import app.chompass.AppContainer
 import app.chompass.R
@@ -62,6 +61,7 @@ import app.chompass.ui.components.ChompassSurface
 import app.chompass.ui.components.ChompassIconBubble
 import app.chompass.ui.navigation.BottomNavScrollPadding
 import app.chompass.ui.navigation.ChompassRoutes
+import app.chompass.ui.theme.AvenType
 @Composable
 fun SettingsScreen(container: AppContainer, nav: NavHostController) {
     val vm: SettingsViewModel = rememberSettingsViewModel(container, nav)
@@ -79,7 +79,7 @@ fun SettingsScreen(container: AppContainer, nav: NavHostController) {
         ) {
             Text(
                 stringResource(R.string.nav_settings),
-                fontSize = 28.sp,
+                style = AvenType.titleScreen,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onBackground,
             )

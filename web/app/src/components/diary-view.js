@@ -1306,21 +1306,21 @@ export class DiaryView extends HTMLElement {
               const typ = stats.byProfileId[p.id];
               const typLine =
                 typ && typ.sampleCount >= 3
-                  ? `<span style="display:block;font-size:0.78rem;color:var(--on-surface-variant);">${escapeHtml(
+                  ? `<span style="display:block;font-size:var(--t-caption-size);color:var(--on-surface-variant);">${escapeHtml(
                       t("day_types.active_typical", { kcal: formatNumber(energyQuantity(typ.averageKcal, unit)), unit: energyUnitLabel(unit) }),
                     )}</span>`
                   : "";
               return `
             <button type="button" data-type-id="${escapeAttr(p.id)}" aria-pressed="${active.profileId === p.id}">
               ${escapeHtml(p.name)} · ${formatEnergy(p.calories, unit)}
-              <span style="display:block;font-size:0.8rem;color:var(--on-surface-variant);">${p.proteinG}P / ${p.carbsG}C / ${p.fatG}F</span>
+              <span style="display:block;font-size:var(--t-caption-size);color:var(--on-surface-variant);">${p.proteinG}P / ${p.carbsG}C / ${p.fatG}F</span>
               ${typLine}
             </button>`;
             })
             .join("")}
           ${hasOverride ? `<button type="button" data-type-clear>${escapeHtml(t("day_types.follow_schedule"))}</button>` : ""}
         </div>
-        <p style="margin:0.6rem 0 0;font-size:0.82rem;color:var(--on-surface-variant);">${escapeHtml(tomorrowLabel)}</p>
+        <p style="margin:0.6rem 0 0;font-size:var(--t-caption-size);color:var(--on-surface-variant);">${escapeHtml(tomorrowLabel)}</p>
         <div class="btn-row" style="margin-top:0.6rem;">
           <button type="button" class="btn btn--ghost" data-type-edit>${escapeHtml(t("day_types.edit"))}</button>
         </div>`,

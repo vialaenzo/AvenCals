@@ -2,6 +2,10 @@
 package app.chompass.ui.theme
 
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.em
+import androidx.compose.ui.unit.sp
 
 /** Every color role of one theme, resolved (aliases expanded) for the Prune accent. */
 internal data class AvenPalette(
@@ -535,5 +539,136 @@ internal object AvenTokens {
                 sugar = Color(0xFFEC90B8),
             ),
         ),
+    )
+}
+
+/**
+ * The 13 text styles of the design system (section 2.4) plus `mono`. The family
+ * is [AvenFontFamily] (the platform font until E1, Manrope, is decided). Every
+ * `num*` style uses tabular figures; elsewhere add them with [tabular].
+ */
+internal object AvenType {
+    /** `num-hero`: 44/48 sp, weight 700. */
+    val numHero = TextStyle(
+        fontFamily = AvenFontFamily,
+        fontWeight = FontWeight.W700,
+        fontSize = 44.sp,
+        lineHeight = 48.sp,
+        letterSpacing = (-0.02).em,
+        fontFeatureSettings = "tnum",
+    )
+
+    /** `num-lg`: 28/32 sp, weight 700. */
+    val numLg = TextStyle(
+        fontFamily = AvenFontFamily,
+        fontWeight = FontWeight.W700,
+        fontSize = 28.sp,
+        lineHeight = 32.sp,
+        letterSpacing = (-0.01).em,
+        fontFeatureSettings = "tnum",
+    )
+
+    /** `num-md`: 20/24 sp, weight 700. */
+    val numMd = TextStyle(
+        fontFamily = AvenFontFamily,
+        fontWeight = FontWeight.W700,
+        fontSize = 20.sp,
+        lineHeight = 24.sp,
+        fontFeatureSettings = "tnum",
+    )
+
+    /** `num-sm`: 15/20 sp, weight 600. */
+    val numSm = TextStyle(
+        fontFamily = AvenFontFamily,
+        fontWeight = FontWeight.W600,
+        fontSize = 15.sp,
+        lineHeight = 20.sp,
+        fontFeatureSettings = "tnum",
+    )
+
+    /** `title-screen`: 28/34 sp, weight 700. */
+    val titleScreen = TextStyle(
+        fontFamily = AvenFontFamily,
+        fontWeight = FontWeight.W700,
+        fontSize = 28.sp,
+        lineHeight = 34.sp,
+        letterSpacing = (-0.01).em,
+    )
+
+    /** `title-sheet`: 20/26 sp, weight 700. */
+    val titleSheet = TextStyle(
+        fontFamily = AvenFontFamily,
+        fontWeight = FontWeight.W700,
+        fontSize = 20.sp,
+        lineHeight = 26.sp,
+        letterSpacing = (-0.005).em,
+    )
+
+    /** `title-section`: 16/22 sp, weight 700. */
+    val titleSection = TextStyle(
+        fontFamily = AvenFontFamily,
+        fontWeight = FontWeight.W700,
+        fontSize = 16.sp,
+        lineHeight = 22.sp,
+    )
+
+    /** `body-lg`: 16/24 sp, weight 500. */
+    val bodyLg = TextStyle(
+        fontFamily = AvenFontFamily,
+        fontWeight = FontWeight.W500,
+        fontSize = 16.sp,
+        lineHeight = 24.sp,
+    )
+
+    /** `body`: 14/20 sp, weight 500. */
+    val body = TextStyle(
+        fontFamily = AvenFontFamily,
+        fontWeight = FontWeight.W500,
+        fontSize = 14.sp,
+        lineHeight = 20.sp,
+    )
+
+    /** `label`: 14/20 sp, weight 600. */
+    val label = TextStyle(
+        fontFamily = AvenFontFamily,
+        fontWeight = FontWeight.W600,
+        fontSize = 14.sp,
+        lineHeight = 20.sp,
+        letterSpacing = 0.005.em,
+    )
+
+    /** `label-sm`: 12/16 sp, weight 600. */
+    val labelSm = TextStyle(
+        fontFamily = AvenFontFamily,
+        fontWeight = FontWeight.W600,
+        fontSize = 12.sp,
+        lineHeight = 16.sp,
+        letterSpacing = 0.01.em,
+    )
+
+    /** `caption`: 12/16 sp, weight 500. */
+    val caption = TextStyle(
+        fontFamily = AvenFontFamily,
+        fontWeight = FontWeight.W500,
+        fontSize = 12.sp,
+        lineHeight = 16.sp,
+        letterSpacing = 0.005.em,
+    )
+
+    /** `overline`: 11/14 sp, weight 700. Capitals in the design: uppercase the string where it applies. */
+    val overline = TextStyle(
+        fontFamily = AvenFontFamily,
+        fontWeight = FontWeight.W700,
+        fontSize = 11.sp,
+        lineHeight = 14.sp,
+        letterSpacing = 0.06.em,
+    )
+
+    /** `mono`: 13/20 sp, weight 500. */
+    val mono = TextStyle(
+        fontFamily = AvenMonoFontFamily,
+        fontWeight = FontWeight.W500,
+        fontSize = 13.sp,
+        lineHeight = 20.sp,
     )
 }

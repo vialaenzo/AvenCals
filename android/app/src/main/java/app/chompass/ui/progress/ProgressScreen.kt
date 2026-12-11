@@ -33,8 +33,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import app.chompass.ui.theme.AvenType
 import kotlinx.coroutines.launch
 import app.chompass.AppContainer
 import app.chompass.R
@@ -445,7 +445,7 @@ fun ProgressScreen(container: AppContainer, onOpenCustomize: (() -> Unit)? = nul
     }
     if (ui.goalReached) {
         ChompassDialog(onDismissRequest = { vm.dismissGoalReached() }) {
-            Text(stringResource(R.string.progress_goal_reached_title), fontSize = 20.sp, fontWeight = FontWeight.Bold)
+            Text(stringResource(R.string.progress_goal_reached_title), style = AvenType.titleSheet, fontWeight = FontWeight.Bold)
             Text(
                 stringResource(R.string.progress_goal_reached_message),
                 color = MaterialTheme.colorScheme.onSurfaceVariant

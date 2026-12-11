@@ -22,10 +22,10 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import app.chompass.R
 import app.chompass.models.BodyMeasurement
 import app.chompass.models.UnitFormat
+import app.chompass.ui.theme.AvenType
 import java.util.Locale
 
 private fun formatMeasurementLength(context: android.content.Context, cm: Double, useMetric: Boolean): String =
@@ -74,13 +74,13 @@ internal fun MeasurementPlotCard(
             ) {
                 Text(
                     stringResource(site.labelRes),
-                    fontSize = 16.sp,
+                    style = AvenType.bodyLg,
                     fontWeight = FontWeight.SemiBold,
                 )
                 Spacer(Modifier.weight(1f))
                 Text(
                     formatMeasurementLength(context, latest, useMetric),
-                    fontSize = 14.sp,
+                    style = AvenType.body,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Spacer(Modifier.width(4.dp))

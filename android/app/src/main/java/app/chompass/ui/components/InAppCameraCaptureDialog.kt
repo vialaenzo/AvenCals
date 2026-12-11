@@ -52,12 +52,12 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.core.content.ContextCompat
 import app.chompass.R
+import app.chompass.ui.theme.AvenType
 import java.io.File
 
 @Composable
@@ -197,14 +197,14 @@ fun InAppCameraCaptureDialog(
                     Text(
                         text = stringResource(R.string.camera_scale_tip_message),
                         color = Color.White,
-                        fontSize = 13.sp,
+                        style = AvenType.body,
                         modifier = Modifier.weight(1f)
                     )
                     Spacer(modifier = Modifier.width(10.dp))
                     Text(
                         text = stringResource(R.string.camera_scale_tip_dismiss),
                         color = MaterialTheme.colorScheme.primary,
-                        fontSize = 13.sp,
+                        style = AvenType.body,
                         fontWeight = FontWeight.SemiBold,
                         modifier = Modifier.clickable {
                             showScaleTipBanner = false
@@ -218,7 +218,7 @@ fun InAppCameraCaptureDialog(
                 Text(
                     text = it,
                     color = Color.White,
-                    fontSize = 14.sp,
+                    style = AvenType.body,
                     fontWeight = FontWeight.SemiBold,
                     modifier = Modifier
                         .align(Alignment.TopCenter)

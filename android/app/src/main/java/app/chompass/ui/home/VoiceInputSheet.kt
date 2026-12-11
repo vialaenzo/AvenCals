@@ -55,7 +55,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import app.chompass.AppContainer
 import app.chompass.R
 import app.chompass.models.SpeechLanguage
@@ -64,6 +63,7 @@ import app.chompass.services.speech.AudioRecorder
 import app.chompass.services.speech.NativeSpeechRecognizer
 import app.chompass.services.speech.SttEvent
 import app.chompass.ui.components.ChompassTextField
+import app.chompass.ui.theme.AvenType
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
@@ -272,7 +272,7 @@ fun VoiceInputSheet(
                 Text(
                     stringResource(provider.displayNameRes),
                     color = MaterialTheme.colorScheme.primary,
-                    fontSize = 12.sp,
+                    style = AvenType.caption,
                     fontWeight = FontWeight.SemiBold
                 )
             }
@@ -308,7 +308,7 @@ fun VoiceInputSheet(
                             Spacer(Modifier.size(10.dp))
                             Text(
                                 stringResource(R.string.voice_transcribing_format, stringResource(provider.displayNameRes)),
-                                fontSize = 13.sp,
+                                style = AvenType.body,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
@@ -326,13 +326,13 @@ fun VoiceInputSheet(
                                 modifier = Modifier.fillMaxWidth()
                             )
                         } else {
-                            Text(transcript, fontSize = 16.sp)
+                            Text(transcript, style = AvenType.bodyLg)
                         }
                     }
                     else -> {
                         Text(
                             if (phase == VoicePhase.RECORDING) stringResource(R.string.voice_listening) else stringResource(R.string.voice_tap_to_start),
-                            fontSize = 16.sp,
+                            style = AvenType.bodyLg,
                             color = MaterialTheme.colorScheme.outline
                         )
                     }

@@ -83,6 +83,7 @@ import app.chompass.ui.components.ChompassDialogActions
 import app.chompass.ui.components.MacroChip
 import app.chompass.ui.components.isDarkTheme
 import app.chompass.ui.components.energyText
+import app.chompass.ui.theme.AvenType
 import app.chompass.ui.theme.MacroKind
 import kotlin.math.roundToInt
 import kotlinx.coroutines.delay
@@ -203,7 +204,7 @@ fun RecipeBuilderSheet(
                     recipe.servingsPerRecipe?.takeIf { it > 0 }?.let { servings ->
                         Text(
                             stringResource(R.string.recipe_servings_format, formatServings(servings)),
-                            fontSize = 13.sp,
+                            style = AvenType.body,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
@@ -214,7 +215,7 @@ fun RecipeBuilderSheet(
             item {
                 Box(Modifier.padding(horizontal = 20.dp)) {
                     SheetPillRow(onClick = { mealMenuExpanded = true }) {
-                        Text(stringResource(R.string.sheet_meal_type), fontSize = 16.sp, modifier = Modifier.weight(1f))
+                        Text(stringResource(R.string.sheet_meal_type), style = AvenType.bodyLg, modifier = Modifier.weight(1f))
                         Box {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Icon(
@@ -226,7 +227,7 @@ fun RecipeBuilderSheet(
                                 Spacer(Modifier.width(6.dp))
                                 Text(
                                     mealLabel(mealType),
-                                    fontSize = 16.sp,
+                                    style = AvenType.bodyLg,
                                     color = MaterialTheme.colorScheme.primary,
                                     fontWeight = FontWeight.Medium
                                 )
@@ -273,7 +274,7 @@ fun RecipeBuilderSheet(
                 item {
                     Text(
                         stringResource(R.string.recipe_builder_no_ingredients),
-                        fontSize = 14.sp,
+                        style = AvenType.body,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(horizontal = 20.dp)
                     )
@@ -304,7 +305,7 @@ fun RecipeBuilderSheet(
                             if (step != null) {
                                 Text(
                                     stringResource(R.string.recipe_builder_filling, step + 1, fillTotal),
-                                    fontSize = 13.sp,
+                                    style = AvenType.body,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
                             } else {
@@ -314,19 +315,19 @@ fun RecipeBuilderSheet(
                                         gappedIngredients.size,
                                         gappedIngredients.size,
                                     ),
-                                    fontSize = 13.sp,
+                                    style = AvenType.body,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
                                 Text(
                                     stringResource(R.string.edit_ai_missing_action),
-                                    fontSize = 14.sp,
+                                    style = AvenType.body,
                                     fontWeight = FontWeight.SemiBold,
                                     color = MaterialTheme.colorScheme.primary,
                                     modifier = Modifier.clickable { runFill() },
                                 )
                             }
                             fillError?.let {
-                                Text(it, color = Color.Red, fontSize = 13.sp)
+                                Text(it, color = Color.Red, style = AvenType.body)
                             }
                         }
                     }
@@ -340,7 +341,7 @@ fun RecipeBuilderSheet(
                         val total = current()
                         Text(
                             energyText(total.totalCalories),
-                            fontSize = 18.sp,
+                            style = AvenType.numMd,
                             fontWeight = FontWeight.SemiBold,
                             color = MaterialTheme.colorScheme.primary
                         )
@@ -462,7 +463,7 @@ internal fun IngredientRow(
             }
 
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(ingredient.name, fontSize = 14.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(ingredient.name, style = AvenType.body, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 // Weighted ingredients show their kcal only (the amount is the
                 // field on the right); legacy rows keep the imported text.
                 val amountUnit = if (ingredient.hasWeight) {
@@ -479,7 +480,7 @@ internal fun IngredientRow(
                     if (ingredient.hasWeight) null else stringResource(R.string.food_no_weight),
                     energyText(ingredient.calories),
                 ).joinToString(" · "),
-                    fontSize = 13.sp,
+                    style = AvenType.body,
                     color = MaterialTheme.colorScheme.primary
                 )
             }
@@ -496,7 +497,7 @@ internal fun IngredientRow(
 
                 Text(
                     stringResource(R.string.recipe_builder_scale_format, ingredient.quantityScale),
-                    fontSize = 13.sp,
+                    style = AvenType.body,
                     fontWeight = FontWeight.Medium,
                     modifier = Modifier.padding(horizontal = 2.dp)
                 )
@@ -554,7 +555,7 @@ private fun SetIngredientWeightDialog(
     var text by remember { mutableStateOf("") }
     val grams = parseDecimalValue(text)?.takeIf { it > 0.0 }
     ChompassDialog(onDismissRequest = onDismiss) {
-        Text(stringResource(R.string.recipe_set_weight), fontSize = 20.sp, fontWeight = FontWeight.Bold)
+        Text(stringResource(R.string.recipe_set_weight), style = AvenType.titleSheet, fontWeight = FontWeight.Bold)
         OutlinedTextField(
             value = text,
             onValueChange = { text = it },
@@ -617,7 +618,7 @@ internal fun IngredientAmountField(
         ) {
             Text(
                 if (ingredient.unit == RecipeIngredient.UNIT_ML) mlLabel else gramsLabel,
-                fontSize = 14.sp,
+                style = AvenType.body,
                 fontWeight = FontWeight.Medium,
             )
         }
@@ -651,7 +652,7 @@ internal fun RecipeDeleteConfirmDialog(
     ChompassDialog(onDismissRequest = onDismiss) {
         Text(
             stringResource(R.string.recipe_delete_title, recipeName),
-            fontSize = 20.sp,
+            style = AvenType.titleSheet,
             fontWeight = FontWeight.Bold,
         )
         Text(

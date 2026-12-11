@@ -59,6 +59,7 @@ import app.chompass.models.UserProfile
 import app.chompass.ui.components.ChompassSurface
 import app.chompass.ui.components.isDarkTheme
 import app.chompass.ui.theme.AppColors
+import app.chompass.ui.theme.AvenType
 import java.util.Locale
 import kotlin.math.roundToInt
 
@@ -283,7 +284,7 @@ private fun Card(content: @Composable () -> Unit) {
 private fun NutritionSheetSectionHeader(title: String) {
     Text(
         title.uppercase(Locale.getDefault()),
-        fontSize = 12.sp,
+        style = AvenType.caption,
         fontWeight = FontWeight.SemiBold,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         letterSpacing = 0.sp,
@@ -306,10 +307,10 @@ private fun HomeCardsRow(
     ) {
         Icon(Icons.Filled.Spa, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
         Column(Modifier.weight(1f)) {
-            Text(stringResource(R.string.home_nutrient_cards), fontSize = 16.sp)
+            Text(stringResource(R.string.home_nutrient_cards), style = AvenType.bodyLg)
             Text(
                 selected.map { stringResource(it.displayNameRes) }.joinToString(", "),
-                fontSize = 13.sp,
+                style = AvenType.body,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
@@ -367,7 +368,7 @@ private fun DetailRow(
                     labelGlyph,
                     style = TextStyle(
                         color = Color.White,
-                        fontSize = 11.sp,
+                        fontSize = AvenType.overline.fontSize,
                         fontWeight = FontWeight.Bold,
                         textAlign = TextAlign.Center,
                         lineHeight = 11.sp,
@@ -382,16 +383,16 @@ private fun DetailRow(
         } else {
             Spacer(Modifier.width(20.dp))
         }
-        Text(label, fontSize = 16.sp, modifier = Modifier.weight(1f))
+        Text(label, style = AvenType.bodyLg, modifier = Modifier.weight(1f))
         Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(3.dp)) {
-            Text(value, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = accentColor)
-            Text(unit, fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(value, style = AvenType.bodyLg, fontWeight = FontWeight.SemiBold, color = accentColor)
+            Text(unit, style = AvenType.body, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         goal?.let {
             val suffix = if (percent != null) "/ $it ($percent%)" else "/ $it"
             Text(
                 suffix,
-                fontSize = 12.sp,
+                style = AvenType.caption,
                 color = MaterialTheme.colorScheme.outline,
                 modifier = Modifier.padding(start = 6.dp)
             )

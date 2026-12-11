@@ -33,12 +33,12 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import app.chompass.R
 import app.chompass.models.FastingPhase
 import app.chompass.models.FastingSession
 import app.chompass.ui.components.AnimatedNumberText
 import app.chompass.ui.theme.AppMotion
+import app.chompass.ui.theme.AvenType
 import app.chompass.ui.theme.fasting
 import app.chompass.ui.util.formatClockMillis
 
@@ -137,14 +137,14 @@ fun FastingProgressRow(
             Text(
                 stringResource(R.string.fasting),
                 fontWeight = FontWeight.SemiBold,
-                fontSize = 14.sp,
+                style = AvenType.body,
             )
             if (autoStarted) {
                 Spacer(Modifier.padding(start = 6.dp))
                 Text(
                     stringResource(R.string.fasting_auto_tag),
                     color = MaterialTheme.colorScheme.fasting,
-                    fontSize = 11.sp,
+                    style = AvenType.overline,
                     fontWeight = FontWeight.Medium,
                 )
             }
@@ -152,7 +152,7 @@ fun FastingProgressRow(
             AnimatedNumberText(
                 value = statusLabel,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                fontSize = 12.sp,
+                fontSize = AvenType.caption.fontSize,
             )
         }
         if ((phase == FastingPhase.FASTING && hasGoal) || phase == FastingPhase.EATING) {
@@ -169,7 +169,7 @@ fun FastingProgressRow(
                 AnimatedNumberText(
                     value = countdownHint,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    fontSize = 11.sp,
+                    fontSize = AvenType.overline.fontSize,
                 )
             }
         }
@@ -200,7 +200,7 @@ fun FastingProgressRow(
                         },
                         label = "fastingActionLabel",
                     ) { label ->
-                        Text(label, fontSize = 13.sp)
+                        Text(label, style = AvenType.body)
                     }
                 }
             }
@@ -279,12 +279,12 @@ fun FastingHubControl(
                 Text(
                     stringResource(R.string.fasting),
                     fontWeight = FontWeight.SemiBold,
-                    fontSize = 14.sp,
+                    style = AvenType.body,
                 )
                 Text(
                     status,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    fontSize = 12.sp,
+                    style = AvenType.caption,
                 )
             }
             // Auto mode is self-driving: Start only in manual mode; Stop only
@@ -312,7 +312,7 @@ fun FastingHubControl(
                         },
                         label = "fastingActionLabel",
                     ) { label ->
-                        Text(label, fontSize = 13.sp)
+                        Text(label, style = AvenType.body)
                     }
                 }
             }

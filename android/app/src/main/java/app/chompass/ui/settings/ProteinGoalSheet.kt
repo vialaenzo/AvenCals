@@ -13,11 +13,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import app.chompass.R
 import app.chompass.models.ProteinTargetMode
 import app.chompass.models.UserProfile
 import app.chompass.ui.theme.AppColors
+import app.chompass.ui.theme.AvenType
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -56,7 +56,7 @@ internal fun ProteinGoalSheet(
         Spacer(Modifier.height(6.dp))
         Text(
             stringResource(R.string.protein_target_lbm_missing_hint),
-            fontSize = 12.sp,
+            style = AvenType.caption,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
@@ -64,7 +64,7 @@ internal fun ProteinGoalSheet(
         Spacer(Modifier.height(6.dp))
         Text(
             stringResource(R.string.protein_target_g_per_kg_format, rate, grams),
-            fontSize = 13.sp,
+            style = AvenType.body,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }

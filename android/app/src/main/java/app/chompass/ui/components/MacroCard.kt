@@ -41,6 +41,7 @@ import app.chompass.models.MacroValueFormatter
 import app.chompass.ui.navigation.LocalEnergyUnit
 import app.chompass.ui.navigation.LocalLaunchFillEpoch
 import app.chompass.ui.theme.AppMotion
+import app.chompass.ui.theme.AvenType
 
 /**
  * A single macro shown as a vertical fill bar (rounded tube that fills bottom-up toward the goal),
@@ -118,7 +119,7 @@ private fun ClassicMacroCard(input: MacroCardInput) {
     ) {
         Text(
             formatted(current),
-            fontSize = 20.sp,
+            style = AvenType.numMd,
             fontWeight = FontWeight.Bold,
             color = accentColor,
             maxLines = 1,
@@ -168,7 +169,7 @@ private fun ClassicMacroCard(input: MacroCardInput) {
         ) {
             Text(
                 label,
-                fontSize = 12.sp,
+                style = AvenType.caption,
                 fontWeight = FontWeight.SemiBold,
                 color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 1,
@@ -189,7 +190,7 @@ private fun ClassicMacroCard(input: MacroCardInput) {
                         displayUnit,
                     )
                 },
-                fontSize = 11.sp,
+                style = AvenType.caption,
                 fontWeight = FontWeight.Medium,
                 color = if (goal > 0 && current > goalValue && !fatFloor) {
                     accentColor
@@ -199,7 +200,7 @@ private fun ClassicMacroCard(input: MacroCardInput) {
                 maxLines = 1,
                 // Shrink to fit the card at max font scale: long values + long
                 // suffixes (ru "91,5g übrig") clipped at 1.3× without this.
-                autoSize = TextAutoSize.StepBased(minFontSize = 11.sp, maxFontSize = 11.sp, stepSize = 0.5.sp),
+                autoSize = TextAutoSize.StepBased(minFontSize = 11.sp, maxFontSize = AvenType.overline.fontSize, stepSize = 0.5.sp),
             )
         }
     }
@@ -306,7 +307,7 @@ private fun CompactBarsMacroCard(input: MacroCardInput) {
             Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(
                     shortLabel,
-                    fontSize = 11.sp,
+                    style = AvenType.overline,
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onSurface,
                     maxLines = 1,
@@ -317,7 +318,7 @@ private fun CompactBarsMacroCard(input: MacroCardInput) {
                 )
                 Text(
                     displayUnit,
-                    fontSize = 11.sp,
+                    style = AvenType.overline,
                     fontWeight = FontWeight.Medium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
@@ -336,11 +337,11 @@ private fun CompactBarsMacroCard(input: MacroCardInput) {
             ) {
                 AnimatedNumberText(
                     value = formatted(current),
-                    fontSize = 12.sp,
+                    fontSize = AvenType.caption.fontSize,
                     fontWeight = FontWeight.SemiBold,
                     color = accentColor,
                     maxLines = 1,
-                    autoSize = TextAutoSize.StepBased(minFontSize = 9.sp, maxFontSize = 12.sp, stepSize = 0.5.sp),
+                    autoSize = TextAutoSize.StepBased(minFontSize = 9.sp, maxFontSize = AvenType.caption.fontSize, stepSize = 0.5.sp),
                     modifier = Modifier
                         .weight(1f, fill = false)
                         .alignByBaseline(),
@@ -348,9 +349,9 @@ private fun CompactBarsMacroCard(input: MacroCardInput) {
                 if (status != null) {
                     Text(
                         status.text,
-                        fontSize = 11.sp,
+                        style = AvenType.caption,
                         maxLines = 1,
-                        autoSize = TextAutoSize.StepBased(minFontSize = 11.sp, maxFontSize = 11.sp, stepSize = 0.5.sp),
+                        autoSize = TextAutoSize.StepBased(minFontSize = 11.sp, maxFontSize = AvenType.overline.fontSize, stepSize = 0.5.sp),
                         color = when {
                             status.over -> accentColor
                             status.met -> accentColor
@@ -398,7 +399,7 @@ private fun SlimLineMacroCard(input: MacroCardInput) {
                 ) {
                     Text(
                         shortLabel,
-                        fontSize = 11.sp,
+                        style = AvenType.overline,
                         fontWeight = FontWeight.SemiBold,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,
@@ -409,15 +410,15 @@ private fun SlimLineMacroCard(input: MacroCardInput) {
                     )
                     AnimatedNumberText(
                         value = formatted(current),
-                        fontSize = 12.sp,
+                        fontSize = AvenType.caption.fontSize,
                         fontWeight = FontWeight.Bold,
                         color = accentColor,
                         maxLines = 1,
-                        autoSize = TextAutoSize.StepBased(minFontSize = 9.sp, maxFontSize = 12.sp, stepSize = 0.5.sp),
+                        autoSize = TextAutoSize.StepBased(minFontSize = 9.sp, maxFontSize = AvenType.caption.fontSize, stepSize = 0.5.sp),
                     )
                     Text(
                         displayUnit,
-                        fontSize = 11.sp,
+                        style = AvenType.overline,
                         fontWeight = FontWeight.Medium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,
@@ -426,7 +427,7 @@ private fun SlimLineMacroCard(input: MacroCardInput) {
                 if (status != null) {
                     Text(
                         status.text,
-                        fontSize = 10.sp,
+                        style = AvenType.caption,
                         maxLines = 1,
                         autoSize = TextAutoSize.StepBased(minFontSize = 11.sp, maxFontSize = 12.sp, stepSize = 0.5.sp),
                         color = when {

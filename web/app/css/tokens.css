@@ -568,3 +568,161 @@
   --macro-fiber: #1F6744;
   --sugar: #AC4575;
 }
+
+/* Typography: the 13 styles of section 2.4 plus mono. Sizes and line heights
+   in rem so they follow the browser text size. `font: var(--t-x)` or the
+   `.t-x` class for a whole style, `var(--t-x-size)` for a size alone.
+   The family stays the system stack until E1 (Manrope) is decided. */
+:root {
+  --font-mono: ui-monospace, "SF Mono", "Roboto Mono", Menlo, monospace;
+  --t-num-hero-size: 2.75rem;
+  --t-num-hero-line: 3rem;
+  --t-num-hero-weight: 700;
+  --t-num-hero-tracking: -0.02em;
+  --t-num-hero: 700 2.75rem/3rem var(--font-body);
+  --t-num-lg-size: 1.75rem;
+  --t-num-lg-line: 2rem;
+  --t-num-lg-weight: 700;
+  --t-num-lg-tracking: -0.01em;
+  --t-num-lg: 700 1.75rem/2rem var(--font-body);
+  --t-num-md-size: 1.25rem;
+  --t-num-md-line: 1.5rem;
+  --t-num-md-weight: 700;
+  --t-num-md-tracking: 0;
+  --t-num-md: 700 1.25rem/1.5rem var(--font-body);
+  --t-num-sm-size: 0.9375rem;
+  --t-num-sm-line: 1.25rem;
+  --t-num-sm-weight: 600;
+  --t-num-sm-tracking: 0;
+  --t-num-sm: 600 0.9375rem/1.25rem var(--font-body);
+  --t-title-screen-size: 1.75rem;
+  --t-title-screen-line: 2.125rem;
+  --t-title-screen-weight: 700;
+  --t-title-screen-tracking: -0.01em;
+  --t-title-screen: 700 1.75rem/2.125rem var(--font-body);
+  --t-title-sheet-size: 1.25rem;
+  --t-title-sheet-line: 1.625rem;
+  --t-title-sheet-weight: 700;
+  --t-title-sheet-tracking: -0.005em;
+  --t-title-sheet: 700 1.25rem/1.625rem var(--font-body);
+  --t-title-section-size: 1rem;
+  --t-title-section-line: 1.375rem;
+  --t-title-section-weight: 700;
+  --t-title-section-tracking: 0;
+  --t-title-section: 700 1rem/1.375rem var(--font-body);
+  --t-body-lg-size: 1rem;
+  --t-body-lg-line: 1.5rem;
+  --t-body-lg-weight: 500;
+  --t-body-lg-tracking: 0;
+  --t-body-lg: 500 1rem/1.5rem var(--font-body);
+  --t-body-size: 0.875rem;
+  --t-body-line: 1.25rem;
+  --t-body-weight: 500;
+  --t-body-tracking: 0;
+  --t-body: 500 0.875rem/1.25rem var(--font-body);
+  --t-label-size: 0.875rem;
+  --t-label-line: 1.25rem;
+  --t-label-weight: 600;
+  --t-label-tracking: 0.005em;
+  --t-label: 600 0.875rem/1.25rem var(--font-body);
+  --t-label-sm-size: 0.75rem;
+  --t-label-sm-line: 1rem;
+  --t-label-sm-weight: 600;
+  --t-label-sm-tracking: 0.01em;
+  --t-label-sm: 600 0.75rem/1rem var(--font-body);
+  --t-caption-size: 0.75rem;
+  --t-caption-line: 1rem;
+  --t-caption-weight: 500;
+  --t-caption-tracking: 0.005em;
+  --t-caption: 500 0.75rem/1rem var(--font-body);
+  --t-overline-size: 0.6875rem;
+  --t-overline-line: 0.875rem;
+  --t-overline-weight: 700;
+  --t-overline-tracking: 0.06em;
+  --t-overline: 700 0.6875rem/0.875rem var(--font-body);
+  --t-mono-size: 0.8125rem;
+  --t-mono-line: 1.25rem;
+  --t-mono-weight: 500;
+  --t-mono-tracking: 0;
+  --t-mono: 500 0.8125rem/1.25rem var(--font-mono);
+}
+
+.t-num-hero {
+  font: var(--t-num-hero);
+  letter-spacing: var(--t-num-hero-tracking);
+  font-variant-numeric: tabular-nums;
+}
+
+.t-num-lg {
+  font: var(--t-num-lg);
+  letter-spacing: var(--t-num-lg-tracking);
+  font-variant-numeric: tabular-nums;
+}
+
+.t-num-md {
+  font: var(--t-num-md);
+  letter-spacing: var(--t-num-md-tracking);
+  font-variant-numeric: tabular-nums;
+}
+
+.t-num-sm {
+  font: var(--t-num-sm);
+  letter-spacing: var(--t-num-sm-tracking);
+  font-variant-numeric: tabular-nums;
+}
+
+.t-title-screen {
+  font: var(--t-title-screen);
+  letter-spacing: var(--t-title-screen-tracking);
+}
+
+.t-title-sheet {
+  font: var(--t-title-sheet);
+  letter-spacing: var(--t-title-sheet-tracking);
+}
+
+.t-title-section {
+  font: var(--t-title-section);
+  letter-spacing: var(--t-title-section-tracking);
+}
+
+.t-body-lg {
+  font: var(--t-body-lg);
+  letter-spacing: var(--t-body-lg-tracking);
+}
+
+.t-body {
+  font: var(--t-body);
+  letter-spacing: var(--t-body-tracking);
+}
+
+.t-label {
+  font: var(--t-label);
+  letter-spacing: var(--t-label-tracking);
+}
+
+.t-label-sm {
+  font: var(--t-label-sm);
+  letter-spacing: var(--t-label-sm-tracking);
+}
+
+.t-caption {
+  font: var(--t-caption);
+  letter-spacing: var(--t-caption-tracking);
+}
+
+.t-overline {
+  font: var(--t-overline);
+  letter-spacing: var(--t-overline-tracking);
+  text-transform: uppercase;
+}
+
+.t-mono {
+  font: var(--t-mono);
+  letter-spacing: var(--t-mono-tracking);
+}
+
+/* Any value that changes (time, grams, counter): tabular figures (R1). */
+.num {
+  font-variant-numeric: tabular-nums;
+}

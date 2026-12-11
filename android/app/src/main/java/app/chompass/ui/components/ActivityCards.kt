@@ -22,12 +22,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import app.chompass.R
 import app.chompass.models.LocaleFormat
 import app.chompass.models.EnergyFormat
 import app.chompass.ui.components.energyUnitLabel
 import app.chompass.ui.navigation.LocalEnergyUnit
+import app.chompass.ui.theme.AvenType
 @Composable
 fun StepsCard(
     steps: Long,
@@ -52,7 +52,7 @@ fun StepsCard(
             Spacer(Modifier.size(6.dp))
             Text(
                 text = stringResource(R.string.home_steps_label),
-                fontSize = 12.sp,
+                style = AvenType.caption,
                 fontWeight = FontWeight.Medium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -60,13 +60,13 @@ fun StepsCard(
         Spacer(Modifier.height(4.dp))
         AnimatedNumberText(
             value = LocaleFormat.integer(steps),
-            fontSize = 24.sp,
+            fontSize = AvenType.numMd.fontSize,
             fontWeight = FontWeight.Bold,
             color = accentColor
         )
         Text(
             text = stringResource(R.string.home_steps_goal_format, LocaleFormat.integer(goal)),
-            fontSize = 12.sp,
+            style = AvenType.caption,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
     }
@@ -93,13 +93,13 @@ fun ActiveCaloriesCard(
         )
         AnimatedNumberText(
             LocaleFormat.integer(EnergyFormat.quantity(activeCalories, LocalEnergyUnit.current)),
-            fontSize = 20.sp,
+            fontSize = AvenType.numMd.fontSize,
             fontWeight = FontWeight.Bold,
             color = accentColor,
         )
         Text(
             stringResource(R.string.home_active_calories_label, energyUnitLabel()),
-            fontSize = 11.sp,
+            style = AvenType.caption,
             fontWeight = FontWeight.Medium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             maxLines = 2,

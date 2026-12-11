@@ -39,7 +39,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
 import app.chompass.AppContainer
 import app.chompass.R
@@ -64,6 +63,7 @@ import app.chompass.ui.components.LocalPinnedToolbarHeight
 import app.chompass.ui.components.energyUnitLabel
 import app.chompass.ui.components.rememberChompassSheetState
 import app.chompass.ui.navigation.LocalEnergyUnit
+import app.chompass.ui.theme.AvenType
 import app.chompass.ui.theme.CapsuleShape
 import app.chompass.ui.theme.success
 import java.time.LocalDate
@@ -183,7 +183,7 @@ private fun PhaseRow(
     ) {
         Column(Modifier.weight(1f)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(phase.name, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                Text(phase.name, style = AvenType.bodyLg, fontWeight = FontWeight.SemiBold)
                 Spacer(Modifier.width(8.dp))
                 IntentChip(phase.intent)
             }
@@ -200,7 +200,7 @@ private fun PhaseRow(
             }
             Text(
                 range,
-                fontSize = 13.sp,
+                style = AvenType.body,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             if (adherence != null && adherence.avgDelta != null) {
@@ -210,7 +210,7 @@ private fun PhaseRow(
                         UnitFormat.signedDelta(EnergyFormat.quantity(adherence.avgDelta, unit).toDouble()) + " " + energyUnitLabel(),
                         UnitFormat.signedDelta(EnergyFormat.quantity(adherence.netKcal?.toInt() ?: 0, unit).toDouble()) + " " + energyUnitLabel(),
                     ) + " · " + stringResource(R.string.settings_goal_phases_overlap_days, adherence.overlapDays),
-                    fontSize = 13.sp,
+                    style = AvenType.body,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
@@ -242,7 +242,7 @@ private fun IntentChip(intent: PhaseIntent) {
     }
     Text(
         label,
-        fontSize = 11.sp,
+        style = AvenType.overline,
         fontWeight = FontWeight.Medium,
         color = content,
         modifier = Modifier
@@ -339,7 +339,7 @@ internal fun GoalPhaseEditSheet(
                                             PhaseIntent.BULK -> R.string.phase_intent_bulk
                                         }
                                     ),
-                                    fontSize = 12.sp,
+                                    style = AvenType.caption,
                                 )
                             },
                         )
@@ -478,7 +478,7 @@ internal fun GoalPhaseEditSheet(
         ChompassDialog(onDismissRequest = { confirmDelete = false }) {
             Text(
                 stringResource(R.string.settings_goal_phases_delete_title, editing.name),
-                fontSize = 20.sp,
+                style = AvenType.titleSheet,
                 fontWeight = FontWeight.Bold,
             )
             Text(

@@ -10,8 +10,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.compose.ui.res.stringResource
+import app.chompass.ui.theme.AvenType
 import app.chompass.ui.theme.MacroKind
 
 @Composable
@@ -30,7 +30,7 @@ fun MacroChip(
     ) {
         Text(
             "$glyph ${macroGramsText(value)}",
-            fontSize = 11.sp,
+            style = AvenType.overline,
             fontWeight = FontWeight.SemiBold,
             color = color,
         )

@@ -39,7 +39,6 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import app.chompass.R
 import app.chompass.models.ActivityLevel
 import app.chompass.models.DietMode
@@ -54,6 +53,7 @@ import app.chompass.ui.components.UnitToggle
 import app.chompass.ui.components.energyUnitLabel
 import app.chompass.ui.navigation.LocalEnergyUnit
 import app.chompass.models.UnitFormat
+import app.chompass.ui.theme.AvenType
 
 @Composable
 internal fun ActivityStep(selected: ActivityLevel, onSelect: (ActivityLevel) -> Unit) {
@@ -294,7 +294,7 @@ internal fun GoalSpeedStep(
             Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(
                     "$display $unit",
-                    fontSize = 40.sp,
+                    style = AvenType.numHero,
                     fontWeight = FontWeight.Bold
                 )
                 Text(
@@ -389,7 +389,7 @@ private fun PaceIcon(icon: ImageVector, label: String, selected: Boolean) {
         Spacer(Modifier.height(4.dp))
         Text(
             label,
-            style = MaterialTheme.typography.labelSmall,
+            style = MaterialTheme.typography.bodySmall,
             fontWeight = FontWeight.Medium,
             color = if (selected) MaterialTheme.colorScheme.primary
                     else MaterialTheme.colorScheme.onSurfaceVariant

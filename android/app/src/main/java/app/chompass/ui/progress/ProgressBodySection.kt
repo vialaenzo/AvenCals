@@ -35,13 +35,13 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import app.chompass.R
 import app.chompass.models.BodyFatEntry
 import app.chompass.models.BodyMeasurement
 import app.chompass.models.WeightEntry
 import app.chompass.models.UnitFormat
 import app.chompass.ui.theme.AppColors
+import app.chompass.ui.theme.AvenType
 
 internal fun formatPercent(fraction: Double): String =
     UnitFormat.percent(fraction * 100)
@@ -163,7 +163,7 @@ internal fun BodySection(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     stringResource(R.string.progress_body_section),
-                    fontSize = 16.sp,
+                    style = AvenType.bodyLg,
                     fontWeight = FontWeight.SemiBold,
                     maxLines = 1,
                     modifier = Modifier.weight(1f),
@@ -236,7 +236,7 @@ internal fun BodySection(
                                     else -> R.string.progress_no_entries_in_range
                                 }
                             ),
-                            fontSize = 14.sp,
+                            style = AvenType.body,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
@@ -268,13 +268,13 @@ internal fun BodySection(
                                 )
                                 Text(
                                     "${series.label} ${series.currentValue?.let { formatTick(it) + series.unitLabel } ?: "–"}",
-                                    fontSize = 12.sp,
+                                    style = AvenType.caption,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
                                 series.deltaOverRange?.let { delta ->
                                     Text(
                                         UnitFormat.signedDelta(delta) + series.unitLabel,
-                                        fontSize = 12.sp,
+                                        style = AvenType.caption,
                                         color = if (delta < 0) MaterialTheme.colorScheme.primary
                                         else MaterialTheme.colorScheme.onSurface,
                                     )
@@ -308,7 +308,7 @@ private fun LogPill(label: String, onClick: () -> Unit) {
         Spacer(Modifier.width(4.dp))
         Text(
             label,
-            fontSize = 14.sp,
+            style = AvenType.body,
             fontWeight = FontWeight.Medium,
             color = MaterialTheme.colorScheme.primary,
             maxLines = 1,
@@ -335,7 +335,7 @@ private fun SeriesChip(
             } else {
                 Text(
                     label.orEmpty(),
-                    fontSize = 12.sp,
+                    style = AvenType.caption,
                     maxLines = 1,
                 )
             }

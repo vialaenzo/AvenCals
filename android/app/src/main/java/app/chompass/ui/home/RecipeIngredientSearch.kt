@@ -42,7 +42,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import app.chompass.AppContainer
 import app.chompass.R
@@ -58,6 +57,7 @@ import app.chompass.services.grounding.FoodSuggestion
 import app.chompass.services.grounding.FoodSuggestionRanker
 import app.chompass.ui.components.energyText
 import app.chompass.ui.components.pressScale
+import app.chompass.ui.theme.AvenType
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -220,14 +220,14 @@ internal fun IngredientSearchPanel(
             LinearProgressIndicator(Modifier.fillMaxWidth())
         }
         errorText?.let {
-            Text(it, color = MaterialTheme.colorScheme.error, fontSize = 13.sp)
+            Text(it, color = MaterialTheme.colorScheme.error, style = AvenType.body)
         }
 
         val shown = results.take(MAX_INLINE_RESULTS)
         if (shown.isEmpty() && searched && !searching) {
             Text(
                 stringResource(R.string.saved_meals_no_match),
-                fontSize = 14.sp,
+                style = AvenType.body,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(vertical = 8.dp),
             )
@@ -285,14 +285,14 @@ private fun IngredientSuggestionRow(
         Column(Modifier.weight(1f)) {
             Text(
                 suggestion.name,
-                fontSize = 15.sp,
+                style = AvenType.numSm,
                 fontWeight = FontWeight.Medium,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
             Text(
                 suggestionSubtitle(suggestion),
-                fontSize = 12.sp,
+                style = AvenType.caption,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -303,7 +303,7 @@ private fun IngredientSuggestionRow(
         } else {
             Text(
                 energyText(suggestionCalories(suggestion)),
-                fontSize = 13.sp,
+                style = AvenType.body,
                 color = MaterialTheme.colorScheme.primary,
             )
         }

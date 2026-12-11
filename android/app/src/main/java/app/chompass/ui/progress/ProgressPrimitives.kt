@@ -42,6 +42,7 @@ import app.chompass.ui.components.AnimatedNumberText
 import app.chompass.ui.components.LocalBackdropHaze
 import app.chompass.ui.components.hazeGlassFill
 import app.chompass.ui.components.pressScale
+import app.chompass.ui.theme.AvenType
 
 /**
  * uiautomator reports every Compose FilterChip as selected="false". Debug
@@ -103,7 +104,7 @@ internal fun TimeRangePicker(selected: TimeRange, onSelect: (TimeRange) -> Unit)
                         maxLines = 1,
                         softWrap = false,
                         overflow = TextOverflow.Clip,
-                        fontSize = 12.sp,
+                        style = AvenType.caption,
                         // Center within the weight(1f) chip — the label slot
                         // alone wrap-sizes and sits leading-biased (finding M2).
                         textAlign = TextAlign.Center,
@@ -162,7 +163,7 @@ internal fun StatBadge(label: String, value: String, modifier: Modifier = Modifi
         AnimatedNumberText(
             value = value,
             modifier = Modifier.fillMaxWidth(),
-            fontSize = 14.sp,
+            fontSize = AvenType.body.fontSize,
             fontWeight = FontWeight.SemiBold,
             color = MaterialTheme.colorScheme.onSurface,
             textAlign = TextAlign.Center,
@@ -171,12 +172,12 @@ internal fun StatBadge(label: String, value: String, modifier: Modifier = Modifi
         Text(
             label,
             modifier = Modifier.fillMaxWidth(),
-            fontSize = 11.sp,
+            style = AvenType.overline,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             textAlign = TextAlign.Center,
-            autoSize = TextAutoSize.StepBased(minFontSize = 7.sp, maxFontSize = 11.sp, stepSize = 0.5.sp)
+            autoSize = TextAutoSize.StepBased(minFontSize = 7.sp, maxFontSize = AvenType.overline.fontSize, stepSize = 0.5.sp)
         )
     }
 }

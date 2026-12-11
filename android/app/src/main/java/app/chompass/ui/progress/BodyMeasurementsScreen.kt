@@ -44,7 +44,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import app.chompass.ui.theme.AvenType
 import kotlinx.coroutines.launch
 import app.chompass.AppContainer
 import app.chompass.R
@@ -129,7 +129,7 @@ private fun BodyMeasurementsHistorySheet(
     ) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 10.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(R.string.measurement_history), fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                Text(stringResource(R.string.measurement_history), style = AvenType.bodyLg, fontWeight = FontWeight.SemiBold)
                 Spacer(Modifier.weight(1f))
                 TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_done), color = MaterialTheme.colorScheme.primary) }
             }
@@ -142,10 +142,10 @@ private fun BodyMeasurementsHistorySheet(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                Text(measurementHistoryFmt.format(entry.date), fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                                Text(measurementHistoryFmt.format(entry.date), style = AvenType.body, fontWeight = FontWeight.SemiBold)
                                 Text(
                                     measurementHistorySummary(LocalContext.current, entry, gender, heightCm, useMetric),
-                                    fontSize = 13.sp,
+                                    style = AvenType.body,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
@@ -239,8 +239,8 @@ fun BodyMeasurementsScreen(container: AppContainer, onBack: () -> Unit) {
                                     .padding(horizontal = 16.dp, vertical = 14.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Text(stringResource(site.labelRes), modifier = Modifier.weight(1f), fontSize = 16.sp, fontWeight = FontWeight.Medium)
-                                Text(displayValue(site), fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Text(stringResource(site.labelRes), modifier = Modifier.weight(1f), style = AvenType.bodyLg, fontWeight = FontWeight.Medium)
+                                Text(displayValue(site), style = AvenType.body, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 Spacer(Modifier.width(6.dp))
                                 Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = MaterialTheme.colorScheme.outline, modifier = Modifier.size(18.dp))
                             }
@@ -258,17 +258,17 @@ fun BodyMeasurementsScreen(container: AppContainer, onBack: () -> Unit) {
                     item {
                         ChompassSurface(modifier = Modifier.fillMaxWidth(), cornerRadius = 16.dp, padding = 16.dp) {
                             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                Text(stringResource(R.string.label_derived), fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Text(stringResource(R.string.label_derived), style = AvenType.body, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 derived.forEach { (label, value) ->
                                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                                        Text(label, modifier = Modifier.weight(1f), fontSize = 14.sp)
-                                        Text(value, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.primary)
+                                        Text(label, modifier = Modifier.weight(1f), style = AvenType.body)
+                                        Text(value, style = AvenType.body, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.primary)
                                     }
                                 }
                                 if (navyPercent != null || rfmPercent != null) {
                                     Text(
                                         stringResource(R.string.derived_tape_estimate_caption),
-                                        fontSize = 12.sp,
+                                        style = AvenType.caption,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                     TextButton(
@@ -283,7 +283,7 @@ fun BodyMeasurementsScreen(container: AppContainer, onBack: () -> Unit) {
                                 if (latest.estimatedSkeletalMuscleMassKg(gender, ageYears, heightCm) != null) {
                                     Text(
                                         stringResource(R.string.progress_estimated_smm_note),
-                                        fontSize = 12.sp,
+                                        style = AvenType.caption,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                 }
@@ -295,7 +295,7 @@ fun BodyMeasurementsScreen(container: AppContainer, onBack: () -> Unit) {
                     item {
                         Text(
                             stringResource(R.string.body_metrics_height_hint),
-                            fontSize = 13.sp,
+                            style = AvenType.body,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
                         )
@@ -309,8 +309,8 @@ fun BodyMeasurementsScreen(container: AppContainer, onBack: () -> Unit) {
                             padding = 14.dp
                         ) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text(stringResource(R.string.measurement_history), modifier = Modifier.weight(1f), fontSize = 16.sp, fontWeight = FontWeight.Medium)
-                                Text("${entries.size}", fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Text(stringResource(R.string.measurement_history), modifier = Modifier.weight(1f), style = AvenType.bodyLg, fontWeight = FontWeight.Medium)
+                                Text("${entries.size}", style = AvenType.body, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 Spacer(Modifier.width(6.dp))
                                 Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = MaterialTheme.colorScheme.outline, modifier = Modifier.size(18.dp))
                             }

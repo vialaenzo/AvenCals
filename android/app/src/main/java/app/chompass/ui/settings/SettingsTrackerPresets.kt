@@ -40,7 +40,6 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import app.chompass.R
 import app.chompass.models.HabitPreset
 import app.chompass.models.HabitPresetCatalog
@@ -57,6 +56,7 @@ import app.chompass.ui.components.glassDialogColor
 import app.chompass.ui.home.SheetReviewToolbar
 import app.chompass.ui.home.formatMg
 import app.chompass.ui.home.CaffeineMilkSection
+import app.chompass.ui.theme.AvenType
 
 /**
  * Tracker preset manager pieces (custom / renamed caffeine + nicotine
@@ -177,13 +177,13 @@ private fun TrackerPresetRow(
         ) {
             Text(
                 presetLabel(preset, domain),
-                fontSize = 16.sp,
+                style = AvenType.bodyLg,
             )
             val summary = presetValueSummary(preset, domain)
             if (summary.isNotEmpty()) {
                 Text(
                     summary,
-                    fontSize = 13.sp,
+                    style = AvenType.body,
                     color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.55f),
                 )
             }
@@ -291,7 +291,7 @@ internal fun CaffeinePresetEditorSheet(
                     Text(
                         stringResource(R.string.settings_tracker_preset_name),
                         fontWeight = FontWeight.SemiBold,
-                        fontSize = 16.sp,
+                        style = AvenType.bodyLg,
                     )
                     ChompassTextField(
                         value = name,
@@ -304,7 +304,7 @@ internal fun CaffeinePresetEditorSheet(
                 Text(
                     stringResource(R.string.caffeine_preset_default_mg),
                     fontWeight = FontWeight.SemiBold,
-                    fontSize = 16.sp,
+                    style = AvenType.bodyLg,
                 )
                 NumericWheelPicker(
                     value = mg,
@@ -401,7 +401,7 @@ internal fun NicotinePresetEditorSheet(
                     Text(
                         stringResource(R.string.settings_tracker_preset_name),
                         fontWeight = FontWeight.SemiBold,
-                        fontSize = 16.sp,
+                        style = AvenType.bodyLg,
                     )
                     ChompassTextField(
                         value = name,
@@ -414,7 +414,7 @@ internal fun NicotinePresetEditorSheet(
                 Text(
                     stringResource(R.string.nicotine_preset_default_count),
                     fontWeight = FontWeight.SemiBold,
-                    fontSize = 16.sp,
+                    style = AvenType.bodyLg,
                 )
                 NumericWheelPicker(
                     value = count,
@@ -427,7 +427,7 @@ internal fun NicotinePresetEditorSheet(
                 Text(
                     stringResource(R.string.nicotine_preset_default_dose),
                     fontWeight = FontWeight.SemiBold,
-                    fontSize = 16.sp,
+                    style = AvenType.bodyLg,
                 )
                 NumericWheelPicker(
                     value = doseMg,

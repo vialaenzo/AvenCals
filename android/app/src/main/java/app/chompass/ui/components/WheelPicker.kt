@@ -59,6 +59,7 @@ import app.chompass.R
 import app.chompass.models.ServingUnitOption
 import app.chompass.models.MacroValueFormatter
 import app.chompass.models.LocaleFormat
+import app.chompass.ui.theme.AvenType
 import kotlinx.coroutines.flow.distinctUntilChanged
 import android.text.format.DateFormat
 import java.time.LocalDate
@@ -1093,7 +1094,7 @@ fun ExpandableMacroPicker(
                 Spacer(Modifier.width(10.dp))
                 Text(
                     label,
-                    fontSize = 16.sp,
+                    style = AvenType.bodyLg,
                     fontWeight = FontWeight.Medium,
                     color = MaterialTheme.colorScheme.onSurface
                 )
@@ -1102,7 +1103,7 @@ fun ExpandableMacroPicker(
             // Current value + unit
             Text(
                 "$value $unit",
-                fontSize = 16.sp,
+                style = AvenType.bodyLg,
                 fontWeight = FontWeight.SemiBold,
                 color = accentColor
             )
@@ -1180,7 +1181,7 @@ fun ExpandableDecimalMacroPicker(
                 Spacer(Modifier.width(10.dp))
                 Text(
                     label,
-                    fontSize = 16.sp,
+                    style = AvenType.bodyLg,
                     fontWeight = FontWeight.Medium,
                     color = MaterialTheme.colorScheme.onSurface
                 )
@@ -1188,7 +1189,7 @@ fun ExpandableDecimalMacroPicker(
             Spacer(Modifier.weight(1f))
             Text(
                 "${MacroValueFormatter.string(value)} $unit",
-                fontSize = 16.sp,
+                style = AvenType.bodyLg,
                 fontWeight = FontWeight.SemiBold,
                 color = accentColor
             )

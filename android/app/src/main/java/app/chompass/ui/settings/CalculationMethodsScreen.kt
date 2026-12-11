@@ -22,11 +22,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import app.chompass.R
 import app.chompass.ui.components.ChompassSurface
 import app.chompass.ui.components.contentMaxWidth
 import app.chompass.ui.navigation.BottomNavScrollPadding
+import app.chompass.ui.theme.AvenType
 import app.chompass.ui.theme.warning
 
 @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
@@ -283,7 +283,7 @@ internal fun CalcFormulaCard(
                     Text(
                         formula,
                         fontFamily = FontFamily.Monospace,
-                        fontSize = 12.sp,
+                        style = AvenType.caption,
                         color = MaterialTheme.colorScheme.onSurface
                     )
                 }

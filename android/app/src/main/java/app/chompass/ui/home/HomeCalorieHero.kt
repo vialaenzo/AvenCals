@@ -91,10 +91,12 @@ import app.chompass.ui.navigation.LocalEnergyUnit
 import app.chompass.ui.components.pressScale
 import app.chompass.ui.components.AnimatedNumberText
 import app.chompass.ui.theme.AppMotion
+import app.chompass.ui.theme.AvenType
 import app.chompass.ui.theme.CapsuleShape
 import app.chompass.ui.theme.heroGradientEnd
 import app.chompass.ui.theme.success
 import app.chompass.ui.progress.LegendSwatch
+import app.chompass.ui.theme.tabular
 
 // ── Calorie hero ─────────────────────────────────────────────────────
 
@@ -641,7 +643,7 @@ private fun HeroFigureText(
             } else {
                 modifier.semantics { this.contentDescription = contentDescription }
             },
-            style = style,
+            style = style.tabular(),
             fontSize = fontSize,
             fontWeight = fontWeight,
             color = color,
@@ -703,7 +705,7 @@ private fun BudgetGoalLine(
                     text = goalText,
                     animate = true,
                     modifier = textModifier,
-                    fontSize = 12.sp,
+                    fontSize = AvenType.caption.fontSize,
                     fontWeight = FontWeight.Medium,
                     color = color,
                     maxLines = 1,
@@ -712,7 +714,7 @@ private fun BudgetGoalLine(
             } else {
                 Text(
                     goalText,
-                    fontSize = 12.sp,
+                    style = AvenType.caption,
                     fontWeight = FontWeight.Medium,
                     color = color,
                     maxLines = 1,
@@ -730,7 +732,7 @@ private fun BudgetGoalLine(
         if (!classLabel.isNullOrBlank()) {
             Text(
                 classLabel,
-                fontSize = 11.sp,
+                style = AvenType.overline,
                 fontWeight = FontWeight.Medium,
                 color = color,
                 maxLines = 1,
@@ -1047,11 +1049,10 @@ private fun DefaultCalorieHero(input: CalorieHeroInput, modifier: Modifier = Mod
                     animate = !freezeProgress,
                     modifier = Modifier.widthIn(max = 140.dp),
                     contentDescription = eatenA11y,
-                    style = MaterialTheme.typography.displayMedium,
+                    style = AvenType.numHero,
                     color = MaterialTheme.colorScheme.primary,
-                    fontWeight = FontWeight.Bold,
                     maxLines = 1,
-                    autoSize = TextAutoSize.StepBased(minFontSize = 30.sp, maxFontSize = 45.sp, stepSize = 1.sp),
+                    autoSize = TextAutoSize.StepBased(minFontSize = 30.sp, maxFontSize = AvenType.numHero.fontSize, stepSize = 1.sp),
                 )
                 // Goal caption directly under the eaten number; the burn caption
                 // follows it (see CalorieBurnCaption below).
@@ -1083,13 +1084,13 @@ private fun DefaultCalorieHero(input: CalorieHeroInput, modifier: Modifier = Mod
                             ),
                             animate = !freezeProgress,
                             modifier = Modifier.widthIn(max = 200.dp),
-                            fontSize = 12.sp,
+                            fontSize = AvenType.caption.fontSize,
                             fontWeight = FontWeight.Medium,
                             color = muted,
                             maxLines = 1,
                             autoSize = TextAutoSize.StepBased(
                                 minFontSize = 8.sp,
-                                maxFontSize = 12.sp,
+                                maxFontSize = AvenType.caption.fontSize,
                                 stepSize = 0.5.sp,
                             ),
                         )
@@ -1121,13 +1122,13 @@ private fun DefaultCalorieHero(input: CalorieHeroInput, modifier: Modifier = Mod
                     ),
                     animate = !freezeProgress,
                     modifier = Modifier.widthIn(max = (cornerWidth - 16.dp).coerceAtLeast(48.dp)),
-                    fontSize = 12.sp,
+                    fontSize = AvenType.caption.fontSize,
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.primary,
                     maxLines = 1,
                     autoSize = TextAutoSize.StepBased(
                         minFontSize = 8.sp,
-                        maxFontSize = 12.sp,
+                        maxFontSize = AvenType.caption.fontSize,
                         stepSize = 0.5.sp,
                     ),
                 )
@@ -1135,7 +1136,7 @@ private fun DefaultCalorieHero(input: CalorieHeroInput, modifier: Modifier = Mod
                     PlannedCaptionText(
                         text = caption,
                         color = muted,
-                        fontSize = 12.sp,
+                        fontSize = AvenType.caption.fontSize,
                         maxTextWidth = (cornerWidth - 16.dp).coerceAtLeast(48.dp),
                         animate = !freezeProgress,
                     )
@@ -1226,13 +1227,12 @@ private fun SideGaugeCalorieHero(input: CalorieHeroInput, modifier: Modifier = M
                     animate = !freezeProgress,
                     modifier = Modifier.widthIn(max = 140.dp),
                     contentDescription = eatenA11y,
-                    style = MaterialTheme.typography.headlineMedium,
+                    style = AvenType.numLg,
                     color = MaterialTheme.colorScheme.primary,
-                    fontWeight = FontWeight.Bold,
                     maxLines = 1,
                     autoSize = TextAutoSize.StepBased(
                         minFontSize = 20.sp,
-                        maxFontSize = 28.sp,
+                        maxFontSize = AvenType.numLg.fontSize,
                         stepSize = 1.sp,
                     ),
                 )
@@ -1261,12 +1261,12 @@ private fun SideGaugeCalorieHero(input: CalorieHeroInput, modifier: Modifier = M
                         ),
                         animate = !freezeProgress,
                         modifier = Modifier.widthIn(max = 180.dp),
-                        fontSize = 12.sp,
+                        fontSize = AvenType.caption.fontSize,
                         color = muted,
                         maxLines = 1,
                         autoSize = TextAutoSize.StepBased(
                             minFontSize = 8.sp,
-                            maxFontSize = 12.sp,
+                            maxFontSize = AvenType.caption.fontSize,
                             stepSize = 0.5.sp,
                         ),
                     )
@@ -1291,14 +1291,14 @@ private fun SideGaugeCalorieHero(input: CalorieHeroInput, modifier: Modifier = M
                         ),
                         animate = !freezeProgress,
                         modifier = Modifier.widthIn(max = 130.dp),
-                        fontSize = 13.sp,
+                        fontSize = AvenType.body.fontSize,
                         fontWeight = FontWeight.SemiBold,
                         color = MaterialTheme.colorScheme.primary,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         autoSize = TextAutoSize.StepBased(
                             minFontSize = 9.sp,
-                            maxFontSize = 13.sp,
+                            maxFontSize = AvenType.body.fontSize,
                             stepSize = 0.5.sp,
                         ),
                     )
@@ -1306,7 +1306,7 @@ private fun SideGaugeCalorieHero(input: CalorieHeroInput, modifier: Modifier = M
                         PlannedCaptionText(
                             text = caption,
                             color = muted,
-                            fontSize = 12.sp,
+                            fontSize = AvenType.caption.fontSize,
                             maxTextWidth = 130.dp,
                             animate = !freezeProgress,
                         )
@@ -1447,13 +1447,12 @@ private fun CompactArcCalorieHero(input: CalorieHeroInput, modifier: Modifier = 
                     animate = !freezeProgress,
                     modifier = Modifier.widthIn(max = 120.dp),
                     contentDescription = eatenA11y,
-                    style = MaterialTheme.typography.headlineMedium,
+                    style = AvenType.numLg,
                     color = MaterialTheme.colorScheme.primary,
-                    fontWeight = FontWeight.Bold,
                     maxLines = 1,
                     autoSize = TextAutoSize.StepBased(
                         minFontSize = 20.sp,
-                        maxFontSize = 28.sp,
+                        maxFontSize = AvenType.numLg.fontSize,
                         stepSize = 1.sp,
                     ),
                 )
@@ -1485,13 +1484,13 @@ private fun CompactArcCalorieHero(input: CalorieHeroInput, modifier: Modifier = 
                             ),
                             animate = !freezeProgress,
                             modifier = Modifier.widthIn(max = 150.dp),
-                            fontSize = 12.sp,
+                            fontSize = AvenType.caption.fontSize,
                             fontWeight = FontWeight.Medium,
                             color = muted,
                             maxLines = 1,
                             autoSize = TextAutoSize.StepBased(
                                 minFontSize = 8.sp,
-                                maxFontSize = 12.sp,
+                                maxFontSize = AvenType.caption.fontSize,
                                 stepSize = 0.5.sp,
                             ),
                         )
@@ -1532,13 +1531,13 @@ private fun CompactArcCalorieHero(input: CalorieHeroInput, modifier: Modifier = 
                         ),
                         animate = !freezeProgress,
                         modifier = Modifier.widthIn(max = (cornerWidth - 15.dp).coerceAtLeast(40.dp)),
-                        fontSize = 12.sp,
+                        fontSize = AvenType.caption.fontSize,
                         fontWeight = FontWeight.SemiBold,
                         color = MaterialTheme.colorScheme.primary,
                         maxLines = 1,
                         autoSize = TextAutoSize.StepBased(
                             minFontSize = 8.sp,
-                            maxFontSize = 12.sp,
+                            maxFontSize = AvenType.caption.fontSize,
                             stepSize = 0.5.sp,
                         ),
                     )
@@ -1547,7 +1546,7 @@ private fun CompactArcCalorieHero(input: CalorieHeroInput, modifier: Modifier = 
                     PlannedCaptionText(
                         text = caption,
                         color = muted,
-                        fontSize = 12.sp,
+                        fontSize = AvenType.caption.fontSize,
                         maxTextWidth = (cornerWidth - 16.dp).coerceAtLeast(40.dp),
                         animate = !freezeProgress,
                     )
@@ -1867,12 +1866,12 @@ private fun CompactHorizontalCalorieHero(input: CalorieHeroInput, modifier: Modi
                         ),
                         animate = !freezeProgress,
                         modifier = Modifier.widthIn(max = 140.dp),
-                        fontSize = 13.sp,
+                        fontSize = AvenType.body.fontSize,
                         color = muted,
                         maxLines = 1,
                         autoSize = TextAutoSize.StepBased(
                             minFontSize = 8.sp,
-                            maxFontSize = 13.sp,
+                            maxFontSize = AvenType.body.fontSize,
                             stepSize = 0.5.sp,
                         ),
                     )
@@ -1890,14 +1889,14 @@ private fun CompactHorizontalCalorieHero(input: CalorieHeroInput, modifier: Modi
                     ),
                     animate = !freezeProgress,
                     modifier = Modifier.widthIn(max = 120.dp),
-                    fontSize = 13.sp,
+                    fontSize = AvenType.body.fontSize,
                     fontWeight = FontWeight.SemiBold,
                     color = progressColor,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     autoSize = TextAutoSize.StepBased(
                         minFontSize = 9.sp,
-                        maxFontSize = 13.sp,
+                        maxFontSize = AvenType.body.fontSize,
                         stepSize = 0.5.sp,
                     ),
                 )
@@ -1906,7 +1905,7 @@ private fun CompactHorizontalCalorieHero(input: CalorieHeroInput, modifier: Modi
                     PlannedCaptionText(
                         text = caption,
                         color = muted,
-                        fontSize = 13.sp,
+                        fontSize = AvenType.body.fontSize,
                         maxTextWidth = 120.dp,
                         animate = !freezeProgress,
                     )
@@ -1995,7 +1994,7 @@ private fun UntrackedChip(
     ) {
         Text(
             label,
-            fontSize = 11.sp,
+            style = AvenType.overline,
             fontWeight = FontWeight.SemiBold,
             color = if (untracked) MaterialTheme.colorScheme.onTertiaryContainer
                 else MaterialTheme.colorScheme.onSurfaceVariant,
@@ -2005,7 +2004,7 @@ private fun UntrackedChip(
             // ellipsizing it at 1.3x.
             autoSize = TextAutoSize.StepBased(
                 minFontSize = 8.sp,
-                maxFontSize = 11.sp,
+                maxFontSize = AvenType.overline.fontSize,
                 stepSize = 0.5.sp,
             ),
             modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
@@ -2050,7 +2049,7 @@ private fun DayTypeChip(
         ) {
             Text(
                 label,
-                fontSize = 11.sp,
+                style = AvenType.overline,
                 fontWeight = FontWeight.SemiBold,
                 color = content,
                 maxLines = 1,
@@ -2059,7 +2058,7 @@ private fun DayTypeChip(
                 // ellipsizing it at 1.3x.
                 autoSize = TextAutoSize.StepBased(
                     minFontSize = 8.sp,
-                    maxFontSize = 11.sp,
+                    maxFontSize = AvenType.overline.fontSize,
                     stepSize = 0.5.sp,
                 ),
                 modifier = Modifier.weight(1f, fill = false),
@@ -2099,7 +2098,7 @@ private fun BurnCaption(
             HeroFigureText(
                 text = caption,
                 animate = true,
-                fontSize = 12.sp,
+                fontSize = AvenType.caption.fontSize,
                 fontWeight = FontWeight.SemiBold,
                 color = tertiary,
                 maxLines = Int.MAX_VALUE,
@@ -2107,7 +2106,7 @@ private fun BurnCaption(
         } else {
             Text(
                 caption,
-                fontSize = 12.sp,
+                style = AvenType.caption,
                 fontWeight = FontWeight.SemiBold,
                 color = tertiary,
             )
@@ -2164,7 +2163,7 @@ private fun BurnShadeCaption(
                 text = progressText,
                 animate = true,
                 modifier = Modifier.weight(1f, fill = false),
-                fontSize = 12.sp,
+                fontSize = AvenType.caption.fontSize,
                 fontWeight = FontWeight.SemiBold,
                 color = tertiary,
                 maxLines = 1,
@@ -2175,7 +2174,7 @@ private fun BurnShadeCaption(
         } else {
             Text(
                 progressText,
-                fontSize = 12.sp,
+                style = AvenType.caption,
                 fontWeight = FontWeight.SemiBold,
                 color = tertiary,
                 maxLines = 1,
@@ -2191,7 +2190,7 @@ private fun BurnShadeCaption(
                 HeroFigureText(
                     text = overText,
                     animate = true,
-                    fontSize = 12.sp,
+                    fontSize = AvenType.caption.fontSize,
                     fontWeight = FontWeight.Bold,
                     color = success,
                     maxLines = 1,
@@ -2200,7 +2199,7 @@ private fun BurnShadeCaption(
             } else {
                 Text(
                     overText,
-                    fontSize = 12.sp,
+                    style = AvenType.caption,
                     fontWeight = FontWeight.Bold,
                     color = success,
                     maxLines = 1,
@@ -2234,7 +2233,7 @@ private fun BudgetExplanationDialog(
     ChompassDialog(onDismissRequest = onDismiss) {
         Text(
             stringResource(R.string.home_calorie_budget_sheet_title),
-            fontSize = 20.sp,
+            style = AvenType.titleSheet,
             fontWeight = FontWeight.Bold,
         )
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -2242,13 +2241,13 @@ private fun BudgetExplanationDialog(
             if (budgetClass != null && classLabel != null) {
                 Text(
                     classLabel,
-                    fontSize = 16.sp,
+                    style = AvenType.bodyLg,
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.tertiary,
                 )
                 Text(
                     stringResource(BudgetClassCopy.sheetRes(budgetClass.step, budgetClass.hourlyReady)),
-                    fontSize = 13.sp,
+                    style = AvenType.body,
                     color = muted,
                 )
             } else {
@@ -2258,7 +2257,7 @@ private fun BudgetExplanationDialog(
                         LocaleFormat.integer(EnergyFormat.quantity(goal, unit)),
                         LocaleFormat.integer(EnergyFormat.quantity(typical ?: active, unit)),
                     ),
-                    fontSize = 16.sp,
+                    style = AvenType.bodyLg,
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.tertiary,
                 )
@@ -2266,17 +2265,17 @@ private fun BudgetExplanationDialog(
             when (source) {
                 ActiveCalorieSource.MEASURED -> Text(
                     stringResource(R.string.home_calorie_budget_source_measured),
-                    fontSize = 13.sp,
+                    style = AvenType.body,
                     color = muted,
                 )
                 ActiveCalorieSource.ESTIMATED -> Text(
                     stringResource(R.string.home_calorie_active_estimated_a11y),
-                    fontSize = 13.sp,
+                    style = AvenType.body,
                     color = muted,
                 )
                 ActiveCalorieSource.MANUAL -> Text(
                     stringResource(R.string.home_calorie_budget_source_manual),
-                    fontSize = 13.sp,
+                    style = AvenType.body,
                     color = muted,
                 )
                 ActiveCalorieSource.UNAVAILABLE, null -> {}
@@ -2290,7 +2289,7 @@ private fun BudgetExplanationDialog(
                         EnergyFormat.quantity(blendedTypical, unit),
                         unitLabel,
                     ),
-                    fontSize = 13.sp,
+                    style = AvenType.body,
                     color = muted,
                 )
             }
@@ -2304,7 +2303,7 @@ private fun BudgetExplanationDialog(
             HorizontalDivider(Modifier.padding(vertical = 2.dp))
             Text(
                 stringResource(R.string.home_budget_legend_title),
-                fontSize = 13.sp,
+                style = AvenType.body,
                 fontWeight = FontWeight.SemiBold,
                 color = muted,
             )
@@ -2330,12 +2329,12 @@ private fun BudgetExplanationDialog(
                     }
                     Text(
                         stringResource(R.string.home_budget_legend_eaten),
-                        fontSize = 12.sp,
+                        style = AvenType.caption,
                         color = muted,
                         maxLines = 1,
                         autoSize = TextAutoSize.StepBased(
                             minFontSize = 8.sp,
-                            maxFontSize = 12.sp,
+                            maxFontSize = AvenType.caption.fontSize,
                             stepSize = 0.5.sp,
                         ),
                         modifier = Modifier.widthIn(max = 280.dp),
@@ -2367,7 +2366,7 @@ private fun BudgetExplanationDialog(
                 HorizontalDivider(Modifier.padding(vertical = 2.dp))
                 Text(
                     stringResource(R.string.recalc_sheet_formula_baseline),
-                    fontSize = 13.sp,
+                    style = AvenType.body,
                     color = muted,
                 )
                 Text(
@@ -2376,7 +2375,7 @@ private fun BudgetExplanationDialog(
                         LocaleFormat.integer(EnergyFormat.quantity(d.bmrKcal, unit)),
                         unitLabel,
                     ),
-                    fontSize = 13.sp,
+                    style = AvenType.body,
                     color = muted,
                 )
                 Text(
@@ -2386,7 +2385,7 @@ private fun BudgetExplanationDialog(
                         LocaleFormat.integer(EnergyFormat.quantity(d.tdeeKcal, unit)),
                         unitLabel,
                     ),
-                    fontSize = 13.sp,
+                    style = AvenType.body,
                     color = muted,
                 )
                 Text(
@@ -2395,7 +2394,7 @@ private fun BudgetExplanationDialog(
                         signedKcal(EnergyFormat.quantity(d.paceKcal, unit)),
                         unitLabel,
                     ),
-                    fontSize = 13.sp,
+                    style = AvenType.body,
                     color = muted,
                 )
                 Text(
@@ -2404,7 +2403,7 @@ private fun BudgetExplanationDialog(
                         LocaleFormat.integer(EnergyFormat.quantity(d.formulaTargetKcal, unit)),
                         unitLabel,
                     ),
-                    fontSize = 13.sp,
+                    style = AvenType.body,
                     color = muted,
                 )
                 if (d.formulaClamped) {
@@ -2414,7 +2413,7 @@ private fun BudgetExplanationDialog(
                             LocaleFormat.integer(EnergyFormat.quantity(d.rawTargetKcal, unit)),
                             LocaleFormat.integer(EnergyFormat.quantity(d.formulaTargetKcal, unit)),
                         ),
-                        fontSize = 13.sp,
+                        style = AvenType.body,
                         color = muted,
                     )
                     Text(
@@ -2426,7 +2425,7 @@ private fun BudgetExplanationDialog(
                                 LocaleFormat.integer(EnergyFormat.quantity(d.ceilingKcal, unit)),
                             )
                         },
-                        fontSize = 13.sp,
+                        style = AvenType.body,
                         color = muted,
                     )
                 }
@@ -2434,7 +2433,7 @@ private fun BudgetExplanationDialog(
                 if (bfAge != null && bfAge > NutritionConstants.BODY_FAT_RECENCY_DAYS) {
                     Text(
                         stringResource(R.string.home_budget_bf_stale, bfAge.toInt()),
-                        fontSize = 13.sp,
+                        style = AvenType.body,
                         color = muted,
                     )
                 }
@@ -2462,7 +2461,7 @@ private fun BudgetExplanationDialog(
                     Spacer(Modifier.width(8.dp))
                     Text(
                         stringResource(R.string.settings_recalc_details),
-                        fontSize = 14.sp,
+                        style = AvenType.body,
                         fontWeight = FontWeight.Medium,
                         color = MaterialTheme.colorScheme.primary,
                     )
@@ -2499,7 +2498,7 @@ internal fun ViewMoreButton() {
     ) {
         Text(
             stringResource(R.string.home_view_more),
-            fontSize = 14.sp,
+            style = AvenType.body,
             fontWeight = FontWeight.Medium,
             color = MaterialTheme.colorScheme.primary
         )

@@ -27,7 +27,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import app.chompass.R
 import app.chompass.models.LocaleFormat
 import app.chompass.models.MacroDayProfile
@@ -38,6 +37,7 @@ import app.chompass.models.UserProfile
 import app.chompass.ui.components.ChompassBottomSheet
 import app.chompass.ui.components.energyUnitLabel
 import app.chompass.ui.navigation.LocalEnergyUnit
+import app.chompass.ui.theme.AvenType
 import java.time.LocalDate
 
 /**
@@ -145,7 +145,7 @@ fun DayTypeSwitchSheet(
                                 LocaleFormat.integer(EnergyFormat.quantity(tomorrow.targets.calories, LocalEnergyUnit.current)),
                                 energyUnitLabel(),
                             ),
-                            fontSize = 13.sp,
+                            style = AvenType.body,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
@@ -165,7 +165,7 @@ fun DayTypeSwitchSheet(
                 ) {
                     Text(
                         stringResource(R.string.day_type_edit_settings),
-                        fontSize = 14.sp,
+                        style = AvenType.body,
                         fontWeight = FontWeight.Medium,
                         color = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.weight(1f),
@@ -198,7 +198,7 @@ private fun DayTypeRow(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
-            Text(profile.name, fontSize = 16.sp, fontWeight = FontWeight.Medium)
+            Text(profile.name, style = AvenType.bodyLg, fontWeight = FontWeight.Medium)
             Text(
                 stringResource(
                     R.string.day_type_targets_summary,
@@ -208,13 +208,13 @@ private fun DayTypeRow(
                     profile.fatG,
                     energyUnitLabel(),
                 ),
-                fontSize = 13.sp,
+                style = AvenType.body,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             if (typicalActive != null && typicalActive > 0) {
                 Text(
                     stringResource(R.string.day_type_active_typical, EnergyFormat.quantity(typicalActive, LocalEnergyUnit.current), energyUnitLabel()),
-                    fontSize = 12.sp,
+                    style = AvenType.caption,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
@@ -241,7 +241,7 @@ private fun DayTypeFallbackRow() {
     ) {
         Text(
             stringResource(R.string.day_type_base_goals),
-            fontSize = 16.sp,
+            style = AvenType.bodyLg,
             fontWeight = FontWeight.Medium,
             modifier = Modifier.weight(1f),
         )

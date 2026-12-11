@@ -4,6 +4,7 @@ import app.chompass.ui.components.ChompassBottomSheet
 import app.chompass.ui.components.ChompassDialog
 import app.chompass.ui.components.ChompassDialogActions
 import app.chompass.ui.components.rememberChompassSheetState
+import app.chompass.ui.theme.AvenType
 import app.chompass.ui.theme.CapsuleShape
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -60,7 +61,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -242,7 +242,7 @@ fun ContextNoteSheet(
                         stringResource(R.string.add_food_add_photo),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
-                        fontSize = 14.sp
+                        style = AvenType.body
                     )
                 }
                 ChompassPrimaryButton(
@@ -352,7 +352,7 @@ fun MultiPhotoCaptureSheet(
         ChompassDialog(onDismissRequest = { pendingConfirm = false }) {
             Text(
                 stringResource(R.string.meal_photos_confirm_title),
-                style = MaterialTheme.typography.headlineSmall,
+                style = MaterialTheme.typography.titleLarge,
             )
             Text(confirmMessage, style = MaterialTheme.typography.bodyMedium)
             ChompassDialogActions(
@@ -406,7 +406,7 @@ fun MultiPhotoCaptureSheet(
                 if (showScaleTip) {
                     Text(
                         stringResource(R.string.progressive_meal_scale_tip),
-                        fontSize = 14.sp,
+                        style = AvenType.body,
                         color = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.padding(horizontal = 20.dp),
                     )
@@ -575,7 +575,7 @@ fun MultiPhotoCaptureSheet(
                             Text(
                                 stringResource(R.string.entry_analysis_tip_cta),
                                 color = MaterialTheme.colorScheme.primary,
-                                fontSize = 14.sp,
+                                style = AvenType.body,
                             )
                         }
                     }
@@ -628,7 +628,7 @@ internal fun MealPhotoAddTile(
             Text(
                 label,
                 color = MaterialTheme.colorScheme.primary,
-                fontSize = 13.sp,
+                style = AvenType.body,
                 textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                 maxLines = 2,
                 overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,

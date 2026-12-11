@@ -82,7 +82,7 @@ fun PromptHistorySheet(
                             )
                             Text(
                                 stringResource(R.string.prompt_history_use),
-                                style = MaterialTheme.typography.labelSmall,
+                                style = MaterialTheme.typography.labelMedium,
                                 color = MaterialTheme.colorScheme.primary,
                                 modifier = Modifier.padding(top = 4.dp),
                             )

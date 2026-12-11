@@ -188,7 +188,7 @@ export class AnalyzeView extends HTMLElement {
               : ""
           }
         </div>
-        <p id="analyze-status" role="status" aria-live="polite" style="color:var(--on-surface-variant);font-size:0.85rem;margin:0;">
+        <p id="analyze-status" role="status" aria-live="polite" style="color:var(--on-surface-variant);font-size:var(--t-body-size);margin:0;">
           ${
             this.error
               ? escapeHtml(this.error)
