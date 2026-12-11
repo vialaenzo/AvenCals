@@ -34,7 +34,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import app.chompass.R
-import app.chompass.ui.components.ChompassIconBubble
 import app.chompass.ui.components.contentMaxWidth
 import app.chompass.ui.navigation.BottomNavScrollPadding
 import app.chompass.ui.theme.AvenCardRadius
@@ -182,8 +181,8 @@ internal fun SettingsHubRow(
             .padding(horizontal = 16.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        ChompassIconBubble(icon = icon, size = 28.dp, iconSize = 16.dp)
-        Spacer(Modifier.width(14.dp))
+        SettingsIconBubble(icon = icon)
+        Spacer(Modifier.width(SettingsIconGap))
         Column(Modifier.weight(1f)) {
             Text(
                 label,

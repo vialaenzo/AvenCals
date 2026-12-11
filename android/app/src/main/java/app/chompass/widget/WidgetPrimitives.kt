@@ -27,6 +27,7 @@ import app.chompass.models.EnergyUnit
 import app.chompass.R
 import app.chompass.models.WidgetNutrient
 import app.chompass.models.WidgetSnapshot
+import app.chompass.ui.theme.AvenType
 
 /** Display-only kJ/kcal conversion for widget rendering; snapshot payloads stay kcal. */
 internal fun WidgetSnapshot.energyQuantity(kcal: Int): Int =
@@ -53,7 +54,7 @@ internal fun WidgetHeader(iconRes: Int, label: String, appearance: String?) {
             style = TextStyle(
                 color = WidgetTheme.secondaryTextProvider(appearance),
                 fontWeight = FontWeight.Medium,
-                fontSize = 12.sp
+                fontSize = AvenType.caption.fontSize
             )
         )
     }

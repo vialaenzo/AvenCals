@@ -63,7 +63,6 @@ import app.chompass.ui.components.DecimalWheelPicker
 import app.chompass.ui.components.FeetInchesWheelPicker
 import app.chompass.ui.components.ChompassTextButton
 import app.chompass.ui.components.ChompassTextField
-import app.chompass.ui.components.ChompassIconBubble
 import app.chompass.ui.components.NumericWheelPicker
 import app.chompass.ui.components.SplitDecimalWheelPicker
 import app.chompass.ui.components.UnitToggle
@@ -229,8 +228,8 @@ internal fun <T> ListSheet(
                     leading(item)
                     Spacer(Modifier.width(14.dp))
                 } else if (rowIcon != null) {
-                    ChompassIconBubble(rowIcon, size = 22.dp, iconSize = 14.dp)
-                    Spacer(Modifier.width(14.dp))
+                    SettingsIconBubble(icon = rowIcon)
+                    Spacer(Modifier.width(SettingsIconGap))
                 }
                 Column(Modifier.weight(1f)) {
                     Text(

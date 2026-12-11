@@ -12,6 +12,7 @@ import { listConfiguredProviders, loadProviderKey } from "../ai/key-storage.js";
 import { prefs } from "../db.js";
 import { renderAnalyzeOverlayHtml } from "./analyze-overlay.js";
 import { escapeHtml, escapeAttr } from "./html.js";
+import { addIcon, closeIcon, image } from "../icons.js";
 
 export const MAX_PHOTOS = 10;
 
@@ -155,14 +156,14 @@ export function openMultiPhotoReview(opts) {
             (u, i) => `
           <div class="multi-photo-review__thumb">
             <img src="${u}" alt="Meal photo ${i + 1}" />
-            <button type="button" class="multi-photo-review__remove" data-remove="${i}" aria-label="Remove photo">✕</button>
+            <button type="button" class="multi-photo-review__remove" data-remove="${i}" aria-label="Remove photo">${closeIcon}</button>
           </div>`
           )
           .join("")}
         ${
           files.length < MAX_PHOTOS
-            ? `<button type="button" class="multi-photo-review__add" data-add-camera aria-label="Add photo">+</button>
-               <button type="button" class="multi-photo-review__add multi-photo-review__add--gallery" data-add-gallery aria-label="Add from gallery">🖼</button>`
+            ? `<button type="button" class="multi-photo-review__add" data-add-camera aria-label="Add photo">${addIcon}</button>
+               <button type="button" class="multi-photo-review__add multi-photo-review__add--gallery" data-add-gallery aria-label="Add from gallery">${image}</button>`
             : ""
         }
       </div>

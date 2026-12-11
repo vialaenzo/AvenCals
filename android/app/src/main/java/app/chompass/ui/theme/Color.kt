@@ -35,7 +35,6 @@ enum class AppThemeColor(
     PURPLE("purple", R.string.theme_color_purple, Color(0xFF6750A4)),
     PINK("pink", R.string.theme_color_pink, Color(0xFF984061)),
     ORANGE("orange", R.string.theme_color_orange, Color(0xFF8B5000)),
-    INDIGO("indigo", R.string.theme_color_indigo, Color(0xFF4F378B)),
     NEUTRAL("neutral", R.string.theme_color_neutral, Color(0xFF5E5E62));
 
     /** Flat accent for non-Compose surfaces. Compose reads `colorScheme.primary`. */
@@ -70,6 +69,9 @@ enum class AppThemeColor(
             "skyCyan" to BLUE,
             "lavender" to PURPLE,
             "graphite" to NEUTRAL,
+            // Design E5: Indigo is merged into Violet (same hue, dark tones
+            // indistinguishable). Saved "indigo" prefs read as Purple.
+            "indigo" to PURPLE,
         )
 
         /** Absent prefs mean "first launch on the current build" → the brand default. */
@@ -103,7 +105,6 @@ private val LauncherIconAccents: List<LauncherIconAccent> = listOf(
     LauncherIconAccent(AppThemeColor.PURPLE, Color(0xFFAF52DE)),
     LauncherIconAccent(AppThemeColor.PINK, Color(0xFFFF8FAB)),
     LauncherIconAccent(AppThemeColor.ORANGE, Color(0xFFFF9500)),
-    LauncherIconAccent(AppThemeColor.INDIGO, Color(0xFF5856D6)),
     LauncherIconAccent(AppThemeColor.NEUTRAL, Color(0xFF8E8E93)),
 )
 
@@ -316,15 +317,6 @@ object AppColors {
     val AppBackgroundLight = AvenTokens.Light.surface
     val AppBackgroundDark = AvenTokens.Dark.surface
 
-    val AppCardLight = AvenTokens.Light.surfaceContainer
-    val AppCardDark = AvenTokens.Dark.surfaceContainer
-
-    val SurfaceContainerLowLight = AvenTokens.Light.surfaceContainerLow
-    val SurfaceContainerLowDark = AvenTokens.Dark.surfaceContainerLow
-
-    val SurfaceContainerHighLight = AvenTokens.Light.surfaceContainerHigh
-    val SurfaceContainerHighDark = AvenTokens.Dark.surfaceContainerHigh
-
     val OnLight = AvenTokens.Light.onSurface
     val OnDark = AvenTokens.Dark.onSurface
 
@@ -333,21 +325,6 @@ object AppColors {
 
     val DividerLight = Color(0xFFE7D9CF)
     val DividerDark = AvenTokens.Dark.surfaceContainerHighest
-
-    val TranslucentSurfaceLight = SurfaceContainerLowLight.copy(alpha = 0.92f)
-    val TranslucentSurfaceDark = SurfaceContainerLowDark.copy(alpha = 0.92f)
-
-    val TranslucentFieldLight = DividerLight.copy(alpha = 0.65f)
-    val TranslucentFieldDark = DividerDark.copy(alpha = 0.55f)
-
-    val HairlineBorderLight = MutedNeutral.copy(alpha = 0.24f)
-    val HairlineBorderDark = MutedDark.copy(alpha = 0.20f)
-
-    val NavBarLight = SurfaceContainerLowLight
-    val NavBarDark = SurfaceContainerLowDark
-
-    val ActivePillLight = AvenTokens.Light.navIndicator
-    val ActivePillDark = AvenTokens.Dark.navIndicator
 
     /** Semantic water-tracker accent (icon + value caption; bar stays primary). */
     val WaterLight = AvenTokens.Light.water
@@ -370,21 +347,8 @@ object AppColors {
     val SuccessLight = AvenTokens.Light.success
     val SuccessDark = AvenTokens.Dark.success
 
-    // OLED mode: true-black neutrals so OLED panels can turn pixels off.
-    // Text and accent colors reuse the Dark values (unchanged).
-    val AppBackgroundOled = AvenTokens.Oled.surface
-    val AppCardOled = AvenTokens.Oled.surfaceContainer
-    // Ground pure black; cards and sheets keep a faint plum lift (design-system OLED set).
-    val SurfaceContainerLowOled = AvenTokens.Oled.surfaceContainerLow
-    val SurfaceContainerHighOled = AvenTokens.Oled.surfaceContainerHigh
-    val NavBarOled = AvenTokens.Oled.surface
-    val ActivePillOled = AvenTokens.Oled.navIndicator
-    val OnOled = OnDark
-    val MutedOled = MutedDark
+    // OLED mode: the divider reuses the Dark value (the OLED roles live in AvenTokens.Oled).
     val DividerOled = DividerDark
-    val HairlineBorderOled = HairlineBorderDark
-    val WarningOled = WarningDark
-    val SuccessOled = SuccessDark
 }
 
 /** Resolves [AppColors.WarningLight]/[AppColors.WarningDark] against the active theme. */

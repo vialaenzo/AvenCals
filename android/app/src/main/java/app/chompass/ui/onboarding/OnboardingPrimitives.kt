@@ -34,13 +34,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import app.chompass.R
 import app.chompass.ui.components.ChompassSurface
-import app.chompass.ui.components.ChompassIconBubble
 import app.chompass.ui.components.NumericWheelPicker
 import app.chompass.ui.components.SplitDecimalWheelPicker
 import androidx.compose.material3.Icon
 import app.chompass.models.UnitFormat
 import app.chompass.ui.theme.AvenType
 import app.chompass.ui.theme.AvenRadius
+import app.chompass.ui.theme.AvenTheme
 import app.chompass.ui.components.AvenSwitch
 
 @Composable
@@ -63,9 +63,10 @@ internal fun StepHeader(title: String, subtitle: String? = null) {
 }
 
 /**
- * iOS selectionCard parity — rounded card with leading icon, title, optional
- * subtitle, and a trailing checkmark.circle.fill / circle. Selected state adds
- * a 2pt onBackground stroke; matches AppColors.appCard background.
+ * Design `SelectionCard`: `surface-container` card at `radius-xl`, 1 hairline
+ * `outline-variant` at rest; selected = 2 `primary` border, `primary-container`
+ * wash at 40 % and a filled `primary` check (never color alone). Icon 28,
+ * title `title-section`, subtitle `caption` in `on-surface-variant`.
  */
 @Composable
 internal fun SelectionCard(
@@ -76,74 +77,86 @@ internal fun SelectionCard(
     selected: Boolean,
     onClick: () -> Unit
 ) {
-    val accent = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onBackground
-    val selectedBorder = if (selected) {
-        // Border follows the card fill's 20dp radius; percent=50 drifts as the full-width growable card wraps.
-        Modifier.border(BorderStroke(1.4.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.55f)), RoundedCornerShape(AvenRadius.xl))
-    } else {
+    val colors = AvenTheme.colors
+    val shape = RoundedCornerShape(AvenRadius.xl)
+    Box(
         Modifier
-    }
-    ChompassSurface(
-        modifier = Modifier
             .fillMaxWidth()
-            .then(selectedBorder)
+            .clip(shape)
+            .background(colors.surfaceContainer)
+            .then(selectionFill(selected))
+            .border(selectionBorder(selected), shape)
             .selectable(
                 selected = selected,
                 onClick = onClick,
                 role = Role.RadioButton,
-            ),
-        cornerRadius = AvenRadius.xl,
-        padding = 16.dp
+            )
+            .padding(16.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            ChompassIconBubble(icon = icon, size = 40.dp, iconSize = 21.dp, tint = accent)
-            Spacer(Modifier.width(14.dp))
+            Icon(
+                icon,
+                contentDescription = null,
+                tint = if (selected) colors.primary else colors.onSurfaceVariant,
+                modifier = Modifier.size(28.dp),
+            )
+            Spacer(Modifier.width(16.dp))
             Column(Modifier.weight(1f)) {
                 Text(
                     title,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold
+                    style = AvenType.titleSection,
+                    color = colors.onSurface,
                 )
                 badge?.let {
                     Spacer(Modifier.height(2.dp))
                     Text(
                         it,
-                        style = MaterialTheme.typography.labelSmall,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.primary
+                        style = AvenType.labelSm,
+                        color = colors.primary
                     )
                 }
                 subtitle?.let {
                     Spacer(Modifier.height(2.dp))
                     Text(
                         it,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        style = AvenType.caption,
+                        color = colors.onSurfaceVariant
                     )
                 }
             }
             Icon(
                 imageVector = if (selected) Icons.Filled.CheckCircle else Icons.Outlined.RadioButtonUnchecked,
                 contentDescription = null,
-                tint = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onBackground.copy(alpha = 0.3f),
+                tint = if (selected) colors.primary else colors.outline,
                 modifier = Modifier.size(22.dp)
             )
         }
     }
 }
 
+/** Selected wash of a selectable card: `primary-container` at 40 %. */
+@Composable
+private fun selectionFill(selected: Boolean): Modifier =
+    if (selected) Modifier.background(AvenTheme.colors.primaryContainer.copy(alpha = 0.4f)) else Modifier
+
+/** 2 `primary` when selected, else the 1 `outline-variant` hairline. */
+@Composable
+private fun selectionBorder(selected: Boolean): BorderStroke =
+    if (selected) {
+        BorderStroke(2.dp, AvenTheme.colors.primary)
+    } else {
+        BorderStroke(1.dp, AvenTheme.colors.outlineVariant)
+    }
+
 @Composable
 internal fun ChoiceRow(label: String, subtitle: String? = null, selected: Boolean, onClick: () -> Unit) {
-    val bg = if (selected) {
-        MaterialTheme.colorScheme.primary.copy(alpha = 0.14f)
-    } else {
-        MaterialTheme.colorScheme.surface
-    }
     Box(
         Modifier
             .fillMaxWidth()
             .clip(MaterialTheme.shapes.large)
-            .background(bg)
+            .background(AvenTheme.colors.surfaceContainer)
+            .then(selectionFill(selected))
+            .border(selectionBorder(selected), MaterialTheme.shapes.large)
             .selectable(
                 selected = selected,
                 onClick = onClick,

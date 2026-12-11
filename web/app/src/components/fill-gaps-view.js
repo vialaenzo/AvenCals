@@ -19,6 +19,7 @@ import { escapeHtml, escapeAttr } from "../lib/ui/html.js";
 import { t, tp } from "../lib/i18n/index.js";
 import { showUndoToast } from "../lib/ui/toast.js";
 import { openSheet } from "../lib/ui/sheet.js";
+import { closeIcon } from "../lib/icons.js";
 
 /**
  * @typedef {"pending"|"running"|"filled"|"failed"|"applied"} FillStatus
@@ -381,7 +382,7 @@ export async function maybeShowFillGapsBanner(appPrefs) {
     banner.innerHTML = `
       <span class="fill-gaps-banner__text banner__text"></span>
       <div class="fill-gaps-banner__actions banner__actions">
-        <button type="button" class="fill-gaps-banner__dismiss banner__close" aria-label="${escapeAttr(t("install.dismiss"))}">✕</button>
+        <button type="button" class="fill-gaps-banner__dismiss banner__close" aria-label="${escapeAttr(t("install.dismiss"))}">${closeIcon}</button>
       </div>
     `;
     banner.querySelector(".fill-gaps-banner__dismiss")?.addEventListener("click", (ev) => {

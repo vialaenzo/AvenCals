@@ -22,6 +22,14 @@ object AndroidAppIconManager {
     private const val BRAND_DARK_ALIAS = "LauncherBrandDark"
 
     /**
+     * Aliases of accents that no longer exist (design E5 merged Indigo into
+     * Purple). They stay in the manifest, disabled by default, so a device that
+     * still has one enabled keeps a launcher icon until the next [apply], which
+     * sweeps them off.
+     */
+    private val RETIRED_ALIASES = listOf("LauncherIndigo")
+
+    /**
      * @param fixedIcon when true the brand icon alias is always used and no aliases
      *   ever move (opt-in workaround for launchers that misbehave on alias swaps, #21).
      *   Call only when the activity is not in the foreground: disabling the alias a
@@ -42,8 +50,9 @@ object AndroidAppIconManager {
             isAliasEnabled(pm, context, color)
         }
         val darkEnabled = isBrandDarkAliasEnabled(pm, context)
+        val retiredEnabled = RETIRED_ALIASES.any { isStateEnabled(pm, context, it) }
         if (dark) {
-            if (enabledColors.isNotEmpty() || !darkEnabled) {
+            if (enabledColors.isNotEmpty() || !darkEnabled || retiredEnabled) {
                 AppThemeColor.iconSelectableColors().forEach { color ->
                     pm.setComponentEnabledSetting(
                         component(context, color.launcherAliasSimpleName),
@@ -56,8 +65,9 @@ object AndroidAppIconManager {
                     PackageManager.COMPONENT_ENABLED_STATE_ENABLED,
                     PackageManager.DONT_KILL_APP,
                 )
+                disableRetiredAliases(pm, context)
             }
-        } else if (enabledColors.singleOrNull() != resolved || darkEnabled) {
+        } else if (enabledColors.singleOrNull() != resolved || darkEnabled || retiredEnabled) {
             AppThemeColor.iconSelectableColors().forEach { color ->
                 val component = component(context, color.launcherAliasSimpleName)
                 val state = if (color == resolved) {
@@ -76,6 +86,7 @@ object AndroidAppIconManager {
                 PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
                 PackageManager.DONT_KILL_APP,
             )
+            disableRetiredAliases(pm, context)
         }
         // Shortcuts must target the enabled alias (same component as the live
         // task). Republish after every apply so theme switches stay in sync;
@@ -105,6 +116,10 @@ object AndroidAppIconManager {
             // alias is enabled, so shortcuts must target it.
             ?: if (isBrandDarkAliasEnabled(pm, context)) {
                 BRAND_DARK_ALIAS
+            } else if (RETIRED_ALIASES.any { isStateEnabled(pm, context, it) }) {
+                // Not swept yet (the swap waits for onStop): the retired alias
+                // still owns MAIN/LAUNCHER.
+                RETIRED_ALIASES.first { isStateEnabled(pm, context, it) }
             } else {
                 AppThemeColor.fromKey(AppThemeColor.DEFAULT_KEY).launcherAliasSimpleName
             }
@@ -130,8 +145,22 @@ object AndroidAppIconManager {
 
     /** BrandDark ships disabled; only a prior night apply state-enables it. */
     private fun isBrandDarkAliasEnabled(pm: PackageManager, context: Context): Boolean =
-        pm.getComponentEnabledSetting(component(context, BRAND_DARK_ALIAS)) ==
+        isStateEnabled(pm, context, BRAND_DARK_ALIAS)
+
+    /** For aliases that ship disabled: enabled only when a prior apply enabled them. */
+    private fun isStateEnabled(pm: PackageManager, context: Context, simpleName: String): Boolean =
+        pm.getComponentEnabledSetting(component(context, simpleName)) ==
             PackageManager.COMPONENT_ENABLED_STATE_ENABLED
+
+    private fun disableRetiredAliases(pm: PackageManager, context: Context) {
+        RETIRED_ALIASES.forEach { simpleName ->
+            pm.setComponentEnabledSetting(
+                component(context, simpleName),
+                PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
+                PackageManager.DONT_KILL_APP,
+            )
+        }
+    }
 
     private fun isNightLauncher(context: Context): Boolean =
         (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
@@ -155,7 +184,6 @@ object AndroidAppIconManager {
             AppThemeColor.PURPLE -> "LauncherPurple"
             AppThemeColor.PINK -> "LauncherBabyPink"
             AppThemeColor.ORANGE -> "LauncherOrange"
-            AppThemeColor.INDIGO -> "LauncherIndigo"
             AppThemeColor.NEUTRAL -> "LauncherGraphite"
             AppThemeColor.SYSTEM -> "LauncherPlum"
         }

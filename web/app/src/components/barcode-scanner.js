@@ -14,6 +14,7 @@ import {
   savePreferredVideoDeviceId,
 } from "../lib/media-devices.js";
 import { todayIso } from "../lib/date.js";
+import { check } from "../lib/icons.js";
 
 /** Demo hero mode (web/app/demo.html): no camera, canned product lookup. */
 const DEMO = typeof window !== "undefined" && Boolean(/** @type {any} */ (window).CHOMPASS_DEMO);
@@ -202,7 +203,7 @@ export class BarcodeScanner extends HTMLElement {
             <span class="scanner-brackets__bl"></span>
             <span class="scanner-brackets__br"></span>
             <span class="scanner-brackets__hit"></span>
-            <span class="scanner-brackets__check">✓</span>
+            <span class="scanner-brackets__check">${check}</span>
           </div>
         </div>
         <div class="cam-hud" aria-hidden="true"><span class="cam-hud__dot"></span>Scan barcode</div>

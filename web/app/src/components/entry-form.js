@@ -55,6 +55,7 @@ import {
 } from "../lib/progressive-meal.js";
 import { escapeHtml, escapeAttr } from "../lib/ui/html.js";
 import { todayIso } from "../lib/date.js";
+import { chevronRight, closeIcon, expandMore } from "../lib/icons.js";
 
 /**
  * Collapsible Open Food Facts product-information card for barcode entries
@@ -645,7 +646,7 @@ export class EntryForm extends HTMLElement {
     return `
       <section class="entry-section entry-section--constituents">
         <button type="button" class="entry-constituents__toggle" data-constituents-toggle aria-expanded="${expanded}">
-          <span class="entry-constituents__chevron" aria-hidden="true">${expanded ? "▾" : "▸"}</span>
+          <span class="entry-constituents__chevron" aria-hidden="true">${expanded ? expandMore : chevronRight}</span>
           <span>${escapeHtml(t("entry.constituents.count", { count: rows.length }))}</span>
         </button>
         ${
@@ -708,7 +709,7 @@ export class EntryForm extends HTMLElement {
               data-constituent-name
             />
           </div>
-          <button type="button" class="btn btn--ghost btn--sm" data-constituent-remove aria-label="${escapeAttr(t("entry.constituents.remove"))}">×</button>
+          <button type="button" class="btn btn--ghost btn--sm" data-constituent-remove aria-label="${escapeAttr(t("entry.constituents.remove"))}">${closeIcon}</button>
         </div>
         <div class="serving-quantity-card serving-quantity-card--nested">
           <div class="serving-quantity-card__row">

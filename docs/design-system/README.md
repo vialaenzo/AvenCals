@@ -30,7 +30,7 @@ Ne jamais modifier ces fichiers à la main. `scripts/check_design_tokens.py` (CI
 
 ## Utiliser
 
-- **Web** : un rôle, jamais une valeur. Par exemple `var(--surface-container)`, `var(--on-surface-variant)` ou `var(--primary)`. Les anciens noms (`--teal`, `--bg`, `--muted`, `--line`…) restent des alias dépréciés jusqu'à l'étape 10. Attention : l'ancienne `--surface` (surface surélevée) s'appelle désormais `--surface-container-high`, et `--surface` désigne le fond de page.
+- **Web** : un rôle, jamais une valeur. Par exemple `var(--surface-container)`, `var(--on-surface-variant)` ou `var(--primary)`. Les anciens noms (`--teal`, `--bg`, `--muted`, `--line`…) ont été supprimés à l'étape 10 ; le lint refuse leur retour. Attention : l'ancienne `--surface` (surface surélevée) s'appelle désormais `--surface-container-high`, et `--surface` désigne le fond de page.
 - **Android** : `AvenTheme.colors` donne tous les rôles du thème actif. Le `ColorScheme` Material en est une projection de compatibilité : son `surface` reste la carte, son `background` la page et son `outline` le séparateur. L'étape 4 l'a gardée (trop d'appels explicites et implicites à migrer sans compilateur) ; les composants de base lisent les vrais rôles dans `AvenTheme.colors`, les écrans suivront. `AppColors.Protein/Carbs/Fat/Fiber/Sugar` suivent l'accent et le thème.
 
 ## Typographie
@@ -173,6 +173,64 @@ L'écran Progrès (et Mesures corporelles sur le web) lit les rôles réels ; se
 
 - **Lint** : aucun `MaterialTheme.colorScheme` dans `ui/progress/` ; `ProgressCharts.kt` hachure les bandes non suivies et donne un motif à chaque série ; `charts.js` hachure le dépassement et ne lit pas `--macro-protein` ; `progress-view.js` et `measurements-view.js` n'ont plus de `style="…"` statique (sauf les propriétés `--x` et la couleur et la largeur des tubes).
 
+## Réglages et onboarding
+
+Les pages de Réglages et l'onboarding lisent les rôles réels pour leurs lignes, bulles, zone de danger et cartes de sélection. Leur comportement ne change pas.
+
+| Élément | Web | Android |
+|---|---|---|
+| Ligne de réglage | `.settings-hub__row` : 56 au moins, survol 8 %, appui 12 %, anneau de focus à l'intérieur de la carte ; filets `outline-variant` décalés de 56 (alignés sur le texte) | `SettingRow`, `ToggleRow`, `BusyToggleRow`, `ToggleRowWithInfo` : 56 au moins ; `AvenSwitch` pour les bascules |
+| Bulle d'icône (R18) | `.settings-hub__icon` : disque 28 `primary-container`, icône 18 `on-primary-container` | `SettingsIconBubble` (28, icône 18) ; une teinte sémantique (macro, désactivé) garde sa couleur sur un voile de 16 % ; l'écart après la bulle reste à 36 pour ne pas réduire les libellés (portes `OverflowGateTest`) |
+| Libellé de section | `settings-view .section-label`, `.chart-title` : `overline` en capitales, `on-surface-variant` | `SettingsSectionLabel` : `overline`, `onSurfaceVariant` ; la casse reste celle des traductions |
+| Zone de danger | `.danger-zone` : bloc `error-container` autour de « Tout effacer » (`.btn--danger`, dialogue de confirmation de l'étape 5) | `DangerSectionCard` (`error-container`, `radius` des cartes) + `DangerSettingRow` (texte `error`, sans bulle) ; mêmes dialogues de confirmation |
+| Carte de sélection | `.select-card` (étape 4) pour les choix de l'onboarding | `SelectionCard`, `ChoiceRow` : `surface-container`, filet 1 `outline-variant` ; sélection = bordure 2 `primary`, voile `primary-container` à 40 %, coche pleine |
+| Logo (R19) | Bienvenue : marque 112 sur un disque `primary-container` de 128 | même environnement (`WelcomeStep`) ; l'intro se fige déjà en mouvement réduit |
+
+- **Accents (E5, décidé)** : Violet et Indigo sont fusionnés. Il reste 9 accents plus « Système ». L'identifiant conservé est `purple` (Violet) ; `indigo` n'a plus de bloc dans `tokens.css` ni d'entrée dans `AvenTokens.accents`, et le sélecteur ne le propose plus. Une préférence `indigo` enregistrée devient `purple` à la lecture : `migrateAccent` (`src/lib/accent.js`, réécrite une fois par `prefs.load`) sur le web, `AppThemeColor.fromKey` / `migrateKey` sur Android. L'alias de lanceur `LauncherIndigo` reste dans le manifeste, désactivé, pour qu'un appareil qui l'a encore garde une icône jusqu'au prochain changement d'alias, qui l'éteint.
+- **Lint** : pas de bloc ni d'entrée d'accent `indigo`, migration présente sur les deux plateformes ; pas de `ChompassIconBubble` dans `ui/settings/` ; zone de danger en `DangerSectionCard` et `.danger-zone` ; `.settings-hub__icon` en `primary-container` ; cartes de sélection de l'onboarding sur la bordure partagée ; le nombre de `MaterialTheme.colorScheme` de `ui/settings/` (323) et `ui/onboarding/` (108) ne peut que baisser.
+- **En attente** : E3 (interrupteurs sur le web) n'est pas tranché ; le web garde ses listes Oui / Non.
+
+## Icônes, widgets et finitions
+
+| Élément | Web | Android |
+|---|---|---|
+| Icônes (R5) | `src/lib/icons.js` : Material Symbols Rounded (contour, graisse 400, grille 24), une constante par icône, toujours `aria-hidden` ; le bouton garde son `aria-label` ou son texte. Classe `.icon` : 1,25 em, donc la taille de police du contrôle ; un composant qui veut une taille fixe la pose sur sa règle `svg`. Plus de glyphe d'interface (⋮ ✕ ✎ ⧉ ⌕ ⇄ ★ ▾ ▸ › ↑ ↓ ✓ 🖼 « + » « × ») dans les vues : menu de ligne, « Voir plus », fermetures de bandeau, caméra, photos, FAB, pas de recette, flèches des types de journée, coches d'analyse et du scanner. Le chevron des liens de Réglages est un masque CSS de la même icône | Material Icons (`Icons.Filled` / `Icons.Outlined`) inchangés : la bibliothèque Compose n'a pas de jeu « Rounded » en contour (voir plus bas) |
+| Emojis | réservés aux aliments, repas et vignettes (🍽 🍲, emojis des aliments enregistrés) | idem |
+| Widgets Glance (R20) | — | `WidgetTheme` lit `AvenTokens` (clair, sombre, OLED) : carte `surface-container` opaque, texte `on-surface` / `on-surface-variant`, `kcal` ; coins `radius-xl` (20), marge `space-12`, tailles `AvenType` (`caption`, `overline`, `title-section`) ; le widget Eau désactivé passe icône et titre en `on-surface` à 38 % (`disabledContentProvider`) |
+| Alias | bloc des alias dépréciés de l'étape 1 retiré de `main.css` (`--teal*`, `--accent*`, `--bg*`, `--text`, `--muted`, `--line`, `--over`, `--protein`, `--carbs`, `--fat`, `--fiber`, `--opacity-secondary`) | valeurs `AppColors` que plus rien ne lisait retirées (`AppCard*`, `SurfaceContainerLow/High*`, `Translucent*`, `HairlineBorder*`, `NavBar*`, `ActivePill*`, les `*Oled` sauf `DividerOled`) |
+
+- **Gardés exprès** : la projection Material `ColorScheme` d'Android (encore lue par des centaines d'appels, voir « Utiliser ») ; les accentuations de texte `--opacity-muted`, `--opacity-faint`, `--opacity-strong` de `main.css` (5 règles les lisent encore) ; `--radius-card` (question 7.10).
+- **Mouvement réduit (C12), audit** :
+  - web : `tokens.css` ramène `--duration-base/sheet/slow` à 120 ms et coupe le rebond ; `main.css` garde la règle générale qui coupe toute animation et toute transition (`0.01ms`, une seule itération), plus les cas qui ont besoin d'un état fixe (spinners d'analyse, scanner, caméra, logo au repos, barres et jauge sans transition, tuiles d'ajout en fondu) ; fiches et dialogues apparaissent en fondu sans glissement (`sheet.js`, `dialog.js` lisent `prefers-reduced-motion`). Aucun script n'anime avec `.animate()` ni ne fait défiler en douceur ;
+  - Android : Compose applique l'échelle d'animation du système à toutes les animations (`MotionDurationScale`) ; `rememberSystemMotionPaused()` (animations retirées ou économie d'énergie) fige déjà le logo, le fond ambiant et le flou des fiches, et désormais la pulsation du micro (`VoiceInputSheet`). Le réglage d'app « mouvement du fond » (`ambientMotionEnabled`) reste celui du fond ambiant. L'orbite d'attente de la recherche reste animée (c'est un indicateur de chargement) mais suit l'échelle du système.
+- **Lint** : alias supprimés ni définis ni lus (web) et valeurs `AppColors` retirées absentes (Android) ; aucun glyphe ni emoji d'interface dans les vues, `index.html` et les `content` CSS (la galerie `dev/components.html` est exclue) ; chaque export d'`icons.js` passe par `symbol(…)` ; SVG 24 unités restants épinglés par fichier (barre du bas, icônes de repas et d'outils dessinées pour l'app, allures de l'onboarding, micro de la fiche vocale) ; durées réduites ≤ 120 ms et règle générale présente ; tout script qui anime lit `prefers-reduced-motion` ; widgets sur `WidgetTheme` (rôles, `radius-xl`, `space-12`) et état désactivé de l'eau en `disabled-content`.
+
+## État de la migration
+
+**Fait (étapes 1 à 10)** : jetons de couleur, typographie, rayons, espacements, verre et mouvement générés pour les deux plateformes ; composants de base, fiches, dialogues et messages sur un seul gabarit ; Accueil, Ajouter un aliment, Progrès, Réglages et onboarding sur les rôles réels ; icônes Material Symbols Rounded sur le web ; widgets Glance sur les rôles ; alias dépréciés supprimés ; audit du mouvement réduit ; chaque étape est gardée par `check_design_tokens.py`.
+
+**En attente de décision** (rien n'est implémenté, le comportement actuel reste) :
+
+| Id | Sujet | État actuel |
+|---|---|---|
+| E1 | Police Manrope | police du système, seule l'échelle s'applique |
+| E2 | Carte « Suivis » regroupée sur l'Accueil | cartes séparées |
+| E3 | Interrupteurs sur le web | listes Oui / Non |
+| E6 | Disposition des nutriments au choix sur le web | tubes sur mobile, lignes sur bureau |
+| E7 | En-tête commun de fiche | titres de fiche actuels (barre de revue Android seulement) |
+| E8 | Snackbar sur le web | toasts actuels, passés aux jetons |
+| E9 | Fond ambiant figé sur le web | fond uni |
+| E10 | Arc de la jauge sur le bureau | barre sur bureau |
+| 7.10 | Cartes à 20 (`radius-xl`) ou 16 | 16 via `--radius-card` / `AvenCardRadius` |
+
+**Reste à faire** :
+
+- Passe de captures visuelles des étapes 8, 9 et 10 (reportée : aucune capture n'a été faite pour ces étapes).
+- Icônes Android en Material Symbols Rounded (R5) : `material-icons-extended` n'offre le style « Rounded » qu'en plein ; il faut importer les Material Symbols en vecteurs (ou la police variable) et migrer environ 700 appels `Icons.Filled` / `Icons.Outlined`, à faire avec un compilateur.
+- Web : barre du bas (icônes pleines, l'état actif plein / repos en contour de R5), icônes de repas et outils d'ajout dessinés pour l'app, allures de l'onboarding et micro de la fiche vocale gardent leurs SVG (épinglés).
+- Notification permanente (R20) : pas encore alignée sur les rôles.
+- Android : la projection `MaterialTheme.colorScheme` reste ; les plafonds de `ui/settings/`, `ui/onboarding/` et des fiches d'aliment doivent continuer de baisser.
+
 ## Plan de migration
 
 1. Jetons de couleur et nommage.
@@ -182,6 +240,6 @@ L'écran Progrès (et Mesures corporelles sur le web) lit les rôles réels ; se
 5. Fiches, dialogues et messages.
 6. Accueil.
 7. Ajouter un aliment et fiches d'aliment.
-8. Progrès et graphiques (cette étape).
-9. Réglages et logo.
-10. Icônes, widgets et nettoyage des alias.
+8. Progrès et graphiques.
+9. Réglages, onboarding et logo.
+10. Icônes, widgets et nettoyage des alias (dernière étape).

@@ -37,7 +37,6 @@ import app.chompass.models.DietMode
 import app.chompass.models.KetoCarbMode
 import app.chompass.models.MacroPlanMode
 import app.chompass.models.WeightGoal
-import app.chompass.ui.components.ChompassIconBubble
 import app.chompass.ui.navigation.ChompassRoutes
 import app.chompass.models.UnitFormat
 import app.chompass.services.ai.RecalcSheetData
@@ -126,8 +125,8 @@ internal fun SettingsGoalsSection(
                             .padding(horizontal = 16.dp, vertical = 14.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        ChompassIconBubble(icon = Icons.Outlined.Refresh, size = 22.dp, iconSize = 14.dp)
-                        Spacer(Modifier.width(14.dp))
+                        SettingsIconBubble(icon = Icons.Outlined.Refresh)
+                        Spacer(Modifier.width(SettingsIconGap))
                         Text(
                             stringResource(R.string.settings_recalculate_goals),
                             color = if (ui.recalculatingGoals) {

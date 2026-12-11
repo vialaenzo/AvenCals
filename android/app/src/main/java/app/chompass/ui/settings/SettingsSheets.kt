@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material3.Icon
-import app.chompass.ui.components.ChompassIconBubble
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -1374,13 +1373,8 @@ internal fun OptionalNutrientGoalRow(
             .padding(horizontal = 16.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        ChompassIconBubble(
-            Icons.Outlined.DataUsage,
-            size = 22.dp,
-            iconSize = 15.dp,
-            tint = accent ?: MaterialTheme.colorScheme.primary,
-        )
-        Spacer(Modifier.width(14.dp))
+        SettingsIconBubble(icon = Icons.Outlined.DataUsage, tint = accent)
+        Spacer(Modifier.width(SettingsIconGap))
         Column(Modifier.weight(1f)) {
             Text(
                 stringResource(nutrient.displayNameRes),

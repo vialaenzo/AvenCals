@@ -4,7 +4,6 @@ import android.content.Context
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
 import androidx.glance.GlanceTheme
@@ -31,6 +30,7 @@ import androidx.glance.layout.size
 import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
+import androidx.glance.ColorFilter
 import app.chompass.MainActivity
 import app.chompass.R
 import app.chompass.models.WaterAmountFormat
@@ -40,6 +40,8 @@ import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import app.chompass.ui.theme.AvenSpace
+import app.chompass.ui.theme.AvenType
 
 class WaterAppWidget : GlanceAppWidget() {
     override val sizeMode: SizeMode = SizeMode.Exact
@@ -69,8 +71,8 @@ private fun WaterWidgetContent(context: Context, snapshot: WidgetSnapshot) {
         modifier = GlanceModifier
             .fillMaxSize()
             .background(WidgetTheme.backgroundProvider(snapshot.appearanceMode))
-            .cornerRadius(22.dp)
-            .padding(14.dp)
+            .cornerRadius(WidgetTheme.CornerRadius)
+            .padding(WidgetTheme.Padding)
             .clickable(actionStartActivity<MainActivity>()),
     ) {
         if (snapshot.waterTrackingEnabled) {
@@ -84,8 +86,8 @@ private fun WaterWidgetContent(context: Context, snapshot: WidgetSnapshot) {
 @Composable
 private fun WaterProgressContent(context: Context, snapshot: WidgetSnapshot) {
     val size = LocalSize.current
-    val contentW = size.width.value - 28f
-    val contentH = size.height.value - 28f
+    val contentW = size.width.value - WidgetTheme.PaddingSum
+    val contentH = size.height.value - WidgetTheme.PaddingSum
     // Next planned drink, hidden once its fire time is in the past (the widget
     // cannot tick like Home — a stale snapshot must not show an old fire).
     val nextFireMillis = snapshot.waterNextFireAtMillis
@@ -148,7 +150,7 @@ private fun WaterProgressContent(context: Context, snapshot: WidgetSnapshot) {
             style = TextStyle(
                 color = WidgetTheme.themeTextProvider(snapshot.themeStartHex),
                 fontWeight = FontWeight.Medium,
-                fontSize = 12.sp,
+                fontSize = AvenType.caption.fontSize,
             ),
         )
         if (nextDrinkLabel != null) {
@@ -157,7 +159,7 @@ private fun WaterProgressContent(context: Context, snapshot: WidgetSnapshot) {
                 style = TextStyle(
                     color = WidgetTheme.secondaryTextProvider(snapshot.appearanceMode),
                     fontWeight = FontWeight.Medium,
-                    fontSize = 11.sp,
+                    fontSize = AvenType.overline.fontSize,
                 ),
                 maxLines = 1,
             )
@@ -169,20 +171,27 @@ private fun WaterProgressContent(context: Context, snapshot: WidgetSnapshot) {
 private fun WaterDisabledContent(context: Context, appearance: String?) {
     Box(modifier = GlanceModifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            // Disabled state (R20): icon and title in `on-surface` at 38 %, the
+            // hint that says how to turn it on stays readable.
             Image(
                 provider = ImageProvider(R.drawable.ic_widget_water),
                 contentDescription = null,
                 modifier = GlanceModifier.size(30.dp),
+                colorFilter = ColorFilter.tint(WidgetTheme.disabledContentProvider(appearance)),
             )
-            Spacer(modifier = GlanceModifier.height(8.dp))
+            Spacer(modifier = GlanceModifier.height(AvenSpace.s8))
             Text(
                 text = context.getString(R.string.widget_water_tracking),
-                style = TextStyle(fontWeight = FontWeight.Bold, fontSize = 16.sp),
+                style = TextStyle(
+                    color = WidgetTheme.disabledContentProvider(appearance),
+                    fontWeight = FontWeight.Bold,
+                    fontSize = AvenType.titleSection.fontSize,
+                ),
             )
-            Spacer(modifier = GlanceModifier.height(4.dp))
+            Spacer(modifier = GlanceModifier.height(AvenSpace.s4))
             Text(
                 text = context.getString(R.string.widget_water_enable_short),
-                style = TextStyle(color = WidgetTheme.secondaryTextProvider(appearance), fontSize = 12.sp),
+                style = TextStyle(color = WidgetTheme.secondaryTextProvider(appearance), fontSize = AvenType.caption.fontSize),
             )
         }
     }

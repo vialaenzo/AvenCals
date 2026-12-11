@@ -795,7 +795,6 @@
     <string name="theme_color_purple">Фиолетовый</string>
     <string name="theme_color_pink">Розовый</string>
     <string name="theme_color_orange">Оранжевый</string>
-    <string name="theme_color_indigo">Индиго</string>
     <string name="theme_color_neutral">Нейтральный</string>
     <string name="settings_default_to_grams">Граммы по умолчанию</string>
     <string name="settings_default_to_grams_info">Новые карточки проверки еды открываются с граммами. Перед записью можно переключиться на порцию, ломтик, чашку или другую распознанную единицу.</string>

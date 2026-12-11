@@ -81,7 +81,25 @@ import { gapReport } from "../lib/chompass-core/entry-gaps.js";
 import { pinEntryAiMode } from "./entry-form.js";
 import { maybeShowFillGapsBanner } from "./fill-gaps-view.js";
 import { FILL_GAPS_ENABLED } from "../lib/fill-gaps.js";
-import { addIcon, check, chevronLeft, chevronRight, deleteIcon, errorIcon, flame } from "../lib/icons.js";
+import {
+  addIcon,
+  bookmark,
+  check,
+  chevronLeft,
+  chevronRight,
+  closeIcon,
+  contentCopy,
+  deleteIcon,
+  description,
+  directionsRun,
+  edit as editIcon,
+  errorIcon,
+  flame,
+  info as infoIcon,
+  mic,
+  moreVert,
+  photoCamera,
+} from "../lib/icons.js";
 import { bindSearchClear, paintSearchState, searchBoxHtml } from "../lib/ui/search-box.js";
 import { showToast, showUndoToast } from "../lib/ui/toast.js";
 import { MEAL_ORDER, mealLabel } from "../lib/meal-label.js";
@@ -193,17 +211,17 @@ function openPhotoAiFlow(date) {
 const DEMO = typeof window !== "undefined" && Boolean(/** @type {any} */ (window).CHOMPASS_DEMO);
 
 const ICONS = {
-  photo: `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM4 5h3.2l1.4-1.8c.2-.3.5-.4.8-.4h5.2c.3 0 .6.1.8.4L16.8 5H20c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V7c0-1.1.9-2 2-2zm8 13c2.8 0 5-2.2 5-5s-2.2-5-5-5-5 2.2-5 5 2.2 5 5 5z"/></svg>`,
-  note: `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg>`,
-  manual: `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/></svg>`,
+  photo: photoCamera,
+  note: editIcon,
+  manual: description,
   barcode: `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 5h2v14H3V5zm3 0h1v14H6V5zm2 0h3v14H8V5zm4 0h1v14h-1V5zm2 0h3v14h-3V5zm4 0h1v14h-1V5zm2 0h2v14h-2V5z"/></svg>`,
   recents: `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M13 3a9 9 0 1 0 8.94 10h-2.02A7 7 0 1 1 13 5v5.59l3.3 3.3 1.4-1.42L15 10.17V3h-2z"/></svg>`,
   frequent: `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 7h10v2H7V7zm0 4h10v2H7v-2zm0 4h7v2H7v-2zM5 3h14c1.1 0 2 .9 2 2v14l-4-2H5c-1.1 0-2-.9-2-2V5c0-1.1.9-2 2-2z"/></svg>`,
-  favorites: `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M17 3H7c-1.1 0-2 .9-2 2v16l7-3 7 3V5c0-1.1-.9-2-2-2z"/></svg>`,
-  copy: `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>`,
+  favorites: bookmark,
+  copy: contentCopy,
   recipe: `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 4h8v2H8V4zm0 4h8v2H8V8zm0 4h5v2H8v-2zm-4 8h16v2H4v-2zM6 2v20h2V2H6zm10 0v20h2V2h-2z"/></svg>`,
-  voice: `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5-3c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z"/></svg>`,
-  active: `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M13.49 5.48c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm-3.6 13.9 1-4.4 2.1 2v6h2v-7.5l-2.1-2 .6-3c1.3 1.5 3.3 2.5 5.5 2.5v-2c-1.9 0-3.5-1-4.3-2.4l-1-1.6c-.4-.6-1-1-1.7-1-.3 0-.5.1-.8.1l-5.2 2.2v4.7h2v-3.4l1.8-.7-1.6 8.1-4.9-.9-.4 2 7 1.4z"/></svg>`,
+  voice: mic,
+  active: directionsRun,
   breakfast: `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M18 2H6v6h12V2zm0 8H6c-1.1 0-2 .9-2 2v8c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2v-8c0-1.1-.9-2-2-2zM8 16H6v-2h2v2zm4 0h-2v-2h2v2zm4 0h-2v-2h2v2z"/></svg>`,
   lunch: `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M11 9H9V2H7v7H5V2H3v7c0 2.12 1.66 3.84 3.75 3.97V22h2.5v-9.03C11.34 12.84 13 11.12 13 9V2h-2v7zm5-3v8h2.5v8H21V2c-2.76 0-5 2.24-5 4z"/></svg>`,
   dinner: `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8.1 13.34 3.91 9.16a4.008 4.008 0 0 1 0-5.66l7.05 7.05-2.86 2.79zm6.78-.02c1.58.92 3.68.55 5.05-.81s1.74-3.46.81-5.05l-3.14 3.14L14.2 8.2l3.14-3.14c-1.58-.92-3.68-.55-5.05.81s-1.74 3.46-.81 5.05l-7.06 7.05 1.41 1.41 5.05-5.05L15 18.95l1.41-1.41-1.53-4.22z"/></svg>`,
@@ -328,7 +346,7 @@ const GAUGE_HATCH = `<pattern id="calorie-ring-hatch" width="6" height="6" patte
           <rect width="3" height="6" class="calorie-ring__hatch-fg" />
         </pattern>`;
 
-const GAUGE_INFO_ICON = `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M11 7h2v2h-2V7zm0 4h2v6h-2v-6zm1-9C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z"/></svg>`;
+const GAUGE_INFO_ICON = infoIcon;
 /** @param {"kcal"|"kj"} [unit] */
 function ringSvg(eaten, target, baseGoal = null, burn = null, unit = "kcal") {
   const width = 260;
@@ -608,7 +626,7 @@ function mealCard(mealType, mealEntries, chipKeys, unit = "kcal") {
                   <span class="food-item__pills">${formatFoodPills(e, chipKeys)}</span>
                 </span>
               </button>
-              <button type="button" class="food-item__menu" data-menu aria-label="${escapeAttr(t("diary.more_actions", { name: e.name }))}">⋮</button>
+              <button type="button" class="food-item__menu" data-menu aria-label="${escapeAttr(t("diary.more_actions", { name: e.name }))}">${moreVert}</button>
             </div>
           </div>`;
           })
@@ -822,7 +840,7 @@ export class DiaryView extends HTMLElement {
       ? `<div class="macro-tubes macro-tubes--${tubeKeys.length}">
           ${renderMacros(tubeKeys, entries, macroTargets, optionalGoals, "tube", trackerCaffeineMg)}
         </div>
-        <button type="button" class="home-hero__more" data-nutrition-detail>${t("diary.view_more")} ›</button>`
+        <button type="button" class="home-hero__more" data-nutrition-detail>${t("diary.view_more")}${chevronRight}</button>`
       : "";
     const macrosDesktop = targets
       ? `<div class="macro-rows macro-rows--${tubeKeys.length}">
@@ -1026,7 +1044,7 @@ export class DiaryView extends HTMLElement {
               .join("")}</section>`
       }
 
-      <button class="fab" aria-label="${t("a11y.add_food")}" aria-expanded="${this.fabOpen}" data-action="fab">+</button>
+      <button class="fab" aria-label="${t("a11y.add_food")}" aria-expanded="${this.fabOpen}" data-action="fab">${addIcon}</button>
     `;
 
     this._gaugeInfo = gaugeInfo;
@@ -1683,7 +1701,7 @@ export class DiaryView extends HTMLElement {
         <button type="button" class="manual-active-row__edit" data-edit="${escapeHtml(e.id)}">
           ${escapeHtml(e.name)} · ${formatEnergy(e.calories, unit)}
         </button>
-        <button type="button" class="manual-active-row__del" data-del="${escapeHtml(e.id)}" aria-label="${escapeHtml(t("manual_active.delete"))}">×</button>
+        <button type="button" class="manual-active-row__del" data-del="${escapeHtml(e.id)}" aria-label="${escapeHtml(t("manual_active.delete"))}">${closeIcon}</button>
       </div>`
       )
       .join("");
@@ -1783,7 +1801,7 @@ export class DiaryView extends HTMLElement {
               : ""
         }</span>
           </div>
-          <button type="button" class="btn btn--ghost btn--sm" data-remove-item aria-label="${escapeAttr(t("progressive_meal.remove"))}">×</button>
+          <button type="button" class="btn btn--ghost btn--sm" data-remove-item aria-label="${escapeAttr(t("progressive_meal.remove"))}">${closeIcon}</button>
         </div>`;
       })
       .join("");
@@ -1973,7 +1991,7 @@ export class DiaryView extends HTMLElement {
                     </button>
                     ${
                       r.favEditId
-                        ? `<button type="button" class="saved-row__edit" data-edit-favorite="${escapeAttr(r.favEditId)}" aria-label="${t("diary.edit_saved_food")}" title="${t("diary.edit_saved_food")}">✎</button>`
+                        ? `<button type="button" class="saved-row__edit" data-edit-favorite="${escapeAttr(r.favEditId)}" aria-label="${t("diary.edit_saved_food")}" title="${t("diary.edit_saved_food")}">${editIcon}</button>`
                         : ""
                     }
                   </div>`,
@@ -2058,8 +2076,8 @@ export class DiaryView extends HTMLElement {
                           <span class="recents-meta">${t("diary.recipe_ingredients_kcal", { count: r.ingredients.length, kcal: formatNumber(energyQuantity(Math.round(recipeTotals(r).calories), unit)), unit: energyUnitLabel(unit) })}</span>
                         </span>
                       </button>
-                      <button type="button" class="saved-row__edit" data-recipe-duplicate="${escapeAttr(r.id)}" aria-label="${escapeAttr(t("recipe.duplicate"))}" title="${escapeAttr(t("recipe.duplicate"))}">⧉</button>
-                      <button type="button" class="saved-row__edit" data-recipe-edit="${escapeAttr(r.id)}" aria-label="${escapeAttr(t("recipe.edit"))}" title="${escapeAttr(t("recipe.edit"))}">✎</button>
+                      <button type="button" class="saved-row__edit" data-recipe-duplicate="${escapeAttr(r.id)}" aria-label="${escapeAttr(t("recipe.duplicate"))}" title="${escapeAttr(t("recipe.duplicate"))}">${contentCopy}</button>
+                      <button type="button" class="saved-row__edit" data-recipe-edit="${escapeAttr(r.id)}" aria-label="${escapeAttr(t("recipe.edit"))}" title="${escapeAttr(t("recipe.edit"))}">${editIcon}</button>
                     </div>`,
                     )
                     .join("")}

@@ -56,9 +56,9 @@ ACCENT_MACROS = {
 }
 
 # App accent keys (web `data-accent`, Android `AppThemeColor.key`) -> design
-# accent. Indigo is merged into Violet by the design (E5); its picker entry and
-# preference migration go away in the Settings step, until then it renders as
-# Violet.
+# accent. Indigo is merged into Violet by the design (E5): it has no block of its
+# own, and a saved "indigo" preference is migrated to "purple" on read
+# (`migrateAccent` on the web, `AppThemeColor.fromKey` on Android).
 APP_ACCENTS = {
     "plum": "Prune",
     "peach": "Peche",
@@ -68,7 +68,6 @@ APP_ACCENTS = {
     "purple": "Violet",
     "pink": "Rose",
     "orange": "Orange",
-    "indigo": "Violet",
     "neutral": "Neutre",
 }
 DEFAULT_ACCENT = "plum"
@@ -653,7 +652,7 @@ internal object AvenTokens {{
 
 {palette("oled")}
 
-    /** Keyed by `AppThemeColor.key`. Indigo renders as Violet (design E5). */
+    /** Keyed by `AppThemeColor.key`. Indigo is merged into Purple (design E5). */
     val accents: Map<String, AvenAccentTokens> = mapOf(
 {accents}
     )

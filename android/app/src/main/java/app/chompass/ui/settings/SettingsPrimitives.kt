@@ -72,7 +72,6 @@ import app.chompass.models.UserProfile
 import app.chompass.models.WeightGoal
 import app.chompass.ui.components.ChompassSurface
 import app.chompass.ui.components.ChompassTextField
-import app.chompass.ui.components.ChompassIconBubble
 import app.chompass.ui.components.pressScale
 import app.chompass.ui.theme.AppThemeColor
 import app.chompass.ui.theme.AppSpacing
@@ -81,7 +80,9 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import app.chompass.models.UnitFormat
 import app.chompass.ui.theme.AvenCardRadius
+import app.chompass.ui.theme.AvenCardShape
 import app.chompass.ui.components.AvenSwitch
+import app.chompass.ui.theme.AvenTheme
 
 internal enum class SettingsSheet {
     AI_PROFILE, ADD_PROFILE_NAME, PROFILE_RENAME, FALLBACK_PROFILE,
@@ -130,17 +131,58 @@ internal fun ThemeColorSwatch(themeColor: AppThemeColor, modifier: Modifier = Mo
     )
 }
 
+/**
+ * Settings row icon (design R18, `SettingsRow`): a 28 bubble in
+ * `primary-container` with an 18 outlined icon in `on-primary-container`.
+ * A semantic [tint] (macro colors, warning, destructive) keeps its own hue on a
+ * 16 % wash of that hue instead.
+ */
+@Composable
+internal fun SettingsIconBubble(
+    icon: ImageVector,
+    modifier: Modifier = Modifier,
+    tint: Color? = null,
+) {
+    val colors = AvenTheme.colors
+    Box(
+        modifier
+            .size(SettingsIconBubbleSize)
+            .clip(CircleShape)
+            .background(tint?.copy(alpha = 0.16f) ?: colors.primaryContainer),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(
+            icon,
+            contentDescription = null,
+            tint = tint ?: colors.onPrimaryContainer,
+            modifier = Modifier.size(18.dp),
+        )
+    }
+}
+
+/** Bubble 28; the gap after it keeps the leading slot at 36 so labels keep their width. */
+internal val SettingsIconBubbleSize = 28.dp
+internal val SettingsIconGap = 8.dp
+
+/** Settings section label: `overline` in `on-surface-variant` above a grouped card. */
+@Composable
+internal fun SettingsSectionLabel(title: String, modifier: Modifier = Modifier) {
+    Text(
+        title,
+        style = AvenType.overline,
+        color = AvenTheme.colors.onSurfaceVariant,
+        maxLines = 2,
+        overflow = TextOverflow.Ellipsis,
+        modifier = modifier.padding(start = AppSpacing.Xs, bottom = 8.dp),
+    )
+}
+
 @Composable
 internal fun SectionCard(title: String, content: @Composable () -> Unit) {
-    // iOS uses sentence-case section titles ("Personal Info", "Goals & Nutrition")
-    // in a small grey caption. Match that — no uppercase transform.
+    // Design `SettingsRow`: overline section label, then one grouped card at the
+    // card radius. Case is left to the translations (no uppercase transform).
     Column {
-        Text(
-            title,
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(start = AppSpacing.Xs, bottom = 6.dp)
-        )
+        SettingsSectionLabel(title)
         ChompassSurface(
             modifier = Modifier.fillMaxWidth(),
             cornerRadius = AvenCardRadius,
@@ -148,6 +190,45 @@ internal fun SectionCard(title: String, content: @Composable () -> Unit) {
         ) {
             Column(Modifier.padding(vertical = 4.dp)) { content() }
         }
+    }
+}
+
+/**
+ * Danger zone (design `SettingsRow`, destructive variant): same overline label,
+ * then a card in `error-container` so the destructive actions read apart from
+ * routine ones. Rows inside use [DangerSettingRow].
+ */
+@Composable
+internal fun DangerSectionCard(title: String, content: @Composable () -> Unit) {
+    Column {
+        SettingsSectionLabel(title)
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .clip(AvenCardShape)
+                .background(AvenTheme.colors.errorContainer)
+                .padding(vertical = 4.dp),
+        ) { content() }
+    }
+}
+
+/** Destructive row: `error` text, no bubble, 56 high; opens a confirm dialog. */
+@Composable
+internal fun DangerSettingRow(label: String, onClick: () -> Unit) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .heightIn(min = 56.dp)
+            .padding(horizontal = 16.dp, vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            label,
+            color = AvenTheme.colors.error,
+            style = MaterialTheme.typography.bodyLarge,
+            fontWeight = FontWeight.Medium,
+        )
     }
 }
 
@@ -168,12 +249,13 @@ internal fun SettingRow(
             .fillMaxWidth()
             .pressScale(rowInteraction)
             .clickable(interactionSource = rowInteraction, indication = LocalIndication.current, onClick = onClick)
+            .heightIn(min = 56.dp)
             .padding(horizontal = 16.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         if (icon != null) {
-            ChompassIconBubble(icon = icon, size = 22.dp, iconSize = 14.dp)
-            Spacer(Modifier.width(14.dp))
+            SettingsIconBubble(icon = icon)
+            Spacer(Modifier.width(SettingsIconGap))
         }
         // Label keeps its natural width (no weight) so a long sibling value can
         // never squeeze it to zero width (letter-by-letter vertical stacking); it
@@ -231,8 +313,8 @@ internal fun ActivityLevelSettingRow(
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        ChompassIconBubble(icon = Icons.AutoMirrored.Outlined.DirectionsRun, size = 22.dp, iconSize = 14.dp)
-        Spacer(Modifier.width(14.dp))
+        SettingsIconBubble(icon = Icons.AutoMirrored.Outlined.DirectionsRun)
+        Spacer(Modifier.width(SettingsIconGap))
         Column(
             modifier = Modifier
                 .weight(1f)
@@ -279,7 +361,8 @@ internal fun LockableGoalRow(
     locked: Boolean,
     onClick: () -> Unit,
     onToggleLock: () -> Unit,
-    iconTint: Color = MaterialTheme.colorScheme.primary,
+    /** Semantic hue (macro color); null = the accent bubble. */
+    iconTint: Color? = null,
 ) {
     val rowInteraction = remember { MutableInteractionSource() }
     Row(
@@ -287,11 +370,12 @@ internal fun LockableGoalRow(
             .fillMaxWidth()
             .pressScale(rowInteraction)
             .clickable(interactionSource = rowInteraction, indication = LocalIndication.current, onClick = onClick)
+            .heightIn(min = 56.dp)
             .padding(horizontal = 16.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        ChompassIconBubble(icon = icon, size = 22.dp, iconSize = 14.dp, tint = iconTint)
-        Spacer(Modifier.width(14.dp))
+        SettingsIconBubble(icon = icon, tint = iconTint)
+        Spacer(Modifier.width(SettingsIconGap))
         Text(
             label,
             modifier = Modifier.weight(1f),
@@ -419,12 +503,12 @@ internal fun ToggleRow(
     onChange: (Boolean) -> Unit
 ) {
     Row(
-        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+        Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(horizontal = 16.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         if (icon != null) {
-            ChompassIconBubble(icon = icon, size = 22.dp, iconSize = 14.dp)
-            Spacer(Modifier.width(14.dp))
+            SettingsIconBubble(icon = icon)
+            Spacer(Modifier.width(SettingsIconGap))
         }
         Column(Modifier.weight(1f)) {
             Text(
@@ -463,12 +547,12 @@ internal fun ToggleRowWithInfo(
     enabled: Boolean = true
 ) {
     Row(
-        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+        Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(horizontal = 16.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         if (icon != null) {
-            ChompassIconBubble(icon = icon, size = 22.dp, iconSize = 14.dp)
-            Spacer(Modifier.width(14.dp))
+            SettingsIconBubble(icon = icon)
+            Spacer(Modifier.width(SettingsIconGap))
         }
         Text(
             label,
@@ -504,11 +588,11 @@ internal fun BusyToggleRow(
     onChange: (Boolean) -> Unit,
 ) {
     Row(
-        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+        Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(horizontal = 16.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        ChompassIconBubble(icon = icon, size = 22.dp, iconSize = 14.dp)
-        Spacer(Modifier.width(14.dp))
+        SettingsIconBubble(icon = icon)
+        Spacer(Modifier.width(SettingsIconGap))
         Column(
             modifier = Modifier.weight(1f),
             verticalArrangement = Arrangement.spacedBy(2.dp)

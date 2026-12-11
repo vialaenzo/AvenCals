@@ -4,7 +4,6 @@ import android.content.Context
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
 import androidx.glance.GlanceTheme
@@ -35,6 +34,7 @@ import app.chompass.R
 import app.chompass.models.WidgetSnapshot
 
 import app.chompass.models.LocaleFormat
+import app.chompass.ui.theme.AvenType
 /**
  * Single "all today's metrics" widget — calories ring + protein / carbs / fat together, so users
  * can see everything at a glance from one widget instead of adding the separate Calorie and Protein
@@ -71,8 +71,8 @@ private fun AllMetricsContent(context: Context, snapshot: WidgetSnapshot) {
         modifier = GlanceModifier
             .fillMaxSize()
             .background(WidgetTheme.backgroundProvider(snapshot.appearanceMode))
-            .cornerRadius(22.dp)
-            .padding(14.dp)
+            .cornerRadius(WidgetTheme.CornerRadius)
+            .padding(WidgetTheme.Padding)
             .clickable(actionStartActivity<MainActivity>())
     ) {
         if (size.height < AllMetricsAppWidget.TALL_SIZE.height) {
@@ -86,7 +86,7 @@ private fun AllMetricsContent(context: Context, snapshot: WidgetSnapshot) {
 @Composable
 private fun AllMetricsWide(context: Context, snapshot: WidgetSnapshot) {
     val size = LocalSize.current
-    val contentH = size.height.value - 28f
+    val contentH = size.height.value - WidgetTheme.PaddingSum
     val gaugeW = minOf(size.width.value * 0.36f, (contentH - 20f) / 0.58f).toInt().coerceAtLeast(80)
     val barH = (contentH - 54f).toInt().coerceAtLeast(30)
 
@@ -110,7 +110,7 @@ private fun AllMetricsWide(context: Context, snapshot: WidgetSnapshot) {
                 style = TextStyle(
                     color = WidgetTheme.themeTextProvider(snapshot.themeStartHex),
                     fontWeight = FontWeight.Medium,
-                    fontSize = 11.sp
+                    fontSize = AvenType.overline.fontSize
                 )
             )
         }
@@ -129,8 +129,8 @@ private fun AllMetricsWide(context: Context, snapshot: WidgetSnapshot) {
 @Composable
 private fun AllMetricsTall(context: Context, snapshot: WidgetSnapshot) {
     val size = LocalSize.current
-    val contentW = size.width.value - 28f
-    val contentH = size.height.value - 28f
+    val contentW = size.width.value - WidgetTheme.PaddingSum
+    val contentH = size.height.value - WidgetTheme.PaddingSum
     val gaugeW = minOf(contentW * 0.60f, contentH * 0.42f / 0.58f).toInt().coerceAtLeast(96)
     val barH = (contentH - 34f - gaugeW * 0.58f - 66f).toInt().coerceAtLeast(40)
 
@@ -160,7 +160,7 @@ private fun AllMetricsTall(context: Context, snapshot: WidgetSnapshot) {
                 style = TextStyle(
                     color = WidgetTheme.themeTextProvider(snapshot.themeStartHex),
                     fontWeight = FontWeight.Medium,
-                    fontSize = 12.sp
+                    fontSize = AvenType.caption.fontSize
                 )
             )
         }

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Guard the design-system tokens (docs/design-system/, steps 1 to 7).
+"""Guard the design-system tokens (docs/design-system/, steps 1 to 10).
 
 1. The generated files (web/app/css/tokens.css, AvenTokens.kt) match
    docs/design-system/tokens/ (runs `design_tokens.py --check`).
@@ -63,6 +63,18 @@
    diary-view.js pinned for its day-type sheet. The Android food sheets call
    no raw `TextButton`, `OutlinedButton` or `AssistChip` and add no ad-hoc
    `.background(… .copy(alpha = …))` fill: per-file baselines, lower welcome.
+10. Icons, widgets and finishing (step 10): the deprecated step-1 aliases
+   (`--teal`, `--bg`, `--muted`, `--line`…) are neither defined nor read on
+   the web, and the dead `AppColors` compatibility values do not come back on
+   Android. The web chrome draws no UI glyph or emoji (⋮ ✕ ✎ ⧉ ⓘ ⌕ ⇄ ★ ▾ ▸ › ↑ ↓
+   ✓ 🔥 🖼…): it imports a Material Symbols Rounded icon from src/lib/icons.js
+   (food emojis stay); the remaining 24-unit inline SVGs (bottom bar, meal and
+   pace icons) are pinned per file. Reduced motion: tokens.css caps
+   `--duration-*` at 120 ms, main.css keeps the catch-all that cuts every
+   animation and transition, and a script that animates (`.animate(`, smooth
+   scrolling) checks `prefers-reduced-motion`. Glance widgets read
+   `WidgetTheme` (AvenTokens roles, `radius-xl`, `space-*`, `AvenType` sizes)
+   and the disabled water widget uses `disabled-content`.
 
 Run from anywhere; stdlib only.
 """
@@ -137,18 +149,13 @@ KOTLIN_FONT_SIZE_BASELINE = {
     "app/chompass/ui/home/ProgressiveMealSheet.kt": 1,  # emoji glyph
     "app/chompass/ui/home/RecipeBuilderSheet.kt": 1,  # emoji glyph
     "app/chompass/ui/home/SavedMealsSheet.kt": 1,  # emoji glyph
-    "app/chompass/widget/AllMetricsAppWidget.kt": 2,  # Glance widgets, step 10 (R20)
-    "app/chompass/widget/CalorieAppWidget.kt": 3,
-    "app/chompass/widget/ProteinAppWidget.kt": 2,
-    "app/chompass/widget/WaterAppWidget.kt": 4,
-    "app/chompass/widget/WidgetPrimitives.kt": 1,
 }
 
 # Android files allowed to keep color literals, with their count at step 1.
 KOTLIN_LITERAL_BASELINE = {
     "app/chompass/ui/components/ChompassMark.kt": 2,  # brand mark
     "app/chompass/ui/settings/SettingsPrimitives.kt": 6,  # icon bubbles, step 9 (R18)
-    "app/chompass/widget/WidgetTheme.kt": 17,  # Glance widgets, step 10 (R20)
+    "app/chompass/widget/WidgetTheme.kt": 2,  # snapshot accent hex -> Color (R20)
     "com/health/openscale/core/data/Enums.kt": 4,  # vendored openScale code
 }
 
@@ -703,6 +710,184 @@ def check_progress() -> None:
             failures.append(f"{path.relative_to(ROOT)}:{line}: Progress does not color a non-protein series in protein blue")
 
 
+SETTINGS_KT = KOTLIN_SRC / "app/chompass/ui/settings"
+ONBOARDING_KT = KOTLIN_SRC / "app/chompass/ui/onboarding"
+THEME_COLOR_KT = KOTLIN_SRC / "app/chompass/ui/theme/Color.kt"
+AVEN_TOKENS_KT = KOTLIN_SRC / "app/chompass/ui/theme/AvenTokens.kt"
+SETTINGS_JS = WEB / "src/components/settings-view.js"
+ACCENT_JS = WEB / "src/lib/accent.js"
+TOKENS_CSS = WEB / "css/tokens.css"
+# Material compatibility reads still left in Settings / Onboarding (step 9 moved
+# the shared rows, bubbles, danger zone and selection cards to AvenTheme.colors).
+# The counts may only go down.
+SETTINGS_MATERIAL_BASELINE = {SETTINGS_KT: 323, ONBOARDING_KT: 108}
+
+
+def check_settings() -> None:
+    """Step 9: Settings and Onboarding rows, danger zone, and the Violet/Indigo merge (E5)."""
+    # E5: Indigo is merged into Violet ("purple"), and a saved "indigo" is migrated.
+    if 'data-accent="indigo"' in TOKENS_CSS.read_text():
+        failures.append("css/tokens.css: Indigo is merged into Violet (E5), no accent block of its own")
+    if '"indigo" to AvenAccentTokens' in AVEN_TOKENS_KT.read_text() or re.search(
+        r'^\s*"indigo" to ', AVEN_TOKENS_KT.read_text(), re.M
+    ):
+        failures.append("AvenTokens.kt: Indigo is merged into Violet (E5), no accent entry of its own")
+    color_kt = THEME_COLOR_KT.read_text()
+    if re.search(r"^\s*INDIGO\(", color_kt, re.M):
+        failures.append("ui/theme/Color.kt: AppThemeColor.INDIGO is merged into PURPLE (E5)")
+    if '"indigo" to PURPLE' not in color_kt:
+        failures.append('ui/theme/Color.kt: a saved "indigo" accent must migrate to PURPLE (E5)')
+    settings_js = SETTINGS_JS.read_text()
+    if re.search(r'id:\s*"indigo"', settings_js):
+        failures.append("src/components/settings-view.js: the accent picker no longer offers Indigo (E5)")
+    if not ACCENT_JS.exists() or 'indigo: "purple"' not in ACCENT_JS.read_text():
+        failures.append('src/lib/accent.js: a saved "indigo" accent must migrate to "purple" (E5)')
+    # R18: settings bubbles are the primary-container SettingsIconBubble.
+    for path in sorted(SETTINGS_KT.glob("*.kt")):
+        text = path.read_text()
+        for match in re.finditer(r"ChompassIconBubble\(", text):
+            line = text.count("\n", 0, match.start()) + 1
+            failures.append(f"{path.relative_to(ROOT)}:{line}: settings rows use SettingsIconBubble (R18)")
+    health = (SETTINGS_KT / "SettingsHealthDataSection.kt").read_text()
+    if "DangerSectionCard(title = stringResource(R.string.settings_danger_zone))" not in health:
+        failures.append("SettingsHealthDataSection.kt: the danger zone is a DangerSectionCard (error-container)")
+    if 'class="danger-zone"' not in settings_js:
+        failures.append("src/components/settings-view.js: clear-all sits in the .danger-zone block")
+    css = MAIN_CSS.read_text()
+    icon_rule = re.search(r"\.settings-hub__icon \{[^}]*\}", css)
+    if not icon_rule or "var(--primary-container)" not in icon_rule.group(0):
+        failures.append("css/main.css: .settings-hub__icon is a primary-container bubble (R18)")
+    onboarding = (ONBOARDING_KT / "OnboardingPrimitives.kt").read_text()
+    if "selectionBorder(selected)" not in onboarding:
+        failures.append("OnboardingPrimitives.kt: SelectionCard / ChoiceRow use the shared selection border")
+    for folder, baseline in SETTINGS_MATERIAL_BASELINE.items():
+        count = sum(path.read_text().count("MaterialTheme.colorScheme") for path in folder.glob("*.kt"))
+        if count > baseline:
+            failures.append(
+                f"{folder.relative_to(ROOT)}: {count} MaterialTheme.colorScheme reads (baseline {baseline}); "
+                "new code reads AvenTheme.colors"
+            )
+
+
+# Step 10: deprecated step-1 aliases, gone from main.css.
+DEPRECATED_WEB_ALIASES = (
+    "teal", "teal-deep", "teal-ink", "accent", "accent-light", "accent-text", "accent-ink", "bg",
+    "bg-elevated", "text", "muted", "line", "over", "protein", "carbs", "fat", "fiber", "opacity-secondary",
+)
+DEPRECATED_ALIAS = re.compile(
+    r"(?:var\(\s*|^\s*)--(" + "|".join(re.escape(n) for n in DEPRECATED_WEB_ALIASES) + r")\s*[,):]", re.M
+)
+# Dead AppColors compatibility values removed at step 10 (nothing read them).
+DEAD_APP_COLORS = (
+    "AppCardLight", "AppCardDark", "SurfaceContainerLowLight", "SurfaceContainerLowDark",
+    "SurfaceContainerHighLight", "SurfaceContainerHighDark", "TranslucentSurfaceLight",
+    "TranslucentSurfaceDark", "TranslucentFieldLight", "TranslucentFieldDark", "HairlineBorderLight",
+    "HairlineBorderDark", "NavBarLight", "NavBarDark", "ActivePillLight", "ActivePillDark",
+    "AppBackgroundOled", "AppCardOled", "SurfaceContainerLowOled", "SurfaceContainerHighOled", "NavBarOled",
+    "ActivePillOled", "OnOled", "MutedOled", "HairlineBorderOled", "WarningOled", "SuccessOled",
+)
+# UI glyphs and emojis that are icons, never content (components/Icones). Food
+# emojis (🍽 🍲…) and text arrows in sentences (before → after) are content.
+UI_GLYPHS = re.compile("[⋮✕✖✎✏⧉ⓘ⌕⇄★☆▾▸▴▼▲›‹↑↓✓✔🔥🖼📷🎤🗑⚙]")
+GLYPH_BUTTON = re.compile(r">\s*[×+\-]\s*</button>")
+ICON_SOURCE_EXCLUDED = {"__tests__", "demo", "i18n", "chompass-core"}
+# Inline 24-unit SVGs (the pre-R5 Material Icons) still in a view, pinned per file.
+LEGACY_SVG_BASELINE = {
+    "index.html": 3,  # bottom bar: filled home / insights / settings, active state pending
+    "src/components/diary-view.js": 8,  # meal icons and four add-food tools drawn for the app
+    "src/components/onboarding-view.js": 3,  # pace icons (walk, run, bolt)
+    "src/lib/ui/voice-capture.js": 1,  # 28 px mic of the legacy voice sheet
+}
+ICONS_JS = WEB / "src/lib/icons.js"
+WIDGET_KT = KOTLIN_SRC / "app/chompass/widget"
+
+
+def is_comment(line: str) -> bool:
+    stripped = line.strip()
+    return stripped.startswith(("//", "*", "/*", "<!--"))
+
+
+def check_finishing() -> None:
+    """Step 10: icons (R5), reduced motion (C12), widgets (R20) and the alias clean-up."""
+    css = strip_css_comments(MAIN_CSS.read_text())
+    web_files = [p for p in (WEB / "src").rglob("*.js") if not ICON_SOURCE_EXCLUDED & set(p.parts)]
+    web_files.append(WEB / "index.html")
+    # The dev gallery (dev/components.html) shows the CSS states with plain
+    # glyphs; it only has to stay off the removed aliases.
+    alias_files = web_files + [WEB / "dev/components.html"]
+    for label, text in [("css/main.css", css)] + [
+        (str(p.relative_to(WEB)), p.read_text()) for p in alias_files if p.exists()
+    ]:
+        for match in DEPRECATED_ALIAS.finditer(text):
+            line = text.count("\n", 0, match.start()) + 1
+            failures.append(f"{label}:{line}: --{match.group(1)} is a removed step-1 alias (use its role)")
+    # UI glyphs: views, shell and generated CSS content.
+    for path in web_files:
+        if not path.exists() or path == ICONS_JS:
+            continue
+        for number, line in enumerate(path.read_text().splitlines(), start=1):
+            if is_comment(line):
+                continue
+            if UI_GLYPHS.search(line) or GLYPH_BUTTON.search(line):
+                failures.append(
+                    f"{path.relative_to(WEB)}:{number}: UI glyph or emoji as an icon (import one from src/lib/icons.js)"
+                )
+    for number, line in enumerate(css.splitlines(), start=1):
+        if re.search(r"(?<![-\w])content\s*:", line) and UI_GLYPHS.search(line):
+            failures.append(f"css/main.css:{number}: UI glyph in `content` (use an icon mask)")
+    icons = ICONS_JS.read_text()
+    for match in re.finditer(r"^export const (\w+) = (.*)$", icons, re.M):
+        if not match.group(2).startswith("symbol("):
+            failures.append(f"src/lib/icons.js: {match.group(1)} is not a Material Symbols Rounded path (symbol(…))")
+    for path in web_files:
+        if not path.exists():
+            continue
+        relative = path.relative_to(WEB).as_posix()
+        count = path.read_text().count('viewBox="0 0 24 24"')
+        allowed = LEGACY_SVG_BASELINE.get(relative, 0)
+        if count > allowed:
+            failures.append(
+                f"{relative}: {count} inline 24-unit SVG icon(s), {allowed} allowed (use src/lib/icons.js)"
+            )
+    # Reduced motion (C12): nothing longer than 120 ms.
+    tokens = TOKENS_CSS.read_text()
+    reduced = re.search(r"@media \(prefers-reduced-motion: reduce\) \{\s*:root \{([^}]*)\}", tokens)
+    if not reduced:
+        failures.append("css/tokens.css: the reduced-motion block of --duration-* is missing")
+    else:
+        for name, value in re.findall(r"--duration-([a-z]+):\s*(\d+)ms", reduced.group(1)):
+            if int(value) > 120:
+                failures.append(f"css/tokens.css: reduced --duration-{name} is {value}ms (120 ms at most)")
+    catch_all = re.search(
+        r"@media \(prefers-reduced-motion: reduce\) \{\s*\*,\s*\*::before,\s*\*::after \{([^}]*)\}", css
+    )
+    if not catch_all or not all(
+        rule in catch_all.group(1)
+        for rule in ("animation-duration: 0.01ms !important", "transition-duration: 0.01ms !important")
+    ):
+        failures.append("css/main.css: the reduced-motion catch-all (animations and transitions cut) is missing")
+    for path in (WEB / "src").rglob("*.js"):
+        if ICON_SOURCE_EXCLUDED & set(path.parts):
+            continue
+        text = path.read_text()
+        if (".animate(" in text or re.search(r"behavior:\s*['\"]smooth", text)) and "prefers-reduced-motion" not in text:
+            failures.append(f"{path.relative_to(WEB)}: animates from script without checking prefers-reduced-motion")
+    # Android: dead compatibility values stay gone; widgets read WidgetTheme.
+    color_kt = THEME_COLOR_KT.read_text()
+    for name in DEAD_APP_COLORS:
+        if re.search(r"\bval " + name + r"\b", color_kt):
+            failures.append(f"ui/theme/Color.kt: AppColors.{name} was removed at step 10 (read AvenTheme.colors)")
+    widget_theme = (WIDGET_KT / "WidgetTheme.kt").read_text()
+    if "AvenTokens" not in widget_theme or "surfaceContainer" not in widget_theme:
+        failures.append("widget/WidgetTheme.kt: widgets read the AvenTokens roles (surface-container card, R20)")
+    for path in sorted(WIDGET_KT.glob("*AppWidget.kt")):
+        text = path.read_text()
+        if re.search(r"\.cornerRadius\(\s*\d", text) or re.search(r"\.padding\(\s*\d+(?:\.\d+)?\.dp\s*\)", text):
+            failures.append(f"{path.relative_to(ROOT)}: widget corners and padding read WidgetTheme (radius-xl, space-12)")
+    if "disabledContentProvider" not in (WIDGET_KT / "WaterAppWidget.kt").read_text():
+        failures.append("widget/WaterAppWidget.kt: the disabled state uses WidgetTheme.disabledContentProvider (R20)")
+
+
 def main() -> int:
     check_generated()
     check_web_literals()
@@ -719,6 +904,8 @@ def main() -> int:
     check_home()
     check_food_sheets()
     check_progress()
+    check_settings()
+    check_finishing()
     if failures:
         print("Design tokens check failed:")
         for failure in dict.fromkeys(failures):
@@ -728,7 +915,9 @@ def main() -> int:
         "Design tokens OK (generated files; web literals, variables, type sizes, radii, spacing, glass, "
         "focus ring, shared components, the sheet / dialog template, Home roles and bars and the food sheets' "
         "inline styles; Kotlin literals, font sizes, radii, wrapped controls, sheet / dialog containers, R15 "
-        "titles, Home roles and bars, E11, the food sheets' buttons and fills, Progress roles and chart redundancy)"
+        "titles, Home roles and bars, E11, the food sheets' buttons and fills, Progress roles and chart redundancy, "
+        "Settings bubbles and danger zone, onboarding selection, E5 accent merge; step 10 icons, reduced motion, "
+        "widgets and alias clean-up)"
     )
     return 0
 

@@ -111,9 +111,10 @@ class AppThemeColorLauncherTest {
     }
 
     @Test
-    fun nearestLauncherIconTheme_mapsIndigoMaterialYouPrimaryToIndigo() {
+    fun nearestLauncherIconTheme_mapsIndigoMaterialYouPrimaryToPurple() {
+        // Design E5: the Indigo icon is retired; an indigo wallpaper gets Purple.
         assertEquals(
-            AppThemeColor.INDIGO,
+            AppThemeColor.PURPLE,
             nearestLauncherIconTheme(Color(0xFF5856D6)),
         )
     }
@@ -144,6 +145,24 @@ class AppThemeColorLauncherTest {
     @Test
     fun fromKey_unknown_isSystem() {
         assertEquals(AppThemeColor.SYSTEM, AppThemeColor.fromKey("chartreuse"))
+    }
+
+    @Test
+    fun fromKey_indigo_migratesToPurple() {
+        // Design E5: Violet and Indigo are merged; a saved "indigo" pref silently
+        // becomes Purple (PreferencesStore.appThemeColor maps every read through
+        // migrateKey, so the picker, theme and launcher icon all see "purple").
+        assertEquals(AppThemeColor.PURPLE, AppThemeColor.fromKey("indigo"))
+        assertEquals("purple", AppThemeColor.migrateKey("indigo"))
+    }
+
+    @Test
+    fun indigo_isNoLongerSelectable() {
+        assertEquals(
+            false,
+            AppThemeColor.iconSelectableColors().any { it.key == "indigo" },
+        )
+        assertEquals(9, AppThemeColor.iconSelectableColors().size)
     }
 
     @Test

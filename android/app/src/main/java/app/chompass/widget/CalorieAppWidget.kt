@@ -4,7 +4,6 @@ import android.content.Context
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
 import androidx.glance.GlanceTheme
@@ -34,6 +33,7 @@ import androidx.glance.text.TextStyle
 import app.chompass.MainActivity
 import app.chompass.R
 import app.chompass.models.WidgetSnapshot
+import app.chompass.ui.theme.AvenType
 
 class CalorieAppWidget : GlanceAppWidget() {
     // Exact so LocalSize reports the real widget dimensions — the gauge and
@@ -67,8 +67,8 @@ private fun CalorieWidgetContent(context: Context, snapshot: WidgetSnapshot) {
         modifier = GlanceModifier
             .fillMaxSize()
             .background(WidgetTheme.backgroundProvider(snapshot.appearanceMode))
-            .cornerRadius(22.dp)
-            .padding(14.dp)
+            .cornerRadius(WidgetTheme.CornerRadius)
+            .padding(WidgetTheme.Padding)
             .clickable(actionStartActivity<MainActivity>())
     ) {
         if (size.width < CalorieAppWidget.MEDIUM_SIZE.width) {
@@ -82,10 +82,10 @@ private fun CalorieWidgetContent(context: Context, snapshot: WidgetSnapshot) {
 @Composable
 private fun CalorieSmall(context: Context, snapshot: WidgetSnapshot) {
     val size = LocalSize.current
-    // Content area after the outer 14dp padding; the gauge fills whatever the
+    // Content area after the outer padding (WidgetTheme.Padding); the gauge fills whatever the
     // header (~18dp) and the bottom line (~16dp) leave over.
-    val contentW = size.width.value - 28f
-    val contentH = size.height.value - 28f
+    val contentW = size.width.value - WidgetTheme.PaddingSum
+    val contentH = size.height.value - WidgetTheme.PaddingSum
     val gaugeW = minOf(contentW, (contentH - 44f) / 0.58f).toInt().coerceAtLeast(80)
 
     Column(modifier = GlanceModifier.fillMaxSize()) {
@@ -109,7 +109,7 @@ private fun CalorieSmall(context: Context, snapshot: WidgetSnapshot) {
             style = TextStyle(
                 color = WidgetTheme.themeTextProvider(snapshot.themeStartHex),
                 fontWeight = FontWeight.Medium,
-                fontSize = 12.sp
+                fontSize = AvenType.caption.fontSize
             )
         )
     }
@@ -118,7 +118,7 @@ private fun CalorieSmall(context: Context, snapshot: WidgetSnapshot) {
 @Composable
 private fun CalorieMedium(context: Context, snapshot: WidgetSnapshot) {
     val size = LocalSize.current
-    val contentH = size.height.value - 28f
+    val contentH = size.height.value - WidgetTheme.PaddingSum
     val gaugeW = minOf(size.width.value * 0.40f, (contentH - 22f) / 0.58f).toInt().coerceAtLeast(90)
     val barH = (contentH - 58f).toInt().coerceAtLeast(36)
 
@@ -142,7 +142,7 @@ private fun CalorieMedium(context: Context, snapshot: WidgetSnapshot) {
                 style = TextStyle(
                     color = WidgetTheme.themeTextProvider(snapshot.themeStartHex),
                     fontWeight = FontWeight.Medium,
-                    fontSize = 12.sp
+                    fontSize = AvenType.caption.fontSize
                 )
             )
             val classStep = snapshot.budgetClassStep
@@ -155,9 +155,9 @@ private fun CalorieMedium(context: Context, snapshot: WidgetSnapshot) {
                 Text(
                     text = label,
                     style = TextStyle(
-                        color = WidgetTheme.secondaryTextProvider,
+                        color = WidgetTheme.secondaryTextProvider(snapshot.appearanceMode),
                         fontWeight = FontWeight.Medium,
-                        fontSize = 11.sp,
+                        fontSize = AvenType.overline.fontSize,
                     ),
                     maxLines = 1,
                 )

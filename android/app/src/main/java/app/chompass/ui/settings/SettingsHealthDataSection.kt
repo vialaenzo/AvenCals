@@ -11,8 +11,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.outlined.DeleteForever
-import androidx.compose.material.icons.outlined.DeleteSweep
 import androidx.compose.material.icons.outlined.Favorite
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material.icons.outlined.Info
@@ -31,8 +29,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import app.chompass.R
-import app.chompass.ui.components.ChompassIconBubble
-import app.chompass.ui.theme.warning
+import app.chompass.ui.theme.AvenTheme
 
 /** Health Connect connection: toggle, manage access, background sync, safety notes. */
 @Composable
@@ -173,8 +170,8 @@ internal fun SettingsDataTransferSection(
                         .padding(horizontal = 16.dp, vertical = 14.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    ChompassIconBubble(icon = Icons.Outlined.Restaurant, size = 22.dp, iconSize = 14.dp, tint = MaterialTheme.colorScheme.primary)
-                    Spacer(Modifier.width(14.dp))
+                    SettingsIconBubble(icon = Icons.Outlined.Restaurant)
+                    Spacer(Modifier.width(SettingsIconGap))
                     Text(
                         stringResource(R.string.settings_saved_foods),
                         style = MaterialTheme.typography.bodyLarge,
@@ -195,8 +192,8 @@ internal fun SettingsDataTransferSection(
                         .padding(horizontal = 16.dp, vertical = 14.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    ChompassIconBubble(icon = Icons.Outlined.Share, size = 22.dp, iconSize = 14.dp, tint = MaterialTheme.colorScheme.primary)
-                    Spacer(Modifier.width(14.dp))
+                    SettingsIconBubble(icon = Icons.Outlined.Share)
+                    Spacer(Modifier.width(SettingsIconGap))
                     Text(
                         stringResource(R.string.export_diary_title),
                         style = MaterialTheme.typography.bodyLarge,
@@ -211,8 +208,8 @@ internal fun SettingsDataTransferSection(
                         .padding(horizontal = 16.dp, vertical = 14.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    ChompassIconBubble(icon = Icons.Outlined.MonitorWeight, size = 22.dp, iconSize = 14.dp, tint = MaterialTheme.colorScheme.primary)
-                    Spacer(Modifier.width(14.dp))
+                    SettingsIconBubble(icon = Icons.Outlined.MonitorWeight)
+                    Spacer(Modifier.width(SettingsIconGap))
                     Text(
                         stringResource(R.string.export_body_metrics_title),
                         style = MaterialTheme.typography.bodyLarge,
@@ -227,8 +224,8 @@ internal fun SettingsDataTransferSection(
                         .padding(horizontal = 16.dp, vertical = 14.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    ChompassIconBubble(icon = Icons.Outlined.Link, size = 22.dp, iconSize = 14.dp, tint = MaterialTheme.colorScheme.primary)
-                    Spacer(Modifier.width(14.dp))
+                    SettingsIconBubble(icon = Icons.Outlined.Link)
+                    Spacer(Modifier.width(SettingsIconGap))
                     Text(
                         stringResource(R.string.import_diary_title),
                         style = MaterialTheme.typography.bodyLarge,
@@ -243,8 +240,8 @@ internal fun SettingsDataTransferSection(
                         .padding(horizontal = 16.dp, vertical = 14.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    ChompassIconBubble(icon = Icons.Outlined.MonitorWeight, size = 22.dp, iconSize = 14.dp, tint = MaterialTheme.colorScheme.primary)
-                    Spacer(Modifier.width(14.dp))
+                    SettingsIconBubble(icon = Icons.Outlined.MonitorWeight)
+                    Spacer(Modifier.width(SettingsIconGap))
                     Text(
                         stringResource(R.string.import_body_metrics_title),
                         style = MaterialTheme.typography.bodyLarge,
@@ -260,8 +257,8 @@ internal fun SettingsDataTransferSection(
                         .padding(horizontal = 16.dp, vertical = 14.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    ChompassIconBubble(icon = Icons.Outlined.Sync, size = 22.dp, iconSize = 14.dp, tint = MaterialTheme.colorScheme.primary)
-                    Spacer(Modifier.width(14.dp))
+                    SettingsIconBubble(icon = Icons.Outlined.Sync)
+                    Spacer(Modifier.width(SettingsIconGap))
                     Column(Modifier.weight(1f)) {
                         Text(
                             stringResource(R.string.settings_sync_section),
@@ -286,42 +283,16 @@ internal fun SettingsDataTransferSection(
 
     // Danger zone: destructive actions are visually separated from routine
     // transfer actions so they can't be tapped by accident.
-    SectionCard(title = stringResource(R.string.settings_danger_zone)) {
-                Row(
-                    Modifier
-                        .fillMaxWidth()
-                        .clickable { onShowClearFoodDialog() }
-                        .padding(horizontal = 16.dp, vertical = 14.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    val warning = MaterialTheme.colorScheme.warning
-                    ChompassIconBubble(icon = Icons.Outlined.DeleteSweep, size = 22.dp, iconSize = 14.dp, tint = warning)
-                    Spacer(Modifier.width(14.dp))
-                    Text(
-                        stringResource(R.string.settings_clear_food_log),
-                        color = warning,
-                        style = MaterialTheme.typography.bodyLarge,
-                        fontWeight = FontWeight.Medium
-                    )
-                }
-                HorizontalDivider()
-                Row(
-                    Modifier
-                        .fillMaxWidth()
-                        .clickable { onShowDeleteDialog() }
-                        .padding(horizontal = 16.dp, vertical = 14.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    val destructive = MaterialTheme.colorScheme.error
-                    ChompassIconBubble(icon = Icons.Outlined.DeleteForever, size = 22.dp, iconSize = 14.dp, tint = destructive)
-                    Spacer(Modifier.width(14.dp))
-                    Text(
-                        stringResource(R.string.settings_delete_all_data),
-                        color = destructive,
-                        style = MaterialTheme.typography.bodyLarge,
-                        fontWeight = FontWeight.Medium
-                    )
-                }
+    DangerSectionCard(title = stringResource(R.string.settings_danger_zone)) {
+                DangerSettingRow(
+                    label = stringResource(R.string.settings_clear_food_log),
+                    onClick = onShowClearFoodDialog,
+                )
+                HorizontalDivider(color = AvenTheme.colors.outlineVariant)
+                DangerSettingRow(
+                    label = stringResource(R.string.settings_delete_all_data),
+                    onClick = onShowDeleteDialog,
+                )
                 SettingFootnote(stringResource(R.string.settings_danger_zone_caption))
     }
 }

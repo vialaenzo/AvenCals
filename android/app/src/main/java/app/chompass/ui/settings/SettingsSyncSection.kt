@@ -26,7 +26,6 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import app.chompass.R
-import app.chompass.ui.components.ChompassIconBubble
 import app.chompass.models.LocaleFormat
 import java.time.Instant
 import app.chompass.ui.components.avenTextFieldColors
@@ -99,8 +98,8 @@ internal fun SettingsSyncSection(
                     .padding(vertical = 14.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                ChompassIconBubble(icon = Icons.Outlined.CloudSync, size = 22.dp, iconSize = 14.dp, tint = MaterialTheme.colorScheme.primary)
-                Spacer(Modifier.width(14.dp))
+                SettingsIconBubble(icon = Icons.Outlined.CloudSync)
+                Spacer(Modifier.width(SettingsIconGap))
                 Text(
                     stringResource(R.string.settings_webdav_save),
                     style = MaterialTheme.typography.bodyLarge,
@@ -148,8 +147,8 @@ internal fun SettingsSyncSection(
                 .padding(horizontal = 16.dp, vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            ChompassIconBubble(icon = Icons.Outlined.Upload, size = 22.dp, iconSize = 14.dp, tint = MaterialTheme.colorScheme.primary)
-            Spacer(Modifier.width(14.dp))
+            SettingsIconBubble(icon = Icons.Outlined.Upload)
+            Spacer(Modifier.width(SettingsIconGap))
             Text(
                 stringResource(R.string.export_sync_title),
                 style = MaterialTheme.typography.bodyLarge,
@@ -164,8 +163,8 @@ internal fun SettingsSyncSection(
                 .padding(horizontal = 16.dp, vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            ChompassIconBubble(icon = Icons.Outlined.Download, size = 22.dp, iconSize = 14.dp, tint = MaterialTheme.colorScheme.primary)
-            Spacer(Modifier.width(14.dp))
+            SettingsIconBubble(icon = Icons.Outlined.Download)
+            Spacer(Modifier.width(SettingsIconGap))
             Text(
                 stringResource(R.string.import_sync_title),
                 style = MaterialTheme.typography.bodyLarge,
@@ -180,8 +179,8 @@ internal fun SettingsSyncSection(
                 .padding(horizontal = 16.dp, vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            ChompassIconBubble(icon = Icons.Outlined.Sync, size = 22.dp, iconSize = 14.dp, tint = MaterialTheme.colorScheme.primary)
-            Spacer(Modifier.width(14.dp))
+            SettingsIconBubble(icon = Icons.Outlined.Sync)
+            Spacer(Modifier.width(SettingsIconGap))
             Column {
                 Text(
                     stringResource(R.string.settings_sync_now),

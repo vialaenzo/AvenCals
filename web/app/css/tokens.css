@@ -489,46 +489,6 @@
   --sugar: #B43E67;
 }
 
-/* Accent indigo (Violet) */
-:root[data-accent="indigo"] {
-  --primary: #C7B8FE;
-  --on-primary: #2C1F4C;
-  --primary-container: #463572;
-  --on-primary-container: #E8E4FE;
-  --macro-protein: #73B1FF;
-  --macro-carbs: #FFCC5F;
-  --macro-carbs-text: #FFCC5F;
-  --macro-fat: #EA8241;
-  --macro-fiber: #71D6A3;
-  --sugar: #EC8EC3;
-}
-@media (prefers-color-scheme: light) {
-  :root[data-accent="indigo"]:not([data-theme="dark"]) {
-    --primary: #6750A4;
-    --on-primary: #FFFFFF;
-    --primary-container: #E8E4FE;
-    --on-primary-container: #251548;
-    --macro-protein: #0361BD;
-    --macro-carbs: #B28404;
-    --macro-carbs-text: #8F6904;
-    --macro-fat: #A44C03;
-    --macro-fiber: #04684E;
-    --sugar: #AC4181;
-  }
-}
-:root[data-theme="light"][data-accent="indigo"] {
-  --primary: #6750A4;
-  --on-primary: #FFFFFF;
-  --primary-container: #E8E4FE;
-  --on-primary-container: #251548;
-  --macro-protein: #0361BD;
-  --macro-carbs: #B28404;
-  --macro-carbs-text: #8F6904;
-  --macro-fat: #A44C03;
-  --macro-fiber: #04684E;
-  --sugar: #AC4181;
-}
-
 /* Accent neutral (Neutre) */
 :root[data-accent="neutral"] {
   --primary: #C3C3C8;

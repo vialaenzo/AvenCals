@@ -20,7 +20,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import app.chompass.R
-import app.chompass.ui.components.ChompassIconBubble
 
 @Composable
 internal fun SettingsLocalBackupSection(
@@ -57,13 +56,8 @@ internal fun SettingsLocalBackupSection(
                     .padding(vertical = 14.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                ChompassIconBubble(
-                    icon = Icons.Outlined.FolderOpen,
-                    size = 22.dp,
-                    iconSize = 14.dp,
-                    tint = MaterialTheme.colorScheme.primary,
-                )
-                Spacer(Modifier.width(14.dp))
+                SettingsIconBubble(icon = Icons.Outlined.FolderOpen)
+                Spacer(Modifier.width(SettingsIconGap))
                 Column {
                     Text(
                         stringResource(R.string.settings_local_backup_folder),
@@ -103,13 +97,11 @@ internal fun SettingsLocalBackupSection(
                 .padding(horizontal = 16.dp, vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            ChompassIconBubble(
+            SettingsIconBubble(
                 icon = Icons.Outlined.Save,
-                size = 22.dp,
-                iconSize = 14.dp,
-                tint = if (enabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
+                tint = if (enabled) null else MaterialTheme.colorScheme.outline,
             )
-            Spacer(Modifier.width(14.dp))
+            Spacer(Modifier.width(SettingsIconGap))
             Column {
                 Text(
                     stringResource(R.string.settings_local_backup_now),

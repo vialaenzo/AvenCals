@@ -1,5 +1,6 @@
 // @ts-check
 import { escapeHtml, escapeAttr } from "./html.js";
+import { chevronLeft } from "../icons.js";
 
 /**
  * Shared subpage chrome: back chevron + sticky title.
@@ -11,9 +12,7 @@ export function subpageBar(title, opts = {}) {
   return `
     <header class="subpage-bar">
       <button type="button" class="subpage-bar__back" ${backAttr} aria-label="Back">
-        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
-          <path fill="currentColor" d="M15.41 7.41 14 6l-6 6 6 6 1.41-1.41L10.83 12z"/>
-        </svg>
+        ${chevronLeft}
       </button>
       <h1 class="subpage-bar__title">${escapeHtml(title)}</h1>
     </header>`;

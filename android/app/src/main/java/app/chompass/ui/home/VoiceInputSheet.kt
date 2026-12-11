@@ -37,6 +37,7 @@ import androidx.compose.material3.TextButton
 import app.chompass.ui.components.ChompassBottomSheet
 import app.chompass.ui.components.rememberChompassSheetState
 import app.chompass.ui.components.pressScale
+import app.chompass.ui.components.rememberSystemMotionPaused
 import app.chompass.ui.theme.AppMotion
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -428,11 +429,14 @@ fun VoiceInputSheet(
 @Composable
 private fun MicButton(phase: VoicePhase, onToggle: () -> Unit) {
     val recording = phase == VoicePhase.RECORDING
-    // Slow 0.8s ease-in-out pulse to 1.15x while recording.
+    // Slow 0.8s ease-in-out pulse to 1.15x while recording. No pulse when the
+    // system removes animations or saves battery (reduced motion, design C12):
+    // the red disc and the filled mic already say "recording".
+    val motionPaused by rememberSystemMotionPaused()
     val infinite = rememberInfiniteTransition(label = "micPulse")
     val pulse by infinite.animateFloat(
         initialValue = 1f,
-        targetValue = if (recording) 1.15f else 1f,
+        targetValue = if (recording && !motionPaused) 1.15f else 1f,
         animationSpec = infiniteRepeatable(
             animation = tween(AppMotion.TweenPulseMs),
             repeatMode = RepeatMode.Reverse

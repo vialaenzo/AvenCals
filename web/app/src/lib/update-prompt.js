@@ -10,6 +10,7 @@
 //      live in IndexedDB and are not touched.
 import { t } from "./i18n/index.js";
 import { APP_VERSION, parseSwVersion } from "./version.js";
+import { closeIcon } from "./icons.js";
 
 let reloadTriggered = false;
 
@@ -136,7 +137,7 @@ function showUpdateToast(registration, deployed) {
     </div>
     <div class="update-toast__actions banner__actions">
       <button type="button" class="btn btn--text btn--sm update-toast__reload">${t("update.reload")}</button>
-      <button type="button" class="update-toast__dismiss banner__close" aria-label="${t("install.dismiss")}">✕</button>
+      <button type="button" class="update-toast__dismiss banner__close" aria-label="${t("install.dismiss")}">${closeIcon}</button>
     </div>
   `;
 

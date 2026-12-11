@@ -12,6 +12,7 @@ import { energyQuantity, energyToKcal, energyUnitFromPrefs, energyUnitLabel, for
 import { escapeAttr } from "../lib/ui/html.js";
 import { brandMarkSvg } from "../lib/brand-mark.js";
 import { todayIso } from "../lib/date.js";
+import { chevronLeft, star } from "../lib/icons.js";
 
 /** Gemini first — matches Android AI Studio default/recommend. */
 const ONBOARDING_PROVIDER_ORDER = ["gemini", "anthropic", "openai_compatible"];
@@ -63,7 +64,7 @@ const BUILD_ITEM_KEYS = [
   "onboarding.building.safety",
 ];
 
-const BACK_ICON = `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M15.41 7.41 14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg>`;
+const BACK_ICON = chevronLeft;
 
 const PACE_KG_BY_INDEX = [0.25, 0.5, 1.0];
 const PACE_ICONS = [
@@ -502,7 +503,7 @@ export class OnboardingView extends HTMLElement {
       return `
         <p style="color:var(--on-surface-variant);margin:0;">${t("onboarding.ai.hint")}</p>
         <button type="button" class="onboarding-ai-recommend" data-recommend-ai-studio>
-          <span class="onboarding-ai-recommend__star" aria-hidden="true">★</span>
+          <span class="onboarding-ai-recommend__star" aria-hidden="true">${star}</span>
           <span class="onboarding-ai-recommend__copy">
             <strong>${t("onboarding.ai.recommended_title")}</strong>
             <span>${t("onboarding.ai.recommended_subtitle")}</span>
