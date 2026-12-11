@@ -1,6 +1,7 @@
 // @ts-check
 import { openSheet } from "./ui/sheet.js";
 import { t } from "./i18n/index.js";
+import { closeIcon } from "./icons.js";
 
 const BANNER_DISMISSED_KEY = "chompass-install-banner-dismissed";
 const SHEET_SHOWN_KEY = "chompass-install-sheet-shown";
@@ -213,7 +214,7 @@ function fillBanner(banner) {
     </div>
     <div class="install-banner__actions banner__actions">
       <button type="button" class="btn btn--text btn--sm install-banner__install">${actionLabel}</button>
-      <button type="button" class="install-banner__dismiss banner__close" aria-label="${t("install.dismiss")}">✕</button>
+      <button type="button" class="install-banner__dismiss banner__close" aria-label="${t("install.dismiss")}">${closeIcon}</button>
     </div>
   `;
 

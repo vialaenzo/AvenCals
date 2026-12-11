@@ -6,6 +6,7 @@ import {
   phaseLabel,
 } from "../ai/analysis-phase.js";
 import { escapeHtml, escapeAttr } from "./html.js";
+import { check, searchIcon } from "../icons.js";
 
 /**
  * @param {Object} opts
@@ -28,7 +29,7 @@ export function renderAnalyzeOverlayHtml({
     const active = index === stepIndex;
     return `
       <div class="analyze-step ${done ? "analyze-step--done" : ""} ${active ? "analyze-step--active" : ""}" aria-hidden="true">
-        ${done ? `<span class="analyze-step__check">✓</span>` : active ? `<span class="analyze-step__spin"></span>` : ""}
+        ${done ? `<span class="analyze-step__check">${check}</span>` : active ? `<span class="analyze-step__spin"></span>` : ""}
       </div>
       ${index < ANALYSIS_PHASE_STEPS.length - 1 ? `<div class="analyze-step__rail ${done ? "analyze-step__rail--done" : ""}"></div>` : ""}
     `;
@@ -41,7 +42,7 @@ export function renderAnalyzeOverlayHtml({
           .join("")}</div>`
       : previewUrls[0]
         ? `<img class="analyze-overlay__preview" src="${escapeAttr(previewUrls[0])}" alt="" />`
-        : `<div class="analyze-overlay__icon" aria-hidden="true">⌕</div>`;
+        : `<div class="analyze-overlay__icon" aria-hidden="true">${searchIcon}</div>`;
 
   const hasFields = Boolean(partial?.hasAnyField);
   const label =

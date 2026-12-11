@@ -16,6 +16,7 @@ import {
   savePreferredVideoDeviceId,
   shouldUseNativeCaptureHint,
 } from "../media-devices.js";
+import { closeIcon, image, swapHoriz } from "../icons.js";
 
 export { isLiveCameraSupported } from "../media-devices.js";
 
@@ -60,13 +61,13 @@ export function openCameraCapture(opts) {
       <div class="camera-capture__frame" aria-hidden="true"></div>
       <p class="camera-capture__error" hidden></p>
     </div>
-    <button type="button" class="camera-capture__btn camera-capture__btn--close" data-close aria-label="Close">✕</button>
+    <button type="button" class="camera-capture__btn camera-capture__btn--close" data-close aria-label="Close">${closeIcon}</button>
     <button type="button" class="camera-capture__btn camera-capture__btn--flash" data-flash hidden aria-label="Flash">Flash</button>
-    <button type="button" class="camera-capture__btn camera-capture__btn--switch" data-switch hidden aria-label="Switch camera">⇄</button>
+    <button type="button" class="camera-capture__btn camera-capture__btn--switch" data-switch hidden aria-label="Switch camera">${swapHoriz}</button>
     <div class="camera-capture__controls">
       ${
         opts.allowGallery !== false
-          ? `<button type="button" class="camera-capture__btn camera-capture__btn--gallery" data-gallery aria-label="Gallery">🖼</button>`
+          ? `<button type="button" class="camera-capture__btn camera-capture__btn--gallery" data-gallery aria-label="Gallery">${image}</button>`
           : `<span></span>`
       }
       <button type="button" class="camera-capture__shutter" data-shutter aria-label="Shutter"></button>

@@ -4,7 +4,6 @@ import android.content.Context
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
 import androidx.glance.GlanceTheme
@@ -34,6 +33,7 @@ import app.chompass.MainActivity
 import app.chompass.R
 import app.chompass.models.MacroValueFormatter
 import app.chompass.models.WidgetSnapshot
+import app.chompass.ui.theme.AvenType
 
 class ProteinAppWidget : GlanceAppWidget() {
     // Exact so LocalSize reports the real widget dimensions (see CalorieAppWidget).
@@ -66,8 +66,8 @@ private fun ProteinWidgetContent(context: Context, snapshot: WidgetSnapshot) {
         modifier = GlanceModifier
             .fillMaxSize()
             .background(WidgetTheme.backgroundProvider(snapshot.appearanceMode))
-            .cornerRadius(22.dp)
-            .padding(14.dp)
+            .cornerRadius(WidgetTheme.CornerRadius)
+            .padding(WidgetTheme.Padding)
             .clickable(actionStartActivity<MainActivity>())
     ) {
         if (size.width < ProteinAppWidget.MEDIUM_SIZE.width) {
@@ -83,8 +83,8 @@ private fun ProteinSmall(context: Context, snapshot: WidgetSnapshot) {
     val nutrient = snapshot.primaryHomeNutrient
     val remaining = maxOf(0.0, nutrient.goal - nutrient.value)
     val size = LocalSize.current
-    val contentW = size.width.value - 28f
-    val contentH = size.height.value - 28f
+    val contentW = size.width.value - WidgetTheme.PaddingSum
+    val contentH = size.height.value - WidgetTheme.PaddingSum
     val gaugeW = minOf(contentW, (contentH - 44f) / 0.58f).toInt().coerceAtLeast(80)
 
     Column(modifier = GlanceModifier.fillMaxSize()) {
@@ -112,7 +112,7 @@ private fun ProteinSmall(context: Context, snapshot: WidgetSnapshot) {
             style = TextStyle(
                 color = WidgetTheme.themeTextProvider(snapshot.themeStartHex),
                 fontWeight = FontWeight.Medium,
-                fontSize = 12.sp
+                fontSize = AvenType.caption.fontSize
             )
         )
     }
@@ -123,7 +123,7 @@ private fun ProteinMedium(context: Context, snapshot: WidgetSnapshot) {
     val nutrient = snapshot.primaryHomeNutrient
     val remaining = maxOf(0.0, nutrient.goal - nutrient.value)
     val size = LocalSize.current
-    val contentH = size.height.value - 28f
+    val contentH = size.height.value - WidgetTheme.PaddingSum
     val gaugeW = minOf(size.width.value * 0.40f, (contentH - 22f) / 0.58f).toInt().coerceAtLeast(90)
     val barH = (contentH - 58f).toInt().coerceAtLeast(36)
 
@@ -151,7 +151,7 @@ private fun ProteinMedium(context: Context, snapshot: WidgetSnapshot) {
                 style = TextStyle(
                     color = WidgetTheme.themeTextProvider(snapshot.themeStartHex),
                     fontWeight = FontWeight.Medium,
-                    fontSize = 12.sp
+                    fontSize = AvenType.caption.fontSize
                 )
             )
         }

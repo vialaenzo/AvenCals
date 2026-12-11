@@ -38,6 +38,7 @@ import {
   withKnownWeight,
   withUnit,
 } from "../lib/recipes.js";
+import { addIcon, closeIcon, removeIcon } from "../lib/icons.js";
 
 /** @typedef {import('../lib/chompass-core/models.js').Recipe} Recipe */
 /** @typedef {import('../lib/chompass-core/models.js').RecipeIngredient} RecipeIngredient */
@@ -83,9 +84,9 @@ function ingredientRowsHtml(ingredients, unit) {
       const amount = hasWeight(ing)
         ? `<input class="recipe-ing__amount" type="text" inputmode="decimal" data-amount value="${escapeAttr(formatQuantity(Math.round((ingredientAmount(ing) ?? 0) * 10) / 10))}" aria-label="${escapeAttr(t("recipe.amount_label", { name: ing.name }))}" />
            <button type="button" class="btn btn--ghost btn--sm recipe-ing__unit" data-unit>${ing.unit === UNIT_ML ? "ml" : "g"}</button>`
-        : `<button type="button" class="btn btn--ghost btn--sm" data-step="-1" aria-label="−">−</button>
+        : `<button type="button" class="btn btn--ghost btn--sm" data-step="-1" aria-label="−">${removeIcon}</button>
            <span class="recipe-ing__scale">×${escapeHtml(formatQuantity(ing.quantityScale ?? 1))} ${t("recipe.portion")}</span>
-           <button type="button" class="btn btn--ghost btn--sm" data-step="1" aria-label="+">+</button>`;
+           <button type="button" class="btn btn--ghost btn--sm" data-step="1" aria-label="+">${addIcon}</button>`;
       return `
       <div class="recipe-ing" data-ing="${escapeAttr(ing.id)}">
         <div class="recipe-ing__text">
@@ -100,7 +101,7 @@ function ingredientRowsHtml(ingredients, unit) {
         </div>
         <div class="recipe-ing__controls">
           ${amount}
-          <button type="button" class="saved-row__edit" data-remove aria-label="${escapeAttr(t("action.delete"))}" title="${escapeAttr(t("action.delete"))}">×</button>
+          <button type="button" class="saved-row__edit" data-remove aria-label="${escapeAttr(t("action.delete"))}" title="${escapeAttr(t("action.delete"))}">${closeIcon}</button>
         </div>
       </div>`;
     })

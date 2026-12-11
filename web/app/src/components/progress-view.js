@@ -20,7 +20,7 @@ import {
 } from "../lib/home-nutrients.js";
 import { escapeHtml } from "../lib/ui/html.js";
 import { shiftDate, todayIso } from "../lib/date.js";
-import { chevronRight } from "../lib/icons.js";
+import { addCircle, chevronRight, listAlt } from "../lib/icons.js";
 import { trackerDailyAverage } from "../lib/chompass-core/tracker-averages.js";
 
 const RANGES = [
@@ -62,8 +62,8 @@ function totalBodyWaterPercent(compEntries, allWeights) {
 }
 
 const ICONS = {
-  addCircle: `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm5 11h-4v4h-2v-4H7v-2h4V7h2v4h4v2z"/></svg>`,
-  listAlt: `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19 5v14H5V5h14m1.1-2H3.9c-.5 0-.9.4-.9.9v16.2c0 .4.4.9.9.9h16.2c.4 0 .9-.5.9-.9V3.9c0-.5-.5-.9-.9-.9zM11 7h6v2h-6V7zm0 4h6v2h-6v-2zm0 4h6v2h-6v-2zM7 7h2v2H7V7zm0 4h2v2H7v-2zm0 4h2v2H7v-2z"/></svg>`,
+  addCircle: addCircle,
+  listAlt: listAlt,
   chevron: chevronRight,
 };
 

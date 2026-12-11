@@ -23,7 +23,6 @@
      until the component step moves these texts to --on-surface-variant. */
   --opacity-muted: 60%;
   --opacity-faint: 45%;
-  --opacity-secondary: 70%;
   --opacity-strong: 85%;
   --font-display: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
   --font-body: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
@@ -41,28 +40,6 @@
     var(--chrome-gutter),
     calc(var(--rail-w) + (100vw - var(--rail-w) - var(--content-max)) / 2 + var(--chrome-gutter))
   );
-
-  /* Deprecated aliases (design-system step 1): the pre-token names, kept for
-     inline styles in the views until the clean-up step removes them. The old
-     `--surface` meant a raised surface; it is `--surface-container-high` now
-     and the name `--surface` is the page ground. Do not use these in CSS. */
-  --teal: var(--primary);
-  --teal-deep: var(--primary-container);
-  --teal-ink: var(--on-primary);
-  --accent: var(--primary);
-  --accent-light: var(--primary);
-  --accent-text: var(--primary);
-  --accent-ink: var(--on-primary);
-  --bg: var(--surface);
-  --bg-elevated: var(--surface-container);
-  --text: var(--on-surface);
-  --muted: var(--on-surface-variant);
-  --line: var(--outline-variant);
-  --over: var(--error);
-  --protein: var(--macro-protein);
-  --carbs: var(--macro-carbs);
-  --fat: var(--macro-fat);
-  --fiber: var(--macro-fiber);
 }
 
 @media (prefers-color-scheme: light) {
@@ -820,6 +797,10 @@ main.view {
   font-size: var(--t-label-sm-size);
   font-weight: 650;
   cursor: pointer;
+}
+
+.home-hero__more .icon {
+  margin-inline-start: var(--space-2);
 }
 
 .home-hero__more:hover {
@@ -1652,8 +1633,13 @@ main.view {
   color: var(--on-surface-variant);
   border-radius: var(--radius-full);
   cursor: pointer;
-  font-size: 1.15rem; /* glyph: menu glyph */
-  line-height: 1;
+  display: inline-grid;
+  place-items: center;
+}
+
+.food-item__menu svg {
+  width: var(--size-icon-sm);
+  height: var(--size-icon-sm);
 }
 
 .food-item__menu:hover { color: var(--on-surface); background: color-mix(in srgb, var(--surface-container-high) 80%, transparent); }
@@ -1703,12 +1689,19 @@ main.view {
   border: none;
   background-color: var(--primary);
   color: var(--on-primary);
-  font-size: 1.6rem; /* glyph: FAB plus */
+  display: grid;
+  place-items: center;
+  font-size: 1.6rem; /* glyph: FAB plus of the dev page */
   font-weight: 700;
   box-shadow: var(--shadow-fab), var(--shadow-glow);
   cursor: pointer;
   transition: transform var(--duration-base) var(--easing-bounce),
     scale var(--duration-instant) var(--easing-standard);
+}
+
+.fab svg {
+  width: var(--size-icon);
+  height: var(--size-icon);
 }
 
 .fab[aria-expanded="true"] { transform: rotate(45deg); }
@@ -1936,9 +1929,9 @@ diary-view {
   border-radius: 50%;
   background: var(--success);
   color: var(--surface);
-  font-size: 11px; /* glyph: check glyph */
-  line-height: 18px;
-  text-align: center;
+  display: grid;
+  place-items: center;
+  font-size: 11px; /* glyph: check icon, 1.25em in an 18 px disc */
   opacity: 0;
   animation: lock-check 2.8s ease-in-out infinite;
 }
@@ -2679,6 +2672,16 @@ form.entry-form {
   transition: transform var(--duration-instant) var(--easing-standard),
     background-color var(--duration-fast) var(--easing-standard),
     box-shadow var(--duration-fast) var(--easing-standard);
+}
+
+/* Icons (R5): Material Symbols Rounded from src/lib/icons.js, never a text
+   glyph or an emoji. By default an icon follows the font size of its control;
+   a component that needs a fixed size sets it on its own `svg` rule. */
+.icon {
+  flex: none;
+  width: 1.25em;
+  height: 1.25em;
+  vertical-align: -0.25em;
 }
 
 .btn > svg {
@@ -3560,7 +3563,7 @@ settings-view .chart-title {
   height: 4rem;
   display: grid;
   place-items: center;
-  font-size: 2.5rem; /* glyph: overlay icon */
+  font-size: 2.5rem; /* glyph: sizes the search icon */
   line-height: 1;
   color: var(--kcal);
   opacity: 0.9;
@@ -3828,7 +3831,7 @@ settings-view .chart-title {
   border-radius: var(--radius-full);
   background: transparent;
   color: var(--on-surface-variant);
-  font-size: 1rem; /* glyph: dismiss glyph */
+  font-size: 1rem; /* glyph: sizes the close icon (1.25em = 20) */
   line-height: 1;
   cursor: pointer;
 }
@@ -4414,6 +4417,11 @@ settings-view .chart-title {
   background: transparent;
   color: var(--on-surface);
   cursor: pointer;
+}
+
+.subpage-bar__back svg {
+  width: var(--size-icon);
+  height: var(--size-icon);
 }
 
 .subpage-bar__title {
@@ -5154,10 +5162,16 @@ button.add-food-section--action svg {
   padding-right: var(--space-12);
 }
 
+/* Material Symbols `chevron_right` (R5) as a mask, painted in the hint's role. */
 .settings-nav a span::after {
-  content: " ›";
-  color: var(--on-surface-variant);
-  font-weight: 400;
+  content: "";
+  display: inline-block;
+  width: 1.25em;
+  height: 1.25em;
+  vertical-align: -0.25em;
+  background-color: var(--on-surface-variant);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -960 960 960'%3E%3Cpath d='M504-480 348-636q-11-11-11-28t11-28q11-11 28-11t28 11l184 184q6 6 8.5 13t2.5 15q0 8-2.5 15t-8.5 13L404-268q-11 11-28 11t-28-11q-11-11-11-28t11-28l156-156Z'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -960 960 960'%3E%3Cpath d='M504-480 348-636q-11-11-11-28t11-28q11-11 28-11t28 11l184 184q6 6 8.5 13t2.5 15q0 8-2.5 15t-8.5 13L404-268q-11 11-28 11t-28-11q-11-11-11-28t11-28l156-156Z'/%3E%3C/svg%3E") center / contain no-repeat;
 }
 
 /* —— Saved meals / copy / micros —— */
@@ -5581,7 +5595,7 @@ body.camera-open {
   border: 1px dashed var(--outline-variant);
   background: color-mix(in srgb, var(--surface-container-high) 80%, transparent);
   color: var(--primary);
-  font-size: 1.75rem; /* glyph: add icon */
+  font-size: 1.75rem; /* glyph: sizes the add / image icons */
   cursor: pointer;
 }
 
@@ -5816,6 +5830,11 @@ body.camera-open {
 .entry-constituents__chevron {
   color: var(--on-surface-variant);
   width: 1rem;
+}
+
+.entry-constituents__chevron svg {
+  width: 1rem;
+  height: 1rem;
 }
 
 .entry-constituents__stale {
