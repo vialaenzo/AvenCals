@@ -81,7 +81,8 @@ import { gapReport } from "../lib/chompass-core/entry-gaps.js";
 import { pinEntryAiMode } from "./entry-form.js";
 import { maybeShowFillGapsBanner } from "./fill-gaps-view.js";
 import { FILL_GAPS_ENABLED } from "../lib/fill-gaps.js";
-import { check, chevronLeft, chevronRight, deleteIcon, errorIcon, flame } from "../lib/icons.js";
+import { addIcon, check, chevronLeft, chevronRight, deleteIcon, errorIcon, flame } from "../lib/icons.js";
+import { bindSearchClear, paintSearchState, searchBoxHtml } from "../lib/ui/search-box.js";
 import { showToast, showUndoToast } from "../lib/ui/toast.js";
 import { MEAL_ORDER, mealLabel } from "../lib/meal-label.js";
 
@@ -544,6 +545,11 @@ function renderMacros(tubeKeys, entries, targets, optionalGoals, style, trackerC
         : macroTube(def.tubeCss, def.label, value, goal, def.unit);
     })
     .join("");
+}
+
+/** Food thumbnail of a suggestion row: the food's emoji on a 44 tile (SuggestionRow). */
+function foodThumb(emoji) {
+  return `<span class="food-thumb" aria-hidden="true">${escapeHtml(String(emoji || "🍽"))}</span>`;
 }
 
 function tile(action, label, sub, icon, hero = false) {
@@ -1530,7 +1536,9 @@ export class DiaryView extends HTMLElement {
     this.fabOpen = true;
     this.querySelector(".fab")?.setAttribute("aria-expanded", "true");
 
-    const showWater = appPrefs.showWater === true;
+    // E11 (decided): no trackers zone here any more. Water, nicotine,
+    // caffeine and fasting are logged from their Home cards (presets, Custom,
+    // Undo), which carry every amount this sheet used to offer.
     const speech = createSpeechCapture();
     const relogRows = await quickRelogRows(10);
     const relogChip = (e, key) => `
@@ -1540,7 +1548,7 @@ export class DiaryView extends HTMLElement {
                    <strong>${escapeHtml(e.name)}</strong>
                    <span class="add-food-relog-chip__kcal">${formatEnergy(Math.round(e.calories), unit)}</span>
                  </span>
-                 <span class="add-food-relog-chip__add" aria-hidden="true">+</span>
+                 <span class="add-food-relog-chip__add" aria-hidden="true">${addIcon}</span>
                </button>`;
     const relogRow = (entries, prefix) =>
       entries.length === 0
@@ -1550,7 +1558,7 @@ export class DiaryView extends HTMLElement {
            </div>`;
     const hasRelog = relogRows.recents.length > 0 || relogRows.frequents.length > 0;
     const quickRelogBlock = `
-      <button type="button" class="add-food-section add-food-section--action" data-add="log-again" aria-label="${t("add_food.open_logged_foods")}">
+      <button type="button" class="add-food-section--action sheet-row" data-add="log-again" aria-label="${t("add_food.open_logged_foods")}">
         <span class="add-food-section__text">
           <strong>${t("diary.saved_meals")}</strong>
           <span class="add-food-section__sub">${t("add_food.saved_meals_sub")}</span>
@@ -1583,20 +1591,6 @@ export class DiaryView extends HTMLElement {
         ${tile("active", t("manual_active.title_short"), "", ICONS.active)}
         ${tile("recipes", t("diary.tab_recipes"), "", ICONS.recipe)}
       </div>
-      ${
-        showWater
-          ? `<p class="add-food-section">${t("diary.water")}</p>
-             <div class="add-food-water">
-               ${WATER_PRESETS.map((ml) => `<button type="button" class="chip" data-sheet-water="${ml}">+${ml} ml</button>`).join("")}
-               <label class="add-food-water-slider">
-                 <span>${t("diary.custom")}</span>
-                 <input type="range" min="50" max="1000" step="50" value="200" data-water-range aria-label="${t("diary.water_amount")}" />
-                 <span data-water-range-val>200 ml</span>
-                 <button type="button" class="chip" data-sheet-water-range>${t("diary.add")}</button>
-               </label>
-             </div>`
-          : ""
-      }
     `;
 
     const sheet = openSheet({
@@ -1671,26 +1665,6 @@ export class DiaryView extends HTMLElement {
         await foodEntries.put(duplicatedForLogging(entry, this.date, time, mealType));
         this.render();
       });
-    });
-
-    sheet.body.querySelectorAll("[data-sheet-water]").forEach((el) => {
-      el.addEventListener("click", async () => {
-        await this.addWater(Number(el.getAttribute("data-sheet-water")));
-        sheet.close();
-      });
-    });
-
-    const range = /** @type {HTMLInputElement | null} */ (sheet.body.querySelector("[data-water-range]"));
-    const rangeVal = sheet.body.querySelector("[data-water-range-val]");
-    range?.addEventListener("input", () => {
-      if (rangeVal) rangeVal.textContent = `${range.value} ml`;
-    });
-    sheet.body.querySelector("[data-sheet-water-range]")?.addEventListener("click", async () => {
-      const ml = Number(range?.value || 0);
-      if (ml > 0) {
-        await this.addWater(ml);
-        sheet.close();
-      }
     });
   }
 
@@ -1949,6 +1923,7 @@ export class DiaryView extends HTMLElement {
     // name, listed below your own foods; a pick opens the entry form like a
     // scanned barcode.
     const paintOff = () => {
+      paintSearchState(sheet.body, recentsQuery, off.isLoading());
       const box = sheet.body.querySelector("[data-off-results]");
       if (!box) return;
       const block = off.html(unit);
@@ -1977,7 +1952,8 @@ export class DiaryView extends HTMLElement {
     const recentsMapped = (list) =>
       sortHistoryTemplates(filterHistoryTemplates(list, recentsQuery), recentsSort).map((e) => ({
         label: e.name,
-        meta: `${formatEnergy(Math.round(e.calories), unit)} · ${Math.round(e.proteinG)}P / ${Math.round(e.carbsG)}C / ${Math.round(e.fatG)}F · ${Number(e.quantityG) > 0 ? formatGrams(e.quantityG) : t("food.no_weight")}`,
+        kcal: formatEnergy(Math.round(e.calories), unit),
+        meta: `${Math.round(e.proteinG)}P / ${Math.round(e.carbsG)}C / ${Math.round(e.fatG)}F · ${Number(e.quantityG) > 0 ? formatGrams(e.quantityG) : t("food.no_weight")}`,
         entry: e,
       }));
 
@@ -1989,8 +1965,11 @@ export class DiaryView extends HTMLElement {
                     (r) => `
                   <div class="saved-row">
                     <button type="button" class="saved-row__main" data-prefill='${escapeAttr(JSON.stringify(toPrefill(r.entry)))}'${r.entry.recipeId ? ` data-recipe-ref="${escapeAttr(r.entry.recipeId)}"` : ""}>
-                      <strong>${escapeHtml(r.label)}</strong><br/>
-                      <span class="recents-meta">${escapeHtml(r.meta)}</span>
+                      ${foodThumb(r.entry.emoji)}
+                      <span class="saved-row__text">
+                        <strong>${escapeHtml(r.label)}</strong>
+                        <span class="recents-meta"><span class="food-kcal">${escapeHtml(r.kcal)}</span> · ${escapeHtml(r.meta)}</span>
+                      </span>
                     </button>
                     ${
                       r.favEditId
@@ -2001,7 +1980,7 @@ export class DiaryView extends HTMLElement {
                   )
                   .join("")}
               </div>`
-        : `<p class="empty-state" style="padding:1rem 0;"${listAttr}>${t("diary.nothing")}</p>`;
+        : `<p class="empty-state empty-state--inline"${listAttr}>${t("diary.nothing")}</p>`;
 
     const bindPrefills = (root) => {
       root.querySelectorAll("[data-prefill]").forEach((btn) => {
@@ -2035,7 +2014,7 @@ export class DiaryView extends HTMLElement {
     const renderTab = async () => {
       const root = sheet.body.querySelector("[data-saved-root]");
       if (!root) return;
-      /** @type {Array<{label: string, meta: string, entry: import('../lib/chompass-core/models.js').FoodEntry, count?: number, favEditId?: string}>} */
+      /** @type {Array<{label: string, kcal: string, meta: string, entry: import('../lib/chompass-core/models.js').FoodEntry, count?: number, favEditId?: string}>} */
       let rows = [];
       if (segment === "RECENTS") {
         if (!recentsCache) recentsCache = await historyTemplates();
@@ -2043,14 +2022,16 @@ export class DiaryView extends HTMLElement {
       } else if (segment === "FREQUENT") {
         rows = (await frequentFoodGroups(90)).map((g) => ({
           label: g.template.name,
-          meta: `${g.count}× · ${formatEnergy(Math.round(g.template.calories), unit)}`,
+          kcal: formatEnergy(Math.round(g.template.calories), unit),
+          meta: `${g.count}×`,
           entry: g.template,
           count: g.count,
         }));
       } else if (segment === "FAVORITES") {
         rows = (await listFavorites()).map((e) => ({
           label: e.name,
-          meta: `${formatEnergy(Math.round(e.calories), unit)} · ${Math.round(e.proteinG)}P / ${Math.round(e.carbsG)}C / ${Math.round(e.fatG)}F · ${Number(e.quantityG) > 0 ? formatGrams(e.quantityG) : t("food.no_weight")}`,
+          kcal: formatEnergy(Math.round(e.calories), unit),
+          meta: `${Math.round(e.proteinG)}P / ${Math.round(e.carbsG)}C / ${Math.round(e.fatG)}F · ${Number(e.quantityG) > 0 ? formatGrams(e.quantityG) : t("food.no_weight")}`,
           entry: e,
           favEditId: e.id,
         }));
@@ -2061,7 +2042,7 @@ export class DiaryView extends HTMLElement {
         root.innerHTML = `
           ${tabsHtml()}
           <div class="recipe-tab-actions">
-            <button type="button" class="btn btn--ghost btn--sm" data-recipe-new>+ ${t("recipe.new")}</button>
+            <button type="button" class="btn btn--tonal btn--sm" data-recipe-new>${addIcon}${t("recipe.new")}</button>
           </div>
           ${
             recipeList.length
@@ -2071,8 +2052,11 @@ export class DiaryView extends HTMLElement {
                       (r) => `
                     <div class="saved-row">
                       <button type="button" class="saved-row__main" data-recipe-id="${escapeAttr(r.id)}">
-                        <strong>${r.emoji ? `${escapeHtml(r.emoji)} ` : ""}${escapeHtml(r.name)}</strong><br/>
-                        <span class="recents-meta">${t("diary.recipe_ingredients_kcal", { count: r.ingredients.length, kcal: formatNumber(energyQuantity(Math.round(recipeTotals(r).calories), unit)), unit: energyUnitLabel(unit) })}</span>
+                        ${foodThumb(r.emoji || "🍲")}
+                        <span class="saved-row__text">
+                          <strong>${escapeHtml(r.name)}</strong>
+                          <span class="recents-meta">${t("diary.recipe_ingredients_kcal", { count: r.ingredients.length, kcal: formatNumber(energyQuantity(Math.round(recipeTotals(r).calories), unit)), unit: energyUnitLabel(unit) })}</span>
+                        </span>
                       </button>
                       <button type="button" class="saved-row__edit" data-recipe-duplicate="${escapeAttr(r.id)}" aria-label="${escapeAttr(t("recipe.duplicate"))}" title="${escapeAttr(t("recipe.duplicate"))}">⧉</button>
                       <button type="button" class="saved-row__edit" data-recipe-edit="${escapeAttr(r.id)}" aria-label="${escapeAttr(t("recipe.edit"))}" title="${escapeAttr(t("recipe.edit"))}">✎</button>
@@ -2080,7 +2064,7 @@ export class DiaryView extends HTMLElement {
                     )
                     .join("")}
                 </div>`
-              : `<p class="empty-state" style="padding:1rem 0;">${t("diary.no_recipes")}</p>`
+              : `<p class="empty-state empty-state--inline">${t("diary.no_recipes")}</p>`
           }`;
         root.querySelectorAll("[data-seg]").forEach((btn) => {
           btn.addEventListener("click", async () => {
@@ -2142,7 +2126,7 @@ export class DiaryView extends HTMLElement {
 
       const recentsChrome =
         segment === "RECENTS"
-          ? `<input type="search" class="saved-meals-search search-field" data-saved-search placeholder="${t("saved_meals.search_placeholder")}" value="${escapeAttr(recentsQuery)}" />
+          ? `${searchBoxHtml({ attrs: "data-saved-search", placeholder: t("saved_meals.search_placeholder"), value: recentsQuery, extraClass: "saved-meals-search" })}
         <div class="saved-sort seg" role="group">
           ${["recent", "name", "size"]
             .map(
@@ -2168,12 +2152,15 @@ export class DiaryView extends HTMLElement {
         });
       });
       bindPrefills(root);
-      root.querySelector("[data-saved-search]")?.addEventListener("input", (ev) => {
-        recentsQuery = /** @type {HTMLInputElement} */ (ev.target).value;
+      const searchInput = /** @type {HTMLInputElement|null} */ (root.querySelector("[data-saved-search]"));
+      const onQuery = () => {
+        recentsQuery = searchInput?.value ?? "";
         off.schedule(recentsQuery);
         paintRecentsList(root);
         paintOff();
-      });
+      };
+      searchInput?.addEventListener("input", onQuery);
+      bindSearchClear(root, onQuery);
       root.querySelectorAll("[data-sort]").forEach((btn) => {
         btn.addEventListener("click", async () => {
           const next = btn.getAttribute("data-sort");
@@ -2217,7 +2204,7 @@ export class DiaryView extends HTMLElement {
               )
               .join("")}
           </div>`
-        : `<p class="empty-state" style="padding:1rem 0;">${t("diary.no_other_days")}</p>`,
+        : `<p class="empty-state empty-state--inline">${t("diary.no_other_days")}</p>`,
     });
     sheet.body.querySelectorAll("[data-copy-date]").forEach((btn) => {
       btn.addEventListener("click", async () => {
@@ -2348,11 +2335,21 @@ export class DiaryView extends HTMLElement {
     const unit = energyUnitFromPrefs(this._appPrefs);
     const cal = entries.reduce((s, e) => s + e.calories, 0);
     const macroRows = [
-      [t("diary.calories"), energyQuantity(cal, unit), energyQuantity(targets?.calories ?? 0, unit), energyUnitLabel(unit)],
-      [t("onboarding.plan.protein"), sumNutrient(entries, "proteinG"), targets?.proteinG ?? 0, "g"],
-      [t("onboarding.plan.carbs"), sumNutrient(entries, "carbsG"), targets?.carbsG ?? 0, "g"],
-      [t("onboarding.plan.fat"), sumNutrient(entries, "fatG"), targets?.fatG ?? 0, "g"],
+      ["kcal", t("diary.calories"), energyQuantity(cal, unit), energyQuantity(targets?.calories ?? 0, unit), energyUnitLabel(unit)],
+      ["protein", t("onboarding.plan.protein"), sumNutrient(entries, "proteinG"), targets?.proteinG ?? 0, "g"],
+      ["carbs", t("onboarding.plan.carbs"), sumNutrient(entries, "carbsG"), targets?.carbsG ?? 0, "g"],
+      ["fat", t("onboarding.plan.fat"), sumNutrient(entries, "fatG"), targets?.fatG ?? 0, "g"],
     ];
+    /**
+     * R23 under a macro or the sugar row: "X g left", "X g over" in `error`
+     * with its icon, or a `success` check (same line as the Home macros).
+     * @param {number} value @param {number} goal @param {string} unitLabel @param {boolean} [floor]
+     */
+    const statusLine = (value, goal, unitLabel, floor = false) => {
+      const status = macroLineStatus(value, goal, floor);
+      const html = macroStatusHtml(status, unitLabel);
+      return html ? `<span class="nutrition-detail__status is-${status.kind}">${html}</span>` : "";
+    };
     const microRows = NUTRITION_DETAIL_MICROS.map((def) => {
       const value = def.key === "caffeineMg"
         ? sumNutrient(entries, def.key) + trackerCaffeineMg
@@ -2398,13 +2395,16 @@ export class DiaryView extends HTMLElement {
           <h3 class="nutrition-detail__heading">${t("diary.macros")}</h3>
           <ul class="nutrition-detail__list">
             ${macroRows
-              .map(([label, value, goal, unit]) => {
-                const percent = nutritionGoalPercent(value, goal);
+              .map(([key, label, value, goal, rowUnit]) => {
+                const v = /** @type {number} */ (value);
+                const g = /** @type {number} */ (goal);
+                const percent = nutritionGoalPercent(v, g);
                 return `
-              <li class="nutrition-detail__row">
+              <li class="nutrition-detail__row nutrition-detail__row--${key}">
                 <span class="nutrition-detail__label">${label}</span>
-                <span class="nutrition-detail__value">${Math.round(/** @type {number} */ (value))} ${unit}</span>
-                <span class="nutrition-detail__goal">${nutritionGoalText(goal, percent)}</span>
+                <span class="nutrition-detail__value">${Math.round(v)} ${rowUnit}</span>
+                <span class="nutrition-detail__goal">${nutritionGoalText(g, percent)}</span>
+                ${key === "kcal" ? "" : statusLine(v, g, String(rowUnit), key === "fat")}
               </li>`;
               })
               .join("")}
@@ -2420,6 +2420,7 @@ export class DiaryView extends HTMLElement {
                 <span class="nutrition-detail__label">${def.label}</span>
                 <span class="nutrition-detail__value">${fmt(value)} ${def.unit}</span>
                 <span class="nutrition-detail__goal">${goalText}</span>
+                ${def.key === "sugarG" && goal != null && goal > 0 ? statusLine(value, goal, def.unit) : ""}
               </li>`;
               })
               .join("")}

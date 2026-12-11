@@ -17,6 +17,7 @@ import { formatQuantity, parseQuantity } from "../lib/chompass-core/serving-unit
 import { filterHistoryTemplates, historyTemplates, listFavorites } from "../lib/saved-meals.js";
 import { lookupBarcode } from "../lib/off-client.js";
 import { createOffSearch } from "../lib/ui/off-search.js";
+import { bindSearchClear, paintSearchState, searchBoxHtml } from "../lib/ui/search-box.js";
 import {
   UNIT_GRAMS,
   UNIT_ML,
@@ -205,7 +206,7 @@ export function openRecipeEditor(opts) {
         <p class="add-food-section">${t("recipe.ingredients")}</p>
         <div data-rows></div>
         <p class="add-food-section">${t("recipe.add_ingredient")}</p>
-        <input type="search" class="saved-meals-search search-field" data-search placeholder="${escapeAttr(t("recipe.search_placeholder"))}" autocomplete="off" />
+        ${searchBoxHtml({ attrs: 'data-search autocomplete="off"', placeholder: t("recipe.search_placeholder"), extraClass: "saved-meals-search" })}
         <div class="recents-list sheet-recents" data-results></div>
         <div class="recipe-barcode">
           <input type="text" inputmode="numeric" data-barcode placeholder="${escapeAttr(t("recipe.barcode_placeholder"))}" />
@@ -255,6 +256,7 @@ export function openRecipeEditor(opts) {
   };
 
   const renderResults = () => {
+    paintSearchState(root, query, off.isLoading());
     const box = q("[data-results]");
     const needle = query.trim().toLowerCase();
     if (needle.length < 2) {
@@ -300,11 +302,13 @@ export function openRecipeEditor(opts) {
   })();
 
   nameInput.addEventListener("input", updateTotals);
-  q("[data-search]").addEventListener("input", (ev) => {
-    query = /** @type {HTMLInputElement} */ (ev.target).value;
+  const onQuery = () => {
+    query = /** @type {HTMLInputElement} */ (q("[data-search]")).value;
     off.schedule(query);
     renderResults();
-  });
+  };
+  q("[data-search]").addEventListener("input", onQuery);
+  bindSearchClear(root, onQuery);
   q("[data-barcode-go]").addEventListener("click", async () => {
     const input = /** @type {HTMLInputElement} */ (q("[data-barcode]"));
     const code = input.value.trim();

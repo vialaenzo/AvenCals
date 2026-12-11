@@ -23,6 +23,8 @@ import androidx.compose.ui.test.FontScale
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -340,12 +342,13 @@ class OverflowGateTest {
     }
 
     /**
-     * The Add Food pill row with all four pills (5.0.0 MUST 1: Trackers is
-     * the fourth). German is the stress locale; "Mehr anzeigen" is the
-     * longest label the row carries. Resource-backed, so these legs run with
-     * the de qualifier like the tip-strip leg above.
+     * The Add Food tool tiles: Photo · More · Barcode (E11 removed the fourth,
+     * Trackers). German is the stress locale; "Mehr anzeigen" is the longest
+     * label the row carries, and each tile is as wide as its label. Resource-
+     * backed, so these legs run with the de qualifier like the tip-strip leg
+     * above.
      */
-    private fun setContentQueryRow(fontScale: Float? = null, trackersExpanded: Boolean = false) {
+    private fun setContentQueryRow(fontScale: Float? = null) {
         composeRule.setContent {
             MaterialTheme {
                 val row: @Composable () -> Unit = {
@@ -367,13 +370,6 @@ class OverflowGateTest {
                         groundedEnabled = false,
                         aiFeaturesEnabled = true,
                         barcodeEnabled = true,
-                        trackersPillVisible = true,
-                        trackersExpanded = trackersExpanded,
-                        onTrackersToggle = {},
-                        trackersContent = {
-                            Text("+1 KaffeeKaffee (95 mg)")
-                            Text("+1 Energydrink (80 mg)")
-                        },
                     )
                 }
                 if (fontScale != null) {
@@ -387,74 +383,81 @@ class OverflowGateTest {
 
     @Test
     @Config(sdk = [34], application = Application::class, qualifiers = "de-w340dp-h720dp")
-    fun addFoodQueryRow_fourPills_german_stayVisibleSingleLine() {
+    fun addFoodQueryRow_threeTiles_german_stayVisibleSingleLine() {
         setContentQueryRow()
-        composeRule.onNodeWithText("Foto").assertVisibleSingleLine("photo pill")
-        composeRule.onNodeWithText("Mehr anzeigen").assertVisibleSingleLine("more pill")
-        composeRule.onNodeWithText("Barcode").assertVisibleSingleLine("barcode pill")
-        composeRule.onNodeWithText("Tracker").assertVisibleSingleLine("trackers pill")
+        composeRule.onNodeWithText("Foto").assertVisibleSingleLine("photo tile")
+        composeRule.onNodeWithText("Mehr anzeigen").assertVisibleSingleLine("more tile")
+        composeRule.onNodeWithText("Barcode").assertVisibleSingleLine("barcode tile")
     }
 
     @Test
     @Config(sdk = [34], application = Application::class, qualifiers = "de-w340dp-h720dp")
-    fun addFoodQueryRow_fourPills_fontScale130_stayVisibleSingleLine() {
+    fun addFoodQueryRow_threeTiles_fontScale130_stayVisibleSingleLine() {
         setContentQueryRow(fontScale = 1.3f)
-        composeRule.onNodeWithText("Foto").assertVisibleSingleLine("photo pill 1.3x")
-        composeRule.onNodeWithText("Mehr anzeigen").assertVisibleSingleLine("more pill 1.3x")
-        composeRule.onNodeWithText("Barcode").assertVisibleSingleLine("barcode pill 1.3x")
-        composeRule.onNodeWithText("Tracker").assertVisibleSingleLine("trackers pill 1.3x")
+        composeRule.onNodeWithText("Foto").assertVisibleSingleLine("photo tile 1.3x")
+        composeRule.onNodeWithText("Mehr anzeigen").assertVisibleSingleLine("more tile 1.3x")
+        composeRule.onNodeWithText("Barcode").assertVisibleSingleLine("barcode tile 1.3x")
     }
 
     @Test
     @Config(sdk = [34], application = Application::class, qualifiers = "de-w340dp-h720dp")
-    fun addFoodQueryRow_fourPills_fontScale200_stayVisibleSingleLine() {
+    fun addFoodQueryRow_threeTiles_fontScale200_stayVisibleSingleLine() {
         setContentQueryRow(fontScale = 2f)
-        composeRule.onNodeWithText("Foto").assertVisibleSingleLine("photo pill 2.0x")
-        composeRule.onNodeWithText("Mehr anzeigen").assertVisibleSingleLine("more pill 2.0x")
-        composeRule.onNodeWithText("Barcode").assertVisibleSingleLine("barcode pill 2.0x")
-        composeRule.onNodeWithText("Tracker").assertVisibleSingleLine("trackers pill 2.0x")
+        composeRule.onNodeWithText("Foto").assertVisibleSingleLine("photo tile 2.0x")
+        composeRule.onNodeWithText("Mehr anzeigen").assertVisibleSingleLine("more tile 2.0x")
+        composeRule.onNodeWithText("Barcode").assertVisibleSingleLine("barcode tile 2.0x")
     }
 
     @Test
-    fun addFoodQueryRow_trackersPill_expandedRevealsQuickLogRows() {
-        setContentQueryRow(trackersExpanded = true)
-        composeRule.onNodeWithText("+1 KaffeeKaffee (95 mg)").assertExists()
-        composeRule.onNodeWithText("+1 Energydrink (80 mg)").assertExists()
-    }
-
-    @Test
-    fun addFoodQueryRow_trackersPill_collapsedHidesQuickLogRows() {
-        setContentQueryRow(trackersExpanded = false)
-        composeRule.onNodeWithText("+1 KaffeeKaffee (95 mg)").assertDoesNotExist()
+    @Config(sdk = [34], application = Application::class, qualifiers = "de-w340dp-h720dp")
+    fun addFoodQueryRow_noTrackersTile() {
+        // E11: the Trackers tile and its quick-log zone are gone from the
+        // Add Food sheet; they live in the trackers' history sheets now.
+        setContentQueryRow()
+        composeRule.onNodeWithText("Tracker").assertDoesNotExist()
     }
 
     @Test
     fun addFoodQueryRow_noTrackers_pillHiddenNoEmptyBlock() {
-        // No tracker renders → no pill and no leftover empty block (MUST 1/2).
+        setContentQueryRow()
+        composeRule.onNodeWithText("Trackers").assertDoesNotExist()
+    }
+
+    @Test
+    fun nicotineQuickLogRow_rendersOneChipPerQuickKind() {
+        // The +1 chips moved from the Add Food sheet into the nicotine history
+        // sheet (E11): one chip per selected quick kind.
+        val domain = app.chompass.models.HabitPresetDomain.NICOTINE
         composeRule.setContent {
             MaterialTheme {
-                app.chompass.ui.home.AddFoodQueryRow(
-                    query = "",
-                    onQueryChange = {},
-                    onPhoto = {},
-                    onVoice = {},
-                    onBarcode = {},
-                    onAnalyze = {},
-                    onNote = {},
-                    onSavedMeals = {},
-                    onManual = {},
-                    onCopyFromDay = {},
-                    onManualActive = {},
-                    onQueue = {},
-                    onGrounded = {},
-                    queuePendingCount = 0,
-                    groundedEnabled = false,
-                    aiFeaturesEnabled = true,
-                    barcodeEnabled = true,
+                app.chompass.ui.home.NicotineQuickLogRow(
+                    quickKinds = domain.defaultQuickKindIds,
+                    presets = domain.defaultCatalog.presets,
+                    onNicotine = {},
+                    onNicotineCustom = {},
                 )
             }
         }
-        composeRule.onNodeWithText("Trackers").assertDoesNotExist()
+        val chips = composeRule.onAllNodesWithText("+1 ", substring = true).fetchSemanticsNodes()
+        org.junit.Assert.assertTrue("no +1 chip rendered", chips.isNotEmpty())
+    }
+
+    @Test
+    fun caffeineQuickLogRow_noQuickKinds_rendersNothing() {
+        // MUST 2: every quick kind deselected leaves no empty row behind; the
+        // history sheet keeps its Custom path.
+        val domain = app.chompass.models.HabitPresetDomain.CAFFEINE
+        composeRule.setContent {
+            MaterialTheme {
+                app.chompass.ui.home.CaffeineQuickLogRow(
+                    quickKinds = emptyList(),
+                    presets = domain.defaultCatalog.presets,
+                    onCaffeine = {},
+                    onCaffeineCustom = {},
+                )
+            }
+        }
+        composeRule.onAllNodesWithText("+1 ", substring = true).assertCountEquals(0)
     }
 
     /**

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Guard the design-system tokens (docs/design-system/, steps 1 to 6).
+"""Guard the design-system tokens (docs/design-system/, steps 1 to 7).
 
 1. The generated files (web/app/css/tokens.css, AvenTokens.kt) match
    docs/design-system/tokens/ (runs `design_tokens.py --check`).
@@ -53,6 +53,16 @@
    `--tertiary`, `--teal`; Android `colorScheme.tertiary`, C8); the web
    tracker and nutrient bars are `var(--size-bar)` high (R9), and the Android
    tracker cards draw `AvenTrackerBar`, not a raw `LinearProgressIndicator`.
+9. Add food and food sheets (step 7): E11 stays done (the web add sheet has
+   no water zone, `data-sheet-water`; AddFoodSheet.kt and
+   AddFoodSearchSection.kt take no tracker parameter, and HomeScreen.kt still
+   hands the quick-log rows to the water, nicotine and caffeine history
+   sheets, so no tracker loses its quick log). The web food-sheet views carry
+   no static inline `style="…"` (custom properties `--x` aside: use the
+   shared classes, `.sheet-hint`, `.empty-state`, `.recents-list`…), with
+   diary-view.js pinned for its day-type sheet. The Android food sheets call
+   no raw `TextButton`, `OutlinedButton` or `AssistChip` and add no ad-hoc
+   `.background(… .copy(alpha = …))` fill: per-file baselines, lower welcome.
 
 Run from anywhere; stdlib only.
 """
@@ -548,6 +558,114 @@ def check_home() -> None:
             failures.append(f"{relative}: tracker bar drawn with LinearProgressIndicator (use AvenTrackerBar, R9)")
 
 
+WEB_FOOD_SHEETS = (
+    "src/components/add-meal-view.js",
+    "src/components/analyze-view.js",
+    "src/components/barcode-scanner.js",
+    "src/components/diary-view.js",
+    "src/components/entry-form.js",
+    "src/components/fill-gaps-view.js",
+    "src/components/recipe-sheets.js",
+    "src/lib/ui/analyze-overlay.js",
+    "src/lib/ui/camera-capture.js",
+    "src/lib/ui/off-search.js",
+    "src/lib/ui/photo-ai-flow.js",
+    "src/lib/ui/search-box.js",
+    "src/lib/ui/voice-capture.js",
+)
+# Static inline styles still allowed per file (diary-view.js: the day-type
+# sheet, not a food sheet; it moves with its own step).
+WEB_FOOD_INLINE_BASELINE = {"src/components/diary-view.js": 4}
+WEB_STATIC_STYLE = re.compile(r'style="(?!--)[^"$]*"')
+KOTLIN_E11_FILES = ("app/chompass/ui/home/AddFoodSheet.kt", "app/chompass/ui/home/AddFoodSearchSection.kt")
+KT_TRACKER_PARAM = re.compile(
+    r"\b(waterTrackingEnabled|nicotineTrackingEnabled|caffeineTrackingEnabled|fastingEnabled|"
+    r"trackersPillVisible|onWaterCustom|onNicotineCustom|onCaffeineCustom|onStartFast)\b"
+)
+KOTLIN_E11_HOME = "app/chompass/ui/home/HomeScreen.kt"
+KOTLIN_QUICK_LOG_ROWS = ("WaterQuickLogRow(", "NicotineQuickLogRow(", "CaffeineQuickLogRow(")
+KOTLIN_FOOD_SHEETS = (
+    "AddFoodSearchSection", "AddFoodSections", "AddFoodSheet", "AnalysisQueueSheet",
+    "BarcodeScannerContent", "BarcodeScannerSheet", "ConstituentsSection", "CopyFromDaySheet",
+    "EditFavoriteSheet", "EditFoodEntrySheet", "FillGapsSheet", "FoodProductMetadataCard",
+    "FoodResultSheet", "FoodSheetPrimitives", "ImportSharedMealSheet", "ManualActiveSheet",
+    "MealieImportSheet", "NutritionDetailSheet", "ProgressiveMealSheet", "PromptHistorySheet",
+    "RecipeBuilderSheet", "RecipeIngredientSearch", "RecipeLogSheet", "SavedMealsSheet",
+    "TextInputSheet", "TrackerQuickLogRows", "VoiceInputSheet",
+)
+KT_RAW_SHEET_BUTTON = re.compile(r"(?<![\w.])(?:androidx\.compose\.material3\.)?(TextButton|OutlinedButton|AssistChip)\(")
+KT_ALPHA_FILL = re.compile(r"\.background\([^)\n]*\.copy\(alpha")
+# Pinned at step 7: lowering a count is welcome, raising one fails.
+KOTLIN_FOOD_RAW_BUTTON_BASELINE = {
+    "AnalysisQueueSheet": 3,
+    "ConstituentsSection": 3,
+    "FillGapsSheet": 1,
+    "FoodResultSheet": 4,
+    "MealieImportSheet": 2,
+    "ProgressiveMealSheet": 1,
+    "RecipeBuilderSheet": 4,
+    "RecipeIngredientSearch": 1,
+    "TextInputSheet": 1,
+    "TrackerQuickLogRows": 2,
+    "VoiceInputSheet": 1,
+}
+KOTLIN_FOOD_ALPHA_FILL_BASELINE = {
+    "AddFoodSheet": 1,
+    "AnalysisQueueSheet": 2,
+    "BarcodeScannerContent": 2,
+    "EditFoodEntrySheet": 2,
+    "FillGapsSheet": 1,
+    "FoodResultSheet": 3,
+    "FoodSheetPrimitives": 1,
+    "ManualActiveSheet": 1,
+    "ProgressiveMealSheet": 2,
+    "RecipeBuilderSheet": 1,
+    "SavedMealsSheet": 1,
+    "TrackerQuickLogRows": 1,
+    "VoiceInputSheet": 2,
+}
+
+
+def check_food_sheets() -> None:
+    diary = (WEB / "src/components/diary-view.js").read_text()
+    if "data-sheet-water" in diary:
+        failures.append("diary-view.js: the add sheet has a water zone again (E11: water logs from its Home card)")
+    for relative in WEB_FOOD_SHEETS:
+        text = (WEB / relative).read_text()
+        count = len(WEB_STATIC_STYLE.findall(text))
+        allowed = WEB_FOOD_INLINE_BASELINE.get(relative, 0)
+        if count > allowed:
+            failures.append(
+                f"{relative}: {count} static inline style(s), {allowed} allowed (use the shared sheet classes)"
+            )
+    for relative in KOTLIN_E11_FILES:
+        text = (KOTLIN_SRC / relative).read_text()
+        for match in KT_TRACKER_PARAM.finditer(text):
+            line = text.count("\n", 0, match.start()) + 1
+            failures.append(
+                f"{relative}:{line}: `{match.group(1)}` in the Add Food sheet (E11: trackers log from their Home card)"
+            )
+    home = (KOTLIN_SRC / KOTLIN_E11_HOME).read_text()
+    for call in KOTLIN_QUICK_LOG_ROWS:
+        if call not in home:
+            failures.append(f"{KOTLIN_E11_HOME}: `{call[:-1]}` no longer shown (E11 moved it to the history sheet)")
+    for name in KOTLIN_FOOD_SHEETS:
+        relative = f"app/chompass/ui/home/{name}.kt"
+        text = (KOTLIN_SRC / relative).read_text()
+        raw = len(KT_RAW_SHEET_BUTTON.findall(text))
+        if raw > KOTLIN_FOOD_RAW_BUTTON_BASELINE.get(name, 0):
+            failures.append(
+                f"{relative}: {raw} raw TextButton / OutlinedButton / AssistChip, "
+                f"{KOTLIN_FOOD_RAW_BUTTON_BASELINE.get(name, 0)} allowed (use AvenButton or AvenFilterChip)"
+            )
+        fills = len(KT_ALPHA_FILL.findall(text))
+        if fills > KOTLIN_FOOD_ALPHA_FILL_BASELINE.get(name, 0):
+            failures.append(
+                f"{relative}: {fills} ad-hoc `.background(… .copy(alpha = …))`, "
+                f"{KOTLIN_FOOD_ALPHA_FILL_BASELINE.get(name, 0)} allowed (read an AvenTheme role or SheetPillFillAlpha)"
+            )
+
+
 def main() -> int:
     check_generated()
     check_web_literals()
@@ -562,6 +680,7 @@ def main() -> int:
     check_web_sheets()
     check_kotlin_sheets()
     check_home()
+    check_food_sheets()
     if failures:
         print("Design tokens check failed:")
         for failure in dict.fromkeys(failures):
@@ -569,8 +688,9 @@ def main() -> int:
         return 1
     print(
         "Design tokens OK (generated files; web literals, variables, type sizes, radii, spacing, glass, "
-        "focus ring, shared components, the sheet / dialog template and Home roles and bars; Kotlin literals, "
-        "font sizes, radii, wrapped controls, sheet / dialog containers, R15 titles and Home roles and bars)"
+        "focus ring, shared components, the sheet / dialog template, Home roles and bars and the food sheets' "
+        "inline styles; Kotlin literals, font sizes, radii, wrapped controls, sheet / dialog containers, R15 "
+        "titles, Home roles and bars, E11 and the food sheets' buttons and fills)"
     )
     return 0
 

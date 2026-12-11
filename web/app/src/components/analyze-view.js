@@ -74,7 +74,7 @@ export class AnalyzeView extends HTMLElement {
         this.render();
         return;
       }
-      this.innerHTML = `${subpageBar(t("analyze.title_photo"), { backHref: "#/home" })}<p class="empty-state" style="padding:1.5rem;">${t("analyze.opening_camera")}</p>`;
+      this.innerHTML = `${subpageBar(t("analyze.title_photo"), { backHref: "#/home" })}<p class="empty-state">${t("analyze.opening_camera")}</p>`;
       bindSubpageBack(this, "#/home");
       const { startPhotoAiFlow } = await import("../lib/ui/photo-ai-flow.js");
       startPhotoAiFlow({
@@ -130,7 +130,7 @@ export class AnalyzeView extends HTMLElement {
       this.innerHTML = `
         ${subpageBar(title, { backHref: "#/home" })}
         <div class="card">
-          <p style="color:var(--on-surface-variant);margin:0 0 0.8rem;">${t("analyze.no_provider_body")}</p>
+          <p class="sheet-hint">${t("analyze.no_provider_body")}</p>
           <a class="btn btn--primary" href="#/settings?section=ai">${t("action.go_to_settings")}</a>
         </div>`;
       bindSubpageBack(this, "#/home");
@@ -184,11 +184,11 @@ export class AnalyzeView extends HTMLElement {
           <textarea id="note" name="note" rows="3" placeholder="${t("analyze.note_placeholder")}" ${inputsDisabled}>${escapeAttr(this.pendingNote || this.notePrefill)}</textarea>
           ${
             speech.supported
-              ? `<button type="button" class="btn btn--ghost" data-voice style="margin-top:0.4rem;" ${inputsDisabled}>${t("analyze.voice_dictation")}</button>`
+              ? `<button type="button" class="btn btn--ghost" data-voice ${inputsDisabled}>${t("analyze.voice_dictation")}</button>`
               : ""
           }
         </div>
-        <p id="analyze-status" role="status" aria-live="polite" style="color:var(--on-surface-variant);font-size:var(--t-body-size);margin:0;">
+        <p id="analyze-status" class="sheet-hint sheet-hint--flush" role="status" aria-live="polite">
           ${
             this.error
               ? escapeHtml(this.error)
@@ -214,7 +214,7 @@ export class AnalyzeView extends HTMLElement {
                  .map(
                    (r) => `
                  <button type="button" data-recent='${escapeAttr(JSON.stringify(r))}' ${inputsDisabled}>
-                  <span class="recents-meta">${formatEnergy(Math.round(r.calories), this._energyUnit)} · ${Math.round(r.proteinG)}P / ${Math.round(r.carbsG)}C / ${Math.round(r.fatG)}F</span>
+                  <span class="recents-meta"><span class="food-kcal">${formatEnergy(Math.round(r.calories), this._energyUnit)}</span> · ${Math.round(r.proteinG)}P / ${Math.round(r.carbsG)}C / ${Math.round(r.fatG)}F</span>
                  </button>`,
                  )
                  .join("")}

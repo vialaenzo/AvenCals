@@ -80,7 +80,7 @@ export class BarcodeScanner extends HTMLElement {
         <p id="scanner-status" class="scanner-status">Point the camera at a barcode.</p>
       `
             : `
-        <p style="color:var(--on-surface-variant);font-size:var(--t-body-size);">
+        <p class="sheet-hint">
           Live barcode scanning isn't supported in this browser. Enter the number printed under the barcode instead.
           Camera access needs HTTPS (or localhost) and a browser that supports getUserMedia.
         </p>
@@ -95,7 +95,7 @@ export class BarcodeScanner extends HTMLElement {
           <button type="submit" class="btn btn--primary">Look up</button>
         </div>
       </form>
-      <p id="lookup-status" style="color:var(--on-surface-variant);font-size:var(--t-body-size);margin-top:0.5rem;"></p>
+      <p id="lookup-status" class="sheet-hint sheet-hint--status"></p>
     `;
 
     bindSubpageBack(this, "#/home");

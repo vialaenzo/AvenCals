@@ -753,10 +753,13 @@
   --size-touch-web: 44px;
   --size-icon: 24px;
   --size-icon-sm: 20px;
+  --size-icon-xs: 16px;
   --size-icon-bubble: 28px;
   --size-thumb-sm: 44px;
   --size-thumb-md: 56px;
   --size-thumb-lg: 72px;
+  --size-tile: 64px;
+  --size-row-suggestion: 64px;
   --size-day: 36px;
   --size-bar: 6px;
   --size-gauge-stroke: 16px;

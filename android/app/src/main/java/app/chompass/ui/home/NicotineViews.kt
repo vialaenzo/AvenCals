@@ -242,6 +242,11 @@ fun NicotineHistorySheet(
     onDelete: (NicotineEntry) -> Unit,
     /** Custom-amount log: with every preset deleted this is the only path left (5.0.0 MUST 2). */
     onCustom: () -> Unit = {},
+    /**
+     * Quick-log row shown under the title (presets, Custom). It lived in the
+     * Add Food sheet's Trackers zone before E11 removed that zone.
+     */
+    quickLog: (@Composable () -> Unit)? = null,
 ) {
     val sheetState = rememberChompassSheetState()
     val ctx = LocalContext.current
@@ -266,6 +271,7 @@ fun NicotineHistorySheet(
                 title = stringResource(R.string.nicotine_history_title),
                 onCancel = onDismiss,
             )
+            quickLog?.invoke()
 
             val dayLabel = remember(ctx) {
                 DateTimeFormatter.ofLocalizedDate(java.time.format.FormatStyle.MEDIUM)

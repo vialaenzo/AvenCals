@@ -403,7 +403,7 @@ export class EntryForm extends HTMLElement {
       ${subpageBar(title, { backHref: "#/home" })}
       ${
         this.fromSaved && !this.favoriteMode
-          ? `<p style="color:var(--on-surface-variant);font-size:var(--t-body-size);margin:0 1rem 0.75rem;">${escapeHtml(t("entry.saved_meal_review_hint"))}</p>`
+          ? `<p class="sheet-hint sheet-hint--inset">${escapeHtml(t("entry.saved_meal_review_hint"))}</p>`
           : ""
       }
       <form class="entry-form entry-form--review" novalidate>

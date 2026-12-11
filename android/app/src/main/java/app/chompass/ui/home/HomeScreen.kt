@@ -1499,9 +1499,6 @@ fun HomeScreen(
     if (showAddFoodSheet) {
         AddFoodSheet(
             aiFeaturesEnabled = aiFeaturesEnabled,
-            waterTrackingEnabled = ui.waterTrackingEnabled,
-            waterQuickPresetsMl = ui.waterQuickPresetsMl,
-            waterUseMetric = ui.weightMetric,
             savedTab = ui.addFoodSavedTab,
             savedRows = ui.addFoodSavedRows,
             onSavedTabChange = vm::selectAddFoodSavedTab,
@@ -1557,45 +1554,9 @@ fun HomeScreen(
                 vm.openQueue()
             },
             queuePendingCount = ui.queuePendingCount,
-            onWater = { ml -> vm.addWater(ml) },
-            onWaterCustom = { showCustomWaterLog = true },
-            nicotineTrackingEnabled = ui.nicotineTrackingEnabled,
-            nicotineQuickKinds = ui.nicotineQuickKinds,
-            nicotinePresets = ui.nicotinePresets,
-            onNicotine = { kind -> vm.addNicotine(kind) },
-            onNicotineCustom = { showNicotineCustom = true },
-            caffeineTrackingEnabled = ui.caffeineTrackingEnabled,
-            caffeineQuickKinds = ui.caffeineQuickKinds,
-            caffeinePresets = ui.caffeinePresets,
-            onCaffeine = { kind ->
-                // A chip without an effective default (e.g. the bare "Other"
-                // builtin) opens the custom sheet instead of logging 0 mg.
-                val preset = ui.caffeinePresets.firstOrNull { it.id == kind }
-                val presetMg = preset?.defaultMg ?: builtinCaffeineDefaultMg(kind)
-                if (presetMg != null && presetMg > 0) {
-                    vm.addCaffeine(
-                        kind,
-                        milkKind = MilkKind.fromStorage(preset?.milkKind),
-                        milkMl = preset?.milkMl ?: 0,
-                    )
-                } else {
-                    showCaffeineCustom = true
-                }
-            },
-            onCaffeineCustom = { showCaffeineCustom = true },
-            fastingEnabled = ui.fastingEnabled,
-            fastingPhase = ui.fastingPhase,
-            fastingElapsedMillis = ui.fastingElapsedMillis,
-            fastingEatingElapsedMillis = ui.fastingEatingElapsedMillis,
-            fastingGoalHours = ui.fastingGoalHours,
-            fastingEatHours = ui.fastingEatHours,
-            fastingGoalReached = ui.fastingGoalReached,
-            fastingAutoStarted = ui.fastingAutoStarted,
-            fastingNextFastStartMillis = ui.fastingNextFastStartMillis,
-            fastingNowMillis = ui.fastingNowMillis,
-            fastingAutoWindows = ui.fastingAutoWindows,
-            onStartFast = vm::startFast,
-            onStopFast = vm::stopFast,
+            // E11: no Trackers zone in this sheet any more. Water, nicotine
+            // and caffeine quick-log from their Home card's history sheet
+            // (below), fasting starts and stops on its Home card.
             query = ui.addFoodQuery,
             onQueryChange = vm::onAddFoodQueryChange,
             suggestions = ui.addFoodSuggestions,
@@ -1688,6 +1649,18 @@ fun HomeScreen(
             onDismiss = { showWaterHistory = false },
             onEdit = { editingWaterEntry = it },
             onDelete = { vm.deleteWater(it.id) },
+            // E11: the quick presets moved here from the Add Food sheet.
+            quickLog = {
+                WaterQuickLogRow(
+                    presetsMl = ui.waterQuickPresetsMl,
+                    useMetric = ui.weightMetric,
+                    onWater = { ml -> vm.addWater(ml) },
+                    onWaterCustom = {
+                        showWaterHistory = false
+                        showCustomWaterLog = true
+                    },
+                )
+            },
         )
     }
 
@@ -1731,6 +1704,18 @@ fun HomeScreen(
                 showNicotineHistory = false
                 showNicotineCustom = true
             },
+            // E11: the +1 chips moved here from the Add Food sheet.
+            quickLog = {
+                NicotineQuickLogRow(
+                    quickKinds = ui.nicotineQuickKinds,
+                    presets = ui.nicotinePresets,
+                    onNicotine = { kind -> vm.addNicotine(kind) },
+                    onNicotineCustom = {
+                        showNicotineHistory = false
+                        showNicotineCustom = true
+                    },
+                )
+            },
         )
     }
 
@@ -1763,6 +1748,33 @@ fun HomeScreen(
             onCustom = {
                 showCaffeineHistory = false
                 showCaffeineCustom = true
+            },
+            // E11: the +1 chips moved here from the Add Food sheet.
+            quickLog = {
+                CaffeineQuickLogRow(
+                    quickKinds = ui.caffeineQuickKinds,
+                    presets = ui.caffeinePresets,
+                    onCaffeine = { kind ->
+                        // A chip without an effective default (e.g. the bare "Other"
+                        // builtin) opens the custom sheet instead of logging 0 mg.
+                        val preset = ui.caffeinePresets.firstOrNull { it.id == kind }
+                        val presetMg = preset?.defaultMg ?: builtinCaffeineDefaultMg(kind)
+                        if (presetMg != null && presetMg > 0) {
+                            vm.addCaffeine(
+                                kind,
+                                milkKind = MilkKind.fromStorage(preset?.milkKind),
+                                milkMl = preset?.milkMl ?: 0,
+                            )
+                        } else {
+                            showCaffeineHistory = false
+                            showCaffeineCustom = true
+                        }
+                    },
+                    onCaffeineCustom = {
+                        showCaffeineHistory = false
+                        showCaffeineCustom = true
+                    },
+                )
             },
         )
     }

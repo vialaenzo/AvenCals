@@ -27,6 +27,11 @@ export function createOffSearch(onChange) {
   let current = "";
 
   return {
+    /** True while a search waits for Open Food Facts (the field shows a spinner). */
+    isLoading() {
+      return st.loading;
+    },
+
     /** Search `query` after the debounce (3+ characters); cancels any earlier search. */
     schedule(/** @type {string} */ query) {
       clearTimeout(timer);

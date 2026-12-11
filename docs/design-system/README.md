@@ -139,6 +139,23 @@ L'écran d'accueil lit les rôles réels (`AvenTheme.colors` sur Android, rôles
 - **En attente** : E2 (carte « Suivis » regroupée), E6 (disposition des nutriments au choix sur le web) et E10 (arc sur le bureau) ne sont pas tranchés ; le web garde l'arc sur mobile, la barre sur bureau, les tubes sur mobile et les lignes sur bureau.
 - **Lint** : pas d'emoji 🔥 dans les sources de l'Accueil ; la jauge, la légende et la bande des jours ne lisent ni `--macro-protein`, ni `--tertiary`, ni `--teal` (Android : pas de `colorScheme.tertiary` dans `HomeCalorieHero.kt` et `WeekStrip.kt`) ; `.water-bar` et `.macro-row__track` font `var(--size-bar)` ; les cartes de suivi Android dessinent `AvenTrackerBar`, pas de `LinearProgressIndicator`.
 
+## Ajouter un aliment et fiches d'aliment
+
+La fiche « Ajouter un aliment » et les fiches qu'elle ouvre (revue, modification, aliment enregistré, recette, repas enregistrés, composer un repas, avant l'analyse, décrire, historique, voix, scanner, file d'analyse, copier, coller, compléter, détails nutritionnels, imports) lisent les rôles réels. Leur comportement ne change pas.
+
+| Élément | Web | Android |
+|---|---|---|
+| Recherche (R12) | `searchBoxHtml()` (`src/lib/ui/search-box.js`) : loupe, puis indicateur de chargement pendant la recherche Open Food Facts, bouton « Effacer » dès qu'il y a du texte (repas enregistrés, ingrédients de recette) | `AddFoodSearchField` : pilule `surface-container-high`, bord 1 `outline`, 2 `primary` au focus ; micro quand le champ est vide, « Analyser » sur un disque `primary-container` dès qu'il y a du texte, « Effacer » sans IA |
+| Outils | grille `.add-food-tile` : 64 de haut, icône 24 `primary`, libellé `label-sm` sur une ligne, au plus quatre par rangée, une tuile plus longue prend sa place et la rangée passe à la ligne ; rebond `tile-pop`, fondu seul (`tile-fade`) avec `prefers-reduced-motion` | Photo · Voir plus · Code-barres (`AddFoodToolTile`) : même tuile, largeur donnée par le libellé plus une part égale du reste (`segmentWidths`, comme les onglets), parts égales et points de suspension quand rien ne tient |
+| Suivis (E11) | plus de zone eau dans la fiche : l'eau se note depuis sa carte de l'Accueil (+250 / +500 / +750, personnalisé, annuler) | plus de tuile ni de zone « Suivis » : eau, nicotine et caféine se notent depuis la fiche d'historique ouverte par leur carte de l'Accueil (`WaterQuickLogRow`, `NicotineQuickLogRow`, `CaffeineQuickLogRow`, mêmes préréglages et même « Personnalisé ») ; le jeûne démarre et s'arrête sur sa carte |
+| Suggestions | liste groupée `.recents-list` (`surface-container-high` à 72 %, filet, `radius-lg`), lignes `.saved-row` : vignette 44 `radius-md`, nom `body`, kcal en `kcal`, `.empty-state--inline` quand il n'y a rien | `AddFoodSuggestionRow` : 64 de haut, vignette 44 `surface-container-high`, nom `body`, kcal `num-sm` en `kcal`, « + » sur un disque 32 `primary-container` ; titres de section `overline` ; puce Open Food Facts = puce de filtre sélectionnée avec coche |
+| En-têtes et chiffres | `.entry-section__title`, `.nutrition-detail__heading` en `overline` | `SheetSectionHeader` en `overline`, capitales, `on-surface` ; `SheetNutritionRow` en `num-sm` |
+| Détails nutritionnels (R23) | `.nutrition-detail__list` groupée ; protéines, glucides, lipides (plancher) et sucres portent « X g restants », « X g en trop » en `error` avec l'icône, ou la coche `success` | `NutritionDetailSheet` : même ligne sous le libellé (`nutritionLineStatus()`, même règle que `macroLineStatus()`), kcal en `kcal` |
+| Textes d'aide | `.sheet-hint` (`--flush`, `--status`, `--inset`) et `.empty-state` remplacent les styles en ligne | — |
+
+- **Jetons** : `size-icon-xs` (16), `size-tile` (64), `size-row-suggestion` (64).
+- **Lint** : la fiche web n'a plus de `data-sheet-water` ; `AddFoodSheet.kt` et `AddFoodSearchSection.kt` ne prennent plus de paramètre de suivi, et `HomeScreen.kt` donne toujours les lignes de saisie rapide aux fiches d'historique. Les vues web des fiches d'aliment n'ont plus de `style="…"` statique (sauf les propriétés `--x` ; `diary-view.js` garde 4 styles pour la fiche du type de jour). Les fiches Android n'ajoutent ni `TextButton`, `OutlinedButton` ou `AssistChip` brut, ni fond `.background(… .copy(alpha = …))` : un plafond par fichier, à baisser.
+
 ## Plan de migration
 
 1. Jetons de couleur et nommage.
@@ -146,8 +163,8 @@ L'écran d'accueil lit les rôles réels (`AvenTheme.colors` sur Android, rôles
 3. Rayons, espacements, élévation, verre et mouvement.
 4. Composants.
 5. Fiches, dialogues et messages.
-6. Accueil (cette étape).
-7. Écrans secondaires.
+6. Accueil.
+7. Ajouter un aliment et fiches d'aliment (cette étape).
 8. Graphiques.
 9. Réglages et logo.
 10. Icônes, widgets et nettoyage des alias.

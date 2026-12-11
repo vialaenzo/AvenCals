@@ -454,12 +454,12 @@ internal fun SheetToolbarPill(
 
 @Composable
 internal fun SheetSectionHeader(title: String) {
+    // Sheet section heading (step 7): `overline` in capitals, `on-surface`.
     Text(
-        title,
-        style = AvenType.body,
-        fontWeight = FontWeight.SemiBold,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.padding(start = 18.dp, top = 8.dp, bottom = 4.dp)
+        title.uppercase(java.util.Locale.getDefault()),
+        style = AvenType.overline,
+        color = AvenTheme.colors.onSurface,
+        modifier = Modifier.padding(start = AvenSpace.s16, top = AvenSpace.s8, bottom = AvenSpace.s4)
     )
 }
 
@@ -922,13 +922,13 @@ internal fun SheetNutritionRow(
     val labelColor = accentColor?.let {
         if (dim) it.copy(alpha = 0.7f) else it
     } ?: if (dim) {
-        MaterialTheme.colorScheme.onSurfaceVariant
+        AvenTheme.colors.onSurfaceVariant
     } else {
-        MaterialTheme.colorScheme.onSurface
+        AvenTheme.colors.onSurface
     }
-    val valueColor = accentColor ?: MaterialTheme.colorScheme.onSurface
+    val valueColor = accentColor ?: AvenTheme.colors.onSurface
     Row(
-        Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 12.dp),
+        Modifier.fillMaxWidth().padding(horizontal = AvenSpace.s16, vertical = AvenSpace.s12),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(
@@ -937,17 +937,17 @@ internal fun SheetNutritionRow(
             color = labelColor,
             modifier = Modifier.weight(1f)
         )
+        // Numbers in `num-sm` (tabular), the unit in `body` beside them.
         Text(
             value,
-            style = AvenType.bodyLg,
-            fontWeight = FontWeight.SemiBold,
+            style = AvenType.numSm,
             color = valueColor
         )
-        Spacer(Modifier.width(6.dp))
+        Spacer(Modifier.width(AvenSpace.s4))
         Text(
             unit,
             style = AvenType.body,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            color = AvenTheme.colors.onSurfaceVariant,
             modifier = Modifier.width(36.dp)
         )
     }

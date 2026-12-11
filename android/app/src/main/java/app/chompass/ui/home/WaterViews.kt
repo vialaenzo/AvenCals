@@ -230,6 +230,11 @@ fun WaterHistorySheet(
     onDismiss: () -> Unit,
     onEdit: (WaterEntry) -> Unit,
     onDelete: (WaterEntry) -> Unit,
+    /**
+     * Quick-log row shown under the title (presets, Custom). It lived in the
+     * Add Food sheet's Trackers zone before E11 removed that zone.
+     */
+    quickLog: (@Composable () -> Unit)? = null,
 ) {
     val sheetState = rememberChompassSheetState()
     val ctx = LocalContext.current
@@ -254,6 +259,7 @@ fun WaterHistorySheet(
                 title = stringResource(R.string.water_history_title),
                 onCancel = onDismiss,
             )
+            quickLog?.invoke()
 
             val dayLabel = remember(ctx) {
                 DateTimeFormatter.ofLocalizedDate(java.time.format.FormatStyle.MEDIUM)

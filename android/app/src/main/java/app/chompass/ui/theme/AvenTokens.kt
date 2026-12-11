@@ -711,6 +711,8 @@ internal object AvenSize {
     val icon = 24.dp
     /** Icône dans une puce ou une ligne dense. */
     val iconSm = 20.dp
+    /** Icône d’état à côté d’une légende (dépassé, atteint). */
+    val iconXs = 16.dp
     /** Bulle d’icône des lignes de Réglages. */
     val iconBubble = 28.dp
     /** Vignette d’aliment des suggestions. */
@@ -719,6 +721,10 @@ internal object AvenSize {
     val thumbMd = 56.dp
     /** Vignette du journal, disposition classique (était 76). */
     val thumbLg = 72.dp
+    /** Tuile d’outil de la fiche d’ajout (Photo · Voir plus · Code-barres). */
+    val tile = 64.dp
+    /** Ligne de suggestion d’aliment (vignette de 44 et « + » de 48). */
+    val rowSuggestion = 64.dp
     /** Cercle d’un jour de la bande de semaine. */
     val day = 36.dp
     /** Barres de nutriments et de suivi (étaient 6 et 5). */
