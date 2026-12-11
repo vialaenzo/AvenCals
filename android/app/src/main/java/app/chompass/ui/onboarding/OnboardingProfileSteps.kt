@@ -1,6 +1,8 @@
 package app.chompass.ui.onboarding
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -10,6 +12,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Accessibility
@@ -36,6 +39,8 @@ import app.chompass.ui.components.ChompassMark
 import app.chompass.ui.components.DateWheelPicker
 import app.chompass.ui.components.DecimalWheelPicker
 import app.chompass.ui.components.UnitToggle
+import androidx.compose.ui.draw.clip
+import app.chompass.ui.theme.AvenTheme
 import app.chompass.ui.theme.AvenType
 import java.time.LocalDate
 import app.chompass.ui.components.AvenSwitch
@@ -51,11 +56,21 @@ internal fun WelcomeStep() {
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        ChompassMark(
-            modifier = Modifier.size(120.dp),
-            playIntro = true,
-            contentDescription = stringResource(R.string.onboarding_logo_description),
-        )
+        // Design R19: fixed 128 environment, a `primary-container` disc behind
+        // the mark (the intro already freezes under reduced motion).
+        Box(
+            Modifier
+                .size(128.dp)
+                .clip(CircleShape)
+                .background(AvenTheme.colors.primaryContainer),
+            contentAlignment = Alignment.Center,
+        ) {
+            ChompassMark(
+                modifier = Modifier.size(112.dp),
+                playIntro = true,
+                contentDescription = stringResource(R.string.onboarding_logo_description),
+            )
+        }
         Spacer(Modifier.height(20.dp))
         Text(
             stringResource(R.string.onboarding_welcome_line1),

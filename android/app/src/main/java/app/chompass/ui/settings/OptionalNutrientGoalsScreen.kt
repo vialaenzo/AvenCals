@@ -37,7 +37,6 @@ import app.chompass.models.OptionalNutrient
 import app.chompass.ui.components.ChompassDialog
 import app.chompass.ui.components.ChompassDialogActions
 import app.chompass.ui.components.ChompassSurface
-import app.chompass.ui.components.ChompassIconBubble
 import app.chompass.ui.components.contentMaxWidth
 import app.chompass.ui.navigation.BottomNavScrollPadding
 import app.chompass.ui.theme.AvenType
@@ -95,8 +94,8 @@ fun OptionalNutrientGoalsScreen(
                                 .padding(horizontal = 16.dp, vertical = 14.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            ChompassIconBubble(icon = Icons.Outlined.AutoAwesome, size = 22.dp, iconSize = 14.dp)
-                            Spacer(Modifier.width(14.dp))
+                            SettingsIconBubble(icon = Icons.Outlined.AutoAwesome)
+                            Spacer(Modifier.width(SettingsIconGap))
                             Column(Modifier.weight(1f)) {
                                 Text(
                                     stringResource(R.string.settings_optional_nutrient_estimate_ai),

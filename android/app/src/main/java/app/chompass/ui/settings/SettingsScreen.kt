@@ -58,7 +58,6 @@ import androidx.navigation.NavHostController
 import app.chompass.AppContainer
 import app.chompass.R
 import app.chompass.ui.components.ChompassSurface
-import app.chompass.ui.components.ChompassIconBubble
 import app.chompass.ui.navigation.BottomNavScrollPadding
 import app.chompass.ui.navigation.ChompassRoutes
 import app.chompass.ui.theme.AvenType
@@ -319,8 +318,8 @@ private fun SettingsSearchResults(query: String, nav: NavHostController) {
                         .padding(horizontal = 16.dp, vertical = 14.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    ChompassIconBubble(icon = entry.icon, size = 28.dp, iconSize = 16.dp)
-                    Spacer(Modifier.width(14.dp))
+                    SettingsIconBubble(icon = entry.icon)
+                    Spacer(Modifier.width(SettingsIconGap))
                     Column(Modifier.weight(1f)) {
                         Text(
                             label,

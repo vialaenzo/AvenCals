@@ -3296,7 +3296,9 @@ form.entry-form > button.btn--primary,
 .settings-nav a span,
 .settings-link span { color: var(--on-surface-variant); font-weight: 500; font-size: var(--t-body-size); }
 
-/* Android Settings hub: one glass card, hub rows + dividers (SettingsScreen) */
+/* Settings hub (design SettingsRow, step 9): grouped card at the card radius,
+   rows of 56 at least, 28 icon bubble in primary-container (R18), hairlines
+   in outline-variant inset to the text (16 + 28 + 12 = 56). */
 .settings-hub {
   display: grid;
   margin-bottom: var(--space-16);
@@ -3304,18 +3306,32 @@ form.entry-form > button.btn--primary,
   border-radius: var(--radius-card);
   border: 1px solid var(--outline-variant);
   background: var(--surface-container);
+  overflow: hidden;
 }
 
 .settings-hub__row {
+  position: relative;
   display: flex;
   align-items: center;
   gap: var(--space-12);
-  padding: var(--space-12) var(--space-16);
+  min-height: 3.5rem;
+  padding: var(--space-8) var(--space-16);
   color: var(--on-surface);
   text-decoration: none;
 }
 
-.settings-hub__row + .settings-hub__row {
+.settings-hub__row:hover { background-color: color-mix(in srgb, var(--on-surface) 8%, transparent); }
+.settings-hub__row:active { background-color: color-mix(in srgb, var(--on-surface) 12%, transparent); }
+.settings-hub__row:focus-visible {
+  outline: var(--size-focus) solid var(--focus);
+  outline-offset: calc(-1 * var(--size-focus));
+}
+
+.settings-hub__row + .settings-hub__row::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  inset-inline: 3.5rem 0;
   border-top: 1px solid var(--outline-variant);
 }
 
@@ -3326,12 +3342,14 @@ form.entry-form > button.btn--primary,
   width: 1.75rem;
   height: 1.75rem;
   flex: none;
+  border-radius: var(--radius-full);
+  background: var(--primary-container);
 }
 
 .settings-hub__icon svg {
-  width: 1rem;
-  height: 1rem;
-  color: var(--primary);
+  width: 1.125rem;
+  height: 1.125rem;
+  color: var(--on-primary-container);
 }
 
 .settings-hub__text {
@@ -3348,7 +3366,25 @@ form.entry-form > button.btn--primary,
 
 .settings-hub__text span {
   font-size: var(--t-caption-size);
-  color: color-mix(in srgb, var(--on-surface) 55%, transparent);
+  color: var(--on-surface-variant);
+}
+
+/* Section labels of the settings pages: overline (design SettingsRow). */
+settings-view .section-label,
+settings-view .chart-title {
+  font: var(--t-overline);
+  letter-spacing: var(--t-overline-tracking);
+  text-transform: uppercase;
+  color: var(--on-surface-variant);
+}
+
+/* Danger zone: destructive actions on error-container, apart from routine ones. */
+.danger-zone {
+  margin-top: var(--space-16);
+  padding: var(--space-12) var(--space-16);
+  border-radius: var(--radius-lg);
+  background: var(--error-container);
+  color: var(--on-error-container);
 }
 
 .settings-hub__chevron {
@@ -3973,8 +4009,13 @@ form.entry-form > button.btn--primary,
   justify-items: center;
 }
 
+/* R19: fixed 128 environment, primary-container disc behind the mark. */
 .onboarding-welcome .brand-mark {
-  --mark-size: 7.5rem;
+  --mark-size: 7rem;
+  box-sizing: content-box;
+  padding: var(--space-8);
+  border-radius: 50%;
+  background: var(--primary-container);
 }
 
 .onboarding-welcome__title {

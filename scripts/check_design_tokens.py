@@ -703,6 +703,65 @@ def check_progress() -> None:
             failures.append(f"{path.relative_to(ROOT)}:{line}: Progress does not color a non-protein series in protein blue")
 
 
+SETTINGS_KT = KOTLIN_SRC / "app/chompass/ui/settings"
+ONBOARDING_KT = KOTLIN_SRC / "app/chompass/ui/onboarding"
+THEME_COLOR_KT = KOTLIN_SRC / "app/chompass/ui/theme/Color.kt"
+AVEN_TOKENS_KT = KOTLIN_SRC / "app/chompass/ui/theme/AvenTokens.kt"
+SETTINGS_JS = WEB / "src/components/settings-view.js"
+ACCENT_JS = WEB / "src/lib/accent.js"
+TOKENS_CSS = WEB / "css/tokens.css"
+# Material compatibility reads still left in Settings / Onboarding (step 9 moved
+# the shared rows, bubbles, danger zone and selection cards to AvenTheme.colors).
+# The counts may only go down.
+SETTINGS_MATERIAL_BASELINE = {SETTINGS_KT: 323, ONBOARDING_KT: 108}
+
+
+def check_settings() -> None:
+    """Step 9: Settings and Onboarding rows, danger zone, and the Violet/Indigo merge (E5)."""
+    # E5: Indigo is merged into Violet ("purple"), and a saved "indigo" is migrated.
+    if 'data-accent="indigo"' in TOKENS_CSS.read_text():
+        failures.append("css/tokens.css: Indigo is merged into Violet (E5), no accent block of its own")
+    if '"indigo" to AvenAccentTokens' in AVEN_TOKENS_KT.read_text() or re.search(
+        r'^\s*"indigo" to ', AVEN_TOKENS_KT.read_text(), re.M
+    ):
+        failures.append("AvenTokens.kt: Indigo is merged into Violet (E5), no accent entry of its own")
+    color_kt = THEME_COLOR_KT.read_text()
+    if re.search(r"^\s*INDIGO\(", color_kt, re.M):
+        failures.append("ui/theme/Color.kt: AppThemeColor.INDIGO is merged into PURPLE (E5)")
+    if '"indigo" to PURPLE' not in color_kt:
+        failures.append('ui/theme/Color.kt: a saved "indigo" accent must migrate to PURPLE (E5)')
+    settings_js = SETTINGS_JS.read_text()
+    if re.search(r'id:\s*"indigo"', settings_js):
+        failures.append("src/components/settings-view.js: the accent picker no longer offers Indigo (E5)")
+    if not ACCENT_JS.exists() or 'indigo: "purple"' not in ACCENT_JS.read_text():
+        failures.append('src/lib/accent.js: a saved "indigo" accent must migrate to "purple" (E5)')
+    # R18: settings bubbles are the primary-container SettingsIconBubble.
+    for path in sorted(SETTINGS_KT.glob("*.kt")):
+        text = path.read_text()
+        for match in re.finditer(r"ChompassIconBubble\(", text):
+            line = text.count("\n", 0, match.start()) + 1
+            failures.append(f"{path.relative_to(ROOT)}:{line}: settings rows use SettingsIconBubble (R18)")
+    health = (SETTINGS_KT / "SettingsHealthDataSection.kt").read_text()
+    if "DangerSectionCard(title = stringResource(R.string.settings_danger_zone))" not in health:
+        failures.append("SettingsHealthDataSection.kt: the danger zone is a DangerSectionCard (error-container)")
+    if 'class="danger-zone"' not in settings_js:
+        failures.append("src/components/settings-view.js: clear-all sits in the .danger-zone block")
+    css = MAIN_CSS.read_text()
+    icon_rule = re.search(r"\.settings-hub__icon \{[^}]*\}", css)
+    if not icon_rule or "var(--primary-container)" not in icon_rule.group(0):
+        failures.append("css/main.css: .settings-hub__icon is a primary-container bubble (R18)")
+    onboarding = (ONBOARDING_KT / "OnboardingPrimitives.kt").read_text()
+    if "selectionBorder(selected)" not in onboarding:
+        failures.append("OnboardingPrimitives.kt: SelectionCard / ChoiceRow use the shared selection border")
+    for folder, baseline in SETTINGS_MATERIAL_BASELINE.items():
+        count = sum(path.read_text().count("MaterialTheme.colorScheme") for path in folder.glob("*.kt"))
+        if count > baseline:
+            failures.append(
+                f"{folder.relative_to(ROOT)}: {count} MaterialTheme.colorScheme reads (baseline {baseline}); "
+                "new code reads AvenTheme.colors"
+            )
+
+
 def main() -> int:
     check_generated()
     check_web_literals()
@@ -719,6 +778,7 @@ def main() -> int:
     check_home()
     check_food_sheets()
     check_progress()
+    check_settings()
     if failures:
         print("Design tokens check failed:")
         for failure in dict.fromkeys(failures):
@@ -728,7 +788,8 @@ def main() -> int:
         "Design tokens OK (generated files; web literals, variables, type sizes, radii, spacing, glass, "
         "focus ring, shared components, the sheet / dialog template, Home roles and bars and the food sheets' "
         "inline styles; Kotlin literals, font sizes, radii, wrapped controls, sheet / dialog containers, R15 "
-        "titles, Home roles and bars, E11, the food sheets' buttons and fills, Progress roles and chart redundancy)"
+        "titles, Home roles and bars, E11, the food sheets' buttons and fills, Progress roles and chart redundancy, "
+        "Settings bubbles and danger zone, onboarding selection, E5 accent merge)"
     )
     return 0
 

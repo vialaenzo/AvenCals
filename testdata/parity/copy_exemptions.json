@@ -953,15 +953,6 @@
       ]
     },
     {
-      "key": "theme_color_indigo",
-      "locales": [
-        "de",
-        "fr",
-        "nl",
-        "ro"
-      ]
-    },
-    {
       "key": "theme_color_neutral",
       "locales": [
         "de"

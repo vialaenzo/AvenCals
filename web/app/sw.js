@@ -2,7 +2,7 @@
 // injection, which fights the no-bundler decision for this app). Caches only
 // the static app shell, cache-first, versioned; never touches user data
 // (IndexedDB/Cache API stay cleanly separated).
-const CACHE_NAME = "chompass-shell-v46";
+const CACHE_NAME = "chompass-shell-v47";
 // Copied from src/lib/version.js (service workers cannot import ES modules
 // here; version-parity.test.js keeps the two strings equal).
 const APP_VERSION = "6.3.1";
@@ -29,6 +29,7 @@ const SHELL_ASSETS = [
   "./src/components/measurements-view.js",
   "./src/components/add-meal-view.js",
   "./src/components/recipe-sheets.js",
+  "./src/lib/accent.js",
   "./src/lib/db.js",
   "./src/lib/off-client.js",
   "./src/lib/version.js",

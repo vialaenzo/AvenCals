@@ -40,7 +40,6 @@ import app.chompass.R
 import app.chompass.data.WeatherRepository
 import app.chompass.models.WaterGoalBreakdown
 import app.chompass.models.WaterGoalCalculator
-import app.chompass.ui.components.ChompassIconBubble
 import app.chompass.ui.navigation.ChompassRoutes
 import app.chompass.ui.theme.warning
 import app.chompass.ui.util.clockTimePattern
@@ -245,8 +244,8 @@ internal fun WaterDynamicGoalPreviewRow(preview: WaterGoalBreakdown?, useMetric:
         Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        ChompassIconBubble(icon = Icons.Outlined.WaterDrop, size = 22.dp, iconSize = 14.dp)
-        Spacer(Modifier.width(14.dp))
+        SettingsIconBubble(icon = Icons.Outlined.WaterDrop)
+        Spacer(Modifier.width(SettingsIconGap))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(
                 stringResource(R.string.settings_water_dynamic_preview),

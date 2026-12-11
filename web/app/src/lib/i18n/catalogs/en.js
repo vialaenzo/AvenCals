@@ -988,7 +988,6 @@ export const en = Object.freeze({
   "settings.units.accent": "Accent",
   "settings.units.accent_blue": "Blue",
   "settings.units.accent_green": "Green",
-  "settings.units.accent_indigo": "Indigo",
   "settings.units.accent_neutral": "Neutral",
   "settings.units.accent_orange": "Orange",
   "settings.units.accent_pink": "Pink",

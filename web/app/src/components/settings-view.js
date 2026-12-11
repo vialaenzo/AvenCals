@@ -153,7 +153,6 @@ const ACCENTS = [
   { id: "purple", labelKey: "settings.units.accent_purple" },
   { id: "pink", labelKey: "settings.units.accent_pink" },
   { id: "orange", labelKey: "settings.units.accent_orange" },
-  { id: "indigo", labelKey: "settings.units.accent_indigo" },
   { id: "neutral", labelKey: "settings.units.accent_neutral" },
 ];
 
@@ -1785,7 +1784,9 @@ export class SettingsView extends HTMLElement {
           </label>
         </div>
         <p id="import-status" role="status" aria-live="polite" style="color:var(--on-surface-variant);font-size:var(--t-body-size);margin-top:0.5rem;"></p>
-        <button class="btn btn--danger" id="clear-all" style="margin-top:0.8rem;" type="button">${t("settings.data.clear_all")}</button>
+        <div class="danger-zone">
+          <button class="btn btn--danger" id="clear-all" type="button">${t("settings.data.clear_all")}</button>
+        </div>
       </div>
       <nav class="settings-nav" aria-label="${t("settings.sync.title")}">
         <a href="#/settings?section=sync">${t("settings.sync.title")} <span>${t("settings.data.sync_hint")}</span></a>

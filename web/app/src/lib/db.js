@@ -9,6 +9,7 @@ import {
   ANDROID_PREF_DEFAULTS,
   migrateLegacyCaffeineLimit,
 } from "./home-nutrients.js";
+import { migrateAccent } from "./accent.js";
 
 // Marketing hero (web/app/demo.html) runs the real app shell against a throwaway
 // database (window.CHOMPASS_DEMO is set by demo.html before this module evaluates).
@@ -629,6 +630,13 @@ export const prefs = {
       await (await store("prefs")).put({ id: PREFS_ID, ...clean });
     }
     delete merged.caffeineDailyLimitMg;
+    // Design E5: a retired accent (Indigo) is saved once as the one that
+    // replaced it (Violet, "purple"), so the picker and the theme agree.
+    const accent = migrateAccent(merged.accent);
+    if (accent !== merged.accent) {
+      merged.accent = accent ?? undefined;
+      await (await store("prefs")).put({ id: PREFS_ID, ...merged });
+    }
     return merged;
   },
   /** @param {Partial<AppPrefs>} patch */

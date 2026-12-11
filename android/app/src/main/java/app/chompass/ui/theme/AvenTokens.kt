@@ -279,7 +279,7 @@ internal object AvenTokens {
         daytypeRouge = Color(0xFFE57373),
     )
 
-    /** Keyed by `AppThemeColor.key`. Indigo renders as Violet (design E5). */
+    /** Keyed by `AppThemeColor.key`. Indigo is merged into Purple (design E5). */
     val accents: Map<String, AvenAccentTokens> = mapOf(
         "plum" to AvenAccentTokens(
             light = AvenAccentPalette(
@@ -487,32 +487,6 @@ internal object AvenTokens {
                 macroFat = Color(0xFFEA8241),
                 macroFiber = Color(0xFF94D186),
                 sugar = Color(0xFFF48CAB),
-            ),
-        ),
-        "indigo" to AvenAccentTokens(
-            light = AvenAccentPalette(
-                primary = Color(0xFF6750A4),
-                onPrimary = Color(0xFFFFFFFF),
-                primaryContainer = Color(0xFFE8E4FE),
-                onPrimaryContainer = Color(0xFF251548),
-                macroProtein = Color(0xFF0361BD),
-                macroCarbs = Color(0xFFB28404),
-                macroCarbsText = Color(0xFF8F6904),
-                macroFat = Color(0xFFA44C03),
-                macroFiber = Color(0xFF04684E),
-                sugar = Color(0xFFAC4181),
-            ),
-            dark = AvenAccentPalette(
-                primary = Color(0xFFC7B8FE),
-                onPrimary = Color(0xFF2C1F4C),
-                primaryContainer = Color(0xFF463572),
-                onPrimaryContainer = Color(0xFFE8E4FE),
-                macroProtein = Color(0xFF73B1FF),
-                macroCarbs = Color(0xFFFFCC5F),
-                macroCarbsText = Color(0xFFFFCC5F),
-                macroFat = Color(0xFFEA8241),
-                macroFiber = Color(0xFF71D6A3),
-                sugar = Color(0xFFEC8EC3),
             ),
         ),
         "neutral" to AvenAccentTokens(

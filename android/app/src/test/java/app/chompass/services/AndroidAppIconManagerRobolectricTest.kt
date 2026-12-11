@@ -33,7 +33,6 @@ class AndroidAppIconManagerRobolectricTest {
         AppThemeColor.PURPLE to "LauncherPurple",
         AppThemeColor.PINK to "LauncherBabyPink",
         AppThemeColor.ORANGE to "LauncherOrange",
-        AppThemeColor.INDIGO to "LauncherIndigo",
         AppThemeColor.NEUTRAL to "LauncherGraphite",
     )
 
@@ -163,6 +162,69 @@ class AndroidAppIconManagerRobolectricTest {
 
         assertTrue(isBrandDarkEnabled())
         assertEquals(0, enabledCount())
+    }
+
+    // — Retired Indigo alias (design E5: Indigo merged into Purple) —
+
+    private val retiredIndigoComponent =
+        ComponentName(context.packageName, "app.chompass.LauncherIndigo")
+
+    private fun isRetiredIndigoEnabled(): Boolean =
+        context.packageManager.getComponentEnabledSetting(retiredIndigoComponent) ==
+            PackageManager.COMPONENT_ENABLED_STATE_ENABLED
+
+    @Test
+    fun retiredIndigoAlias_ownsLauncherUntilSweptToPurple() {
+        // A device updated while Indigo was its accent: only the retired alias is
+        // enabled. Shortcuts must keep targeting it until the next apply.
+        context.packageManager.setComponentEnabledSetting(
+            component(AppThemeColor.PLUM),
+            PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
+            0,
+        )
+        context.packageManager.setComponentEnabledSetting(
+            retiredIndigoComponent,
+            PackageManager.COMPONENT_ENABLED_STATE_ENABLED,
+            0,
+        )
+        assertEquals(retiredIndigoComponent, AndroidAppIconManager.enabledLauncherComponent(context))
+
+        // The saved "indigo" key now reads as Purple.
+        AndroidAppIconManager.apply(context, AppThemeColor.fromKey("indigo"))
+
+        assertTrue(!isRetiredIndigoEnabled())
+        assertEquals(1, enabledCount())
+        assertTrue(isEnabled(AppThemeColor.PURPLE))
+        assertEquals(
+            ComponentName(context.packageName, "app.chompass.LauncherPurple"),
+            AndroidAppIconManager.enabledLauncherComponent(context),
+        )
+    }
+
+    @Test
+    fun retiredIndigoAlias_sweptEvenWhenTargetAlreadyEnabled() {
+        // Leftover from an interrupted swap: Purple already enabled next to Indigo.
+        context.packageManager.setComponentEnabledSetting(
+            component(AppThemeColor.PURPLE),
+            PackageManager.COMPONENT_ENABLED_STATE_ENABLED,
+            0,
+        )
+        context.packageManager.setComponentEnabledSetting(
+            component(AppThemeColor.PLUM),
+            PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
+            0,
+        )
+        context.packageManager.setComponentEnabledSetting(
+            retiredIndigoComponent,
+            PackageManager.COMPONENT_ENABLED_STATE_ENABLED,
+            0,
+        )
+
+        AndroidAppIconManager.apply(context, AppThemeColor.PURPLE)
+
+        assertTrue(!isRetiredIndigoEnabled())
+        assertEquals(1, enabledCount())
+        assertTrue(isEnabled(AppThemeColor.PURPLE))
     }
 
     @Test

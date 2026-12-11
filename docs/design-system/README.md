@@ -173,6 +173,23 @@ L'écran Progrès (et Mesures corporelles sur le web) lit les rôles réels ; se
 
 - **Lint** : aucun `MaterialTheme.colorScheme` dans `ui/progress/` ; `ProgressCharts.kt` hachure les bandes non suivies et donne un motif à chaque série ; `charts.js` hachure le dépassement et ne lit pas `--macro-protein` ; `progress-view.js` et `measurements-view.js` n'ont plus de `style="…"` statique (sauf les propriétés `--x` et la couleur et la largeur des tubes).
 
+## Réglages et onboarding
+
+Les pages de Réglages et l'onboarding lisent les rôles réels pour leurs lignes, bulles, zone de danger et cartes de sélection. Leur comportement ne change pas.
+
+| Élément | Web | Android |
+|---|---|---|
+| Ligne de réglage | `.settings-hub__row` : 56 au moins, survol 8 %, appui 12 %, anneau de focus à l'intérieur de la carte ; filets `outline-variant` décalés de 56 (alignés sur le texte) | `SettingRow`, `ToggleRow`, `BusyToggleRow`, `ToggleRowWithInfo` : 56 au moins ; `AvenSwitch` pour les bascules |
+| Bulle d'icône (R18) | `.settings-hub__icon` : disque 28 `primary-container`, icône 18 `on-primary-container` | `SettingsIconBubble` (28, icône 18) ; une teinte sémantique (macro, désactivé) garde sa couleur sur un voile de 16 % ; l'écart après la bulle reste à 36 pour ne pas réduire les libellés (portes `OverflowGateTest`) |
+| Libellé de section | `settings-view .section-label`, `.chart-title` : `overline` en capitales, `on-surface-variant` | `SettingsSectionLabel` : `overline`, `onSurfaceVariant` ; la casse reste celle des traductions |
+| Zone de danger | `.danger-zone` : bloc `error-container` autour de « Tout effacer » (`.btn--danger`, dialogue de confirmation de l'étape 5) | `DangerSectionCard` (`error-container`, `radius` des cartes) + `DangerSettingRow` (texte `error`, sans bulle) ; mêmes dialogues de confirmation |
+| Carte de sélection | `.select-card` (étape 4) pour les choix de l'onboarding | `SelectionCard`, `ChoiceRow` : `surface-container`, filet 1 `outline-variant` ; sélection = bordure 2 `primary`, voile `primary-container` à 40 %, coche pleine |
+| Logo (R19) | Bienvenue : marque 112 sur un disque `primary-container` de 128 | même environnement (`WelcomeStep`) ; l'intro se fige déjà en mouvement réduit |
+
+- **Accents (E5, décidé)** : Violet et Indigo sont fusionnés. Il reste 9 accents plus « Système ». L'identifiant conservé est `purple` (Violet) ; `indigo` n'a plus de bloc dans `tokens.css` ni d'entrée dans `AvenTokens.accents`, et le sélecteur ne le propose plus. Une préférence `indigo` enregistrée devient `purple` à la lecture : `migrateAccent` (`src/lib/accent.js`, réécrite une fois par `prefs.load`) sur le web, `AppThemeColor.fromKey` / `migrateKey` sur Android. L'alias de lanceur `LauncherIndigo` reste dans le manifeste, désactivé, pour qu'un appareil qui l'a encore garde une icône jusqu'au prochain changement d'alias, qui l'éteint.
+- **Lint** : pas de bloc ni d'entrée d'accent `indigo`, migration présente sur les deux plateformes ; pas de `ChompassIconBubble` dans `ui/settings/` ; zone de danger en `DangerSectionCard` et `.danger-zone` ; `.settings-hub__icon` en `primary-container` ; cartes de sélection de l'onboarding sur la bordure partagée ; le nombre de `MaterialTheme.colorScheme` de `ui/settings/` (323) et `ui/onboarding/` (108) ne peut que baisser.
+- **En attente** : E3 (interrupteurs sur le web) n'est pas tranché ; le web garde ses listes Oui / Non.
+
 ## Plan de migration
 
 1. Jetons de couleur et nommage.
@@ -182,6 +199,6 @@ L'écran Progrès (et Mesures corporelles sur le web) lit les rôles réels ; se
 5. Fiches, dialogues et messages.
 6. Accueil.
 7. Ajouter un aliment et fiches d'aliment.
-8. Progrès et graphiques (cette étape).
-9. Réglages et logo.
+8. Progrès et graphiques.
+9. Réglages, onboarding et logo (cette étape).
 10. Icônes, widgets et nettoyage des alias.

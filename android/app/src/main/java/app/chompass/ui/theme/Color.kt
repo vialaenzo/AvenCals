@@ -35,7 +35,6 @@ enum class AppThemeColor(
     PURPLE("purple", R.string.theme_color_purple, Color(0xFF6750A4)),
     PINK("pink", R.string.theme_color_pink, Color(0xFF984061)),
     ORANGE("orange", R.string.theme_color_orange, Color(0xFF8B5000)),
-    INDIGO("indigo", R.string.theme_color_indigo, Color(0xFF4F378B)),
     NEUTRAL("neutral", R.string.theme_color_neutral, Color(0xFF5E5E62));
 
     /** Flat accent for non-Compose surfaces. Compose reads `colorScheme.primary`. */
@@ -70,6 +69,9 @@ enum class AppThemeColor(
             "skyCyan" to BLUE,
             "lavender" to PURPLE,
             "graphite" to NEUTRAL,
+            // Design E5: Indigo is merged into Violet (same hue, dark tones
+            // indistinguishable). Saved "indigo" prefs read as Purple.
+            "indigo" to PURPLE,
         )
 
         /** Absent prefs mean "first launch on the current build" → the brand default. */
@@ -103,7 +105,6 @@ private val LauncherIconAccents: List<LauncherIconAccent> = listOf(
     LauncherIconAccent(AppThemeColor.PURPLE, Color(0xFFAF52DE)),
     LauncherIconAccent(AppThemeColor.PINK, Color(0xFFFF8FAB)),
     LauncherIconAccent(AppThemeColor.ORANGE, Color(0xFFFF9500)),
-    LauncherIconAccent(AppThemeColor.INDIGO, Color(0xFF5856D6)),
     LauncherIconAccent(AppThemeColor.NEUTRAL, Color(0xFF8E8E93)),
 )
 
