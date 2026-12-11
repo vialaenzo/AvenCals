@@ -41,7 +41,6 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -77,9 +76,12 @@ import app.chompass.ui.components.ChompassIconBubble
 import app.chompass.ui.components.pressScale
 import app.chompass.ui.theme.AppThemeColor
 import app.chompass.ui.theme.AppSpacing
+import app.chompass.ui.theme.AvenType
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import app.chompass.models.UnitFormat
+import app.chompass.ui.theme.AvenCardRadius
+import app.chompass.ui.components.AvenSwitch
 
 internal enum class SettingsSheet {
     AI_PROFILE, ADD_PROFILE_NAME, PROFILE_RENAME, FALLBACK_PROFILE,
@@ -141,7 +143,7 @@ internal fun SectionCard(title: String, content: @Composable () -> Unit) {
         )
         ChompassSurface(
             modifier = Modifier.fillMaxWidth(),
-            cornerRadius = 16.dp,
+            cornerRadius = AvenCardRadius,
             padding = 0.dp,
         ) {
             Column(Modifier.padding(vertical = 4.dp)) { content() }
@@ -350,7 +352,7 @@ internal fun GoalStatusChip(locked: Boolean, onClick: () -> Unit) {
         Text(
             chipText,
             modifier = Modifier.clearAndSetSemantics { },
-            fontSize = 11.sp,
+            style = AvenType.overline,
             fontWeight = FontWeight.SemiBold,
             color = chipColor,
         )
@@ -447,7 +449,7 @@ internal fun ToggleRow(
                 )
             }
         }
-        Switch(checked = checked, onCheckedChange = onChange, enabled = enabled)
+        AvenSwitch(checked = checked, onCheckedChange = onChange, enabled = enabled)
     }
 }
 
@@ -482,7 +484,7 @@ internal fun ToggleRowWithInfo(
                 modifier = Modifier.size(18.dp)
             )
         }
-        Switch(checked = checked, onCheckedChange = onChange, enabled = enabled)
+        AvenSwitch(checked = checked, onCheckedChange = onChange, enabled = enabled)
     }
 }
 
@@ -547,7 +549,7 @@ internal fun BusyToggleRow(
                 )
             }
         }
-        Switch(checked = checked, onCheckedChange = onChange, enabled = !busy)
+        AvenSwitch(checked = checked, onCheckedChange = onChange, enabled = !busy)
     }
 }
 

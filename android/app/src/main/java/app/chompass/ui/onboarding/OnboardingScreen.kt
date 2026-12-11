@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -29,7 +28,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import app.chompass.ui.components.glassDialogColor
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -45,6 +43,8 @@ import app.chompass.models.WeightGoal
 import java.time.LocalDate
 import java.time.Period
 import app.chompass.services.ondevice.OnDeviceCapability
+import app.chompass.ui.theme.CapsuleShape
+import app.chompass.ui.components.ChompassConfirmDialog
 @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
 fun OnboardingScreen(container: AppContainer, onComplete: () -> Unit) {
@@ -292,7 +292,7 @@ fun OnboardingScreen(container: AppContainer, onComplete: () -> Unit) {
                             else vm.next()
                         },
                         enabled = ui.canAdvance,
-                        shape = MaterialTheme.shapes.extraLarge,
+                        shape = CapsuleShape,
                         colors = ButtonDefaults.buttonColors(
                             containerColor = MaterialTheme.colorScheme.onBackground,
                             contentColor = MaterialTheme.colorScheme.background
@@ -323,7 +323,7 @@ fun OnboardingScreen(container: AppContainer, onComplete: () -> Unit) {
                         } else vm.next()
                     },
                     enabled = ui.canAdvance,
-                    shape = MaterialTheme.shapes.extraLarge,
+                    shape = CapsuleShape,
                     colors = ButtonDefaults.buttonColors(
                         containerColor = MaterialTheme.colorScheme.onBackground,
                         contentColor = MaterialTheme.colorScheme.background
@@ -345,51 +345,27 @@ fun OnboardingScreen(container: AppContainer, onComplete: () -> Unit) {
     }
 
     if (showMinorDialog) {
-        AlertDialog(
+        ChompassConfirmDialog(
+            title = stringResource(R.string.onboarding_minor_title),
+            message = stringResource(R.string.onboarding_minor_message),
+            confirmText = stringResource(R.string.onboarding_minor_continue),
+            onConfirm = { showMinorDialog = false; vm.next() },
             onDismissRequest = { showMinorDialog = false },
-            containerColor = glassDialogColor(MaterialTheme.colorScheme.surfaceContainerHigh),
-            title = { Text(stringResource(R.string.onboarding_minor_title)) },
-            text = { Text(stringResource(R.string.onboarding_minor_message)) },
-            confirmButton = {
-                TextButton(onClick = { showMinorDialog = false; vm.next() }) {
-                    Text(stringResource(R.string.onboarding_minor_continue))
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { showMinorDialog = false }) {
-                    Text(stringResource(R.string.action_cancel))
-                }
-            },
         )
     }
     if (showAiSkipDialog) {
-        AlertDialog(
+        ChompassConfirmDialog(
+            title = stringResource(R.string.onboarding_skip_ai_title),
+            message = stringResource(
+                if (onDeviceAvailable) R.string.onboarding_skip_ai_body
+                else R.string.onboarding_skip_ai_later_body
+            ),
+            confirmText = stringResource(R.string.onboarding_skip_ai_confirm),
+            onConfirm = {
+                showAiSkipDialog = false
+                vm.skipAiSetup(useOnDevice = onDeviceAvailable)
+            },
             onDismissRequest = { showAiSkipDialog = false },
-            containerColor = glassDialogColor(MaterialTheme.colorScheme.surfaceContainerHigh),
-            title = { Text(stringResource(R.string.onboarding_skip_ai_title)) },
-            text = {
-                Text(
-                    stringResource(
-                        if (onDeviceAvailable) R.string.onboarding_skip_ai_body
-                        else R.string.onboarding_skip_ai_later_body
-                    )
-                )
-            },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        showAiSkipDialog = false
-                        vm.skipAiSetup(useOnDevice = onDeviceAvailable)
-                    }
-                ) {
-                    Text(stringResource(R.string.onboarding_skip_ai_confirm))
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { showAiSkipDialog = false }) {
-                    Text(stringResource(R.string.action_cancel))
-                }
-            }
         )
     }
 }

@@ -8,8 +8,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.LocalCafe
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -27,6 +25,7 @@ import app.chompass.AppContainer
 import app.chompass.R
 import app.chompass.models.HabitPreset
 import app.chompass.models.HabitPresetDomain
+import app.chompass.ui.components.AvenFilterChip
 
 /**
  * Optional caffeine tracker settings: enable, daily mg limit (0 = none), the
@@ -98,7 +97,7 @@ fun CaffeineSettingsScreen(
                 ) {
                     ui.caffeinePresets.presets.forEach { preset ->
                         val selected = ui.caffeineQuickKinds.contains(preset.id)
-                        FilterChip(
+                        AvenFilterChip(
                             selected = selected,
                             onClick = {
                                 val next = if (selected) {
@@ -109,9 +108,6 @@ fun CaffeineSettingsScreen(
                                 vm.setCaffeineQuickKinds(next)
                             },
                             label = { Text(presetLabel(preset, HabitPresetDomain.CAFFEINE)) },
-                            colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.14f),
-                            ),
                         )
                     }
                 }

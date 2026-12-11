@@ -6,21 +6,35 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf
 import app.chompass.R
 
-/** Strength of the frost on glass chrome. MEDIUM is the shipped look. */
+/**
+ * Strength of the frost on glass chrome. MEDIUM is the shipped look. Blur
+ * radius and sheet / dialog alpha are the design-system glass intensities
+ * ([AvenGlass], section 2.7), shared with the PWA; the tint alpha laid over the
+ * blur is Android's own (haze tint).
+ */
 enum class GlassStrength(
     val storage: String,
     @param:StringRes val labelRes: Int,
     val tintAlpha: Float,
-    /** null keeps the haze library default blur radius. */
-    val blurRadiusDp: Float?,
-    /** Window-surface alpha for bottom sheets when glass blur is on. */
+    /** Blur radius in dp (`glass-blur-*`). */
+    val blurRadiusDp: Float,
+    /** Window-surface alpha for bottom sheets when glass blur is on (`glass-alpha-sheet-*`). */
     val sheetAlpha: Float,
-    /** Window-surface alpha for dialogs when glass blur is on. */
+    /** Window-surface alpha for dialogs when glass blur is on (`glass-alpha-dialog-*`). */
     val dialogAlpha: Float,
 ) {
-    LIGHT("light", R.string.frost_strength_light, 0.18f, 12f, 0.82f, 0.86f),
-    MEDIUM("medium", R.string.frost_strength_medium, 0.30f, null, 0.88f, 0.92f),
-    STRONG("strong", R.string.frost_strength_strong, 0.44f, 28f, 0.94f, 0.96f);
+    LIGHT(
+        "light", R.string.frost_strength_light, 0.18f,
+        AvenGlass.blurLight.value, AvenGlass.alphaSheetLight, AvenGlass.alphaDialogLight,
+    ),
+    MEDIUM(
+        "medium", R.string.frost_strength_medium, 0.30f,
+        AvenGlass.blurMedium.value, AvenGlass.alphaSheetMedium, AvenGlass.alphaDialogMedium,
+    ),
+    STRONG(
+        "strong", R.string.frost_strength_strong, 0.44f,
+        AvenGlass.blurStrong.value, AvenGlass.alphaSheetStrong, AvenGlass.alphaDialogStrong,
+    );
 
     companion object {
         val DEFAULT = MEDIUM
@@ -155,7 +169,11 @@ enum class AmbientPalette(
  */
 @Immutable
 data class ChompassTraits(
-    /** Frosted-glass blur behind floating panels; OFF falls back to solid tint. */
+    /**
+     * Frosted-glass blur behind floating panels; OFF falls back to solid tint
+     * and opaque sheets and dialogs (C14). The activity also turns it off on
+     * API < 31, in battery saver and with animations removed.
+     */
     val glassBlur: Boolean = true,
     /** Ambient drifting background behind every screen; OFF removes the layer entirely. */
     val ambientMotion: Boolean = true,

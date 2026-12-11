@@ -598,7 +598,7 @@ async function beatTrend() {
   // 6) Forecast card: predicted change, days to goal, adaptive message.
   const fIndex = cardIndex((c) =>
     /weight forecast/i.test(
-      c.querySelector("h2.chart-title")?.textContent ?? "",
+      c.querySelector("h2.progress-title")?.textContent ?? "",
     ),
   );
   if (fIndex >= 0) {

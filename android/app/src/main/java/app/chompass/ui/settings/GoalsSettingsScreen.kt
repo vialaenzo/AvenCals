@@ -24,7 +24,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
 import app.chompass.AppContainer
 import app.chompass.R
@@ -33,6 +32,8 @@ import app.chompass.ui.components.ChompassDialog
 import app.chompass.ui.components.ChompassDialogActions
 import app.chompass.ui.components.ChompassSnackbarHost
 import app.chompass.ui.navigation.ChompassRoutes
+import app.chompass.ui.theme.AvenType
+import androidx.compose.ui.text.style.TextOverflow
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -93,14 +94,14 @@ fun GoalsSettingsScreen(
                         HomeCalorieDisplayMode.ADD_ACTIVE -> R.string.home_calorie_mode_add_active_desc
                     }
                 ),
-                fontSize = 13.sp,
+                style = AvenType.body,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp)
             )
             if (display.calorieDisplayMode == HomeCalorieDisplayMode.ADD_ACTIVE) {
                 Text(
                     stringResource(R.string.home_calorie_mode_add_active_hc_hint),
-                    fontSize = 12.sp,
+                    style = AvenType.caption,
                     color = MaterialTheme.colorScheme.outline,
                     modifier = Modifier.padding(horizontal = 16.dp).padding(bottom = 12.dp)
                 )
@@ -112,7 +113,7 @@ fun GoalsSettingsScreen(
                 )
                 Text(
                     stringResource(R.string.home_calorie_full_credit_desc),
-                    fontSize = 13.sp,
+                    style = AvenType.body,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp)
                 )
@@ -154,7 +155,7 @@ fun GoalsSettingsScreen(
 
     if (showRebalanceBlockedAlert) {
         ChompassDialog(onDismissRequest = { showRebalanceBlockedAlert = false }) {
-            Text(stringResource(R.string.settings_rebalance_blocked_title), fontSize = 20.sp, fontWeight = FontWeight.Bold)
+            Text(stringResource(R.string.settings_rebalance_blocked_title), style = AvenType.titleSheet, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
             Text(
                 stringResource(R.string.settings_rebalance_blocked_message),
                 color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -168,7 +169,7 @@ fun GoalsSettingsScreen(
 
     if (showAdaptiveGoalsInfo) {
         ChompassDialog(onDismissRequest = { showAdaptiveGoalsInfo = false }) {
-            Text(stringResource(R.string.settings_adaptive_goals), fontSize = 20.sp, fontWeight = FontWeight.Bold)
+            Text(stringResource(R.string.settings_adaptive_goals), style = AvenType.titleSheet, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
             Text(
                 stringResource(R.string.settings_adaptive_goals_info),
                 color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -184,7 +185,7 @@ fun GoalsSettingsScreen(
     val adaptiveAlertMessage = ui.adaptiveGoalAlertMessage
     if (adaptiveAlertTitle != null && adaptiveAlertMessage != null) {
         ChompassDialog(onDismissRequest = { vm.dismissAdaptiveGoalAlert() }) {
-            Text(adaptiveAlertTitle, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+            Text(adaptiveAlertTitle, style = AvenType.titleSheet, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
             Text(
                 adaptiveAlertMessage,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -214,7 +215,7 @@ fun GoalsSettingsScreen(
 
     invalidGoalWeightMessage?.let { msg ->
         ChompassDialog(onDismissRequest = { invalidGoalWeightMessage = null }) {
-            Text(stringResource(R.string.settings_invalid_goal_title), fontSize = 20.sp, fontWeight = FontWeight.Bold)
+            Text(stringResource(R.string.settings_invalid_goal_title), style = AvenType.titleSheet, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
             Text(msg, color = MaterialTheme.colorScheme.onSurfaceVariant)
             ChompassDialogActions(
                 primaryText = stringResource(R.string.action_ok),
@@ -242,7 +243,7 @@ private fun CalorieModePickerDialog(
     onDismiss: () -> Unit,
 ) {
     ChompassDialog(onDismissRequest = onDismiss) {
-        Text(stringResource(R.string.home_display_calorie_mode), fontSize = 22.sp, fontWeight = FontWeight.Bold)
+        Text(stringResource(R.string.home_display_calorie_mode), style = AvenType.titleSheet, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             HomeCalorieDisplayMode.entries.forEach { mode ->
                 Row(

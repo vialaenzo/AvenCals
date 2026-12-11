@@ -1,5 +1,6 @@
 package app.chompass.ui.progress
 
+import app.chompass.ui.theme.AvenTheme
 import android.Manifest
 import android.content.Intent
 import android.os.Build
@@ -18,8 +19,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -33,11 +32,14 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import app.chompass.R
 import app.chompass.scale.ScaleSyncState
 import app.chompass.ui.components.ChompassBottomSheet
+import app.chompass.ui.theme.AvenType
 import com.health.openscale.core.utils.LogManager
+import app.chompass.ui.components.avenTextFieldColors
+import app.chompass.ui.components.AvenButton
+import app.chompass.ui.components.AvenButtonVariant
 
 /**
  * Bottom sheet driving one native BLE scale sync run (Progress → Scale metrics →
@@ -79,11 +81,11 @@ fun ScaleSyncSheet(
                 Icon(
                     Icons.Filled.Bluetooth,
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
+                    tint = AvenTheme.colors.primary,
                 )
                 Text(
                     stringResource(R.string.progress_sync_scale_metrics),
-                    fontSize = 16.sp,
+                    style = AvenType.bodyLg,
                     fontWeight = FontWeight.SemiBold,
                     modifier = Modifier.padding(start = 8.dp),
                 )
@@ -93,8 +95,8 @@ fun ScaleSyncSheet(
                 ScaleSyncState.Idle -> {
                     Text(
                         stringResource(R.string.progress_sync_scale_rationale),
-                        fontSize = 14.sp,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = AvenType.body,
+                        color = AvenTheme.colors.onSurfaceVariant,
                     )
                     Button(
                         onClick = {
@@ -132,7 +134,7 @@ fun ScaleSyncSheet(
                     if (hasSlots) {
                         Text(
                             stringResource(R.string.progress_sync_scale_user_title),
-                            fontSize = 14.sp,
+                            style = AvenType.body,
                             fontWeight = FontWeight.SemiBold,
                         )
                         // The handler's labels end with its own localized
@@ -140,7 +142,8 @@ fun ScaleSyncSheet(
                         // replaces it here.
                         state.labels.forEachIndexed { index, label ->
                             if (state.ids[index] == -1) return@forEachIndexed
-                            OutlinedButton(
+                            AvenButton(
+                                variant = AvenButtonVariant.Secondary,
                                 onClick = { onUserSelected(state.ids[index]) },
                                 modifier = Modifier.fillMaxWidth(),
                             ) {
@@ -152,8 +155,8 @@ fun ScaleSyncSheet(
                         // "U -"): guide to the SET button, or register from here.
                         Text(
                             stringResource(R.string.progress_sync_scale_empty_slots),
-                            fontSize = 14.sp,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = AvenType.body,
+                            color = AvenTheme.colors.onSurfaceVariant,
                         )
                     }
                     Button(
@@ -162,7 +165,7 @@ fun ScaleSyncSheet(
                     ) {
                         Text(stringResource(R.string.progress_sync_scale_user_new))
                     }
-                    OutlinedButton(onClick = onCancel, modifier = Modifier.fillMaxWidth()) {
+                    AvenButton(variant = AvenButtonVariant.Secondary, onClick = onCancel, modifier = Modifier.fillMaxWidth()) {
                         Text(stringResource(R.string.action_cancel))
                     }
                 }
@@ -172,8 +175,8 @@ fun ScaleSyncSheet(
                     if (state.rejected) {
                         Text(
                             stringResource(R.string.progress_sync_scale_consent_rejected),
-                            fontSize = 14.sp,
-                            color = MaterialTheme.colorScheme.error,
+                            style = AvenType.body,
+                            color = AvenTheme.colors.error,
                         )
                     }
                     Text(
@@ -182,7 +185,7 @@ fun ScaleSyncSheet(
                             state.scaleIndex,
                             state.deviceName,
                         ),
-                        fontSize = 14.sp,
+                        style = AvenType.body,
                     )
                     OutlinedTextField(
                         value = consentText,
@@ -191,6 +194,7 @@ fun ScaleSyncSheet(
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         modifier = Modifier.fillMaxWidth(),
                         singleLine = true,
+                        colors = avenTextFieldColors(),
                     )
                     Button(
                         onClick = { consentText.toIntOrNull()?.let(onConsentEntered) },
@@ -202,14 +206,15 @@ fun ScaleSyncSheet(
                     if (state.rejected) {
                         // Escape hatch for a slot owned by the scale's own app:
                         // register a fresh profile instead of fighting the code.
-                        OutlinedButton(
+                        AvenButton(
+                            variant = AvenButtonVariant.Secondary,
                             onClick = { onUserSelected(-1) },
                             modifier = Modifier.fillMaxWidth(),
                         ) {
                             Text(stringResource(R.string.progress_sync_scale_user_new))
                         }
                     }
-                    OutlinedButton(onClick = onCancel, modifier = Modifier.fillMaxWidth()) {
+                    AvenButton(variant = AvenButtonVariant.Secondary, onClick = onCancel, modifier = Modifier.fillMaxWidth()) {
                         Text(stringResource(R.string.action_cancel))
                     }
                 }
@@ -217,7 +222,7 @@ fun ScaleSyncSheet(
                 is ScaleSyncState.Done -> {
                     Text(
                         stringResource(R.string.progress_sync_scale_done, state.importedCount),
-                        fontSize = 14.sp,
+                        style = AvenType.body,
                     )
                     Button(
                         onClick = onDismiss,
@@ -231,8 +236,8 @@ fun ScaleSyncSheet(
                     val context = androidx.compose.ui.platform.LocalContext.current
                     Text(
                         stringResource(R.string.progress_sync_scale_bt_unpair),
-                        fontSize = 14.sp,
-                        color = MaterialTheme.colorScheme.error,
+                        style = AvenType.body,
+                        color = AvenTheme.colors.error,
                     )
                     Button(
                         onClick = { context.startActivity(Intent(Settings.ACTION_BLUETOOTH_SETTINGS)) },
@@ -241,7 +246,8 @@ fun ScaleSyncSheet(
                         Text(stringResource(R.string.progress_sync_scale_bt_settings))
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        OutlinedButton(
+                        AvenButton(
+                            variant = AvenButtonVariant.Secondary,
                             onClick = {
                                 onCancel()
                                 onStart()
@@ -262,11 +268,12 @@ fun ScaleSyncSheet(
                 is ScaleSyncState.Failed -> {
                     Text(
                         stringResource(R.string.progress_sync_scale_failed, state.message),
-                        fontSize = 14.sp,
-                        color = MaterialTheme.colorScheme.error,
+                        style = AvenType.body,
+                        color = AvenTheme.colors.error,
                     )
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        OutlinedButton(
+                        AvenButton(
+                            variant = AvenButtonVariant.Secondary,
                             onClick = {
                                 onCancel()
                                 onStart()
@@ -295,9 +302,9 @@ private fun SyncBusyRow(text: String, onCancel: () -> Unit) {
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         CircularProgressIndicator(modifier = Modifier.padding(4.dp))
-        Text(text, fontSize = 14.sp)
+        Text(text, style = AvenType.body)
     }
-    OutlinedButton(onClick = onCancel, modifier = Modifier.fillMaxWidth()) {
+    AvenButton(variant = AvenButtonVariant.Secondary, onClick = onCancel, modifier = Modifier.fillMaxWidth()) {
         Text(stringResource(R.string.action_cancel))
     }
 }

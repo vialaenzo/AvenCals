@@ -1,5 +1,6 @@
 package app.chompass.ui.progress
 
+import app.chompass.ui.theme.AvenTheme
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.shrinkVertically
@@ -12,7 +13,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -22,10 +22,10 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import app.chompass.R
 import app.chompass.models.BodyMeasurement
 import app.chompass.models.UnitFormat
+import app.chompass.ui.theme.AvenType
 import java.util.Locale
 
 private fun formatMeasurementLength(context: android.content.Context, cm: Double, useMetric: Boolean): String =
@@ -74,14 +74,14 @@ internal fun MeasurementPlotCard(
             ) {
                 Text(
                     stringResource(site.labelRes),
-                    fontSize = 16.sp,
+                    style = AvenType.bodyLg,
                     fontWeight = FontWeight.SemiBold,
                 )
                 Spacer(Modifier.weight(1f))
                 Text(
                     formatMeasurementLength(context, latest, useMetric),
-                    fontSize = 14.sp,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = AvenType.body,
+                    color = AvenTheme.colors.onSurfaceVariant,
                 )
                 Spacer(Modifier.width(4.dp))
                 MeasurementAddButton(

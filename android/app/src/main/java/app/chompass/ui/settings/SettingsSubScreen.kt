@@ -37,6 +37,7 @@ import app.chompass.R
 import app.chompass.ui.components.ChompassIconBubble
 import app.chompass.ui.components.contentMaxWidth
 import app.chompass.ui.navigation.BottomNavScrollPadding
+import app.chompass.ui.theme.AvenCardRadius
 
 /**
  * Pinned bar for a pushed settings screen. [backContentDescription] is where
@@ -135,7 +136,7 @@ internal fun RelatedLinks(rows: List<RelatedLink>) {
         )
         app.chompass.ui.components.ChompassSurface(
             modifier = Modifier.fillMaxWidth(),
-            cornerRadius = 16.dp,
+            cornerRadius = AvenCardRadius,
             padding = 0.dp,
         ) {
             Column(Modifier.padding(vertical = 4.dp)) {

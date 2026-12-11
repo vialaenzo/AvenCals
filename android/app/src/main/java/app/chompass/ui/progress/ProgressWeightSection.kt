@@ -1,5 +1,6 @@
 package app.chompass.ui.progress
 
+import app.chompass.ui.theme.AvenTheme
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.border
@@ -17,12 +18,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.filled.ListAlt
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -31,13 +30,18 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import app.chompass.R
 import app.chompass.models.UnitFormat
 import app.chompass.ui.components.LocalBackdropHaze
 import app.chompass.ui.components.ChompassIconBubble
 import app.chompass.ui.components.hazeGlassFill
 import app.chompass.ui.components.pressScale
+import app.chompass.ui.theme.AvenType
+import app.chompass.ui.theme.AvenRadius
+import app.chompass.ui.components.rememberHatchBrush
+import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.RoundedCornerShape
+import app.chompass.ui.theme.AvenCardShape
 
 internal fun formatWeight(kg: Double, useMetric: Boolean): String =
     UnitFormat.weight(kg, useMetric)
@@ -55,9 +59,17 @@ internal fun LegendSwatch(
     dashed: Boolean = false,
     /** Hollow 8dp ring — raw readings drawn without a connecting line. */
     dot: Boolean = false,
+    /** 12dp hatched tile — the chart's hatched bands (untracked days). */
+    hatched: Boolean = false,
 ) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        if (dot) {
+        if (hatched) {
+            Box(
+                Modifier
+                    .size(12.dp)
+                    .background(rememberHatchBrush(color), RoundedCornerShape(AvenRadius.xs))
+            )
+        } else if (dot) {
             Box(
                 Modifier
                     .size(8.dp)
@@ -83,7 +95,7 @@ internal fun LegendSwatch(
                 )
             }
         }
-        Text(label, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(label, style = AvenType.caption, color = AvenTheme.colors.onSurfaceVariant)
     }
 }
 
@@ -95,7 +107,7 @@ internal fun WeightHistoryLink(count: Int, onClick: () -> Unit) {
             .fillMaxWidth()
             .pressScale(cardInteraction)
             .clickable(interactionSource = cardInteraction, indication = LocalIndication.current, onClick = onClick)
-            .hazeGlassFill(MaterialTheme.colorScheme.surfaceContainerLow, RoundedCornerShape(16.dp), LocalBackdropHaze.current)
+            .hazeGlassFill(AvenTheme.colors.surfaceContainerLow, AvenCardShape, LocalBackdropHaze.current)
     ) {
         Box(Modifier.fillMaxWidth().padding(14.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -106,17 +118,17 @@ internal fun WeightHistoryLink(count: Int, onClick: () -> Unit) {
                 )
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text(stringResource(R.string.progress_weight_history), fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                    Text(stringResource(R.string.progress_weight_history), style = AvenType.bodyLg, fontWeight = FontWeight.SemiBold)
                     Text(
                         stringResource(R.string.progress_history_count_format, count),
-                        fontSize = 13.sp,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        style = AvenType.body,
+                        color = AvenTheme.colors.onSurfaceVariant
                     )
                 }
                 Icon(
                     Icons.AutoMirrored.Filled.KeyboardArrowRight,
                     null,
-                    tint = MaterialTheme.colorScheme.outline,
+                    tint = AvenTheme.colors.outlineVariant,
                     modifier = Modifier.size(18.dp)
                 )
             }
@@ -132,7 +144,7 @@ internal fun BodyFatHistoryLink(count: Int, onClick: () -> Unit) {
             .fillMaxWidth()
             .pressScale(cardInteraction)
             .clickable(interactionSource = cardInteraction, indication = LocalIndication.current, onClick = onClick)
-            .hazeGlassFill(MaterialTheme.colorScheme.surfaceContainerLow, RoundedCornerShape(16.dp), LocalBackdropHaze.current)
+            .hazeGlassFill(AvenTheme.colors.surfaceContainerLow, AvenCardShape, LocalBackdropHaze.current)
     ) {
         Box(Modifier.fillMaxWidth().padding(14.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -143,17 +155,17 @@ internal fun BodyFatHistoryLink(count: Int, onClick: () -> Unit) {
                 )
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text(stringResource(R.string.progress_body_fat_history), fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                    Text(stringResource(R.string.progress_body_fat_history), style = AvenType.bodyLg, fontWeight = FontWeight.SemiBold)
                     Text(
                         stringResource(R.string.progress_history_count_format, count),
-                        fontSize = 13.sp,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        style = AvenType.body,
+                        color = AvenTheme.colors.onSurfaceVariant
                     )
                 }
                 Icon(
                     Icons.AutoMirrored.Filled.KeyboardArrowRight,
                     null,
-                    tint = MaterialTheme.colorScheme.outline,
+                    tint = AvenTheme.colors.outlineVariant,
                     modifier = Modifier.size(18.dp)
                 )
             }

@@ -59,8 +59,17 @@ import app.chompass.models.UserProfile
 import app.chompass.ui.components.ChompassSurface
 import app.chompass.ui.components.isDarkTheme
 import app.chompass.ui.theme.AppColors
+import app.chompass.ui.theme.AvenType
 import java.util.Locale
 import kotlin.math.roundToInt
+import app.chompass.ui.theme.AvenRadius
+import app.chompass.ui.components.ChompassSheetDefaults
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Error
+import androidx.compose.ui.text.style.TextOverflow
+import app.chompass.ui.theme.AvenSize
+import app.chompass.ui.theme.AvenSpace
+import app.chompass.ui.theme.AvenTheme
 
 /**
  * Nutrition totals for the entries passed in (day or one meal slot).
@@ -119,7 +128,7 @@ fun NutritionDetailSheet(
     val omega3 = entries.sumOf { it.omega3 ?: 0.0 }
     val caffeine = entries.sumOf { it.caffeine ?: 0.0 } + trackerCaffeineMg
     val isDark = isDarkTheme()
-    val sheetSurface = MaterialTheme.colorScheme.surfaceContainerLow
+    val sheetSurface = ChompassSheetDefaults.containerColor
 
     fun fmt(v: Double): String = if (v == 0.0) "—" else String.format("%.1f", v)
 
@@ -172,20 +181,20 @@ fun NutritionDetailSheet(
                     val proteinGlyph = stringResource(R.string.macro_glyph_protein)
                     val carbsGlyph = stringResource(R.string.macro_glyph_carbs)
                     val fatGlyph = stringResource(R.string.macro_glyph_fat)
-                    DetailRow(Icons.Filled.LocalFireDepartment, stringResource(R.string.nutrition_label_calories), "${EnergyFormat.quantity(calories, LocalEnergyUnit.current)}", energyUnitLabel(), goal = "${EnergyFormat.quantity(calorieGoal, LocalEnergyUnit.current)}", percent = nutritionGoalPercent(calories.toDouble(), calorieGoal.toDouble()), accentColor = MaterialTheme.colorScheme.primary)
+                    DetailRow(Icons.Filled.LocalFireDepartment, stringResource(R.string.nutrition_label_calories), "${EnergyFormat.quantity(calories, LocalEnergyUnit.current)}", energyUnitLabel(), goal = "${EnergyFormat.quantity(calorieGoal, LocalEnergyUnit.current)}", percent = nutritionGoalPercent(calories.toDouble(), calorieGoal.toDouble()), accentColor = AvenTheme.colors.kcal)
                     Hairline()
-                    DetailRow(null, stringResource(R.string.nutrition_label_protein), MacroValueFormatter.string(protein), stringResource(R.string.unit_g), goal = "$proteinGoal", percent = nutritionGoalPercent(protein, proteinGoal.toDouble()), labelGlyph = proteinGlyph, accentColor = AppColors.Protein)
+                    DetailRow(null, stringResource(R.string.nutrition_label_protein), MacroValueFormatter.string(protein), stringResource(R.string.unit_g), goal = "$proteinGoal", percent = nutritionGoalPercent(protein, proteinGoal.toDouble()), labelGlyph = proteinGlyph, accentColor = AppColors.Protein, status = nutritionLineStatus(protein, proteinGoal.toDouble()))
                     Hairline()
-                    DetailRow(null, stringResource(R.string.nutrition_label_carbs), MacroValueFormatter.string(carbs), stringResource(R.string.unit_g), goal = "$carbsGoal", percent = nutritionGoalPercent(carbs, carbsGoal.toDouble()), labelGlyph = carbsGlyph, accentColor = AppColors.Carbs)
+                    DetailRow(null, stringResource(R.string.nutrition_label_carbs), MacroValueFormatter.string(carbs), stringResource(R.string.unit_g), goal = "$carbsGoal", percent = nutritionGoalPercent(carbs, carbsGoal.toDouble()), labelGlyph = carbsGlyph, accentColor = AppColors.Carbs, status = nutritionLineStatus(carbs, carbsGoal.toDouble()))
                     Hairline()
-                    DetailRow(null, stringResource(R.string.nutrition_label_fat), MacroValueFormatter.string(fat), stringResource(R.string.unit_g), goal = "$fatGoal", percent = nutritionGoalPercent(fat, fatGoal.toDouble()), labelGlyph = fatGlyph, accentColor = AppColors.Fat)
+                    DetailRow(null, stringResource(R.string.nutrition_label_fat), MacroValueFormatter.string(fat), stringResource(R.string.unit_g), goal = "$fatGoal", percent = nutritionGoalPercent(fat, fatGoal.toDouble()), labelGlyph = fatGlyph, accentColor = AppColors.Fat, status = nutritionLineStatus(fat, fatGoal.toDouble(), isFloor = true))
                 }
             }
 
             item { NutritionSheetSectionHeader(stringResource(R.string.nutrition_section_detailed)) }
             item {
                 Card {
-                    DetailRow(null, stringResource(R.string.nutrition_label_sugar), fmt(sugar), stringResource(R.string.unit_g), goal = "${optionalGoals.sugar}", percent = nutritionGoalPercent(sugar, optionalGoals.sugar.toDouble()), labelGlyph = "S")
+                    DetailRow(null, stringResource(R.string.nutrition_label_sugar), fmt(sugar), stringResource(R.string.unit_g), goal = "${optionalGoals.sugar}", percent = nutritionGoalPercent(sugar, optionalGoals.sugar.toDouble()), labelGlyph = "S", status = nutritionLineStatus(sugar, optionalGoals.sugar.toDouble()))
                     Hairline()
                     DetailRow(null, stringResource(R.string.nutrition_label_added_sugar), fmt(addedSugar), stringResource(R.string.unit_g), goal = "${optionalGoals.addedSugar}", percent = nutritionGoalPercent(addedSugar, optionalGoals.addedSugar.toDouble()), labelGlyph = "+")
                     Hairline()
@@ -272,7 +281,7 @@ fun NutritionDetailSheet(
 private fun Card(content: @Composable () -> Unit) {
     ChompassSurface(
         modifier = Modifier.fillMaxWidth(),
-        cornerRadius = 20.dp,
+        cornerRadius = AvenRadius.xl,
         padding = 0.dp
     ) {
         Column { content() }
@@ -283,11 +292,9 @@ private fun Card(content: @Composable () -> Unit) {
 private fun NutritionSheetSectionHeader(title: String) {
     Text(
         title.uppercase(Locale.getDefault()),
-        fontSize = 12.sp,
-        fontWeight = FontWeight.SemiBold,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        letterSpacing = 0.sp,
-        modifier = Modifier.padding(start = 14.dp, top = 6.dp, bottom = 4.dp)
+        style = AvenType.overline,
+        color = AvenTheme.colors.onSurface,
+        modifier = Modifier.padding(start = AvenSpace.s16, top = AvenSpace.s8, bottom = AvenSpace.s4)
     )
 }
 
@@ -306,10 +313,10 @@ private fun HomeCardsRow(
     ) {
         Icon(Icons.Filled.Spa, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
         Column(Modifier.weight(1f)) {
-            Text(stringResource(R.string.home_nutrient_cards), fontSize = 16.sp)
+            Text(stringResource(R.string.home_nutrient_cards), style = AvenType.bodyLg)
             Text(
                 selected.map { stringResource(it.displayNameRes) }.joinToString(", "),
-                fontSize = 13.sp,
+                style = AvenType.body,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
@@ -347,9 +354,11 @@ private fun DetailRow(
     percent: Int? = null,
     labelGlyph: String? = null,
     accentColor: Color = MaterialTheme.colorScheme.primary,
+    /** R23 line under the label (macros, sugar); null shows none. */
+    status: NutritionLineStatus? = null,
     ) {
     Row(
-        Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 14.dp),
+        Modifier.fillMaxWidth().padding(horizontal = AvenSpace.s16, vertical = AvenSpace.s12),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
@@ -367,7 +376,7 @@ private fun DetailRow(
                     labelGlyph,
                     style = TextStyle(
                         color = Color.White,
-                        fontSize = 11.sp,
+                        fontSize = AvenType.overline.fontSize,
                         fontWeight = FontWeight.Bold,
                         textAlign = TextAlign.Center,
                         lineHeight = 11.sp,
@@ -382,17 +391,20 @@ private fun DetailRow(
         } else {
             Spacer(Modifier.width(20.dp))
         }
-        Text(label, fontSize = 16.sp, modifier = Modifier.weight(1f))
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(AvenSpace.s2)) {
+            Text(label, style = AvenType.bodyLg)
+            if (status != null) NutritionStatusLine(status, unit)
+        }
         Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(3.dp)) {
-            Text(value, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = accentColor)
-            Text(unit, fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(value, style = AvenType.numSm, color = accentColor)
+            Text(unit, style = AvenType.body, color = AvenTheme.colors.onSurfaceVariant)
         }
         goal?.let {
             val suffix = if (percent != null) "/ $it ($percent%)" else "/ $it"
             Text(
                 suffix,
-                fontSize = 12.sp,
-                color = MaterialTheme.colorScheme.outline,
+                style = AvenType.caption,
+                color = AvenTheme.colors.onSurfaceVariant,
                 modifier = Modifier.padding(start = 6.dp)
             )
         }
@@ -403,9 +415,70 @@ private fun DetailRow(
 private fun Hairline() {
     Box(
         Modifier
-            .padding(start = 14.dp)
+            .padding(start = AvenSpace.s16)
             .fillMaxWidth()
-            .height(0.5.dp)
-            .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f))
+            .height(AvenSize.hairline)
+            .background(AvenTheme.colors.outlineVariant)
     )
+}
+
+/** What the R23 line under a macro (or sugar) row says. */
+internal enum class NutritionLineKind { NONE, FLOOR, MET, LEFT, OVER }
+
+internal data class NutritionLineStatus(val kind: NutritionLineKind, val amount: Int)
+
+/**
+ * The R23 status of a value against its goal, the same rule as the web
+ * (`macroLineStatus`) and the Home macro cards: whole units compared, a floor
+ * (fat) is met from the goal up, otherwise "left" under it and "over" past it.
+ * Null when there is no goal, so the row shows no line.
+ */
+internal fun nutritionLineStatus(value: Double, goal: Double, isFloor: Boolean = false): NutritionLineStatus? {
+    if (!value.isFinite() || !goal.isFinite() || goal <= 0.0) return null
+    val v = value.roundToInt()
+    val g = goal.roundToInt()
+    return when {
+        isFloor && v >= g -> NutritionLineStatus(NutritionLineKind.FLOOR, 0)
+        v == g -> NutritionLineStatus(NutritionLineKind.MET, 0)
+        value < goal -> NutritionLineStatus(NutritionLineKind.LEFT, (goal - value).roundToInt())
+        else -> NutritionLineStatus(NutritionLineKind.OVER, (value - goal).roundToInt())
+    }
+}
+
+/** "12 g left" / "8 g over" / "Goal reached" / "Minimum met", in `caption`. */
+@Composable
+private fun NutritionStatusLine(status: NutritionLineStatus, unit: String) {
+    val colors = AvenTheme.colors
+    val text: String
+    val color: Color
+    val icon: ImageVector?
+    when (status.kind) {
+        NutritionLineKind.NONE -> return
+        NutritionLineKind.FLOOR -> {
+            text = stringResource(R.string.macro_status_floor_met)
+            color = colors.success
+            icon = Icons.Filled.CheckCircle
+        }
+        NutritionLineKind.MET -> {
+            text = stringResource(R.string.macro_status_goal_reached)
+            color = colors.success
+            icon = Icons.Filled.CheckCircle
+        }
+        NutritionLineKind.LEFT -> {
+            text = stringResource(R.string.home_macro_line_left, "${status.amount} $unit")
+            color = colors.onSurfaceVariant
+            icon = null
+        }
+        NutritionLineKind.OVER -> {
+            text = stringResource(R.string.home_macro_line_over, "${status.amount} $unit")
+            color = colors.error
+            icon = Icons.Filled.Error
+        }
+    }
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(AvenSpace.s4)) {
+        if (icon != null) {
+            Icon(icon, contentDescription = null, tint = color, modifier = Modifier.size(AvenSize.iconXs))
+        }
+        Text(text, style = AvenType.caption, color = color, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    }
 }

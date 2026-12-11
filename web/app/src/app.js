@@ -84,7 +84,7 @@ async function applyThemeAndLocale() {
   // Browser/PWA chrome follows the ground, not the accent: a plum status bar on
   // a cream page (or a stale teal one) is the mismatch users see first.
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute("content", getComputedStyle(root).getPropertyValue("--bg").trim() || "#170e16");
+  if (meta) meta.setAttribute("content", getComputedStyle(root).getPropertyValue("--surface").trim() || "#170e16");
 }
 
 async function ensureOnboarding() {

@@ -1,0 +1,838 @@
+{
+ "$schema": "avencals-tokens/2",
+ "meta": {
+  "name": "AvenCals amélioré",
+  "themes": [
+   "dark",
+   "light",
+   "oled"
+  ],
+  "note": "Un objet par thème. Valeurs résolues (pas d’alias). Clés = rôle ; Android : AvenColors.<camelCase>, web : --<clé>."
+ },
+ "dark": {
+  "color": {
+   "peach-100": "#FFF0E4",
+   "peach-200": "#FFD9C2",
+   "peach-300": "#FFB994",
+   "peach-400": "#FF9A6C",
+   "peach-500": "#FF7A4D",
+   "peach-600": "#E85D3A",
+   "peach-700": "#C44428",
+   "peach-800": "#8C2E18",
+   "peach-900": "#3D1608",
+   "fig-100": "#F7E9F0",
+   "fig-200": "#EBCDDD",
+   "fig-300": "#D6A2BE",
+   "fig-400": "#B8759C",
+   "fig-500": "#8F4B78",
+   "fig-600": "#6E2F5C",
+   "fig-700": "#512046",
+   "fig-800": "#371430",
+   "fig-900": "#1F0C1B",
+   "ink": "#1C131A",
+   "cream": "#FFF6EC",
+   "blush": "#FBF0F4",
+   "plum": "#170E16",
+   "surface": "#170E16",
+   "surface-container-low": "#1E131D",
+   "surface-container": "#221621",
+   "surface-container-high": "#2A1B28",
+   "surface-container-highest": "#3A2A38",
+   "on-surface": "#FBF0F4",
+   "on-surface-variant": "#B9A8B3",
+   "outline": "#8D7A88",
+   "outline-variant": "rgba(251,240,244,0.12)",
+   "primary": "#D6A2BE",
+   "on-primary": "#371430",
+   "primary-container": "#512046",
+   "on-primary-container": "#F7E9F0",
+   "secondary": "#FFB994",
+   "on-secondary": "#3D1608",
+   "secondary-container": "#5A2618",
+   "on-secondary-container": "#FFF0E4",
+   "tertiary": "#A6A1FD",
+   "error": "#FF8C80",
+   "on-error": "#4A0A05",
+   "error-container": "#5C1A14",
+   "on-error-container": "#FFDAD6",
+   "scrim": "rgba(0,0,0,0.45)",
+   "focus": "#FFB994",
+   "nav-indicator": "#3A2A38",
+   "nav-bar": "rgba(28,17,25,0.78)",
+   "glass-sheet": "rgba(34,22,33,0.88)",
+   "glass-dialog": "rgba(42,27,40,0.91)",
+   "glass-menu": "rgba(42,27,40,0.90)",
+   "glass-card": "rgba(34,22,33,0.72)",
+   "kcal": "#D6A2BE",
+   "kcal-planned": "rgba(214,162,190,0.34)",
+   "energy-active": "#FFB994",
+   "energy-active-fill": "#FFB994",
+   "macro-protein": "#A6A1FD",
+   "macro-carbs": "#FFCC5F",
+   "macro-carbs-text": "#FFCC5F",
+   "macro-fat": "#EA8241",
+   "macro-fiber": "#94D186",
+   "water": "#56C6EA",
+   "caffeine": "#D2A582",
+   "nicotine": "#B6B8CC",
+   "fasting": "#C3B0FF",
+   "sugar": "#F78D9B",
+   "success": "#9CD67D",
+   "success-container": "#1E3A12",
+   "warning": "#F2C14E",
+   "danger": "#FF8C80",
+   "untracked": "#B9A8B3",
+   "hc-estimate": "rgba(255,185,148,0.30)",
+   "hc-now": "rgba(255,185,148,0.60)",
+   "daytype-vert": "#81C784",
+   "daytype-bleu": "#64B5F6",
+   "daytype-ambre": "#FFD54F",
+   "daytype-violet": "#BA68C8",
+   "daytype-rose": "#F06292",
+   "daytype-sarcelle": "#4DB6AC",
+   "daytype-orange": "#FFB74D",
+   "daytype-rouge": "#E57373"
+  },
+  "shadow": {
+   "shadow-card": "0 1px 2px rgba(0,0,0,0.30)",
+   "shadow-fab": "0 8px 20px rgba(0,0,0,0.45)",
+   "shadow-glow": "0 6px 18px rgba(214,162,190,0.30)",
+   "shadow-highlight": "inset 0 1px 0 rgba(255,255,255,0.06)",
+   "shadow-sheet": "0 -8px 32px rgba(0,0,0,0.40)"
+  }
+ },
+ "light": {
+  "color": {
+   "peach-100": "#FFF0E4",
+   "peach-200": "#FFD9C2",
+   "peach-300": "#FFB994",
+   "peach-400": "#FF9A6C",
+   "peach-500": "#FF7A4D",
+   "peach-600": "#E85D3A",
+   "peach-700": "#C44428",
+   "peach-800": "#8C2E18",
+   "peach-900": "#3D1608",
+   "fig-100": "#F7E9F0",
+   "fig-200": "#EBCDDD",
+   "fig-300": "#D6A2BE",
+   "fig-400": "#B8759C",
+   "fig-500": "#8F4B78",
+   "fig-600": "#6E2F5C",
+   "fig-700": "#512046",
+   "fig-800": "#371430",
+   "fig-900": "#1F0C1B",
+   "ink": "#1C131A",
+   "cream": "#FFF6EC",
+   "blush": "#FBF0F4",
+   "plum": "#170E16",
+   "surface": "#FFF6EC",
+   "surface-container-low": "#FFFAF6",
+   "surface-container": "#FFFFFF",
+   "surface-container-high": "#FBF0F4",
+   "surface-container-highest": "#F3E2EA",
+   "on-surface": "#1C131A",
+   "on-surface-variant": "#6E5C63",
+   "outline": "#8E7A84",
+   "outline-variant": "rgba(110,92,99,0.24)",
+   "primary": "#8F4B78",
+   "on-primary": "#FFFFFF",
+   "primary-container": "#EBCDDD",
+   "on-primary-container": "#371430",
+   "secondary": "#BA3E23",
+   "on-secondary": "#FFFFFF",
+   "secondary-container": "#FFD9C2",
+   "on-secondary-container": "#3D1608",
+   "tertiary": "#554EC6",
+   "error": "#B3261E",
+   "on-error": "#FFFFFF",
+   "error-container": "#FCE3E0",
+   "on-error-container": "#410E0B",
+   "scrim": "rgba(0,0,0,0.45)",
+   "focus": "#BA3E23",
+   "nav-indicator": "#FFD9C2",
+   "nav-bar": "rgba(255,250,246,0.80)",
+   "glass-sheet": "rgba(255,255,255,0.88)",
+   "glass-dialog": "rgba(255,250,246,0.91)",
+   "glass-menu": "rgba(255,250,246,0.92)",
+   "glass-card": "rgba(255,255,255,0.74)",
+   "kcal": "#8F4B78",
+   "kcal-planned": "rgba(143,75,120,0.26)",
+   "energy-active": "#BA3E23",
+   "energy-active-fill": "#E85D3A",
+   "macro-protein": "#554EC6",
+   "macro-carbs": "#B28404",
+   "macro-carbs-text": "#8F6904",
+   "macro-fat": "#A44C03",
+   "macro-fiber": "#2A6736",
+   "water": "#00739A",
+   "caffeine": "#8A5A3A",
+   "nicotine": "#5E6075",
+   "fasting": "#6750A4",
+   "sugar": "#B73D56",
+   "success": "#386A20",
+   "success-container": "#DCEFD0",
+   "warning": "#8A6100",
+   "danger": "#B3261E",
+   "untracked": "#6E5C63",
+   "hc-estimate": "rgba(196,68,40,0.22)",
+   "hc-now": "rgba(196,68,40,0.45)",
+   "daytype-vert": "#2E7D32",
+   "daytype-bleu": "#1565C0",
+   "daytype-ambre": "#9A6B00",
+   "daytype-violet": "#7B1FA2",
+   "daytype-rose": "#C2185B",
+   "daytype-sarcelle": "#00796B",
+   "daytype-orange": "#B85C00",
+   "daytype-rouge": "#C62828"
+  },
+  "shadow": {
+   "shadow-card": "0 1px 2px rgba(28,19,26,0.08)",
+   "shadow-fab": "0 8px 20px rgba(28,19,26,0.18)",
+   "shadow-glow": "0 6px 18px rgba(143,75,120,0.28)",
+   "shadow-highlight": "inset 0 1px 0 rgba(255,255,255,0.60)",
+   "shadow-sheet": "0 -8px 32px rgba(28,19,26,0.12)"
+  }
+ },
+ "oled": {
+  "color": {
+   "peach-100": "#FFF0E4",
+   "peach-200": "#FFD9C2",
+   "peach-300": "#FFB994",
+   "peach-400": "#FF9A6C",
+   "peach-500": "#FF7A4D",
+   "peach-600": "#E85D3A",
+   "peach-700": "#C44428",
+   "peach-800": "#8C2E18",
+   "peach-900": "#3D1608",
+   "fig-100": "#F7E9F0",
+   "fig-200": "#EBCDDD",
+   "fig-300": "#D6A2BE",
+   "fig-400": "#B8759C",
+   "fig-500": "#8F4B78",
+   "fig-600": "#6E2F5C",
+   "fig-700": "#512046",
+   "fig-800": "#371430",
+   "fig-900": "#1F0C1B",
+   "ink": "#1C131A",
+   "cream": "#FFF6EC",
+   "blush": "#FBF0F4",
+   "plum": "#170E16",
+   "surface": "#000000",
+   "surface-container-low": "#0A0609",
+   "surface-container": "#150D14",
+   "surface-container-high": "#1F141D",
+   "surface-container-highest": "#2E202C",
+   "on-surface": "#FBF0F4",
+   "on-surface-variant": "#B9A8B3",
+   "outline": "#8D7A88",
+   "outline-variant": "rgba(251,240,244,0.14)",
+   "primary": "#D6A2BE",
+   "on-primary": "#371430",
+   "primary-container": "#512046",
+   "on-primary-container": "#F7E9F0",
+   "secondary": "#FFB994",
+   "on-secondary": "#3D1608",
+   "secondary-container": "#5A2618",
+   "on-secondary-container": "#FFF0E4",
+   "tertiary": "#A6A1FD",
+   "error": "#FF8C80",
+   "on-error": "#4A0A05",
+   "error-container": "#5C1A14",
+   "on-error-container": "#FFDAD6",
+   "scrim": "rgba(0,0,0,0.6)",
+   "focus": "#FFB994",
+   "nav-indicator": "#2E202C",
+   "nav-bar": "rgba(0,0,0,0.80)",
+   "glass-sheet": "rgba(21,13,20,0.92)",
+   "glass-dialog": "rgba(31,20,29,0.94)",
+   "glass-menu": "rgba(31,20,29,0.94)",
+   "glass-card": "rgba(21,13,20,0.80)",
+   "kcal": "#D6A2BE",
+   "kcal-planned": "rgba(214,162,190,0.34)",
+   "energy-active": "#FFB994",
+   "energy-active-fill": "#FFB994",
+   "macro-protein": "#A6A1FD",
+   "macro-carbs": "#FFCC5F",
+   "macro-carbs-text": "#FFCC5F",
+   "macro-fat": "#EA8241",
+   "macro-fiber": "#94D186",
+   "water": "#56C6EA",
+   "caffeine": "#D2A582",
+   "nicotine": "#B6B8CC",
+   "fasting": "#C3B0FF",
+   "sugar": "#F78D9B",
+   "success": "#9CD67D",
+   "success-container": "#1E3A12",
+   "warning": "#F2C14E",
+   "danger": "#FF8C80",
+   "untracked": "#B9A8B3",
+   "hc-estimate": "rgba(255,185,148,0.30)",
+   "hc-now": "rgba(255,185,148,0.60)",
+   "daytype-vert": "#81C784",
+   "daytype-bleu": "#64B5F6",
+   "daytype-ambre": "#FFD54F",
+   "daytype-violet": "#BA68C8",
+   "daytype-rose": "#F06292",
+   "daytype-sarcelle": "#4DB6AC",
+   "daytype-orange": "#FFB74D",
+   "daytype-rouge": "#E57373"
+  },
+  "shadow": {
+   "shadow-card": "0 1px 2px rgba(0,0,0,0.30)",
+   "shadow-fab": "0 8px 20px rgba(0,0,0,0.45)",
+   "shadow-glow": "0 6px 18px rgba(214,162,190,0.30)",
+   "shadow-highlight": "inset 0 1px 0 rgba(255,255,255,0.06)",
+   "shadow-sheet": "0 -8px 32px rgba(0,0,0,0.40)"
+  }
+ },
+ "shared": {
+  "type": {
+   "family": "\"Manrope\", system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif",
+   "features": {
+    "numbers": "tnum"
+   },
+   "styles": {
+    "num-hero": {
+     "size": 44,
+     "lineHeight": 48,
+     "weight": 700,
+     "letterSpacing": "-0.02em",
+     "tabular": true
+    },
+    "num-lg": {
+     "size": 28,
+     "lineHeight": 32,
+     "weight": 700,
+     "letterSpacing": "-0.01em",
+     "tabular": true
+    },
+    "num-md": {
+     "size": 20,
+     "lineHeight": 24,
+     "weight": 700,
+     "letterSpacing": "0",
+     "tabular": true
+    },
+    "num-sm": {
+     "size": 15,
+     "lineHeight": 20,
+     "weight": 600,
+     "letterSpacing": "0",
+     "tabular": true
+    },
+    "title-screen": {
+     "size": 28,
+     "lineHeight": 34,
+     "weight": 700,
+     "letterSpacing": "-0.01em",
+     "tabular": false
+    },
+    "title-sheet": {
+     "size": 20,
+     "lineHeight": 26,
+     "weight": 700,
+     "letterSpacing": "-0.005em",
+     "tabular": false
+    },
+    "title-section": {
+     "size": 16,
+     "lineHeight": 22,
+     "weight": 700,
+     "letterSpacing": "0",
+     "tabular": false
+    },
+    "body-lg": {
+     "size": 16,
+     "lineHeight": 24,
+     "weight": 500,
+     "letterSpacing": "0",
+     "tabular": false
+    },
+    "body": {
+     "size": 14,
+     "lineHeight": 20,
+     "weight": 500,
+     "letterSpacing": "0",
+     "tabular": false
+    },
+    "label": {
+     "size": 14,
+     "lineHeight": 20,
+     "weight": 600,
+     "letterSpacing": "0.005em",
+     "tabular": false
+    },
+    "label-sm": {
+     "size": 12,
+     "lineHeight": 16,
+     "weight": 600,
+     "letterSpacing": "0.01em",
+     "tabular": false
+    },
+    "caption": {
+     "size": 12,
+     "lineHeight": 16,
+     "weight": 500,
+     "letterSpacing": "0.005em",
+     "tabular": false
+    },
+    "overline": {
+     "size": 11,
+     "lineHeight": 14,
+     "weight": 700,
+     "letterSpacing": "0.06em",
+     "tabular": false
+    }
+   }
+  },
+  "spacing": {
+   "space-2": 2,
+   "space-4": 4,
+   "space-8": 8,
+   "space-12": 12,
+   "space-16": 16,
+   "space-20": 20,
+   "space-24": 24,
+   "space-32": 32,
+   "space-40": 40
+  },
+  "radius": {
+   "radius-xs": 4,
+   "radius-sm": 8,
+   "radius-md": 12,
+   "radius-lg": 16,
+   "radius-xl": 20,
+   "radius-2xl": 28,
+   "radius-full": 999
+  },
+  "glass": {
+   "glass-blur-light": "12px",
+   "glass-blur-medium": "18px",
+   "glass-blur-strong": "24px",
+   "glass-saturate": "1.2",
+   "glass-alpha-sheet-light": "0.82",
+   "glass-alpha-sheet-medium": "0.88",
+   "glass-alpha-sheet-strong": "0.94",
+   "glass-alpha-dialog-light": "0.86",
+   "glass-alpha-dialog-medium": "0.91",
+   "glass-alpha-dialog-strong": "0.96",
+   "glass-alpha-off": "1"
+  },
+  "size": {
+   "size-touch": "48px",
+   "size-touch-web": "44px",
+   "size-icon": "24px",
+   "size-icon-sm": "20px",
+   "size-icon-bubble": "28px",
+   "size-thumb-sm": "44px",
+   "size-thumb-md": "56px",
+   "size-thumb-lg": "72px",
+   "size-day": "36px",
+   "size-bar": "6px",
+   "size-gauge-stroke": "16px",
+   "size-gauge-stroke-compact": "12px",
+   "size-fab": "56px",
+   "size-nav-pill": "64px",
+   "size-hairline": "0.5px",
+   "size-focus": "2px"
+  },
+  "opacity": {
+   "state-hover": 0.08,
+   "state-focus": 0.1,
+   "state-pressed": 0.12,
+   "state-dragged": 0.16,
+   "disabled-content": 0.38,
+   "disabled-container": 0.12
+  },
+  "motion": {
+   "duration": {
+    "instant": 100,
+    "fast": 180,
+    "base": 220,
+    "slow": 300,
+    "sheet": 260,
+    "number-in": 220,
+    "number-out": 180
+   },
+   "easing": {
+    "standard": "cubic-bezier(0.2,0,0,1)",
+    "exit": "cubic-bezier(0.22,1,0.36,1)",
+    "bounce": "cubic-bezier(0.34,1.56,0.64,1)",
+    "linear": "linear"
+   },
+   "spring": {
+    "gauge": {
+     "dampingRatio": 0.85,
+     "stiffness": 55
+    },
+    "move": {
+     "dampingRatio": 0.8,
+     "stiffness": 400
+    },
+    "press": {
+     "dampingRatio": 0.6,
+     "stiffness": 800,
+     "scale": 0.96
+    }
+   },
+   "reduced": {
+    "rule": "Toute animation > 100 ms devient un fondu de 120 ms ou rien ; ressorts remplacés par la valeur finale ; fond ambiant figé."
+   }
+  }
+ },
+ "accents": {
+  "Prune": {
+   "light": {
+    "primary": "#8F4B78",
+    "on-primary": "#FFFFFF",
+    "primary-container": "#EBCDDD",
+    "on-primary-container": "#371430"
+   },
+   "dark": {
+    "primary": "#D6A2BE",
+    "on-primary": "#371430",
+    "primary-container": "#512046",
+    "on-primary-container": "#F7E9F0"
+   },
+   "oled": "comme dark",
+   "hue": 341,
+   "macros": {
+    "protein": {
+     "light": "#554EC6",
+     "dark": "#A6A1FD"
+    },
+    "carbs": {
+     "light": "#B28404",
+     "dark": "#FFCC5F",
+     "light-text": "#8F6904"
+    },
+    "fat": {
+     "light": "#A44C03",
+     "dark": "#EA8241"
+    },
+    "fiber": {
+     "light": "#2A6736",
+     "dark": "#94D186"
+    },
+    "sugar": {
+     "light": "#B73D56",
+     "dark": "#F78D9B"
+    }
+   }
+  },
+  "Peche": {
+   "light": {
+    "primary": "#C24327",
+    "on-primary": "#FFFFFF",
+    "primary-container": "#FFD9C2",
+    "on-primary-container": "#3D1608"
+   },
+   "dark": {
+    "primary": "#FF9A6C",
+    "on-primary": "#3D1608",
+    "primary-container": "#8C2E18",
+    "on-primary-container": "#FFF0E4"
+   },
+   "oled": "comme dark",
+   "hue": 34,
+   "macros": {
+    "protein": {
+     "light": "#584CC5",
+     "dark": "#A9A0FC"
+    },
+    "carbs": {
+     "light": "#B28404",
+     "dark": "#FDCE4E",
+     "light-text": "#8F6904"
+    },
+    "fat": {
+     "light": "#985704",
+     "dark": "#E38928"
+    },
+    "fiber": {
+     "light": "#2A6736",
+     "dark": "#94D186"
+    },
+    "sugar": {
+     "light": "#B03F75",
+     "dark": "#F38CAF"
+    }
+   }
+  },
+  "Sarcelle": {
+   "light": {
+    "primary": "#006B5E",
+    "on-primary": "#FFFFFF",
+    "primary-container": "#D3EFE9",
+    "on-primary-container": "#022823"
+   },
+   "dark": {
+    "primary": "#83D7C7",
+    "on-primary": "#01312A",
+    "primary-container": "#014E44",
+    "on-primary-container": "#D3EFE9"
+   },
+   "oled": "comme dark",
+   "hue": 181,
+   "macros": {
+    "protein": {
+     "light": "#235AC8",
+     "dark": "#8AABFE"
+    },
+    "carbs": {
+     "light": "#A08B02",
+     "dark": "#EBD652",
+     "light-text": "#806F02"
+    },
+    "fat": {
+     "light": "#985704",
+     "dark": "#E38928"
+    },
+    "fiber": {
+     "light": "#36652D",
+     "dark": "#93D187"
+    },
+    "sugar": {
+     "light": "#AA4185",
+     "dark": "#EA8EC7"
+    }
+   }
+  },
+  "Bleu": {
+   "light": {
+    "primary": "#0061A4",
+    "on-primary": "#FFFFFF",
+    "primary-container": "#D7EAFE",
+    "on-primary-container": "#002340"
+   },
+   "dark": {
+    "primary": "#94CAFF",
+    "on-primary": "#002A4C",
+    "primary-container": "#054574",
+    "on-primary-container": "#D7EAFE"
+   },
+   "oled": "comme dark",
+   "hue": 249,
+   "macros": {
+    "protein": {
+     "light": "#6448C2",
+     "dark": "#ABA0FB"
+    },
+    "carbs": {
+     "light": "#A08B02",
+     "dark": "#EBD652",
+     "light-text": "#806F02"
+    },
+    "fat": {
+     "light": "#A44C03",
+     "dark": "#EA8241"
+    },
+    "fiber": {
+     "light": "#04684E",
+     "dark": "#71D6A3"
+    },
+    "sugar": {
+     "light": "#AA4185",
+     "dark": "#EA8EC7"
+    }
+   }
+  },
+  "Vert": {
+   "light": {
+    "primary": "#386A20",
+    "on-primary": "#FFFFFF",
+    "primary-container": "#DBEFD4",
+    "on-primary-container": "#0D2900"
+   },
+   "dark": {
+    "primary": "#9FD689",
+    "on-primary": "#133103",
+    "primary-container": "#284D15",
+    "on-primary-container": "#DBEFD4"
+   },
+   "oled": "comme dark",
+   "hue": 137,
+   "macros": {
+    "protein": {
+     "light": "#235AC8",
+     "dark": "#8AABFE"
+    },
+    "carbs": {
+     "light": "#A78A03",
+     "dark": "#EDD552",
+     "light-text": "#846C06"
+    },
+    "fat": {
+     "light": "#985704",
+     "dark": "#E38928"
+    },
+    "fiber": {
+     "light": "#046850",
+     "dark": "#61D7B2"
+    },
+    "sugar": {
+     "light": "#B53E64",
+     "dark": "#F58CA9"
+    }
+   }
+  },
+  "Violet": {
+   "light": {
+    "primary": "#6750A4",
+    "on-primary": "#FFFFFF",
+    "primary-container": "#E8E4FE",
+    "on-primary-container": "#251548"
+   },
+   "dark": {
+    "primary": "#C7B8FE",
+    "on-primary": "#2C1F4C",
+    "primary-container": "#463572",
+    "on-primary-container": "#E8E4FE"
+   },
+   "oled": "comme dark",
+   "hue": 294,
+   "macros": {
+    "protein": {
+     "light": "#0361BD",
+     "dark": "#73B1FF"
+    },
+    "carbs": {
+     "light": "#B28404",
+     "dark": "#FFCC5F",
+     "light-text": "#8F6904"
+    },
+    "fat": {
+     "light": "#A44C03",
+     "dark": "#EA8241"
+    },
+    "fiber": {
+     "light": "#04684E",
+     "dark": "#71D6A3"
+    },
+    "sugar": {
+     "light": "#AC4181",
+     "dark": "#EC8EC3"
+    }
+   }
+  },
+  "Rose": {
+   "light": {
+    "primary": "#984061",
+    "on-primary": "#FFFFFF",
+    "primary-container": "#FEDEE7",
+    "on-primary-container": "#400621"
+   },
+   "dark": {
+    "primary": "#FEA6C2",
+    "on-primary": "#461428",
+    "primary-container": "#6A2841",
+    "on-primary-container": "#FEDEE7"
+   },
+   "oled": "comme dark",
+   "hue": 359,
+   "macros": {
+    "protein": {
+     "light": "#584CC5",
+     "dark": "#A8A0FC"
+    },
+    "carbs": {
+     "light": "#B28404",
+     "dark": "#FFCC5F",
+     "light-text": "#8F6904"
+    },
+    "fat": {
+     "light": "#A44C03",
+     "dark": "#EA8241"
+    },
+    "fiber": {
+     "light": "#2A6736",
+     "dark": "#94D186"
+    },
+    "sugar": {
+     "light": "#B73D56",
+     "dark": "#F78D9B"
+    }
+   }
+  },
+  "Orange": {
+   "light": {
+    "primary": "#8B5000",
+    "on-primary": "#FFFFFF",
+    "primary-container": "#FBE3CE",
+    "on-primary-container": "#341B00"
+   },
+   "dark": {
+    "primary": "#F7B475",
+    "on-primary": "#3E2101",
+    "primary-container": "#613702",
+    "on-primary-container": "#FBE3CE"
+   },
+   "oled": "comme dark",
+   "hue": 64,
+   "macros": {
+    "protein": {
+     "light": "#584CC5",
+     "dark": "#A9A0FC"
+    },
+    "carbs": {
+     "light": "#9E8C06",
+     "dark": "#EBD652",
+     "light-text": "#7C6E00"
+    },
+    "fat": {
+     "light": "#A44C03",
+     "dark": "#EA8241"
+    },
+    "fiber": {
+     "light": "#2A6736",
+     "dark": "#94D186"
+    },
+    "sugar": {
+     "light": "#B43E67",
+     "dark": "#F48CAB"
+    }
+   }
+  },
+  "Neutre": {
+   "light": {
+    "primary": "#5E5E62",
+    "on-primary": "#FFFFFF",
+    "primary-container": "#E8E8E9",
+    "on-primary-container": "#212125"
+   },
+   "dark": {
+    "primary": "#C3C3C8",
+    "on-primary": "#28282C",
+    "primary-container": "#424245",
+    "on-primary-container": "#E8E8E9"
+   },
+   "oled": "comme dark",
+   "hue": 286,
+   "macros": {
+    "protein": {
+     "light": "#4556C0",
+     "dark": "#9BA6F9"
+    },
+    "carbs": {
+     "light": "#AC871A",
+     "dark": "#F2D25F",
+     "light-text": "#896A01"
+    },
+    "fat": {
+     "light": "#9F5100",
+     "dark": "#E48649"
+    },
+    "fiber": {
+     "light": "#1F6744",
+     "dark": "#88D298"
+    },
+    "sugar": {
+     "light": "#AC4575",
+     "dark": "#EC90B8"
+    }
+   }
+  },
+  "Systeme": "Material You (dynamicColor) sur Android 12+ ; repli Prune ; sur le web : Prune. Macros : palette Prune.",
+  "Indigo": "Fusionné avec Violet (E5, décidé) : la préférence Indigo est migrée vers Violet."
+ }
+}

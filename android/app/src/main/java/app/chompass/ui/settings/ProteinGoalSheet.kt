@@ -6,18 +6,18 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import app.chompass.R
 import app.chompass.models.ProteinTargetMode
 import app.chompass.models.UserProfile
 import app.chompass.ui.theme.AppColors
+import app.chompass.ui.theme.AvenType
+import app.chompass.ui.components.AvenFilterChip
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -45,7 +45,7 @@ internal fun ProteinGoalSheet(
         modifier = Modifier.fillMaxWidth(),
     ) {
         ProteinTargetMode.entries.forEach { option ->
-            FilterChip(
+            AvenFilterChip(
                 selected = option == mode,
                 onClick = { if (option != mode) onModeChange(option) },
                 label = { Text(stringResource(option.displayNameRes)) },
@@ -56,7 +56,7 @@ internal fun ProteinGoalSheet(
         Spacer(Modifier.height(6.dp))
         Text(
             stringResource(R.string.protein_target_lbm_missing_hint),
-            fontSize = 12.sp,
+            style = AvenType.caption,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
@@ -64,7 +64,7 @@ internal fun ProteinGoalSheet(
         Spacer(Modifier.height(6.dp))
         Text(
             stringResource(R.string.protein_target_g_per_kg_format, rate, grams),
-            fontSize = 13.sp,
+            style = AvenType.body,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }

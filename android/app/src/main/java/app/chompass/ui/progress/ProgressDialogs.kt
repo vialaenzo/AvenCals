@@ -1,5 +1,6 @@
 package app.chompass.ui.progress
 
+import app.chompass.ui.theme.AvenTheme
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.layout.Arrangement
@@ -10,7 +11,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -29,7 +29,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import app.chompass.R
 import app.chompass.ui.components.DateWheelPicker
 import app.chompass.ui.components.DecimalWheelPicker
@@ -41,12 +40,14 @@ import app.chompass.ui.components.ChompassTextField
 import app.chompass.ui.components.MagnitudeDrafts
 import app.chompass.ui.components.SplitDecimalWheelPicker
 import app.chompass.ui.components.UnitToggle
+import app.chompass.ui.theme.AvenType
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneId
 import app.chompass.models.UnitFormat
 import app.chompass.models.BodyCompositionEntry
+import androidx.compose.ui.text.style.TextOverflow
 
 @Composable
 internal fun AddWeightDialog(
@@ -64,7 +65,7 @@ internal fun AddWeightDialog(
     var hourText by remember { mutableStateOf(LocalTime.now().hour.toString().padStart(2, '0')) }
     var minuteText by remember { mutableStateOf(LocalTime.now().minute.toString().padStart(2, '0')) }
     ChompassDialog(onDismissRequest = onDismiss, scrollable = true) {
-        Text(stringResource(R.string.progress_log_weight_title), fontSize = 20.sp, fontWeight = FontWeight.Bold)
+        Text(stringResource(R.string.progress_log_weight_title), style = AvenType.titleSheet, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
         Spacer(Modifier.height(10.dp))
         UnitToggle(stringResource(R.string.unit_kg), stringResource(R.string.unit_lbs), metric, { metric = it; onUnitChange(it) }, Modifier.fillMaxWidth())
         if (metric) {
@@ -94,15 +95,15 @@ internal fun AddWeightDialog(
         ) {
             Text(
                 text = stringResource(R.string.action_advanced),
-                fontSize = 14.sp,
-                color = MaterialTheme.colorScheme.primary,
+                style = AvenType.body,
+                color = AvenTheme.colors.primary,
                 fontWeight = FontWeight.Medium
             )
             Spacer(Modifier.weight(1f))
             Text(
                 text = if (advanced) stringResource(R.string.action_hide) else stringResource(R.string.action_show),
-                fontSize = 13.sp,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                style = AvenType.body,
+                color = AvenTheme.colors.onSurfaceVariant
             )
         }
         AnimatedVisibility(
@@ -139,7 +140,7 @@ internal fun AddWeightDialog(
             ChompassTextButton(
                 text = stringResource(R.string.action_cancel),
                 onClick = onDismiss,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = AvenTheme.colors.onSurfaceVariant
             )
             Spacer(Modifier.width(8.dp))
             ChompassPrimaryButton(
@@ -178,7 +179,7 @@ internal fun AddBodyFatDialog(
     var hourText by remember { mutableStateOf(LocalTime.now().hour.toString().padStart(2, '0')) }
     var minuteText by remember { mutableStateOf(LocalTime.now().minute.toString().padStart(2, '0')) }
     ChompassDialog(onDismissRequest = onDismiss, scrollable = true) {
-        Text(stringResource(R.string.progress_log_body_fat_title), fontSize = 20.sp, fontWeight = FontWeight.Bold)
+        Text(stringResource(R.string.progress_log_body_fat_title), style = AvenType.titleSheet, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
         DecimalWheelPicker(
             value = pct.coerceIn(3.0, 60.0),
             onValueChange = { pct = it },
@@ -196,15 +197,15 @@ internal fun AddBodyFatDialog(
         ) {
             Text(
                 text = stringResource(R.string.action_advanced),
-                fontSize = 14.sp,
-                color = MaterialTheme.colorScheme.primary,
+                style = AvenType.body,
+                color = AvenTheme.colors.primary,
                 fontWeight = FontWeight.Medium
             )
             Spacer(Modifier.weight(1f))
             Text(
                 text = if (advanced) stringResource(R.string.action_hide) else stringResource(R.string.action_show),
-                fontSize = 13.sp,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                style = AvenType.body,
+                color = AvenTheme.colors.onSurfaceVariant
             )
         }
         AnimatedVisibility(
@@ -241,7 +242,7 @@ internal fun AddBodyFatDialog(
             ChompassTextButton(
                 text = stringResource(R.string.action_cancel),
                 onClick = onDismiss,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = AvenTheme.colors.onSurfaceVariant
             )
             Spacer(Modifier.width(8.dp))
             ChompassPrimaryButton(
@@ -304,8 +305,10 @@ internal fun AddBodyCompositionDialog(
     ) {
         Text(
             stringResource(R.string.progress_log_scale_metrics_title),
-            fontSize = 20.sp,
+            style = AvenType.titleSheet,
             fontWeight = FontWeight.Bold,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
         )
         Spacer(Modifier.height(10.dp))
         UnitToggle(
@@ -339,7 +342,7 @@ internal fun AddBodyCompositionDialog(
             ChompassTextButton(
                 text = stringResource(R.string.action_cancel),
                 onClick = onDismiss,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = AvenTheme.colors.onSurfaceVariant,
             )
             Spacer(Modifier.width(8.dp))
             ChompassPrimaryButton(

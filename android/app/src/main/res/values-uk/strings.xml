@@ -1121,6 +1121,9 @@
     <string name="macro_status_left">%1$s%2$s залишилось</string>
     <string name="macro_status_no_goal">Цілі немає</string>
     <string name="macro_status_over">%1$s%2$s понад</string>
+    <string name="home_macro_line_left">залишилось %1$s</string>
+    <string name="home_macro_line_over">%1$s понад норму</string>
+    <string name="home_calories_over">%1$s понад норму</string>
     <string name="macro_status_floor_met">Мінімум досягнуто</string>
     <string name="manual_name">Назва</string>
     <string name="manual_protein">Білок (г)</string>

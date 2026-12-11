@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -16,9 +15,9 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import app.chompass.R
 import app.chompass.models.FoodProductMetadata
+import app.chompass.ui.theme.AvenType
 
 /**
  * Product information card for barcode entries (Open Food Facts enrichment):
@@ -70,13 +69,13 @@ internal fun FoodProductMetadataCard(metadata: FoodProductMetadata) {
             Column(Modifier.padding(horizontal = 18.dp, vertical = 12.dp)) {
                 Text(
                     stringResource(R.string.product_ingredient_label),
-                    fontSize = 14.sp,
+                    style = AvenType.body,
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onSurface,
                 )
                 Text(
                     ingredients,
-                    fontSize = 14.sp,
+                    style = AvenType.body,
                     color = labelColor,
                 )
             }
@@ -84,11 +83,11 @@ internal fun FoodProductMetadataCard(metadata: FoodProductMetadata) {
         SheetHairline()
         Text(
             stringResource(R.string.off_attribution),
-            style = MaterialTheme.typography.labelSmall,
+            style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.primary,
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(6.dp))
+                .clip(MaterialTheme.shapes.small)
                 .clickable {
                     uriHandler.openUri("https://world.openfoodfacts.org/product/${metadata.barcode}")
                 }
@@ -107,13 +106,13 @@ private fun MetadataRow(label: String, value: String, labelColor: androidx.compo
     ) {
         Text(
             label,
-            fontSize = 14.sp,
+            style = AvenType.body,
             color = labelColor,
             modifier = Modifier.weight(1f),
         )
         Text(
             value,
-            fontSize = 14.sp,
+            style = AvenType.body,
             color = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.weight(1.6f),
         )

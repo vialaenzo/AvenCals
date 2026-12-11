@@ -237,6 +237,7 @@ fun heroGradientEnd(primary: Color): Color = lerp(primary, Color.White, 0.2f)
 object AppColors {
     private var activeThemeColor: AppThemeColor = AppThemeColor.SYSTEM
     private var primaryOverride: Color? = null
+    private var activePalette: AvenColors? = null
 
     /**
      * Sets the active theme and the scheme primary (UI-audit 2.4): [Calorie]/[CalorieStart]
@@ -245,9 +246,19 @@ object AppColors {
      * cannot drift. Called once per [ChompassTheme] composition (idempotent write).
      */
     fun setThemeColor(themeColor: AppThemeColor, primary: Color? = null) {
+        setThemeColor(themeColor, primary, null)
+    }
+
+    /** Same, with the resolved design-system roles (light/dark/OLED aware macros). */
+    internal fun setThemeColor(themeColor: AppThemeColor, primary: Color?, palette: AvenColors?) {
         activeThemeColor = themeColor
         primaryOverride = primary
+        activePalette = palette
     }
+
+    /** Active design-system roles; outside a theme, the light palette of the accent. */
+    internal val Palette: AvenColors
+        get() = activePalette ?: avenColors(activeThemeColor, dark = false)
 
     val ThemeColor: AppThemeColor
         get() = activeThemeColor
@@ -260,56 +271,68 @@ object AppColors {
         get() = CalorieStart
 
     /**
-     * Fixed chart-series palette for the unified body overlay chart: a single
-     * set for light and dark, Material-400 family per the day-type palette
-     * convention (DayTypePalette.kt). [0] is body fat; measurement sites cycle
-     * [1..size-1]. Weight keeps [Calorie] (the theme accent) so the primary
-     * metric stays visually first.
+     * Chart-series palette for the unified body overlay chart, borrowed from the
+     * day-type tokens of the active theme (DayTypePalette.kt). [0] is body fat;
+     * measurement sites cycle [1..size-1]. Weight keeps [Calorie] (the theme
+     * accent) so the primary metric stays visually first.
      */
-    val ChartSeries: List<Color> = listOf(
-        Color(0xFFAB47BC), // purple — body fat
-        Color(0xFF42A5F5), // blue
-        Color(0xFFFFB300), // amber
-        Color(0xFFEC407A), // pink
-        Color(0xFF66BB6A), // green
-    )
+    val ChartSeries: List<Color>
+        get() = Palette.run {
+            listOf(daytypeViolet, daytypeBleu, daytypeAmbre, daytypeRose, daytypeVert)
+        }
 
+    // Macro palette of the active accent, nuanced per theme (design system E4).
     val Protein: Color
-        get() = activeThemeColor.macroPalette.protein
+        get() = Palette.macroProtein
 
     val Carbs: Color
-        get() = activeThemeColor.macroPalette.carbs
+        get() = Palette.macroCarbs
+
+    /** Carbs as text: the bar tone misses 4.5:1 on light grounds for some accents. */
+    val CarbsText: Color
+        get() = Palette.macroCarbsText
 
     val Fat: Color
-        get() = activeThemeColor.macroPalette.fat
+        get() = Palette.macroFat
 
     val Fiber: Color
-        get() = activeThemeColor.macroPalette.fiber
+        get() = Palette.macroFiber
 
-    fun nutrientColor(nutrient: HomeTopNutrient): Color =
-        activeThemeColor.macroPalette.colorFor(nutrient)
+    val Sugar: Color
+        get() = Palette.sugar
+
+    val Nicotine: Color
+        get() = Palette.nicotine
+
+    fun nutrientColor(nutrient: HomeTopNutrient): Color = when (nutrient) {
+        HomeTopNutrient.PROTEIN -> Protein
+        HomeTopNutrient.CARBS -> Carbs
+        HomeTopNutrient.FAT -> Fat
+        HomeTopNutrient.FIBER -> Fiber
+        else -> MutedNeutral
+    }
 
     // Brand neutrals, warm: cream light surfaces, blush text, plum dark surfaces.
-    val AppBackgroundLight = Color(0xFFFFF6EC)
-    val AppBackgroundDark = Color(0xFF170E16)
+    val AppBackgroundLight = AvenTokens.Light.surface
+    val AppBackgroundDark = AvenTokens.Dark.surface
 
-    val AppCardLight = Color(0xFFFFFFFF)
-    val AppCardDark = Color(0xFF221621)
+    val AppCardLight = AvenTokens.Light.surfaceContainer
+    val AppCardDark = AvenTokens.Dark.surfaceContainer
 
-    val SurfaceContainerLowLight = Color(0xFFFFFAF6)
-    val SurfaceContainerLowDark = Color(0xFF1E131D)
+    val SurfaceContainerLowLight = AvenTokens.Light.surfaceContainerLow
+    val SurfaceContainerLowDark = AvenTokens.Dark.surfaceContainerLow
 
-    val SurfaceContainerHighLight = Color(0xFFFBF0F4)
-    val SurfaceContainerHighDark = Color(0xFF2A1B28)
+    val SurfaceContainerHighLight = AvenTokens.Light.surfaceContainerHigh
+    val SurfaceContainerHighDark = AvenTokens.Dark.surfaceContainerHigh
 
-    val OnLight = Color(0xFF1C131A)
-    val OnDark = Color(0xFFFBF0F4)
+    val OnLight = AvenTokens.Light.onSurface
+    val OnDark = AvenTokens.Dark.onSurface
 
-    val MutedLight = Color(0xFF6E5C63)
-    val MutedDark = Color(0xFFB9A8B3)
+    val MutedLight = AvenTokens.Light.onSurfaceVariant
+    val MutedDark = AvenTokens.Dark.onSurfaceVariant
 
     val DividerLight = Color(0xFFE7D9CF)
-    val DividerDark = Color(0xFF3A2A38)
+    val DividerDark = AvenTokens.Dark.surfaceContainerHighest
 
     val TranslucentSurfaceLight = SurfaceContainerLowLight.copy(alpha = 0.92f)
     val TranslucentSurfaceDark = SurfaceContainerLowDark.copy(alpha = 0.92f)
@@ -323,40 +346,39 @@ object AppColors {
     val NavBarLight = SurfaceContainerLowLight
     val NavBarDark = SurfaceContainerLowDark
 
-    val ActivePillLight = Color(0xFFFFD9C2)
-    val ActivePillDark = Color(0xFF3A2A38)
+    val ActivePillLight = AvenTokens.Light.navIndicator
+    val ActivePillDark = AvenTokens.Dark.navIndicator
 
     /** Semantic water-tracker accent (icon + value caption; bar stays primary). */
-    val WaterLight = Color(0xFF0061A4)
-    val WaterDark = Color(0xFF9ECAFF)
+    val WaterLight = AvenTokens.Light.water
+    val WaterDark = AvenTokens.Dark.water
 
     /** Semantic caffeine-tracker accent (icon + value caption; bar stays primary). */
-    val CaffeineLight = Color(0xFF9A6700)
-    val CaffeineDark = Color(0xFFFFC14D)
+    val CaffeineLight = AvenTokens.Light.caffeine
+    val CaffeineDark = AvenTokens.Dark.caffeine
 
     /** Semantic fasting-tracker accent (icon + value caption; bar stays primary). */
     // Fig ramp mid steps (BrandPalette Fig500 light / Fig300 dark) — the one unused brand ramp.
-    val FastingLight = Color(0xFF8F4B78)
-    val FastingDark = Color(0xFFD6A2BE)
+    val FastingLight = AvenTokens.Light.fasting
+    val FastingDark = AvenTokens.Dark.fasting
 
     /** Semantic warning tone (non-destructive caution states). */
-    val WarningLight = Color(0xFF8B5000)
-    val WarningDark = Color(0xFFFFB77C)
+    val WarningLight = AvenTokens.Light.warning
+    val WarningDark = AvenTokens.Dark.warning
 
     /** Semantic success tone (goal-met, positive confirmation states). */
-    val SuccessLight = Color(0xFF386A20)
-    val SuccessDark = Color(0xFF9CD67D)
+    val SuccessLight = AvenTokens.Light.success
+    val SuccessDark = AvenTokens.Dark.success
 
     // OLED mode: true-black neutrals so OLED panels can turn pixels off.
     // Text and accent colors reuse the Dark values (unchanged).
-    val AppBackgroundOled = Color(0xFF000000)
-    val AppCardOled = Color(0xFF000000)
-    // Sheets and low-elevation surfaces are pure black too, so modal sheets
-    // blend with the app background (maintainer device-pass feedback 2026-08-19).
-    val SurfaceContainerLowOled = Color(0xFF000000)
-    val SurfaceContainerHighOled = Color(0xFF141414)
-    val NavBarOled = Color(0xFF000000)
-    val ActivePillOled = Color(0xFF3A3A3A)
+    val AppBackgroundOled = AvenTokens.Oled.surface
+    val AppCardOled = AvenTokens.Oled.surfaceContainer
+    // Ground pure black; cards and sheets keep a faint plum lift (design-system OLED set).
+    val SurfaceContainerLowOled = AvenTokens.Oled.surfaceContainerLow
+    val SurfaceContainerHighOled = AvenTokens.Oled.surfaceContainerHigh
+    val NavBarOled = AvenTokens.Oled.surface
+    val ActivePillOled = AvenTokens.Oled.navIndicator
     val OnOled = OnDark
     val MutedOled = MutedDark
     val DividerOled = DividerDark
@@ -385,8 +407,8 @@ val androidx.compose.material3.ColorScheme.caffeine: Color
 val androidx.compose.material3.ColorScheme.fasting: Color
     get() = if (background.luminance() < 0.5f) AppColors.FastingDark else AppColors.FastingLight
 
-/** Canonical muted neutral base — warm (not gray), one literal (UI-audit 2.4). */
-val MutedNeutral: Color = Color(0xFF6E5C63)
+/** Canonical muted neutral base — warm (not gray), from the tokens (UI-audit 2.4). */
+val MutedNeutral: Color = AvenTokens.Light.onSurfaceVariant
 
 /** Muted tone for non-core nutrients (sodium, vitamins…), theme/dark aware (UI-audit 2.4). */
 val androidx.compose.material3.ColorScheme.mutedNutrient: Color

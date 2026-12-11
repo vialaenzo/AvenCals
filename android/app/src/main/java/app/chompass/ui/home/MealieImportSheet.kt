@@ -46,6 +46,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import app.chompass.ui.components.avenTextFieldColors
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -103,6 +104,7 @@ fun MealieImportSheet(
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
                 modifier = Modifier.fillMaxWidth(),
                 shape = MaterialTheme.shapes.medium,
+                colors = avenTextFieldColors(),
             )
             Spacer(Modifier.height(8.dp))
             OutlinedTextField(
@@ -114,6 +116,7 @@ fun MealieImportSheet(
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                 modifier = Modifier.fillMaxWidth(),
                 shape = MaterialTheme.shapes.medium,
+                colors = avenTextFieldColors(),
             )
             Row(
                 Modifier.fillMaxWidth(),

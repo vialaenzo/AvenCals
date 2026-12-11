@@ -1,15 +1,15 @@
 package app.chompass.ui.theme
 
 import androidx.compose.animation.core.CubicBezierEasing
-import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.LinearOutSlowInEasing
-import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.Easing
 import androidx.compose.animation.core.SpringSpec
 import androidx.compose.animation.core.spring
 
 /**
  * Central motion tokens, beside [AppSpacing]: a spec
- * change lands everywhere at once.
+ * change lands everywhere at once. The design-system values (section 2.8:
+ * durations, easings, gauge / move / press springs) come from the generated
+ * [AvenMotion]; the brand-mark timeline and the ring springs stay local.
  *
  * Four springs, two durations, one easing pair — the whole vocabulary:
  *  - The two fill springs are the app's existing tuned idiom, previously
@@ -24,8 +24,9 @@ import androidx.compose.animation.core.spring
  * two Material curves the tweens pair with.
  */
 object AppMotion {
-    /** Steady-state fill: macro cards and the hero arc animate toward progress on this. */
-    fun <T> fillSpring(): SpringSpec<T> = spring(dampingRatio = 0.85f, stiffness = 55f)
+    /** Steady-state fill (`spring-gauge`): macro cards and the hero arc animate toward progress on this. */
+    fun <T> fillSpring(): SpringSpec<T> =
+        spring(dampingRatio = AvenMotion.springGaugeDamping, stiffness = AvenMotion.springGaugeStiffness)
 
     /** Launch replay of the activity ring: the slow first-run spec (response ≈ 1.2s). */
     fun <T> fillFirstRunSpring(): SpringSpec<T> = spring(dampingRatio = 0.75f, stiffness = 30f)
@@ -33,21 +34,31 @@ object AppMotion {
     /** Ring updates after launch: faster than [fillSpring] so corrections don't lag (response ≈ 0.6s). */
     fun <T> ringUpdateSpring(): SpringSpec<T> = spring(dampingRatio = 0.85f, stiffness = 110f)
 
-    /** Press feedback: sinks quickly, settles with a small bounce on release. */
+    /** Press feedback (`spring-press`): sinks quickly, settles with a small bounce on release. */
     fun <T> pressSpring(): SpringSpec<T> =
-        spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMedium)
+        spring(dampingRatio = AvenMotion.springPressDamping, stiffness = AvenMotion.springPressStiffness)
 
-    /** Selection and layout settle: soft reach with no overshoot. */
-    fun <T> spatialSpring(): SpringSpec<T> = spring(dampingRatio = 0.8f, stiffness = 400f)
+    /** Scale of a pressed surface (`spring-press`). */
+    const val PressScale = AvenMotion.springPressScale
 
-    /** Fast fade duration (ms), used inside spring-driven exits. */
-    const val TweenFastMs = 180
+    /** Selection, layout settle and the bottom-bar indicator (`spring-move`): soft reach, no overshoot. */
+    fun <T> spatialSpring(): SpringSpec<T> =
+        spring(dampingRatio = AvenMotion.springMoveDamping, stiffness = AvenMotion.springMoveStiffness)
 
-    /** Default UI transition duration (ms) for color/fade/slide changes. */
-    const val TweenDefaultMs = 220
+    /** State layer, check mark (ms, `duration-instant`). */
+    const val TweenInstantMs = AvenMotion.durationInstant
 
-    /** Shared-Z page transition duration (ms). */
-    const val TweenNavMs = 300
+    /** Fast fade duration (ms, `duration-fast`), used inside spring-driven exits. */
+    const val TweenFastMs = AvenMotion.durationFast
+
+    /** Default UI transition duration (ms, `duration-base`) for color/fade/slide changes. */
+    const val TweenDefaultMs = AvenMotion.durationBase
+
+    /** Sheet rise (ms, `duration-sheet`). */
+    const val TweenSheetMs = AvenMotion.durationSheet
+
+    /** Shared-Z page transition duration (ms, `duration-slow`). */
+    const val TweenNavMs = AvenMotion.durationSlow
 
     /** Short fade split inside nav transitions (ms): outgoing window / incoming delay. */
     const val NavFadeShortMs = 90
@@ -84,14 +95,14 @@ object AppMotion {
     /** Idle sway loop length (ms). */
     const val MarkSwayMs = 7000
 
-    /** General mark ease-out (emphasised decelerate). */
-    val MarkEasing = CubicBezierEasing(0.22f, 1f, 0.36f, 1f)
+    /** General mark ease-out (emphasised decelerate, `easing-exit`). */
+    val MarkEasing: Easing = AvenMotion.easingExit
 
     /** Ring draw ease: steady in and out, so the trim never snaps. */
     val MarkDrawEasing = CubicBezierEasing(0.65f, 0f, 0.35f, 1f)
 
-    /** Chomp + ring-pulse ease: the study's overshoot curve, what makes the bite feel fleshy. */
-    val MarkChompEasing = CubicBezierEasing(0.34f, 1.56f, 0.64f, 1f)
+    /** Chomp + ring-pulse ease: the study's overshoot curve (`easing-bounce`), what makes the bite feel fleshy. */
+    val MarkChompEasing: Easing = AvenMotion.easingBounce
 
     /** Fade the mark in when it enters (study `cp-markIn`, .45 s ease). */
     const val MarkInMs = 450
@@ -108,9 +119,12 @@ object AppMotion {
     /** CSS `ease-in-out`: the idle float. */
     val MarkFloatEasing = CubicBezierEasing(0.42f, 0f, 0.58f, 1f)
 
-    /** Standard accelerate-decelerate curve for container/position transitions. */
-    val EasingStandard = FastOutSlowInEasing
+    /** Default curve (`easing-standard`) for container/position transitions and fades. */
+    val EasingStandard: Easing = AvenMotion.easingStandard
 
-    /** Decelerate curve for enter transitions (fades, slides arriving). */
-    val EasingDecelerate = LinearOutSlowInEasing
+    /** Enter curve (`easing-exit`: sheets, menus, pages arriving). */
+    val EasingDecelerate: Easing = AvenMotion.easingExit
+
+    /** Overshoot (`easing-bounce`): add-sheet tiles, the rotating "+". */
+    val EasingBounce: Easing = AvenMotion.easingBounce
 }

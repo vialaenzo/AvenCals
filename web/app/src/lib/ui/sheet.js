@@ -8,7 +8,12 @@ import { trapFocus } from "./focus-trap.js";
  *   onClose?: () => void,
  *   className?: string,
  *   ariaLabel?: string,
+ *   size?: "auto" | "tall",
  * }} SheetOptions
+ *
+ * `size`: "auto" (default) follows the content up to 92 % of the screen;
+ * "tall" is the large sheet (92 %, a stable height while results come and go: the recipe editor). Sheets
+ * never style their own container: `className` is a content hook only.
  */
 
 // Back-gesture support: every open sheet pushes a same-URL sentinel history
@@ -111,7 +116,9 @@ function bindSheetHistory(onBack) {
  */
 export function openSheet(opts) {
   const host = document.createElement("div");
-  host.className = `sheet${opts.className ? ` ${opts.className}` : ""}`;
+  host.className = ["sheet", opts.size === "tall" ? "sheet--tall" : "", opts.className ?? ""]
+    .filter(Boolean)
+    .join(" ");
   host.setAttribute("role", "presentation");
 
   const scrim = document.createElement("div");
@@ -152,6 +159,16 @@ export function openSheet(opts) {
     if (label) panel.setAttribute("aria-label", label);
   }
   panel.appendChild(bodyWrap);
+
+  // BottomSheet "content scrolled" state: a rule appears under the title.
+  bodyWrap.addEventListener(
+    "scroll",
+    () => {
+      if (bodyWrap.scrollTop > 2) panel.classList.add("is-scrolled");
+      else panel.classList.remove("is-scrolled");
+    },
+    { passive: true },
+  );
 
   host.appendChild(scrim);
   host.appendChild(panel);

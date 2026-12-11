@@ -121,3 +121,8 @@ jobs:
       - name: Typecheck
         working-directory: web
         run: npx tsc --checkJs --noEmit -p tsconfig.json
+
+      - name: Design and brand tokens
+        run: |
+          python3 scripts/check_design_tokens.py
+          python3 scripts/check_brand_tokens.py

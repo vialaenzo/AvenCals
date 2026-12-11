@@ -25,7 +25,7 @@ export class AddMealView extends HTMLElement {
       this.innerHTML = `
         ${subpageBar(t("add_meal.title"), { backHref: "#/home" })}
         <div class="card">
-          <p style="color:var(--muted);margin:0;">${t("add_meal.invalid_link")}</p>
+          <p class="sheet-hint sheet-hint--flush">${t("add_meal.invalid_link")}</p>
         </div>`;
       bindSubpageBack(this, "#/home");
       return;
@@ -34,19 +34,19 @@ export class AddMealView extends HTMLElement {
     this.innerHTML = `
       ${subpageBar(t("add_meal.title"), { backHref: "#/home" })}
       <div class="card">
-        <p style="color:var(--muted);margin:0 0 0.8rem;">${t("add_meal.intro")}</p>
-        <div class="recents-list">
+        <p class="sheet-hint">${t("add_meal.intro")}</p>
+        <div class="copy-select">
           ${this.meals
             .map(
               (m, i) => `
-            <label class="copy-select__row">
+            <label class="copy-select__row sheet-row">
               <input type="checkbox" data-idx="${i}" checked />
               <span class="recents-meta">${formatEnergy(Math.round(m.calories), unit)} · ${Math.round(m.proteinG)}P / ${Math.round(m.carbsG)}C / ${Math.round(m.fatG)}F · ${escapeHtml(mealLabel(m.mealType))}</span></span>
             </label>`
             )
             .join("")}
         </div>
-        <button type="button" class="btn btn--primary" data-log style="margin-top:0.8rem;">${t("add_meal.log_selected")}</button>
+        <button type="button" class="btn btn--primary btn--block" data-log>${t("add_meal.log_selected")}</button>
       </div>`;
     bindSubpageBack(this, "#/home");
     this.querySelector("[data-log]")?.addEventListener("click", () => this.logSelected());

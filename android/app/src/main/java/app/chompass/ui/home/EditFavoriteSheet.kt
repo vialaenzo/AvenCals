@@ -73,10 +73,13 @@ import app.chompass.ui.theme.AppColors
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
+import app.chompass.ui.theme.AvenType
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlin.math.roundToInt
+import app.chompass.ui.components.avenTextFieldColors
+import app.chompass.ui.components.ChompassSheetDefaults
 
 /**
  * Edit page for a stored favorite (Codeberg #66) — favorites behave as a
@@ -211,7 +214,7 @@ fun EditFavoriteSheet(
     var showIconPicker by remember { mutableStateOf(false) }
     var iconPickError by remember { mutableStateOf<String?>(null) }
     val isDark = isDarkTheme()
-    val sheetSurface = MaterialTheme.colorScheme.surfaceContainerLow
+    val sheetSurface = ChompassSheetDefaults.containerColor
     val context = LocalContext.current
     val focusManager = LocalFocusManager.current
     val keyboardController = LocalSoftwareKeyboardController.current
@@ -537,7 +540,7 @@ fun EditFavoriteSheet(
                         item { SheetSectionHeader(stringResource(R.string.sheet_food_details)) }
                         item {
                             SheetPillRow {
-                                Text(stringResource(R.string.sheet_name), fontSize = 16.sp, modifier = Modifier.padding(end = 8.dp))
+                                Text(stringResource(R.string.sheet_name), style = AvenType.bodyLg, modifier = Modifier.padding(end = 8.dp))
                                 Spacer(Modifier.weight(1f))
                                 androidx.compose.foundation.text.BasicTextField(
                                     value = name,
@@ -545,7 +548,7 @@ fun EditFavoriteSheet(
                                     singleLine = true,
                                     textStyle = androidx.compose.ui.text.TextStyle(
                                         color = MaterialTheme.colorScheme.onSurface,
-                                        fontSize = 16.sp,
+                                        fontSize = AvenType.bodyLg.fontSize,
                                         textAlign = androidx.compose.ui.text.style.TextAlign.End
                                     ),
                                     cursorBrush = androidx.compose.ui.graphics.SolidColor(MaterialTheme.colorScheme.primary),
@@ -557,7 +560,7 @@ fun EditFavoriteSheet(
                             item {
                                 Text(
                                     stringResource(R.string.favorite_edit_name_taken),
-                                    fontSize = 13.sp,
+                                    style = AvenType.body,
                                     color = MaterialTheme.colorScheme.primary,
                                     modifier = Modifier.padding(horizontal = 4.dp)
                                 )
@@ -572,7 +575,7 @@ fun EditFavoriteSheet(
                                     if (mealMenuExpanded) R.string.cd_expanded else R.string.cd_collapsed
                                 ),
                             ) {
-                                Text(stringResource(R.string.sheet_meal_type), fontSize = 16.sp, modifier = Modifier.weight(1f))
+                                Text(stringResource(R.string.sheet_meal_type), style = AvenType.bodyLg, modifier = Modifier.weight(1f))
                                 Box {
                                     Row(
                                         verticalAlignment = Alignment.CenterVertically
@@ -586,7 +589,7 @@ fun EditFavoriteSheet(
                                         Spacer(Modifier.width(6.dp))
                                         Text(
                                             mealLabel(mealType),
-                                            fontSize = 16.sp,
+                                            style = AvenType.bodyLg,
                                             color = MaterialTheme.colorScheme.primary,
                                             fontWeight = FontWeight.Medium
                                         )
@@ -659,7 +662,7 @@ fun EditFavoriteSheet(
                             item {
                                 Text(
                                     stringResource(R.string.sheet_serving_unlocked_hint),
-                                    fontSize = 13.sp,
+                                    style = AvenType.body,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     lineHeight = 18.sp,
                                     modifier = Modifier.padding(horizontal = 18.dp),
@@ -776,7 +779,7 @@ fun EditFavoriteSheet(
                         if (MicronutrientField.MoreNutrition.any { editableMicros[it] != null }) {
                             item {
                                 SheetPillRow(onClick = { moreNutritionExpanded = !moreNutritionExpanded }) {
-                                    Text(stringResource(R.string.sheet_more_nutrition), fontSize = 16.sp, modifier = Modifier.weight(1f))
+                                    Text(stringResource(R.string.sheet_more_nutrition), style = AvenType.bodyLg, modifier = Modifier.weight(1f))
                                     Icon(
                                         if (moreNutritionExpanded) Icons.Filled.KeyboardArrowDown
                                         else Icons.AutoMirrored.Filled.KeyboardArrowRight,
@@ -891,7 +894,7 @@ fun EditFavoriteSheet(
                                             ).joinToString(", ")
                                         Text(
                                             stringResource(R.string.edit_ai_missing_line, missingLabels),
-                                            fontSize = 13.sp,
+                                            style = AvenType.body,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                                             lineHeight = 18.sp,
                                             modifier = Modifier.padding(horizontal = 18.dp),
@@ -910,7 +913,7 @@ fun EditFavoriteSheet(
                                         if (aiActionMode == AiActionMode.REANALYZE && !isReprocessing) {
                                             Text(
                                                 stringResource(R.string.edit_reprocess_explain),
-                                                fontSize = 13.sp,
+                                                style = AvenType.body,
                                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                                 lineHeight = 18.sp,
                                             )
@@ -923,7 +926,7 @@ fun EditFavoriteSheet(
                                                         R.string.edit_ai_mode_recalculate
                                                     },
                                                 ),
-                                                fontSize = 14.sp,
+                                                style = AvenType.body,
                                                 fontWeight = FontWeight.SemiBold,
                                                 color = MaterialTheme.colorScheme.primary,
                                                 modifier = Modifier.clickable {
@@ -958,7 +961,7 @@ fun EditFavoriteSheet(
                                                                 stringResource(R.string.entry_analysis_phase_parsing)
                                                             else -> stringResource(R.string.edit_reprocessing)
                                                         },
-                                                        fontSize = 13.sp,
+                                                        style = AvenType.body,
                                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                                     )
                                                 }
@@ -975,7 +978,7 @@ fun EditFavoriteSheet(
                                                 ) {
                                                     Text(
                                                         stringResource(R.string.edit_reprocess_diff_title),
-                                                        fontSize = 14.sp,
+                                                        style = AvenType.body,
                                                         fontWeight = FontWeight.SemiBold,
                                                         color = MaterialTheme.colorScheme.primary,
                                                     )
@@ -987,13 +990,13 @@ fun EditFavoriteSheet(
                                                                 row.before,
                                                                 row.after,
                                                             ),
-                                                            fontSize = 13.sp,
+                                                            style = AvenType.body,
                                                             color = MaterialTheme.colorScheme.onSurface,
                                                         )
                                                     }
                                                     Text(
                                                         stringResource(R.string.edit_reprocess_review_hint),
-                                                        fontSize = 12.sp,
+                                                        style = AvenType.caption,
                                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                                     )
                                                 }
@@ -1001,7 +1004,7 @@ fun EditFavoriteSheet(
                                         }
 
                                         errorText?.let {
-                                            Text(it, color = Color.Red, fontSize = 13.sp, modifier = Modifier.padding(top = 4.dp))
+                                            Text(it, color = Color.Red, style = AvenType.body, modifier = Modifier.padding(top = 4.dp))
                                         }
                                     }
                                 }
@@ -1021,7 +1024,8 @@ fun EditFavoriteSheet(
                                 },
                                 // Fixed radius: percent=50 corners scale with the box and clip once the note grows (FoodSheetPrimitives SheetPillCard precedent).
                                 shape = MaterialTheme.shapes.large,
-                                modifier = Modifier.fillMaxWidth().heightIn(min = 90.dp)
+                                modifier = Modifier.fillMaxWidth().heightIn(min = 90.dp),
+                                colors = avenTextFieldColors(),
                             )
                         }
                     }

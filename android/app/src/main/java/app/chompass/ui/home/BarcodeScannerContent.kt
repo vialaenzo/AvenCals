@@ -46,6 +46,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.core.content.ContextCompat
 import androidx.core.view.doOnLayout
+import app.chompass.ui.theme.AvenType
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicLong
@@ -235,13 +236,13 @@ internal fun BarcodeScannerContent(
                 Text(
                     stringResource(R.string.barcode_hint),
                     color = Color.White,
-                    fontSize = 16.sp,
+                    style = AvenType.bodyLg,
                     fontWeight = FontWeight.SemiBold
                 )
                 Text(
                     stringResource(R.string.barcode_off_note),
                     color = Color.White.copy(alpha = 0.7f),
-                    fontSize = 13.sp,
+                    style = AvenType.body,
                     lineHeight = 18.sp
                 )
             }

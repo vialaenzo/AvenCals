@@ -27,7 +27,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import app.chompass.R
 import app.chompass.models.MealType
 import app.chompass.models.Recipe
@@ -35,6 +34,7 @@ import app.chompass.ui.components.ChompassBottomSheet
 import app.chompass.ui.components.MacroChip
 import app.chompass.ui.components.energyText
 import app.chompass.ui.components.rememberChompassSheetState
+import app.chompass.ui.theme.AvenType
 import app.chompass.ui.theme.MacroKind
 
 /**
@@ -82,7 +82,7 @@ fun RecipeLogSheet(
                 ) {
                     Text(
                         energyText(adjusted.totalCalories),
-                        fontSize = 22.sp,
+                        style = AvenType.titleSheet,
                         fontWeight = FontWeight.SemiBold,
                         color = MaterialTheme.colorScheme.primary,
                     )
@@ -98,7 +98,7 @@ fun RecipeLogSheet(
             item {
                 Box(Modifier.padding(horizontal = 20.dp)) {
                     SheetPillRow(onClick = { mealMenuExpanded = true }) {
-                        Text(stringResource(R.string.sheet_meal_type), fontSize = 16.sp, modifier = Modifier.weight(1f))
+                        Text(stringResource(R.string.sheet_meal_type), style = AvenType.bodyLg, modifier = Modifier.weight(1f))
                         Box {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Icon(
@@ -110,7 +110,7 @@ fun RecipeLogSheet(
                                 Spacer(Modifier.width(6.dp))
                                 Text(
                                     mealLabel(mealType),
-                                    fontSize = 16.sp,
+                                    style = AvenType.bodyLg,
                                     color = MaterialTheme.colorScheme.primary,
                                     fontWeight = FontWeight.Medium,
                                 )
@@ -142,7 +142,7 @@ fun RecipeLogSheet(
                 item {
                     Text(
                         stringResource(R.string.recipe_log_no_ingredients),
-                        fontSize = 14.sp,
+                        style = AvenType.body,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(horizontal = 20.dp),
                     )
@@ -171,7 +171,7 @@ fun RecipeLogSheet(
                         Checkbox(checked = updateRecipe, onCheckedChange = { updateRecipe = it })
                         Text(
                             stringResource(R.string.recipe_log_update_recipe),
-                            fontSize = 14.sp,
+                            style = AvenType.body,
                             modifier = Modifier.weight(1f),
                         )
                     }

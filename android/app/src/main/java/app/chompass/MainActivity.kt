@@ -21,12 +21,10 @@ import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import app.chompass.services.health.HealthConnectManager
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
-import app.chompass.ui.components.glassDialogColor
+import app.chompass.ui.components.rememberSystemMotionPaused
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -83,6 +81,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.time.LocalDate
 import java.time.ZoneId
+import app.chompass.ui.components.ChompassInfoDialog
 
 open class MainActivity : ComponentActivity() {
     // Shared-meal deep link (issue #107). Non-empty -> the confirm sheet is shown over the app.
@@ -485,7 +484,14 @@ open class MainActivity : ComponentActivity() {
         setContent {
             val resolvedStartOnboarding = startOnboarding ?: return@setContent
             val appearance by container.prefs.appearanceMode.collectAsState(initial = initialAppearance)
-            val glassBlur by container.prefs.glassBlurEnabled.collectAsState(initial = true)
+            val glassBlurPref by container.prefs.glassBlurEnabled.collectAsState(initial = true)
+            // Opaque glass (design C14): no blur engine before API 31, and no
+            // frost in battery saver or with animations removed; sheets and
+            // dialogs then render opaque instead of see-through without blur.
+            val systemMotionPaused by rememberSystemMotionPaused()
+            val glassBlur = glassBlurPref &&
+                Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+                !systemMotionPaused
             val ambientMotion by container.prefs.ambientMotionEnabled.collectAsState(initial = true)
             val ambientIntensity by container.prefs.ambientIntensity.collectAsState(initial = "")
             val ambientContrast by container.prefs.ambientContrast.collectAsState(initial = "")
@@ -577,16 +583,10 @@ open class MainActivity : ComponentActivity() {
                             )
                         }
                         if (pendingRestoredBackupNotice) {
-                            AlertDialog(
+                            ChompassInfoDialog(
+                                title = stringResource(R.string.restore_notice_title),
+                                message = stringResource(R.string.restore_notice_message),
                                 onDismissRequest = { dismissRestoredBackupNotice(container) },
-                                containerColor = glassDialogColor(MaterialTheme.colorScheme.surfaceContainerHigh),
-                                title = { Text(stringResource(R.string.restore_notice_title)) },
-                                text = { Text(stringResource(R.string.restore_notice_message)) },
-                                confirmButton = {
-                                    TextButton(onClick = { dismissRestoredBackupNotice(container) }) {
-                                        Text(stringResource(R.string.action_ok))
-                                    }
-                                },
                             )
                         }
                     }

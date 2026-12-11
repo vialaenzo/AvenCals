@@ -557,4 +557,9 @@ export const uk = Object.freeze({
   "goal_phases.error_no_slot": "План типів днів заповнено (7 типів). Спочатку звільніть один.",
   "goal_phases.adherence_format": "у сер. {delta}/день · разом {net}",
   "goal_phases.overlap_days": "Днів із записами: {count}",
+  "diary.calories_over": "{amount} понад норму",
+  "diary.macro_left": "залишилось {amount}",
+  "diary.macro_over": "{amount} понад норму",
+  "diary.macro_goal_reached": "Ціль досягнуто",
+  "diary.macro_floor_met": "Мінімум досягнуто",
 });

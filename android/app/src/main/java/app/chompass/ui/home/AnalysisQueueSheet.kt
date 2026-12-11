@@ -64,7 +64,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import app.chompass.AppContainer
 import app.chompass.R
 import app.chompass.services.ai.ProviderDirectory
@@ -85,12 +84,14 @@ import app.chompass.ui.components.rememberQueueThumbnail
 import app.chompass.ui.components.QueueThumb
 import app.chompass.ui.components.isDarkTheme
 import app.chompass.ui.components.PhotoRemoveBadgeScrimAlpha
+import app.chompass.ui.theme.AvenType
 import java.time.Instant
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.time.temporal.ChronoUnit
 import java.util.Locale
 import java.util.UUID
+import app.chompass.ui.theme.AvenTheme
 
 /** Queue vs history tab of the analysis-queue sheet (Codeberg #53). */
 enum class QueueTab { QUEUE, HISTORY }
@@ -235,7 +236,7 @@ fun AnalysisQueueSheet(
         ChompassDialog(onDismissRequest = { confirmDelete = null }) {
             Text(
                 stringResource(R.string.analysis_queue_delete_confirm),
-                fontSize = 16.sp,
+                style = AvenType.bodyLg,
                 fontWeight = FontWeight.SemiBold,
             )
             ChompassDialogActions(
@@ -255,7 +256,7 @@ fun AnalysisQueueSheet(
         ChompassDialog(onDismissRequest = { confirmClearHistory = false }) {
             Text(
                 stringResource(R.string.analysis_queue_clear_history_confirm),
-                fontSize = 16.sp,
+                style = AvenType.bodyLg,
                 fontWeight = FontWeight.SemiBold,
             )
             ChompassDialogActions(
@@ -278,8 +279,10 @@ fun AnalysisQueueSheet(
         ChompassDialog(onDismissRequest = { runWithTarget = null }) {
             Text(
                 stringResource(R.string.queue_run_with),
-                fontSize = 20.sp,
+                style = AvenType.titleSheet,
                 fontWeight = FontWeight.Bold,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
             )
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 profiles.forEach { profile ->
@@ -297,7 +300,7 @@ fun AnalysisQueueSheet(
                         Column(Modifier.weight(1f)) {
                             Text(
                                 profile.name,
-                                fontSize = 14.sp,
+                                style = AvenType.body,
                                 fontWeight = FontWeight.Medium,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
@@ -305,7 +308,7 @@ fun AnalysisQueueSheet(
                             Text(
                                 providerDirectory.matchedName(profile.provider, profile.baseUrl)
                                     ?: stringResource(profile.provider.displayNameRes),
-                                fontSize = 12.sp,
+                                style = AvenType.caption,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
@@ -357,7 +360,7 @@ private fun QueueEmptyState(icon: androidx.compose.ui.graphics.vector.ImageVecto
             )
             Text(
                 text,
-                fontSize = 14.sp,
+                style = AvenType.body,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = androidx.compose.ui.text.style.TextAlign.Center
             )
@@ -389,13 +392,13 @@ private fun QueueEntryRow(
                 item.note?.takeIf { it.isNotBlank() }
                     ?: stringResource(R.string.analysis_queue_photo_only),
                 fontWeight = FontWeight.Medium,
-                fontSize = 14.sp,
+                style = AvenType.body,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
             Text(
                 queueTimeCaption(item, stringResource(R.string.analysis_queue_on_day)),
-                fontSize = 12.sp,
+                style = AvenType.caption,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -403,7 +406,7 @@ private fun QueueEntryRow(
             item.error?.takeIf { it.isNotBlank() }?.let { error ->
                 Text(
                     error,
-                    fontSize = 12.sp,
+                    style = AvenType.caption,
                     color = MaterialTheme.colorScheme.error,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
@@ -475,7 +478,7 @@ private fun HistoryEntryRow(
             Text(
                 title,
                 fontWeight = FontWeight.Medium,
-                fontSize = 14.sp,
+                style = AvenType.body,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -488,7 +491,7 @@ private fun HistoryEntryRow(
                             EnergyFormat.quantity(result.calories, LocalEnergyUnit.current),
                             energyUnitLabel(),
                         ),
-                        fontSize = 12.sp,
+                        style = AvenType.caption,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
@@ -496,7 +499,7 @@ private fun HistoryEntryRow(
                 }
                 QueueStatus.FAILED -> Text(
                     item.error?.takeIf { it.isNotBlank() } ?: stringResource(R.string.analysis_queue_failed),
-                    fontSize = 12.sp,
+                    style = AvenType.caption,
                     color = MaterialTheme.colorScheme.error,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
@@ -545,7 +548,7 @@ private fun lastAttemptCaption(item: QueuedAnalysis) {
             profileName,
             item.lastAttemptModel ?: "—",
         ),
-        fontSize = 12.sp,
+        style = AvenType.caption,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
@@ -559,7 +562,7 @@ private fun QueueRowSurface(content: @Composable androidx.compose.foundation.lay
         Modifier
             .fillMaxWidth()
             .clip(MaterialTheme.shapes.large)
-            .background(MaterialTheme.colorScheme.surfaceContainerLow.copy(alpha = 0.92f))
+            .background(AvenTheme.colors.surfaceContainerHigh.copy(alpha = SheetPillFillAlpha))
             .border(
                 0.5.dp,
                 MaterialTheme.colorScheme.outlineVariant,
@@ -791,7 +794,7 @@ private fun EditQueuedSheet(
                                     Text(
                                         stringResource(R.string.meal_photos_add_photo),
                                         color = MaterialTheme.colorScheme.primary,
-                                        fontSize = 11.sp,
+                                        style = AvenType.labelSm,
                                     )
                                 }
                             }

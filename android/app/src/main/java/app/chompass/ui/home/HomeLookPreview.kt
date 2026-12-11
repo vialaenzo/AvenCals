@@ -29,6 +29,7 @@ import app.chompass.ui.components.MacroCard
 import app.chompass.ui.components.StepsCard
 import app.chompass.ui.theme.nutrientAccentColor
 import java.time.Instant
+import app.chompass.ui.theme.AvenCardRadius
 
 /** Fixed sample-day numbers. Not the user's diary. */
 internal object HomeLookSample {
@@ -66,13 +67,13 @@ internal fun HomeLookPreview(
 
     ChompassSurface(
         modifier = modifier.fillMaxWidth(),
-        cornerRadius = 16.dp,
+        cornerRadius = AvenCardRadius,
         padding = 0.dp,
     ) {
         Column(Modifier.fillMaxWidth()) {
             Text(
                 stringResource(R.string.home_look_sample_caption),
-                style = MaterialTheme.typography.labelSmall,
+                style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(start = 16.dp, top = 12.dp, end = 16.dp),
             )

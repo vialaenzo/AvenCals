@@ -54,7 +54,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
 import app.chompass.AppContainer
 import app.chompass.R
@@ -62,6 +61,9 @@ import app.chompass.ui.components.ChompassSurface
 import app.chompass.ui.components.ChompassIconBubble
 import app.chompass.ui.navigation.BottomNavScrollPadding
 import app.chompass.ui.navigation.ChompassRoutes
+import app.chompass.ui.theme.AvenType
+import app.chompass.ui.theme.AvenCardRadius
+import app.chompass.ui.theme.AvenRadius
 @Composable
 fun SettingsScreen(container: AppContainer, nav: NavHostController) {
     val vm: SettingsViewModel = rememberSettingsViewModel(container, nav)
@@ -79,7 +81,7 @@ fun SettingsScreen(container: AppContainer, nav: NavHostController) {
         ) {
             Text(
                 stringResource(R.string.nav_settings),
-                fontSize = 28.sp,
+                style = AvenType.titleScreen,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onBackground,
             )
@@ -100,7 +102,7 @@ fun SettingsScreen(container: AppContainer, nav: NavHostController) {
 
                 ChompassSurface(
                     modifier = Modifier.fillMaxWidth(),
-                    cornerRadius = 16.dp,
+                    cornerRadius = AvenCardRadius,
                     padding = 0.dp,
                                     ) {
                     Column(Modifier.padding(vertical = 4.dp)) {
@@ -178,7 +180,7 @@ fun SettingsScreen(container: AppContainer, nav: NavHostController) {
 
                 ChompassSurface(
                     modifier = Modifier.fillMaxWidth(),
-                    cornerRadius = 16.dp,
+                    cornerRadius = AvenCardRadius,
                     padding = 0.dp,
                 ) {
                     Column(Modifier.padding(vertical = 4.dp)) {
@@ -220,7 +222,7 @@ internal fun SettingsSearchField(
 ) {
     ChompassSurface(
         modifier = Modifier.fillMaxWidth(),
-        cornerRadius = 16.dp,
+        cornerRadius = AvenRadius.md,
         padding = 0.dp,
             ) {
         Row(
@@ -304,7 +306,7 @@ private fun SettingsSearchResults(query: String, nav: NavHostController) {
     }
     ChompassSurface(
         modifier = Modifier.fillMaxWidth(),
-        cornerRadius = 16.dp,
+        cornerRadius = AvenCardRadius,
         padding = 0.dp,
             ) {
         Column(Modifier.padding(vertical = 4.dp)) {
@@ -351,7 +353,7 @@ private fun SuggestionsCard(
 ) {
     ChompassSurface(
         modifier = Modifier.fillMaxWidth(),
-        cornerRadius = 16.dp,
+        cornerRadius = AvenCardRadius,
         padding = 0.dp,
             ) {
         Column(Modifier.padding(vertical = 4.dp)) {

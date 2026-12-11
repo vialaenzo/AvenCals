@@ -19,7 +19,6 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
@@ -55,7 +54,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.ui.semantics.Role
@@ -74,7 +72,9 @@ import app.chompass.ui.components.energyUnitLabel
 import app.chompass.ui.navigation.LocalEnergyUnit
 import app.chompass.ui.theme.AppColors
 import app.chompass.ui.theme.AppMotion
+import app.chompass.ui.theme.AvenType
 import app.chompass.ui.theme.warning
+import app.chompass.ui.theme.CapsuleShape
 
 @Composable
 internal fun ProviderStep(
@@ -124,7 +124,7 @@ internal fun ProviderStep(
         Spacer(Modifier.height(18.dp))
         Text(
             stringResource(R.string.onboarding_provider_title),
-            fontSize = 28.sp,
+            style = AvenType.titleScreen,
             fontWeight = FontWeight.Bold,
             textAlign = androidx.compose.ui.text.style.TextAlign.Center
         )
@@ -485,13 +485,13 @@ internal fun BuildingPlanStep(vm: OnboardingViewModel, onComplete: () -> Unit) {
     ) {
         Text(
             stringResource(R.string.onboarding_building_percent_format, percent),
-            fontSize = 56.sp,
+            style = AvenType.numHero,
             fontWeight = FontWeight.Bold
         )
         Spacer(Modifier.height(8.dp))
         Text(
             stringResource(R.string.onboarding_building_setting_up),
-            fontSize = 22.sp,
+            style = AvenType.titleSheet,
             fontWeight = FontWeight.Bold,
             textAlign = androidx.compose.ui.text.style.TextAlign.Center
         )
@@ -501,14 +501,14 @@ internal fun BuildingPlanStep(vm: OnboardingViewModel, onComplete: () -> Unit) {
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp)
                 .height(10.dp)
-                .clip(RoundedCornerShape(5.dp))
+                .clip(CapsuleShape)
                 .background(MaterialTheme.colorScheme.onBackground.copy(alpha = 0.08f))
         ) {
             Box(
                 Modifier
                     .fillMaxHeight()
                     .fillMaxWidth(animatedProgress)
-                    .clip(RoundedCornerShape(5.dp))
+                    .clip(CapsuleShape)
                     .background(
                         MaterialTheme.colorScheme.primary
                     )
@@ -603,7 +603,7 @@ internal fun PlanReadyStep(state: OnboardingState, vm: OnboardingViewModel) {
         ) {
             Text(
                 "${EnergyFormat.quantity(profile.effectiveCalories, LocalEnergyUnit.current)}",
-                fontSize = 64.sp,
+                style = AvenType.numHero,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.primary,
             )
@@ -914,7 +914,7 @@ private fun MacroCard(
             Row(verticalAlignment = Alignment.Bottom) {
                 Text(
                     "$value",
-                    fontSize = 22.sp,
+                    style = AvenType.titleSheet,
                     fontWeight = FontWeight.Bold,
                     color = color,
                 )

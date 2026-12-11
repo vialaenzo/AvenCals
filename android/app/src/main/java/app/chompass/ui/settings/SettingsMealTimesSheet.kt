@@ -20,7 +20,6 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -46,7 +45,6 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import app.chompass.R
 import app.chompass.models.LocaleFormat
 import app.chompass.models.MealCatalog
@@ -55,9 +53,12 @@ import app.chompass.models.MealType
 import app.chompass.ui.components.ChompassSurface
 import app.chompass.ui.components.ChompassTextButton
 import app.chompass.ui.components.TimeWheelPicker
-import app.chompass.ui.components.glassDialogColor
 import app.chompass.ui.home.mealLabel
+import app.chompass.ui.theme.AvenType
 import app.chompass.ui.util.formatMinutesOfDay
+import app.chompass.ui.theme.AvenCardRadius
+import app.chompass.ui.components.ChompassConfirmDialog
+import androidx.compose.ui.text.style.TextOverflow
 
 @Composable
 internal fun MealTimesSheet(
@@ -90,6 +91,8 @@ internal fun MealTimesSheet(
             stringResource(R.string.settings_meals),
             style = MaterialTheme.typography.titleLarge,
             fontWeight = FontWeight.Bold,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
         )
         Spacer(Modifier.height(6.dp))
         Text(
@@ -100,7 +103,7 @@ internal fun MealTimesSheet(
         Spacer(Modifier.height(16.dp))
         ChompassSurface(
             modifier = Modifier.fillMaxWidth(),
-            cornerRadius = 16.dp,
+            cornerRadius = AvenCardRadius,
             padding = 0.dp,
         ) {
             Column {
@@ -178,6 +181,8 @@ internal fun MealTimesSheet(
             stringResource(R.string.settings_meal_time_edit_format, mealLabel(selectedId)),
             style = MaterialTheme.typography.titleLarge,
             fontWeight = FontWeight.Bold,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
         )
         Spacer(Modifier.height(16.dp))
         TimeWheelPicker(
@@ -202,26 +207,20 @@ internal fun MealTimesSheet(
 
     val remove = pendingRemove
     if (remove != null) {
-        AlertDialog(
-            onDismissRequest = { pendingRemove = null },
-            containerColor = glassDialogColor(MaterialTheme.colorScheme.surfaceContainerHigh),
-            title = { Text(stringResource(R.string.settings_meals_remove_title)) },
-            text = { Text(stringResource(R.string.settings_meals_remove_body)) },
-            confirmButton = {
-                TextButton(onClick = {
-                    catalog = if (remove.isBuiltin) {
-                        catalog.withEnabled(remove.id, false)
-                    } else {
-                        catalog.without(remove.id)
-                    }
-                    pendingRemove = null
-                }) { Text(stringResource(R.string.action_delete)) }
-            },
-            dismissButton = {
-                TextButton(onClick = { pendingRemove = null }) {
-                    Text(stringResource(R.string.action_cancel))
+        ChompassConfirmDialog(
+            title = stringResource(R.string.settings_meals_remove_title),
+            message = stringResource(R.string.settings_meals_remove_body),
+            confirmText = stringResource(R.string.action_delete),
+            onConfirm = {
+                catalog = if (remove.isBuiltin) {
+                    catalog.withEnabled(remove.id, false)
+                } else {
+                    catalog.without(remove.id)
                 }
+                pendingRemove = null
             },
+            onDismissRequest = { pendingRemove = null },
+            destructive = true,
         )
     }
 }
@@ -278,7 +277,7 @@ private fun MealCatalogRow(
                         editingName = false
                     }),
                     textStyle = TextStyle(
-                        fontSize = 16.sp,
+                        fontSize = AvenType.bodyLg.fontSize,
                         color = MaterialTheme.colorScheme.onSurface,
                     ),
                     cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
@@ -291,7 +290,7 @@ private fun MealCatalogRow(
             } else {
                 Text(
                     if (def.enabled) shownLabel else stringResource(R.string.settings_meals_hidden, shownLabel),
-                    fontSize = 16.sp,
+                    style = AvenType.bodyLg,
                     modifier = Modifier
                         .fillMaxWidth()
                         .minimumInteractiveComponentSize()
@@ -304,7 +303,7 @@ private fun MealCatalogRow(
                 val start = def.startMinutes
                 Text(
                     if (start != null) formatMinutesOfDay(LocalContext.current, start) else stringResource(R.string.settings_meals_no_auto),
-                    fontSize = 13.sp,
+                    style = AvenType.body,
                     color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.55f),
                     modifier = Modifier
                         .fillMaxWidth()

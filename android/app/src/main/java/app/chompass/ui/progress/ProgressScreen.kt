@@ -1,5 +1,6 @@
 package app.chompass.ui.progress
 
+import app.chompass.ui.theme.AvenTheme
 import android.os.Build
 import androidx.annotation.StringRes
 import androidx.compose.foundation.clickable
@@ -13,7 +14,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -28,13 +28,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import app.chompass.ui.theme.AvenType
 import kotlinx.coroutines.launch
 import app.chompass.AppContainer
 import app.chompass.R
@@ -48,6 +47,8 @@ import app.chompass.ui.components.hazeGlassFill
 import app.chompass.ui.navigation.BottomNavScrollPadding
 import app.chompass.ui.theme.dayTypeColor
 import androidx.compose.ui.graphics.Color
+import app.chompass.ui.theme.AvenCardShape
+import androidx.compose.ui.text.style.TextOverflow
 
 /**
  * Verbatim port of ios/calorietracker/ContentView.swift > struct ProgressTabView,
@@ -169,8 +170,8 @@ fun ProgressScreen(container: AppContainer, onOpenCustomize: (() -> Unit)? = nul
                     Box(
                         modifier = Modifier
                             .hazeGlassFill(
-                                MaterialTheme.colorScheme.surfaceContainerLow,
-                                RoundedCornerShape(16.dp),
+                                AvenTheme.colors.surfaceContainerLow,
+                                AvenCardShape,
                                 LocalBackdropHaze.current,
                             )
                             .clickable(
@@ -182,7 +183,7 @@ fun ProgressScreen(container: AppContainer, onOpenCustomize: (() -> Unit)? = nul
                         Icon(
                             Icons.Outlined.Tune,
                             contentDescription = stringResource(R.string.settings_customize_progress),
-                            tint = MaterialTheme.colorScheme.primary,
+                            tint = AvenTheme.colors.primary,
                             modifier = Modifier.size(22.dp),
                         )
                     }
@@ -445,10 +446,10 @@ fun ProgressScreen(container: AppContainer, onOpenCustomize: (() -> Unit)? = nul
     }
     if (ui.goalReached) {
         ChompassDialog(onDismissRequest = { vm.dismissGoalReached() }) {
-            Text(stringResource(R.string.progress_goal_reached_title), fontSize = 20.sp, fontWeight = FontWeight.Bold)
+            Text(stringResource(R.string.progress_goal_reached_title), style = AvenType.titleSheet, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
             Text(
                 stringResource(R.string.progress_goal_reached_message),
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = AvenTheme.colors.onSurfaceVariant
             )
             ChompassDialogActions(
                 primaryText = stringResource(R.string.action_keep_going),

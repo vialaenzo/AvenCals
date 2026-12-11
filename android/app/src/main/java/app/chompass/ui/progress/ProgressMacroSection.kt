@@ -1,5 +1,6 @@
 package app.chompass.ui.progress
 
+import app.chompass.ui.theme.AvenTheme
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.shrinkVertically
@@ -17,8 +18,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -28,14 +27,15 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import app.chompass.R
 import app.chompass.models.LocaleFormat
 import app.chompass.models.MacroValueFormatter
 import app.chompass.ui.components.macroGramsText
 import app.chompass.ui.theme.AppColors
+import app.chompass.ui.theme.AvenType
 import app.chompass.ui.theme.nutrientAccentColor
 import kotlin.math.roundToInt
+import app.chompass.ui.theme.CapsuleShape
 
 @Composable
 internal fun MacroAveragesSection(
@@ -48,7 +48,7 @@ internal fun MacroAveragesSection(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier.progressCollapseHeader(expanded) { expanded = !expanded },
         ) {
-            Text(stringResource(R.string.progress_macro_averages), fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+            Text(stringResource(R.string.progress_macro_averages), style = AvenType.bodyLg, fontWeight = FontWeight.SemiBold)
             Spacer(Modifier.weight(1f))
             CollapseChevron(expanded)
         }
@@ -76,7 +76,7 @@ internal fun NutrientAveragesSection(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier.progressCollapseHeader(expanded) { expanded = !expanded },
         ) {
-            Text(stringResource(R.string.progress_nutrient_averages), fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+            Text(stringResource(R.string.progress_nutrient_averages), style = AvenType.bodyLg, fontWeight = FontWeight.SemiBold)
             Spacer(Modifier.weight(1f))
             CollapseChevron(expanded)
         }
@@ -129,18 +129,18 @@ internal fun MacroProgressRow(
     }
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(label, fontSize = 14.sp, fontWeight = FontWeight.Medium, color = accentColor)
+            Text(label, style = AvenType.body, fontWeight = FontWeight.Medium, color = accentColor)
             Spacer(Modifier.weight(1f))
             Text(
                 "$currentLabel / $goalLabel",
-                fontSize = 14.sp,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                style = AvenType.body,
+                color = AvenTheme.colors.onSurfaceVariant
             )
         }
         BoxWithConstraints(Modifier.fillMaxWidth().height(8.dp)) {
             val w = maxWidth
             Box(
-                Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(4.dp))
+                Modifier.fillMaxWidth().height(8.dp).clip(CapsuleShape)
                     .background(accentColor.copy(alpha = 0.16f))
             )
             val barWidth = (w * progress).coerceAtLeast(6.dp)
@@ -148,7 +148,7 @@ internal fun MacroProgressRow(
                 Modifier
                     .width(barWidth)
                     .height(8.dp)
-                    .clip(RoundedCornerShape(4.dp))
+                    .clip(CapsuleShape)
                     .background(accentColor)
             )
         }

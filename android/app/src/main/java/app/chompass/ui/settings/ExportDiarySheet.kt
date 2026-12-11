@@ -13,10 +13,7 @@ import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.DatePickerDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDatePickerState
@@ -33,7 +30,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import app.chompass.R
 import app.chompass.AppContainer
 import app.chompass.export.DiaryExporter
@@ -44,6 +40,7 @@ import app.chompass.models.UserProfile
 import app.chompass.ui.components.rememberChompassSheetState
 import app.chompass.ui.components.ChompassBottomSheet
 import app.chompass.ui.components.glassDialogColor
+import app.chompass.ui.theme.AvenType
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -54,6 +51,9 @@ import java.time.LocalDate
 import java.time.ZoneId
 import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
+import app.chompass.ui.components.AvenFilterChip
+import app.chompass.ui.components.AvenSwitch
+import androidx.compose.ui.text.style.TextOverflow
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
@@ -85,20 +85,16 @@ fun ExportDiarySheet(
             Modifier.fillMaxWidth().padding(horizontal = 24.dp).padding(bottom = 28.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            Text(stringResource(R.string.export_diary_title), fontSize = 22.sp, fontWeight = FontWeight.Bold)
+            Text(stringResource(R.string.export_diary_title), style = AvenType.titleSheet, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
 
-            Text(stringResource(R.string.export_range), fontSize = 13.sp, fontWeight = FontWeight.SemiBold,
+            Text(stringResource(R.string.export_range), style = AvenType.body, fontWeight = FontWeight.SemiBold,
                 color = MaterialTheme.colorScheme.onSurfaceVariant)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 DiaryRange.values().forEach { r ->
-                    FilterChip(
+                    AvenFilterChip(
                         selected = range == r,
                         onClick = { range = r },
                         label = { Text(stringResource(r.labelRes)) },
-                        colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.18f),
-                            selectedLabelColor = MaterialTheme.colorScheme.primary,
-                        ),
                     )
                 }
             }
@@ -108,7 +104,7 @@ fun ExportDiarySheet(
                 DateRow(stringResource(R.string.export_to), customEnd.format(niceDate)) { picking = "end" }
             }
 
-            Text(stringResource(R.string.export_format), fontSize = 13.sp, fontWeight = FontWeight.SemiBold,
+            Text(stringResource(R.string.export_format), style = AvenType.body, fontWeight = FontWeight.SemiBold,
                 color = MaterialTheme.colorScheme.onSurfaceVariant)
             ExportFormatChipRow(
                 options = DiaryFormat.values(),
@@ -128,10 +124,10 @@ fun ExportDiarySheet(
                 ) {
                     Text(
                         stringResource(R.string.export_include_photos),
-                        fontSize = 14.sp,
+                        style = AvenType.body,
                         modifier = Modifier.weight(1f),
                     )
-                    Switch(checked = includePhotos, onCheckedChange = { includePhotos = it })
+                    AvenSwitch(checked = includePhotos, onCheckedChange = { includePhotos = it })
                 }
             }
 
@@ -257,8 +253,8 @@ private fun DateRow(label: String, value: String, onClick: () -> Unit) {
             .clickable(onClick = onClick)
             .padding(vertical = 10.dp),
     ) {
-        Text(label, fontSize = 14.sp, modifier = Modifier.padding(end = 8.dp))
+        Text(label, style = AvenType.body, modifier = Modifier.padding(end = 8.dp))
         Spacer(Modifier.weight(1f))
-        Text(value, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.primary)
+        Text(value, style = AvenType.body, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.primary)
     }
 }

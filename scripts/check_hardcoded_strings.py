@@ -45,6 +45,9 @@ SKIP_PATHS = (
     "MainActivityDebugExtras",
     "SampleDataGenerators",
     "SampleDataDefects",
+    # Design-system @Preview files (AvenControlsPreview, SheetTemplatePreview…):
+    # IDE previews of component states, never rendered by the app.
+    "Preview.kt",
 )
 
 # Object declarations whose bodies are test-only legacy code (production path

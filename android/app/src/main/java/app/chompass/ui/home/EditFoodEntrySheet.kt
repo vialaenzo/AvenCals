@@ -25,6 +25,7 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.rememberCoroutineScope
+import app.chompass.ui.theme.AvenType
 import kotlinx.coroutines.launch
 import app.chompass.services.FillGapsFeature
 import app.chompass.services.ai.FoodAnalysis
@@ -119,6 +120,9 @@ import androidx.compose.foundation.layout.WindowInsets
 
 import app.chompass.ui.components.energyUnitLabel
 import app.chompass.ui.navigation.LocalEnergyUnit
+import app.chompass.ui.components.avenTextFieldColors
+import androidx.compose.ui.text.style.TextOverflow
+import app.chompass.ui.components.ChompassSheetDefaults
 
 /** 0-based flat index of the ServingQuantityCard item in the edit sheet list (see #159 scroll). */
 private const val SERVING_QUANTITY_ITEM_INDEX = 8
@@ -336,7 +340,7 @@ fun EditFoodEntrySheet(
     var showIconPicker by remember { mutableStateOf(false) }
     var iconPickError by remember { mutableStateOf<String?>(null) }
     val isDark = isDarkTheme()
-    val sheetSurface = MaterialTheme.colorScheme.surfaceContainerLow
+    val sheetSurface = ChompassSheetDefaults.containerColor
     val context = LocalContext.current
     val dateFormatter = remember { LocaleFormat.mediumDate() }
     val timeFormatter = remember(context) { DateTimeFormatter.ofPattern(clockTimePattern(context), Locale.getDefault()) }
@@ -658,7 +662,7 @@ fun EditFoodEntrySheet(
             item { SheetSectionHeader(stringResource(R.string.sheet_food_details)) }
             item {
                 SheetPillRow {
-                    Text(stringResource(R.string.sheet_name), fontSize = 16.sp, modifier = Modifier.padding(end = 8.dp))
+                    Text(stringResource(R.string.sheet_name), style = AvenType.bodyLg, modifier = Modifier.padding(end = 8.dp))
                     Spacer(Modifier.weight(1f))
                     androidx.compose.foundation.text.BasicTextField(
                         value = name,
@@ -666,7 +670,7 @@ fun EditFoodEntrySheet(
                         singleLine = true,
                         textStyle = androidx.compose.ui.text.TextStyle(
                             color = MaterialTheme.colorScheme.onSurface,
-                            fontSize = 16.sp,
+                            fontSize = AvenType.bodyLg.fontSize,
                             textAlign = androidx.compose.ui.text.style.TextAlign.End
                         ),
                         cursorBrush = androidx.compose.ui.graphics.SolidColor(MaterialTheme.colorScheme.primary),
@@ -684,7 +688,7 @@ fun EditFoodEntrySheet(
                         if (mealMenuExpanded) R.string.cd_expanded else R.string.cd_collapsed
                     ),
                 ) {
-                    Text(stringResource(R.string.sheet_meal_type), fontSize = 16.sp, modifier = Modifier.weight(1f))
+                    Text(stringResource(R.string.sheet_meal_type), style = AvenType.bodyLg, modifier = Modifier.weight(1f))
                     // Wrap only the right cluster in a Box so the DropdownMenu
                     // anchors on the right side of the row (under the value),
                     // not at the row's left edge.
@@ -701,7 +705,7 @@ fun EditFoodEntrySheet(
                             Spacer(Modifier.width(6.dp))
                             Text(
                                 mealLabel(mealType),
-                                fontSize = 16.sp,
+                                style = AvenType.bodyLg,
                                 color = MaterialTheme.colorScheme.primary,
                                 fontWeight = FontWeight.Medium
                             )
@@ -749,10 +753,10 @@ fun EditFoodEntrySheet(
                                 .padding(horizontal = 18.dp, vertical = 12.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text(stringResource(R.string.label_date), fontSize = 16.sp, modifier = Modifier.weight(1f))
+                            Text(stringResource(R.string.label_date), style = AvenType.bodyLg, modifier = Modifier.weight(1f))
                             Text(
                                 loggedDate.format(dateFormatter),
-                                fontSize = 16.sp,
+                                style = AvenType.bodyLg,
                                 color = MaterialTheme.colorScheme.primary,
                                 fontWeight = FontWeight.Medium
                             )
@@ -768,10 +772,10 @@ fun EditFoodEntrySheet(
                                 .padding(horizontal = 18.dp, vertical = 12.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text(stringResource(R.string.label_time), fontSize = 16.sp, modifier = Modifier.weight(1f))
+                            Text(stringResource(R.string.label_time), style = AvenType.bodyLg, modifier = Modifier.weight(1f))
                             Text(
                                 loggedTime.format(timeFormatter),
-                                fontSize = 16.sp,
+                                style = AvenType.bodyLg,
                                 color = MaterialTheme.colorScheme.primary,
                                 fontWeight = FontWeight.Medium
                             )
@@ -791,7 +795,7 @@ fun EditFoodEntrySheet(
                                 )
                                 Text(
                                     stringResource(R.string.edit_food_apply_time, mealLabel(entry.mealType)),
-                                    fontSize = 14.sp,
+                                    style = AvenType.body,
                                     color = MaterialTheme.colorScheme.onSurface,
                                     modifier = Modifier.padding(end = 8.dp),
                                 )
@@ -856,7 +860,7 @@ fun EditFoodEntrySheet(
                         )
                         Text(
                             stringResource(R.string.recipe_entry_edit_total_weight),
-                            fontSize = 14.sp,
+                            style = AvenType.body,
                             color = MaterialTheme.colorScheme.onSurface,
                             modifier = Modifier.padding(end = 8.dp),
                         )
@@ -867,7 +871,7 @@ fun EditFoodEntrySheet(
                 item {
                     Text(
                         stringResource(R.string.sheet_serving_unlocked_hint),
-                        fontSize = 13.sp,
+                        style = AvenType.body,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         lineHeight = 18.sp,
                         modifier = Modifier.padding(horizontal = 18.dp),
@@ -877,7 +881,7 @@ fun EditFoodEntrySheet(
                     item {
                         Text(
                             stringResource(R.string.sheet_serving_baseless_hint),
-                            fontSize = 13.sp,
+                            style = AvenType.body,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             lineHeight = 18.sp,
                             modifier = Modifier.padding(horizontal = 18.dp),
@@ -1042,7 +1046,7 @@ fun EditFoodEntrySheet(
             if (MicronutrientField.MoreNutrition.any { editableMicros[it] != null }) {
                 item {
                     SheetPillRow(onClick = { moreNutritionExpanded = !moreNutritionExpanded }) {
-                        Text(stringResource(R.string.sheet_more_nutrition), fontSize = 16.sp, modifier = Modifier.weight(1f))
+                        Text(stringResource(R.string.sheet_more_nutrition), style = AvenType.bodyLg, modifier = Modifier.weight(1f))
                         Icon(
                             if (moreNutritionExpanded) Icons.Filled.KeyboardArrowDown
                             else Icons.AutoMirrored.Filled.KeyboardArrowRight,
@@ -1136,7 +1140,7 @@ fun EditFoodEntrySheet(
                                 ).joinToString(", ")
                             Text(
                                 stringResource(R.string.edit_ai_missing_line, missingLabels),
-                                fontSize = 13.sp,
+                                style = AvenType.body,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 lineHeight = 18.sp,
                                 modifier = Modifier.padding(horizontal = 18.dp),
@@ -1152,7 +1156,7 @@ fun EditFoodEntrySheet(
                             if (aiActionMode == AiActionMode.REANALYZE) {
                                 Text(
                                     stringResource(R.string.edit_reprocess_explain),
-                                    fontSize = 13.sp,
+                                    style = AvenType.body,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     lineHeight = 18.sp,
                                 )
@@ -1171,7 +1175,8 @@ fun EditFoodEntrySheet(
                                     },
                                     // Fixed radius: percent=50 corners scale with the box and clip once the note grows (FoodSheetPrimitives SheetPillCard precedent).
                                     shape = MaterialTheme.shapes.large,
-                                    modifier = Modifier.fillMaxWidth().heightIn(min = 90.dp)
+                                    modifier = Modifier.fillMaxWidth().heightIn(min = 90.dp),
+                                    colors = avenTextFieldColors(),
                                 )
                             } else if (!isReprocessing) {
                                 Text(
@@ -1182,7 +1187,7 @@ fun EditFoodEntrySheet(
                                             R.string.edit_ai_mode_recalculate
                                         },
                                     ),
-                                    fontSize = 14.sp,
+                                    style = AvenType.body,
                                     fontWeight = FontWeight.SemiBold,
                                     color = MaterialTheme.colorScheme.primary,
                                     modifier = Modifier.clickable {
@@ -1217,7 +1222,7 @@ fun EditFoodEntrySheet(
                                                     stringResource(R.string.entry_analysis_phase_parsing)
                                                 else -> stringResource(R.string.edit_reprocessing)
                                             },
-                                            fontSize = 13.sp,
+                                            style = AvenType.body,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         )
                                     }
@@ -1234,7 +1239,7 @@ fun EditFoodEntrySheet(
                                     ) {
                                         Text(
                                             stringResource(R.string.edit_reprocess_diff_title),
-                                            fontSize = 14.sp,
+                                            style = AvenType.body,
                                             fontWeight = FontWeight.SemiBold,
                                             color = MaterialTheme.colorScheme.primary,
                                         )
@@ -1246,13 +1251,13 @@ fun EditFoodEntrySheet(
                                                     row.before,
                                                     row.after,
                                                 ),
-                                                fontSize = 13.sp,
+                                                style = AvenType.body,
                                                 color = MaterialTheme.colorScheme.onSurface,
                                             )
                                         }
                                         Text(
                                             stringResource(R.string.edit_reprocess_review_hint),
-                                            fontSize = 12.sp,
+                                            style = AvenType.caption,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         )
                                     }
@@ -1260,7 +1265,7 @@ fun EditFoodEntrySheet(
                             }
 
                             errorText?.let {
-                                Text(it, color = Color.Red, fontSize = 13.sp, modifier = Modifier.padding(top = 4.dp))
+                                Text(it, color = Color.Red, style = AvenType.body, modifier = Modifier.padding(top = 4.dp))
                             }
                         }
                     }
@@ -1282,7 +1287,8 @@ fun EditFoodEntrySheet(
                         },
                         // Fixed radius: percent=50 corners scale with the box and clip once the note grows (FoodSheetPrimitives SheetPillCard precedent).
                         shape = MaterialTheme.shapes.large,
-                        modifier = Modifier.fillMaxWidth().heightIn(min = 90.dp)
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 90.dp),
+                        colors = avenTextFieldColors(),
                     )
                 }
             }
@@ -1305,7 +1311,7 @@ fun EditFoodEntrySheet(
                             modifier = Modifier.size(20.dp)
                         )
                         Spacer(Modifier.width(12.dp))
-                        Text(stringResource(R.string.share_meal), fontSize = 16.sp, fontWeight = FontWeight.Medium)
+                        Text(stringResource(R.string.share_meal), style = AvenType.bodyLg, fontWeight = FontWeight.Medium)
                     }
                 }
             }
@@ -1381,7 +1387,7 @@ fun EditFoodEntrySheet(
             var pickedDate by remember(loggedDate) { mutableStateOf(loggedDate) }
             var typedDateDigits by remember { mutableStateOf<String?>(null) }
             ChompassDialog(onDismissRequest = { showDatePicker = false }) {
-                Text(stringResource(R.string.label_date), fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.label_date), style = AvenType.titleSheet, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 DateWheelPicker(
                     selected = pickedDate,
                     onSelect = { pickedDate = it },
@@ -1508,7 +1514,7 @@ private fun EditFoodTimeDialog(
     var picked by remember(initialTime) { mutableStateOf(initialTime) }
     var typedDigits by remember { mutableStateOf<String?>(null) }
     ChompassDialog(onDismissRequest = onDismiss) {
-        Text(stringResource(R.string.label_time), fontSize = 20.sp, fontWeight = FontWeight.Bold)
+        Text(stringResource(R.string.label_time), style = AvenType.titleSheet, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
         ClockTimeWheelPicker(
             time = picked,
             onChange = { picked = it },
@@ -1645,7 +1651,7 @@ internal fun EditFoodIconDialog(
     onDismiss: () -> Unit,
 ) {
     ChompassDialog(onDismissRequest = onDismiss) {
-        Text(stringResource(R.string.edit_icon_picker_title), fontSize = 20.sp, fontWeight = FontWeight.Bold)
+        Text(stringResource(R.string.edit_icon_picker_title), style = AvenType.titleSheet, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
         Spacer(Modifier.height(2.dp))
         Column(
             Modifier
@@ -1689,7 +1695,7 @@ internal fun EditFoodIconDialog(
             }
         }
         errorMessage?.let {
-            Text(it, color = Color.Red, fontSize = 13.sp)
+            Text(it, color = Color.Red, style = AvenType.body)
         }
         ChompassDialogActions(
             primaryText = stringResource(R.string.action_done),

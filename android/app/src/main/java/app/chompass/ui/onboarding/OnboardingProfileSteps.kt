@@ -22,8 +22,6 @@ import androidx.compose.material.icons.outlined.Widgets
 import androidx.compose.material.icons.outlined.Woman
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Switch
-import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -32,14 +30,15 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import app.chompass.R
 import app.chompass.models.Gender
 import app.chompass.ui.components.ChompassMark
 import app.chompass.ui.components.DateWheelPicker
 import app.chompass.ui.components.DecimalWheelPicker
 import app.chompass.ui.components.UnitToggle
+import app.chompass.ui.theme.AvenType
 import java.time.LocalDate
+import app.chompass.ui.components.AvenSwitch
 
 @Composable
 internal fun WelcomeStep() {
@@ -60,14 +59,14 @@ internal fun WelcomeStep() {
         Spacer(Modifier.height(20.dp))
         Text(
             stringResource(R.string.onboarding_welcome_line1),
-            fontSize = 32.sp,
+            style = AvenType.titleScreen,
             fontWeight = FontWeight.Bold,
             color = MaterialTheme.colorScheme.onBackground
         )
         Spacer(Modifier.height(8.dp))
         Text(
             stringResource(R.string.onboarding_welcome_line2),
-            fontSize = 32.sp,
+            style = AvenType.titleScreen,
             fontWeight = FontWeight.Bold,
             color = MaterialTheme.colorScheme.primary,
         )
@@ -252,12 +251,11 @@ internal fun BodyFatStep(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.weight(1f)
                 )
-                Switch(
+                AvenSwitch(
                     checked = goalBodyFat != null,
                     onCheckedChange = { isOn ->
                         onGoalChange(if (isOn) bodyFat else null)
                     },
-                    colors = SwitchDefaults.colors(checkedThumbColor = MaterialTheme.colorScheme.primary)
                 )
             }
             if (goalBodyFat != null) {

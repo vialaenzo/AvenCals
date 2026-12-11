@@ -16,7 +16,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Lock
@@ -48,6 +47,10 @@ import app.chompass.ui.components.blockSheetDragAtScrollEdges
 import app.chompass.ui.components.energyUnitLabel
 import app.chompass.ui.navigation.LocalEnergyUnit
 import app.chompass.ui.theme.AppColors
+import app.chompass.ui.theme.AvenType
+import app.chompass.ui.components.AvenButton
+import app.chompass.ui.components.AvenButtonVariant
+import androidx.compose.ui.text.style.TextOverflow
 
 /**
  * Transparency sheet shown after Recalculate Goals: the new targets, who
@@ -96,6 +99,8 @@ internal fun RecalcResultSheet(
                 },
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
             )
             // 1. New targets — tappable in confirm mode; fields locked on the
             // after-profile stay dim + locked and are NOT editable (applying
@@ -116,8 +121,7 @@ internal fun RecalcResultSheet(
             ) {
                 Text(
                     energyText(result.calories),
-                    style = MaterialTheme.typography.headlineMedium,
-                    fontWeight = FontWeight.Bold,
+                    style = AvenType.numLg,
                     color = if (editable && caloriesLocked) {
                         MaterialTheme.colorScheme.outline
                     } else {
@@ -368,7 +372,8 @@ internal fun RecalcResultSheet(
                         .padding(top = 6.dp),
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
-                    OutlinedButton(
+                    AvenButton(
+                        variant = AvenButtonVariant.Secondary,
                         onClick = { onDiscard?.invoke() },
                         modifier = Modifier.weight(1f),
                     ) {

@@ -9,6 +9,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import app.chompass.ui.components.pressScale
+import app.chompass.ui.components.AvenTrackerBar
+import app.chompass.ui.theme.AvenTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -18,7 +20,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
@@ -26,7 +27,6 @@ import androidx.compose.material.icons.filled.WaterDrop
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -41,10 +41,10 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import app.chompass.R
 import app.chompass.models.WaterAmountFormat
 import app.chompass.models.WaterEntry
+import app.chompass.ui.theme.AvenType
 import app.chompass.ui.theme.water
 import app.chompass.ui.components.NumericWheelPicker
 import app.chompass.ui.util.clockTimePattern
@@ -107,13 +107,13 @@ fun WaterProgressRow(
                 stringResource(R.string.water),
                 modifier = Modifier.padding(start = 6.dp),
                 fontWeight = FontWeight.SemiBold,
-                fontSize = 14.sp,
+                style = AvenType.body,
             )
             if (auto) {
                 val badgeModifier = if (onAutoClick != null) {
                     Modifier
                         .padding(start = 6.dp)
-                        .clip(RoundedCornerShape(6.dp))
+                        .clip(MaterialTheme.shapes.small)
                         .clickable(onClick = onAutoClick)
                         .padding(horizontal = 5.dp, vertical = 1.dp)
                 } else {
@@ -123,7 +123,7 @@ fun WaterProgressRow(
                     stringResource(R.string.settings_water_auto_badge),
                     modifier = badgeModifier,
                     color = MaterialTheme.colorScheme.water,
-                    fontSize = 10.sp,
+                    style = AvenType.overline,
                     fontWeight = FontWeight.SemiBold,
                 )
             }
@@ -131,23 +131,18 @@ fun WaterProgressRow(
             AnimatedNumberText(
                 value = waterProgressLabel(current, goal, useMetric),
                 color = MaterialTheme.colorScheme.water,
-                fontSize = 12.sp,
+                fontSize = AvenType.caption.fontSize,
             )
         }
-        LinearProgressIndicator(
-            progress = { progress },
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(5.dp)
-                .clip(RoundedCornerShape(3.dp)),
-            color = MaterialTheme.colorScheme.water,
-            trackColor = MaterialTheme.colorScheme.water.copy(alpha = 0.16f),
+        AvenTrackerBar(
+            progress = progress,
+            color = AvenTheme.colors.water,
         )
         if (nextDrinkLabel != null) {
             Text(
                 nextDrinkLabel,
                 color = MaterialTheme.colorScheme.water,
-                fontSize = 12.sp,
+                style = AvenType.caption,
                 fontWeight = FontWeight.Medium,
             )
         }
@@ -183,7 +178,7 @@ fun WaterCustomAmountSheet(
             Text(
                 stringResource(R.string.water_how_much),
                 fontWeight = FontWeight.SemiBold,
-                fontSize = 18.sp,
+                style = AvenType.titleSection,
             )
 
             if (useMetric) {
@@ -235,6 +230,11 @@ fun WaterHistorySheet(
     onDismiss: () -> Unit,
     onEdit: (WaterEntry) -> Unit,
     onDelete: (WaterEntry) -> Unit,
+    /**
+     * Quick-log row shown under the title (presets, Custom). It lived in the
+     * Add Food sheet's Trackers zone before E11 removed that zone.
+     */
+    quickLog: (@Composable () -> Unit)? = null,
 ) {
     val sheetState = rememberChompassSheetState()
     val ctx = LocalContext.current
@@ -259,6 +259,7 @@ fun WaterHistorySheet(
                 title = stringResource(R.string.water_history_title),
                 onCancel = onDismiss,
             )
+            quickLog?.invoke()
 
             val dayLabel = remember(ctx) {
                 DateTimeFormatter.ofLocalizedDate(java.time.format.FormatStyle.MEDIUM)
@@ -273,7 +274,7 @@ fun WaterHistorySheet(
                         waterHistoryAmountLabel(total, useMetric),
                     ),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    fontSize = 13.sp,
+                    style = AvenType.body,
                 )
             }
 
@@ -334,13 +335,13 @@ private fun WaterHistoryRow(
             timeFmt.format(entry.date),
             modifier = Modifier.padding(start = 10.dp),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            fontSize = 13.sp,
+            style = AvenType.body,
         )
         Spacer(Modifier.weight(1f))
         Text(
             waterHistoryAmountLabel(entry.milliliters, useMetric),
             fontWeight = FontWeight.SemiBold,
-            fontSize = 14.sp,
+            style = AvenType.body,
             color = MaterialTheme.colorScheme.water,
         )
         IconButton(onClick = onDelete) {
@@ -396,7 +397,7 @@ fun WaterEditAmountSheet(
             Text(
                 stringResource(R.string.water_how_much),
                 fontWeight = FontWeight.SemiBold,
-                fontSize = 18.sp,
+                style = AvenType.titleSection,
             )
 
             if (useMetric) {

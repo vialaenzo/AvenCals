@@ -27,7 +27,6 @@ import androidx.compose.material.icons.outlined.NotificationsActive
 import androidx.compose.material.icons.outlined.Restaurant
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.ui.platform.LocalContext
@@ -43,9 +42,10 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import app.chompass.AppContainer
 import app.chompass.R
+import app.chompass.ui.theme.AvenType
+import app.chompass.ui.components.AvenSwitch
 
 private const val TAG = "OnboardingHealthConnect"
 
@@ -75,7 +75,7 @@ internal fun NotificationsStep(
         Spacer(Modifier.height(20.dp))
         Text(
             stringResource(R.string.onboarding_notifications_title),
-            fontSize = 28.sp,
+            style = AvenType.titleScreen,
             fontWeight = FontWeight.Bold,
             textAlign = androidx.compose.ui.text.style.TextAlign.Center
         )
@@ -140,7 +140,7 @@ internal fun NotificationsStep(
                     )
                 }
                 Spacer(Modifier.width(12.dp))
-                Switch(checked = ongoingSummaryEnabled, onCheckedChange = onOngoingToggle)
+                AvenSwitch(checked = ongoingSummaryEnabled, onCheckedChange = onOngoingToggle)
             }
         }
     }
@@ -180,7 +180,7 @@ internal fun HealthConnectStep(container: AppContainer, enabled: Boolean, onTogg
         Spacer(Modifier.height(20.dp))
         Text(
             stringResource(R.string.onboarding_health_title),
-            fontSize = 28.sp,
+            style = AvenType.titleScreen,
             fontWeight = FontWeight.Bold,
             textAlign = androidx.compose.ui.text.style.TextAlign.Center
         )

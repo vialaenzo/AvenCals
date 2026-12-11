@@ -9,6 +9,7 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.shrinkVertically
 import app.chompass.ui.theme.AppMotion
+import app.chompass.ui.theme.AvenTheme
 import androidx.compose.foundation.gestures.snapping.SnapLayoutInfoProvider
 import androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior
 import androidx.compose.foundation.gestures.snapping.snapFlingBehavior
@@ -59,6 +60,7 @@ import app.chompass.R
 import app.chompass.models.ServingUnitOption
 import app.chompass.models.MacroValueFormatter
 import app.chompass.models.LocaleFormat
+import app.chompass.ui.theme.AvenType
 import kotlinx.coroutines.flow.distinctUntilChanged
 import android.text.format.DateFormat
 import java.time.LocalDate
@@ -94,8 +96,8 @@ private const val SHORT_LIST_ITEM_COUNT = 5
 
 /**
  * Scrolling wheel picker. Items snap to the center row. The highlighted row
- * sits on a Material3 secondaryContainer tonal band (same selection pattern as
- * BottomNavBar's indicator); rows away from center fade to onSurfaceVariant.
+ * sits on a `primary-container` band at 40 % (WheelPicker, design system step 4);
+ * rows away from center fade to onSurfaceVariant.
  */
 @Composable
 fun <T> WheelPicker(
@@ -214,7 +216,7 @@ fun <T> WheelPicker(
                 )
                 val textColor by animateColorAsState(
                     targetValue = if (isSelected) {
-                        MaterialTheme.colorScheme.onSecondaryContainer
+                        AvenTheme.colors.onSurface
                     } else {
                         MaterialTheme.colorScheme.onSurfaceVariant
                     },
@@ -449,10 +451,10 @@ private fun DateTypeField(
                 textStyle = MaterialTheme.typography.titleLarge.copy(
                     fontSize = 24.sp,
                     fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onSecondaryContainer,
+                    color = AvenTheme.colors.onSurface,
                     textAlign = TextAlign.Center,
                 ),
-                cursorBrush = SolidColor(MaterialTheme.colorScheme.onSecondaryContainer),
+                cursorBrush = SolidColor(AvenTheme.colors.onSurface),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done),
                 keyboardActions = KeyboardActions(onDone = {
                     parseDateDigits(draft.text, order, minYear, maxYear)?.let(onChange)
@@ -510,17 +512,19 @@ private fun formatDateDigits(digits: String, order: List<DateWheelColumn>): Stri
 private fun formatDateDigits(date: LocalDate, order: List<DateWheelColumn>): String =
     formatDateDigits(dateWheelDigits(date, order), order)
 
+/** Opacity of the `primary-container` selection band (WheelPicker). */
+private const val WheelBandAlpha = 0.4f
+
 @Composable
 internal fun WheelSelectionHighlight(modifier: Modifier = Modifier) {
-    // Material3 tonal indicator — same secondaryContainer band BottomNavBar
-    // uses for its selected-tab pill, instead of a translucent glass capsule.
+    // Selection band (WheelPicker): `primary-container` at 40 %, radius-md.
     val shape = MaterialTheme.shapes.medium
     Box(
         modifier
             .fillMaxWidth()
             .height(ITEM_HEIGHT)
             .clip(shape)
-            .background(MaterialTheme.colorScheme.secondaryContainer)
+            .background(AvenTheme.colors.primaryContainer.copy(alpha = WheelBandAlpha))
     )
 }
 
@@ -859,7 +863,7 @@ fun ClockTimeWheelPicker(
                     ":",
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onSecondaryContainer,
+                    color = AvenTheme.colors.onSurface,
                 )
                 WheelPicker(
                     items = minutes,
@@ -930,10 +934,10 @@ private fun ClockTimeTypeField(
                 textStyle = MaterialTheme.typography.titleLarge.copy(
                     fontSize = 24.sp,
                     fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onSecondaryContainer,
+                    color = AvenTheme.colors.onSurface,
                     textAlign = TextAlign.Center,
                 ),
-                cursorBrush = SolidColor(MaterialTheme.colorScheme.onSecondaryContainer),
+                cursorBrush = SolidColor(AvenTheme.colors.onSurface),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done),
                 keyboardActions = KeyboardActions(onDone = {
                     parseClockDigits(draft.text)?.let(onChange)
@@ -1093,7 +1097,7 @@ fun ExpandableMacroPicker(
                 Spacer(Modifier.width(10.dp))
                 Text(
                     label,
-                    fontSize = 16.sp,
+                    style = AvenType.bodyLg,
                     fontWeight = FontWeight.Medium,
                     color = MaterialTheme.colorScheme.onSurface
                 )
@@ -1102,7 +1106,7 @@ fun ExpandableMacroPicker(
             // Current value + unit
             Text(
                 "$value $unit",
-                fontSize = 16.sp,
+                style = AvenType.bodyLg,
                 fontWeight = FontWeight.SemiBold,
                 color = accentColor
             )
@@ -1180,7 +1184,7 @@ fun ExpandableDecimalMacroPicker(
                 Spacer(Modifier.width(10.dp))
                 Text(
                     label,
-                    fontSize = 16.sp,
+                    style = AvenType.bodyLg,
                     fontWeight = FontWeight.Medium,
                     color = MaterialTheme.colorScheme.onSurface
                 )
@@ -1188,7 +1192,7 @@ fun ExpandableDecimalMacroPicker(
             Spacer(Modifier.weight(1f))
             Text(
                 "${MacroValueFormatter.string(value)} $unit",
-                fontSize = 16.sp,
+                style = AvenType.bodyLg,
                 fontWeight = FontWeight.SemiBold,
                 color = accentColor
             )

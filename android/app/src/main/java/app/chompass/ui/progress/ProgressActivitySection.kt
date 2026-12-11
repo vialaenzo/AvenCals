@@ -1,5 +1,6 @@
 package app.chompass.ui.progress
 
+import app.chompass.ui.theme.AvenTheme
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.shrinkVertically
@@ -12,7 +13,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -21,7 +21,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import app.chompass.ui.theme.AvenType
 import kotlin.math.roundToInt
 import app.chompass.R
 import app.chompass.services.health.DailyActivity
@@ -40,12 +40,12 @@ internal fun ActivitySection(days: List<DailyActivity>) {
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier.progressCollapseHeader(expanded) { expanded = !expanded },
         ) {
-            Text(stringResource(R.string.progress_activity_section), fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+            Text(stringResource(R.string.progress_activity_section), style = AvenType.bodyLg, fontWeight = FontWeight.SemiBold)
             Spacer(Modifier.weight(1f))
             Text(
                 stringResource(R.string.progress_activity_from_health),
-                fontSize = 13.sp,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                style = AvenType.body,
+                color = AvenTheme.colors.onSurfaceVariant
             )
             Spacer(Modifier.width(8.dp))
             CollapseChevron(expanded)
@@ -108,12 +108,12 @@ internal fun WellnessSection(days: List<DailyWellness>) {
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier.progressCollapseHeader(expanded) { expanded = !expanded },
         ) {
-            Text(stringResource(R.string.progress_wellness_section), fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+            Text(stringResource(R.string.progress_wellness_section), style = AvenType.bodyLg, fontWeight = FontWeight.SemiBold)
             Spacer(Modifier.weight(1f))
             Text(
                 stringResource(R.string.progress_activity_from_health),
-                fontSize = 13.sp,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                style = AvenType.body,
+                color = AvenTheme.colors.onSurfaceVariant
             )
             Spacer(Modifier.width(8.dp))
             CollapseChevron(expanded)

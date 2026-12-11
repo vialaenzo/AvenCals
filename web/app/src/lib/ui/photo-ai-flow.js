@@ -222,7 +222,7 @@ export function openMultiPhotoReview(opts) {
   const sheet = openSheet({
     title: "",
     body,
-    className: "sheet--multi-photo",
+    size: "auto",
     onClose: () => {
       urls.forEach((u) => URL.revokeObjectURL(u));
     },

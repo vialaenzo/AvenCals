@@ -10,13 +10,13 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.compositeOver
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.HazeStyle
 import dev.chrisbanes.haze.HazeTint
 import dev.chrisbanes.haze.hazeEffect
 import dev.chrisbanes.haze.hazeSource
+import app.chompass.ui.theme.AvenTheme
 import app.chompass.ui.theme.ChompassTraitsDefaults
 import app.chompass.ui.theme.GlassStrength
 
@@ -52,7 +52,7 @@ fun hazeGlassStyle(
     return HazeStyle(
         backgroundColor = backdrop,
         tints = listOf(HazeTint(solid.copy(alpha = strength.tintAlpha))),
-        blurRadius = strength.blurRadiusDp?.dp ?: Dp.Unspecified,
+        blurRadius = strength.blurRadiusDp.dp,
         fallbackTint = HazeTint(solid),
     )
 }
@@ -99,3 +99,12 @@ fun glassDialogColor(base: Color): Color =
     if (ChompassTraitsDefaults.glassBlur()) {
         base.copy(alpha = ChompassTraitsDefaults.glassStrength().dialogAlpha)
     } else base
+
+/** Dropdown menus (`SheetGlassDropdownMenu`): `glass-menu`; opaque `surface-container-high` with glass off. */
+@Composable
+internal fun glassMenuColor(): Color =
+    if (ChompassTraitsDefaults.glassBlur()) {
+        AvenTheme.colors.glassMenu
+    } else {
+        AvenTheme.colors.surfaceContainerHigh
+    }

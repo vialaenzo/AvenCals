@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -30,7 +29,8 @@ import androidx.compose.ui.unit.dp
 import app.chompass.R
 import app.chompass.ui.components.ChompassTextButton
 import app.chompass.ui.components.energyText
-import app.chompass.ui.components.glassDialogColor
+import app.chompass.ui.components.ChompassConfirmDialog
+import androidx.compose.ui.text.style.TextOverflow
 /**
  * Wheel-picker sheet for a single macro / calorie target. Mirrors iOS
  * NutritionPickerSheet exactly: optional title, wheel picker stepped at the
@@ -79,7 +79,7 @@ fun NutritionPickerSheet(
     var selected by remember(currentValue) { mutableStateOf(currentValue) }
     var pendingConfirm by remember { mutableStateOf(false) }
     if (showTitle) {
-        Text(label, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = accentColor)
+        Text(label, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = accentColor, maxLines = 2, overflow = TextOverflow.Ellipsis)
         Spacer(Modifier.height(12.dp))
     }
     Row(
@@ -164,40 +164,21 @@ fun NutritionPickerSheet(
     Spacer(Modifier.height(8.dp))
     if (pendingConfirm && (confirmBelow != null || confirmAbove != null)) {
         val highAmount = confirmAbove != null && selected > confirmAbove
-        AlertDialog(
+        ChompassConfirmDialog(
+            title = when {
+                highAmount -> stringResource(R.string.settings_picker_confirm_above_title)
+                else -> confirmBelowTitle ?: stringResource(R.string.settings_calorie_below_floor_title)
+            },
+            message = when {
+                highAmount -> stringResource(R.string.settings_picker_confirm_above_message)
+                else -> confirmBelowMessage ?: stringResource(R.string.settings_calorie_below_floor_message, energyText(1200))
+            },
+            confirmText = stringResource(
+                if (highAmount) R.string.action_save
+                else R.string.settings_calorie_below_floor_continue
+            ),
+            onConfirm = { pendingConfirm = false; onSave(selected) },
             onDismissRequest = { pendingConfirm = false },
-            containerColor = glassDialogColor(MaterialTheme.colorScheme.surfaceContainerHigh),
-            title = {
-                Text(
-                    when {
-                        highAmount -> stringResource(R.string.settings_picker_confirm_above_title)
-                        else -> confirmBelowTitle ?: stringResource(R.string.settings_calorie_below_floor_title)
-                    }
-                )
-            },
-            text = {
-                Text(
-                    when {
-                        highAmount -> stringResource(R.string.settings_picker_confirm_above_message)
-                        else -> confirmBelowMessage ?: stringResource(R.string.settings_calorie_below_floor_message, energyText(1200))
-                    }
-                )
-            },
-            confirmButton = {
-                TextButton(onClick = { pendingConfirm = false; onSave(selected) }) {
-                    Text(
-                        stringResource(
-                            if (highAmount) R.string.action_save
-                            else R.string.settings_calorie_below_floor_continue
-                        )
-                    )
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { pendingConfirm = false }) {
-                    Text(stringResource(R.string.action_cancel))
-                }
-            },
         )
     }
 }

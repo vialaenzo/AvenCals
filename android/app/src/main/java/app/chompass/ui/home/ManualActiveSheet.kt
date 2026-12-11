@@ -42,7 +42,6 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import app.chompass.R
 import app.chompass.models.ManualActiveEntry
 import app.chompass.models.EnergyFormat
@@ -53,11 +52,14 @@ import app.chompass.ui.components.ChompassTextField
 import app.chompass.ui.components.NumericWheelPicker
 import app.chompass.ui.components.energyUnitLabel
 import app.chompass.ui.navigation.LocalEnergyUnit
+import app.chompass.ui.theme.AvenType
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import java.util.Locale
 import kotlinx.coroutines.delay
+import androidx.compose.ui.text.style.TextOverflow
+import app.chompass.ui.components.AvenInlineSnackbar
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -99,6 +101,8 @@ fun ManualActiveSheet(
                 stringResource(if (editing) R.string.manual_active_edit_title else R.string.manual_active_title),
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
             )
             Spacer(Modifier.height(6.dp))
             Text(
@@ -142,7 +146,7 @@ fun ManualActiveSheet(
                 Text(
                     stringResource(R.string.manual_active_history_empty),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    fontSize = 13.sp,
+                    style = AvenType.body,
                 )
                 Spacer(Modifier.height(16.dp))
             }
@@ -161,7 +165,7 @@ fun ManualActiveSheet(
                         energyUnitLabel(),
                     ),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    fontSize = 13.sp,
+                    style = AvenType.body,
                 )
                 Spacer(Modifier.height(8.dp))
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -182,8 +186,10 @@ fun ManualActiveSheet(
         ChompassDialog(onDismissRequest = { pendingDelete = null }) {
             Text(
                 stringResource(R.string.manual_active_delete_title, entry.name),
-                fontSize = 20.sp,
+                style = AvenType.titleSheet,
                 fontWeight = FontWeight.Bold,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
             )
             Text(
                 stringResource(R.string.manual_active_delete_message),
@@ -211,30 +217,11 @@ private const val DELETED_NOTE_MS = 3_000L
 /** "“Walk” deleted" note shown in the sheet for a few seconds after a delete. */
 @Composable
 private fun DeletedNote(name: String) {
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .padding(top = 16.dp)
-            .clip(MaterialTheme.shapes.medium)
-            .background(MaterialTheme.colorScheme.secondaryContainer)
-            .padding(horizontal = 14.dp, vertical = 10.dp)
-            .semantics { liveRegion = LiveRegionMode.Polite },
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Icon(
-            Icons.Filled.CheckCircle,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSecondaryContainer,
-            modifier = Modifier.size(18.dp),
-        )
-        Text(
-            stringResource(R.string.manual_active_deleted, name),
-            modifier = Modifier.padding(start = 10.dp),
-            color = MaterialTheme.colorScheme.onSecondaryContainer,
-            fontSize = 14.sp,
-            fontWeight = FontWeight.Medium,
-        )
-    }
+    AvenInlineSnackbar(
+        message = stringResource(R.string.manual_active_deleted, name),
+        modifier = Modifier.padding(top = 16.dp),
+        icon = Icons.Filled.CheckCircle,
+    )
 }
 
 @Composable
@@ -266,12 +253,12 @@ private fun ManualActiveHistoryRow(
                 .weight(1f)
                 .padding(start = 10.dp),
             fontWeight = FontWeight.Medium,
-            fontSize = 14.sp,
+            style = AvenType.body,
         )
         Text(
             "${EnergyFormat.quantity(entry.calories, LocalEnergyUnit.current)} ${energyUnitLabel()}",
             fontWeight = FontWeight.SemiBold,
-            fontSize = 14.sp,
+            style = AvenType.body,
             color = MaterialTheme.colorScheme.tertiary,
         )
         IconButton(onClick = onDelete) {

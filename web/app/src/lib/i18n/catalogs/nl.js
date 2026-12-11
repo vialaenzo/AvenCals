@@ -532,4 +532,9 @@ export const nl = Object.freeze({
   "goal_phases.error_no_slot": "Je dagtypeplan is vol (7 dagtypen). Maak eerst een plek vrij.",
   "goal_phases.adherence_format": "gem. {delta}/dag · netto {net}",
   "goal_phases.overlap_days": "{count} dagen geregistreerd",
+  "diary.calories_over": "{amount} te veel",
+  "diary.macro_left": "{amount} over",
+  "diary.macro_over": "{amount} te veel",
+  "diary.macro_goal_reached": "Doel bereikt",
+  "diary.macro_floor_met": "Minimum bereikt",
 });

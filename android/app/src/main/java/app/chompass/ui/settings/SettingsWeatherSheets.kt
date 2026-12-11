@@ -41,6 +41,8 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 import kotlinx.coroutines.launch
+import app.chompass.ui.theme.AvenCardRadius
+import androidx.compose.ui.text.style.TextOverflow
 
 /** "updated 14:32" today, "yesterday 23:12" / "12 Aug 08:00" otherwise. */
 @Composable
@@ -93,6 +95,8 @@ internal fun OpenMeteoCitySheet(
             stringResource(R.string.settings_weather_city_title),
             style = MaterialTheme.typography.titleLarge,
             fontWeight = FontWeight.Bold,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
         )
         Spacer(Modifier.height(8.dp))
         Text(
@@ -168,7 +172,7 @@ internal fun OpenMeteoCitySheet(
         // Current selection + status + manual refresh.
         ChompassSurface(
             modifier = Modifier.fillMaxWidth(),
-            cornerRadius = 16.dp,
+            cornerRadius = AvenCardRadius,
             padding = 0.dp,
         ) {
             Column {

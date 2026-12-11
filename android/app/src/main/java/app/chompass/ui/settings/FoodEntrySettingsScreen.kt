@@ -28,7 +28,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import app.chompass.AppContainer
 import app.chompass.R
 import app.chompass.models.ServingUnitInferenceMode
@@ -36,6 +35,8 @@ import app.chompass.services.offline.OfflineIndexPacks
 import app.chompass.services.offline.OfflineIndexState
 import app.chompass.ui.components.ChompassDialog
 import app.chompass.ui.components.ChompassDialogActions
+import app.chompass.ui.theme.AvenType
+import androidx.compose.ui.text.style.TextOverflow
 
 /**
  * Food & Entry settings: how logging behaves (units, sort, meal times), which
@@ -241,7 +242,7 @@ fun FoodEntrySettingsScreen(
 
     if (showDefaultGramsInfo) {
         ChompassDialog(onDismissRequest = { showDefaultGramsInfo = false }) {
-            Text(stringResource(R.string.settings_default_to_grams), fontSize = 20.sp, fontWeight = FontWeight.Bold)
+            Text(stringResource(R.string.settings_default_to_grams), style = AvenType.titleSheet, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
             Text(
                 stringResource(R.string.settings_default_to_grams_info),
                 color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -254,7 +255,7 @@ fun FoodEntrySettingsScreen(
     }
     if (showMealPlanningInfo) {
         ChompassDialog(onDismissRequest = { showMealPlanningInfo = false }) {
-            Text(stringResource(R.string.settings_meal_planning), fontSize = 20.sp, fontWeight = FontWeight.Bold)
+            Text(stringResource(R.string.settings_meal_planning), style = AvenType.titleSheet, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
             Text(
                 stringResource(R.string.settings_meal_planning_info),
                 color = MaterialTheme.colorScheme.onSurfaceVariant

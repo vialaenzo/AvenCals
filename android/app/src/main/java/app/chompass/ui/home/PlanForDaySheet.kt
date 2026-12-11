@@ -10,13 +10,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.sp
 import app.chompass.R
 import app.chompass.ui.components.DateWheelPicker
 import app.chompass.ui.components.parseTypedDate
 import app.chompass.ui.components.ChompassDialog
 import app.chompass.ui.components.ChompassDialogActions
+import app.chompass.ui.theme.AvenType
 import java.time.LocalDate
+import androidx.compose.ui.text.style.TextOverflow
 
 /**
  * Day picker for the meal-planning plan actions (suggestion-row Plan button):
@@ -37,7 +38,7 @@ internal fun PlanForDayDialog(
     var pickedDate by remember { mutableStateOf(today.plusDays(1)) }
     var typedDateDigits by remember { mutableStateOf<String?>(null) }
     ChompassDialog(onDismissRequest = onDismiss) {
-        Text(stringResource(R.string.plan_pick_day_title), fontSize = 20.sp, fontWeight = FontWeight.Bold)
+        Text(stringResource(R.string.plan_pick_day_title), style = AvenType.titleSheet, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
         DateWheelPicker(
             selected = pickedDate.coerceIn(today, maxDate),
             onSelect = { pickedDate = it },

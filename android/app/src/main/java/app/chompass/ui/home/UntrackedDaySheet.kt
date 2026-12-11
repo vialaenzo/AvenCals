@@ -14,7 +14,6 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -30,6 +29,8 @@ import app.chompass.R
 import app.chompass.models.LocaleFormat
 import app.chompass.ui.components.ChompassBottomSheet
 import java.time.LocalDate
+import app.chompass.ui.components.AvenSwitch
+import app.chompass.ui.components.avenTextFieldColors
 
 /** Mark the viewed diary day as not tracked (#106). */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -79,7 +80,7 @@ fun UntrackedDaySheet(
                         modifier = Modifier.weight(1f),
                         style = MaterialTheme.typography.bodyLarge,
                     )
-                    Switch(checked = flagged, onCheckedChange = null)
+                    AvenSwitch(checked = flagged, onCheckedChange = null)
                 }
                 if (flagged) {
                     Spacer(Modifier.height(12.dp))
@@ -90,6 +91,7 @@ fun UntrackedDaySheet(
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         modifier = Modifier.fillMaxWidth(),
                         singleLine = true,
+                        colors = avenTextFieldColors(),
                     )
                 }
                 Spacer(Modifier.height(8.dp))

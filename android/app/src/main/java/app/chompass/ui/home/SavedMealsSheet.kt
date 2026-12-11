@@ -50,7 +50,6 @@ import androidx.compose.material.icons.outlined.Search
 import androidx.compose.ui.res.stringResource
 import app.chompass.R
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -89,12 +88,17 @@ import app.chompass.ui.components.MacroChip
 import app.chompass.ui.components.energyText
 import app.chompass.ui.components.rememberFoodThumbnail
 import app.chompass.ui.components.isDarkTheme
+import app.chompass.ui.theme.AvenType
 import app.chompass.ui.theme.MacroKind
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlin.math.roundToInt
+import app.chompass.ui.components.AvenFilterChip
+import app.chompass.ui.components.avenTextFieldColors
+import app.chompass.ui.components.ChompassSheetDefaults
+import app.chompass.ui.theme.AvenTheme
 
 enum class SavedTab { RECENTS, FREQUENT, FAVORITES, RECIPES }
 
@@ -223,9 +227,7 @@ fun SavedMealsSheet(
             SavedTab.RECIPES -> Unit    // driven by `recipes` Flow above
         }
     }
-    val isDark = isDarkTheme()
-    val sheetSurface = MaterialTheme.colorScheme.surfaceContainerLow
-    val searchSurface = if (isDark) Color.Transparent else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.78f)
+    val sheetSurface = ChompassSheetDefaults.containerColor
 
     ChompassBottomSheet(
         onDismiss = onDismiss,
@@ -245,7 +247,7 @@ fun SavedMealsSheet(
                     SavedTab.FAVORITES -> stringResource(R.string.saved_meals_tab_favorites)
                     SavedTab.RECIPES -> stringResource(R.string.saved_meals_tab_recipes)
                 },
-                fontSize = 16.sp,
+                style = AvenType.bodyLg,
                 fontWeight = FontWeight.SemiBold,
                 modifier = Modifier
                     .fillMaxWidth()
@@ -278,12 +280,7 @@ fun SavedMealsSheet(
                     }
                 } else null,
                 shape = MaterialTheme.shapes.medium,
-                colors = androidx.compose.material3.OutlinedTextFieldDefaults.colors(
-                    focusedContainerColor = searchSurface,
-                    unfocusedContainerColor = searchSurface,
-                    focusedBorderColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.34f),
-                    unfocusedBorderColor = MaterialTheme.colorScheme.onSurface.copy(alpha = if (isDark) 0.16f else 0.12f)
-                )
+                colors = avenTextFieldColors(),
             )
             if (tab == SavedTab.RECENTS) {
                 Spacer(Modifier.height(8.dp))
@@ -467,7 +464,7 @@ private fun RecentsSortChips(selected: SavedMealsSort, onSelect: (SavedMealsSort
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         SavedMealsSort.entries.forEach { option ->
-            FilterChip(
+            AvenFilterChip(
                 selected = option == selected,
                 onClick = { onSelect(option) },
                 label = {
@@ -482,7 +479,7 @@ private fun RecentsSortChips(selected: SavedMealsSort, onSelect: (SavedMealsSort
                         maxLines = 1,
                         softWrap = false,
                         overflow = TextOverflow.Clip,
-                        fontSize = 12.sp,
+                        style = AvenType.caption,
                     )
                 },
                 modifier = Modifier.weight(1f),
@@ -497,8 +494,6 @@ internal fun SegmentedTabs(selected: SavedTab, onSelect: (SavedTab) -> Unit) {
         options = SavedTab.entries,
         selected = selected,
         onSelect = onSelect,
-        // AvenCals: color-only selection, no check mark shifting the label.
-        showSelectedIcon = false,
         label = { tab ->
             stringResource(
                 when (tab) {
@@ -798,7 +793,7 @@ private fun SavedMealRow(
     trailing: (@Composable () -> Unit)? = null
 ) {
     val isDark = isDarkTheme()
-    val rowFill = MaterialTheme.colorScheme.surfaceContainerLow.copy(alpha = 0.92f)
+    val rowFill = AvenTheme.colors.surfaceContainerHigh.copy(alpha = SheetPillFillAlpha)
     val rowBorder = MaterialTheme.colorScheme.outlineVariant
     val rowInteraction = remember { MutableInteractionSource() }
     val logLabel = stringResource(R.string.cd_log)
@@ -832,7 +827,7 @@ private fun SavedMealRow(
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(
                     entry.name,
-                    fontSize = 16.sp,
+                    style = AvenType.bodyLg,
                     fontWeight = FontWeight.Medium,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
@@ -853,7 +848,7 @@ private fun SavedMealRow(
             ) {
                 Text(
                     energyText(entry.calories),
-                    fontSize = 14.sp,
+                    style = AvenType.body,
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.primary
                 )
@@ -861,7 +856,7 @@ private fun SavedMealRow(
                     Text("·", color = MaterialTheme.colorScheme.outline)
                     Text(
                         subtitle,
-                        fontSize = 12.sp,
+                        style = AvenType.caption,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -917,7 +912,7 @@ private fun RecipeRow(
 ) {
     var menuOpen by remember { mutableStateOf(false) }
     val isDark = isDarkTheme()
-    val rowFill = MaterialTheme.colorScheme.surfaceContainerLow.copy(alpha = 0.92f)
+    val rowFill = AvenTheme.colors.surfaceContainerHigh.copy(alpha = SheetPillFillAlpha)
     val rowBorder = MaterialTheme.colorScheme.outlineVariant
     val rowInteraction = remember { MutableInteractionSource() }
     val logLabel = stringResource(R.string.cd_log)
@@ -944,13 +939,13 @@ private fun RecipeRow(
         Thumbnail(emoji = recipe.emoji ?: recipe.ingredients.firstOrNull()?.emoji, imageFilename = null, imageStore = imageStore)
 
         Column(verticalArrangement = Arrangement.spacedBy(3.dp), modifier = Modifier.weight(1f)) {
-            Text(recipe.name, fontSize = 16.sp, fontWeight = FontWeight.Medium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(recipe.name, style = AvenType.bodyLg, fontWeight = FontWeight.Medium, maxLines = 2, overflow = TextOverflow.Ellipsis)
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text(energyText(recipe.totalCalories), fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.primary)
+                Text(energyText(recipe.totalCalories), style = AvenType.body, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.primary)
                 Text("·", color = MaterialTheme.colorScheme.outline)
                 Text(
                     stringResource(R.string.recipe_ingredient_count_format, recipe.ingredients.size),
-                    fontSize = 12.sp,
+                    style = AvenType.caption,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
@@ -972,20 +967,21 @@ private fun RecipeRow(
                     modifier = Modifier.size(22.dp)
                 )
             }
-            androidx.compose.material3.DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
-                androidx.compose.material3.DropdownMenuItem(
-                    text = { Text(stringResource(R.string.cd_edit_recipe)) },
-                    leadingIcon = { Icon(Icons.Outlined.Edit, contentDescription = null) },
+            SheetGlassDropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                SheetGlassDropdownMenuItem(
+                    label = stringResource(R.string.cd_edit_recipe),
+                    leadingIcon = Icons.Outlined.Edit,
                     onClick = { menuOpen = false; onEdit() },
                 )
-                androidx.compose.material3.DropdownMenuItem(
-                    text = { Text(stringResource(R.string.recipe_duplicate)) },
-                    leadingIcon = { Icon(Icons.Outlined.ContentCopy, contentDescription = null) },
+                SheetGlassDropdownMenuItem(
+                    label = stringResource(R.string.recipe_duplicate),
+                    leadingIcon = Icons.Outlined.ContentCopy,
                     onClick = { menuOpen = false; onDuplicate() },
                 )
-                androidx.compose.material3.DropdownMenuItem(
-                    text = { Text(stringResource(R.string.recipe_delete), color = MaterialTheme.colorScheme.error) },
-                    leadingIcon = { Icon(Icons.Outlined.Delete, contentDescription = null, tint = MaterialTheme.colorScheme.error) },
+                SheetGlassDropdownMenuItem(
+                    label = stringResource(R.string.recipe_delete),
+                    leadingIcon = Icons.Outlined.Delete,
+                    destructive = true,
                     onClick = { menuOpen = false; onDelete() },
                 )
             }
@@ -1055,7 +1051,7 @@ private fun EmptyState(icon: ImageVector, text: String) {
             )
             Text(
                 text,
-                fontSize = 14.sp,
+                style = AvenType.body,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = androidx.compose.ui.text.style.TextAlign.Center
             )

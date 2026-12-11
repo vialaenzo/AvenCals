@@ -1,5 +1,6 @@
 package app.chompass.ui.progress
 
+import app.chompass.ui.theme.AvenTheme
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.shrinkVertically
@@ -22,9 +23,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.MonitorWeight
 import androidx.compose.material.icons.filled.Percent
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -35,7 +34,6 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import app.chompass.R
 import app.chompass.models.BodyFatEntry
 import app.chompass.models.EnergyFormat
@@ -43,8 +41,10 @@ import app.chompass.models.UnitFormat
 import app.chompass.models.WeightEntry
 import app.chompass.ui.components.energyUnitLabel
 import app.chompass.ui.navigation.LocalEnergyUnit
+import app.chompass.ui.theme.AvenType
 import java.time.LocalDate
 import java.time.ZoneId
+import app.chompass.ui.components.AvenFilterChip
 
 /**
  * Overlay payload for the calorie card: smoothed trend + raw daily dots in
@@ -147,15 +147,15 @@ internal fun CalorieSection(
             modifier = Modifier.progressCollapseHeader(expanded) { expanded = !expanded },
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(R.string.progress_calories_section), fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                Text(stringResource(R.string.progress_calories_section), style = AvenType.bodyLg, fontWeight = FontWeight.SemiBold)
                 Spacer(Modifier.weight(1f))
                 if (calorieAverage != null) {
                     Text(
                         stringResource(R.string.progress_avg_format, EnergyFormat.quantity(calorieAverage, LocalEnergyUnit.current), energyUnitLabel()),
-                        fontSize = 14.sp,
+                        style = AvenType.body,
                         fontWeight = FontWeight.Medium,
                         maxLines = 1,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        color = AvenTheme.colors.onSurfaceVariant,
                     )
                 }
                 Spacer(Modifier.width(8.dp))
@@ -164,9 +164,9 @@ internal fun CalorieSection(
             if (untrackedCount > 0) {
                 Text(
                     pluralStringResource(R.plurals.untracked_days_excluded, untrackedCount, untrackedCount),
-                    fontSize = 13.sp,
+                    style = AvenType.body,
                     maxLines = 1,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = AvenTheme.colors.onSurfaceVariant,
                 )
             }
         }
@@ -181,8 +181,8 @@ internal fun CalorieSection(
                         Box(Modifier.fillMaxWidth().padding(vertical = 24.dp), contentAlignment = Alignment.Center) {
                             Text(
                                 stringResource(R.string.progress_no_food),
-                                fontSize = 14.sp,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                style = AvenType.body,
+                                color = AvenTheme.colors.onSurfaceVariant
                             )
                         }
                     }
@@ -233,15 +233,22 @@ internal fun CalorieSection(
                         untrackedDays = untrackedDays,
                         typeColorOf = typeColorOf,
                     )
-                    if (untrackedCount > 0) {
-                        Row(
-                            horizontalArrangement = Arrangement.spacedBy(16.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
+                    // Legend (design system v2, 2.2): the goal reads as a
+                    // dashed rule, untracked days as hatched bands.
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(16.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        LegendSwatch(
+                            color = AvenTheme.colors.onSurfaceVariant,
+                            label = stringResource(R.string.progress_stat_goal),
+                            dashed = true,
+                        )
+                        if (untrackedCount > 0) {
                             LegendSwatch(
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                color = AvenTheme.colors.untracked,
                                 label = stringResource(R.string.progress_untracked_legend),
-                                dashed = true,
+                                hatched = true,
                             )
                         }
                     }
@@ -263,14 +270,14 @@ private fun OverlayPickChip(
     icon: ImageVector? = null,
     onClick: () -> Unit,
 ) {
-    FilterChip(
+    AvenFilterChip(
         selected = selected,
         onClick = onClick,
         label = {
             if (icon != null) {
                 Icon(icon, contentDescription = null, modifier = Modifier.size(18.dp))
             } else {
-                Text(label, fontSize = 12.sp, maxLines = 1)
+                Text(label, style = AvenType.caption, maxLines = 1)
             }
         },
         modifier = Modifier.chipAccessibility(label, selected),

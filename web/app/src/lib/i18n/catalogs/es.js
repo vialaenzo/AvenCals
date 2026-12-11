@@ -535,4 +535,9 @@ export const es = Object.freeze({
   "goal_phases.error_no_slot": "Tu plan de tipos de día está lleno (7 tipos). Libera uno primero.",
   "goal_phases.adherence_format": "media {delta}/día · neto {net}",
   "goal_phases.overlap_days": "{count} días registrados",
+  "diary.calories_over": "{amount} de más",
+  "diary.macro_left": "{amount} restantes",
+  "diary.macro_over": "{amount} de más",
+  "diary.macro_goal_reached": "Objetivo logrado",
+  "diary.macro_floor_met": "Mínimo alcanzado",
 });

@@ -46,8 +46,9 @@ export function lineChartSvg(points, opts = {}) {
   const width = opts.width ?? 320;
   const height = opts.height ?? 120;
   const padding = 24;
-  const color = opts.color ?? "var(--teal)";
-  const trendColor = opts.trendColor ?? "var(--protein)";
+  const color = opts.color ?? "var(--primary)";
+  // Neutral, dashed: the trend never borrows a macro color (design system v2).
+  const trendColor = opts.trendColor ?? "var(--on-surface-variant)";
   const unit = opts.unit ?? "";
   // null already skips both the scale entry and the goal line (#190).
   const goal = opts.showGoalLine === false ? null : opts.goal;
@@ -133,6 +134,15 @@ export function lineChartSvg(points, opts = {}) {
       : "";
   const [lastX, lastY] = coords[coords.length - 1];
   const goalY = goal != null ? yFor(goal) : null;
+  // Raw readings carry point markers (legend dot) so the series reads without
+  // color next to the dashed trend (design system v2, 2.2). Dense series keep
+  // the line alone.
+  const markers =
+    series.length <= MAX_MARKED_POINTS
+      ? coords
+          .map(([x, y]) => `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2" fill="${color}" />`)
+          .join("")
+      : "";
 
   const hits = interactive
     ? coords
@@ -149,7 +159,7 @@ export function lineChartSvg(points, opts = {}) {
       ${gridLines}
       ${
         goalY != null
-          ? `<line x1="${padding}" y1="${goalY.toFixed(1)}" x2="${width - padding}" y2="${goalY.toFixed(1)}" stroke="var(--teal)" stroke-width="1.5" stroke-dasharray="4 4" opacity="0.7" />`
+          ? `<line x1="${padding}" y1="${goalY.toFixed(1)}" x2="${width - padding}" y2="${goalY.toFixed(1)}" stroke="var(--primary)" stroke-width="1.5" stroke-dasharray="4 4" opacity="0.7" />`
           : ""
       }
       ${
@@ -158,7 +168,8 @@ export function lineChartSvg(points, opts = {}) {
           : ""
       }
       <path d="${path}" fill="none" stroke="${color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
-      <circle cx="${lastX.toFixed(1)}" cy="${lastY.toFixed(1)}" r="3" fill="${color}" />
+      ${markers}
+      <circle cx="${lastX.toFixed(1)}" cy="${lastY.toFixed(1)}" r="3.5" fill="${color}" class="chart-last" />
       ${hits}
       <text x="${padding}" y="12" class="chart-label">${formatNum(max)}${unit}</text>
       <text x="${padding}" y="${height - 6}" class="chart-label">${formatNum(min)}${unit}</text>
@@ -195,6 +206,7 @@ export function barChartSvg(points, opts = {}) {
   const max = Math.max(...values, 1);
   const barW = Math.max(2, (width - padding * 2) / series.length - 2);
   const targetY = target != null ? height - padding - (target / max) * (height - padding * 2) : null;
+  const hatchId = `chart-hatch-over-${++hatchSeq}`;
 
   const bars = series
     .map((p, i) => {
@@ -202,7 +214,8 @@ export function barChartSvg(points, opts = {}) {
       const x = padding + i * ((width - padding * 2) / series.length);
       const y = height - padding - h;
       const over = target != null && p.value > target;
-      const color = over ? "var(--over)" : "var(--teal)";
+      // Over target: hatched `error`, read by pattern and not by color alone.
+      const color = over ? `url(#${hatchId})` : "var(--kcal)";
       const tip = `${p.label}: ${tipValue(p.value)}`;
       return `<rect class="chart-hit" data-tip="${escapeAttr(tip)}" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${Math.max(0, h).toFixed(1)}" fill="${color}" rx="2" opacity="${p.value ? 0.9 : 0.25}">${interactive ? `<title>${escapeHtml(tip)}</title>` : ""}</rect>`;
     })
@@ -210,14 +223,30 @@ export function barChartSvg(points, opts = {}) {
 
   return `
     <svg viewBox="0 0 ${width} ${height}" class="chart-svg chart-svg--interactive" preserveAspectRatio="none">
+      <defs>${hatchPatternSvg(hatchId, "var(--error)")}</defs>
       ${
         targetY != null
-          ? `<line x1="${padding}" y1="${targetY.toFixed(1)}" x2="${width - padding}" y2="${targetY.toFixed(1)}" stroke="var(--muted)" stroke-width="1" stroke-dasharray="3 3" />`
+          ? `<line x1="${padding}" y1="${targetY.toFixed(1)}" x2="${width - padding}" y2="${targetY.toFixed(1)}" stroke="var(--on-surface-variant)" stroke-width="1" stroke-dasharray="3 3" />`
           : ""
       }
       ${bars}
       <text x="${padding}" y="12" class="chart-label">${formatNum(energyQuantity(max, energyUnit))}</text>
     </svg>`;
+}
+
+/** Raw line charts mark each point up to this many readings. */
+const MAX_MARKED_POINTS = 40;
+
+let hatchSeq = 0;
+
+/**
+ * Diagonal hatching as an SVG pattern (the web twin of Android's
+ * `hatchBrush`): solid stripes alternating with the same color at 45 %.
+ * @param {string} id
+ * @param {string} color CSS color (a role variable)
+ */
+export function hatchPatternSvg(id, color) {
+  return `<pattern id="${id}" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="${color}" opacity="0.45" /><rect width="3" height="6" fill="${color}" /></pattern>`;
 }
 
 function formatNum(n) {

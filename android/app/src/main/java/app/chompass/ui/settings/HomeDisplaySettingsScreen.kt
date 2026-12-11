@@ -48,7 +48,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import app.chompass.AppContainer
 import app.chompass.R
 import app.chompass.models.HomeCalorieDisplayMode
@@ -63,6 +62,9 @@ import app.chompass.ui.components.contentMaxWidth
 import app.chompass.ui.home.FoodLogMacroChipPickerDialog
 import app.chompass.ui.home.HomeLookPreview
 import app.chompass.ui.home.HomeTopNutrientPickerDialog
+import app.chompass.ui.theme.AvenType
+import app.chompass.ui.theme.CapsuleShape
+import androidx.compose.ui.text.style.TextOverflow
 
 @Composable
 fun HomeDisplaySettingsScreen(
@@ -259,7 +261,7 @@ fun HomeDisplaySettingsScreen(
 private fun SettingNote(text: String) {
     Text(
         text,
-        fontSize = 13.sp,
+        style = AvenType.body,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp)
     )
@@ -280,7 +282,7 @@ internal fun FoodLogLayoutPickerDialog(
     onDismiss: () -> Unit,
 ) {
     ChompassDialog(onDismissRequest = onDismiss) {
-        Text(stringResource(R.string.home_display_food_log_layout), fontSize = 22.sp, fontWeight = FontWeight.Bold)
+        Text(stringResource(R.string.home_display_food_log_layout), style = AvenType.titleSheet, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
         // Two options split the full width side by side, so each preview
         // stretches across half the dialog instead of a narrow leading slot.
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -410,7 +412,7 @@ internal fun NutrientCardLayoutPickerDialog(
     onDismiss: () -> Unit,
 ) {
     ChompassDialog(onDismissRequest = onDismiss) {
-        Text(stringResource(R.string.home_display_nutrient_card_layout), fontSize = 22.sp, fontWeight = FontWeight.Bold)
+        Text(stringResource(R.string.home_display_nutrient_card_layout), style = AvenType.titleSheet, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             (listOf<HomeMacroCardLayout?>(null) + HomeMacroCardLayout.entries).forEach { layout ->
                 SettingOptionRow(
@@ -455,7 +457,7 @@ internal fun CalorieLayoutPickerDialog(
     onDismiss: () -> Unit,
 ) {
     ChompassDialog(onDismissRequest = onDismiss, scrollable = true) {
-        Text(stringResource(R.string.home_display_calorie_layout), fontSize = 22.sp, fontWeight = FontWeight.Bold)
+        Text(stringResource(R.string.home_display_calorie_layout), style = AvenType.titleSheet, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             (listOf<HomeCalorieHeroLayout?>(null, HomeCalorieHeroLayout.SIDE_GAUGE, HomeCalorieHeroLayout.COMPACT_ARC, HomeCalorieHeroLayout.COMPACT_HORIZONTAL, HomeCalorieHeroLayout.HIDDEN)).forEach { layout ->
                 SettingOptionRow(
@@ -579,7 +581,7 @@ private fun ProgressBarWire() {
             Modifier
                 .fillMaxWidth()
                 .height(10.dp)
-                .clip(RoundedCornerShape(5.dp))
+                .clip(CapsuleShape)
                 .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f))
         ) {
             Box(
@@ -652,9 +654,9 @@ private fun StepGoalRow(goal: Int, onDecrement: () -> Unit, onIncrement: () -> U
             .padding(horizontal = 16.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(stringResource(R.string.home_display_step_goal), fontSize = 16.sp, modifier = Modifier.weight(1f))
+        Text(stringResource(R.string.home_display_step_goal), style = AvenType.bodyLg, modifier = Modifier.weight(1f))
         IconButton(onClick = onDecrement) { Icon(Icons.Filled.Remove, contentDescription = stringResource(R.string.cd_decrease)) }
-        Text(goal.toString(), fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
+        Text(goal.toString(), fontWeight = FontWeight.SemiBold, style = AvenType.bodyLg)
         IconButton(onClick = onIncrement) { Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.cd_increase)) }
     }
 }

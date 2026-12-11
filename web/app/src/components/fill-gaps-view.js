@@ -165,7 +165,7 @@ export class FillGapsView extends HTMLElement {
         ? `<button type="button" class="btn btn--primary btn--sm" data-gaps-apply="${index}">${escapeHtml(t("gaps.apply"))}</button>`
         : "";
     return `
-      <div class="fill-gaps-row">
+      <div class="fill-gaps-row sheet-row">
         <div class="fill-gaps-row__info">
           <strong>${escapeHtml(row.original.name)}</strong>
           ${statusLabel}
@@ -376,12 +376,12 @@ export async function maybeShowFillGapsBanner(appPrefs) {
   let banner = /** @type {HTMLElement | null} */ (document.querySelector(".fill-gaps-banner"));
   if (!banner) {
     banner = document.createElement("div");
-    banner.className = "fill-gaps-banner";
+    banner.className = "fill-gaps-banner banner banner--highlight";
     banner.setAttribute("role", "status");
     banner.innerHTML = `
-      <span class="fill-gaps-banner__text"></span>
-      <div class="fill-gaps-banner__actions">
-        <button type="button" class="fill-gaps-banner__dismiss" aria-label="${escapeAttr(t("install.dismiss"))}">✕</button>
+      <span class="fill-gaps-banner__text banner__text"></span>
+      <div class="fill-gaps-banner__actions banner__actions">
+        <button type="button" class="fill-gaps-banner__dismiss banner__close" aria-label="${escapeAttr(t("install.dismiss"))}">✕</button>
       </div>
     `;
     banner.querySelector(".fill-gaps-banner__dismiss")?.addEventListener("click", (ev) => {

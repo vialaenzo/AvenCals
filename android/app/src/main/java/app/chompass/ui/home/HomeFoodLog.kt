@@ -27,6 +27,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
@@ -77,6 +78,9 @@ import app.chompass.ui.components.isDarkTheme
 import app.chompass.ui.components.energyText
 import app.chompass.ui.components.gramsText
 import app.chompass.ui.components.culinaryUnitLabels
+import app.chompass.ui.theme.AvenSize
+import app.chompass.ui.theme.AvenTheme
+import app.chompass.ui.theme.AvenType
 import app.chompass.ui.util.clockTimePattern
 import app.chompass.ui.theme.AppSpacing
 import java.time.Instant
@@ -85,6 +89,8 @@ import androidx.compose.ui.semantics.Role
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 import kotlin.math.roundToInt
+import app.chompass.ui.theme.AvenCardRadius
+import app.chompass.ui.theme.AvenSquareShape
 
 // ── Section headers / cards / rows ──────────────────────────────────
 
@@ -94,7 +100,7 @@ internal fun SectionHeader(title: String) {
     // (no uppercase transform), bold, ~22sp on the iOS calorie/food page. Match that.
     Text(
         title,
-        fontSize = 22.sp,
+        style = AvenType.titleSheet,
         fontWeight = FontWeight.Bold,
         color = MaterialTheme.colorScheme.onBackground,
         modifier = Modifier.padding(start = AppSpacing.Xxl, top = AppSpacing.Md, bottom = AppSpacing.Sm)
@@ -136,27 +142,36 @@ internal fun MealSectionHeader(
                 .padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = if (summaryOnOwnLine) 0.dp else 6.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Icon(
-                sheetMealIcon(meal),
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(16.dp)
-            )
-            Spacer(Modifier.width(8.dp))
+            // Meal icon in a 32dp `surface-container-high` bubble, title in
+            // `title-section` (design system v2, Home diary).
+            Box(
+                Modifier
+                    .size(32.dp)
+                    .clip(CircleShape)
+                    .background(AvenTheme.colors.surfaceContainerHigh),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    sheetMealIcon(meal),
+                    contentDescription = null,
+                    tint = AvenTheme.colors.onSurfaceVariant,
+                    modifier = Modifier.size(18.dp)
+                )
+            }
+            Spacer(Modifier.width(10.dp))
             Text(
                 mealLabel(meal),
                 modifier = Modifier.weight(1f),
-                fontSize = 16.sp,
-                fontWeight = FontWeight.Medium,
+                style = AvenType.titleSection,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
-                color = MaterialTheme.colorScheme.onSurface
+                color = AvenTheme.colors.onSurface
             )
             // Combined nutrients for this meal (issue #103: chicken + pasta + sauce = one total)
             if (calories != null && !summaryOnOwnLine) {
                 Text(
                     mealMacroSummary(calories, macroChips, totalProtein, totalCarbs, totalFat, totalFiber, totalSugar),
-                    fontSize = 12.sp,
+                    style = AvenType.caption,
                     fontWeight = FontWeight.Medium,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -169,8 +184,8 @@ internal fun MealSectionHeader(
                 mealMacroSummary(calories, macroChips, totalProtein, totalCarbs, totalFat, totalFiber, totalSugar),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(start = 40.dp, end = 16.dp, bottom = 6.dp),
-                fontSize = 12.sp,
+                    .padding(start = 58.dp, end = 16.dp, bottom = 6.dp),
+                style = AvenType.caption,
                 fontWeight = FontWeight.Medium,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
@@ -192,7 +207,9 @@ private fun mealMacroSummary(
 ): androidx.compose.ui.text.AnnotatedString {
     val chipGlyphs = macroChips.associateWith { stringResource(it.glyphRes()) }
     return buildAnnotatedString {
-        append(energyText(totalCalories))
+        withStyle(SpanStyle(color = AvenTheme.colors.onSurface, fontWeight = FontWeight.SemiBold)) {
+            append(energyText(totalCalories))
+        }
         if (macroChips.isNotEmpty()) {
             append(" · ")
             macroChips.forEachIndexed { index, chip ->
@@ -204,7 +221,8 @@ private fun mealMacroSummary(
                     totalFiber,
                     totalSugar,
                 ).roundToInt()
-                val color = chip.macroKind()?.color() ?: MaterialTheme.colorScheme.primary
+                // R21: carbs letters read macro-carbs-text.
+                val color = chip.macroKind()?.textColor() ?: MaterialTheme.colorScheme.primary
                 withStyle(SpanStyle(color = color)) { append("${value}${chipGlyphs[chip]}") }
             }
         }
@@ -311,12 +329,12 @@ private fun latestMealRuns(entries: List<FoodEntry>): List<FoodLogMealGroup> {
 }
 
 internal fun sectionCardShape(isFirst: Boolean, isLast: Boolean): RoundedCornerShape {
-    // Grouped-list rounding: the meal card sits at the nested M3 large slot (16dp).
+    // Grouped-list rounding: the meal card is a screen card (AvenCardRadius).
     return when {
-        isFirst && isLast -> RoundedCornerShape(16.dp)
-        isFirst -> RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp)
-        isLast -> RoundedCornerShape(bottomStart = 16.dp, bottomEnd = 16.dp)
-        else -> RoundedCornerShape(0.dp)
+        isFirst && isLast -> RoundedCornerShape(AvenCardRadius)
+        isFirst -> RoundedCornerShape(topStart = AvenCardRadius, topEnd = AvenCardRadius)
+        isLast -> RoundedCornerShape(bottomStart = AvenCardRadius, bottomEnd = AvenCardRadius)
+        else -> AvenSquareShape
     }
 }
 
@@ -353,14 +371,14 @@ internal fun Divider() {
 internal fun DiaryPlannedChip() {
     Text(
         stringResource(R.string.diary_planned).uppercase(Locale.getDefault()),
-        fontSize = 9.sp,
+        style = AvenType.overline,
         fontWeight = FontWeight.SemiBold,
         color = MaterialTheme.colorScheme.primary,
         modifier = Modifier
             .border(
                 0.5.dp,
                 MaterialTheme.colorScheme.primary.copy(alpha = 0.5f),
-                RoundedCornerShape(4.dp),
+                MaterialTheme.shapes.small,
             )
             .padding(horizontal = 4.dp, vertical = 1.dp),
     )
@@ -488,19 +506,23 @@ private fun BoxScope.SwipeBackground(
         Box(Modifier.matchParentSize())
         return
     }
+    // Delete on `error-container`, favorite on `primary-container`, each icon
+    // in its on-container tone (design system v2, FoodRow).
+    val colors = AvenTheme.colors
     val (bg, icon, label) = if (offsetPx < 0f) {
         Triple(
-            MaterialTheme.colorScheme.error,
+            colors.errorContainer,
             Icons.Filled.Delete,
             stringResource(R.string.home_swipe_delete)
         )
     } else {
         Triple(
-            MaterialTheme.colorScheme.primary,
+            colors.primaryContainer,
             if (isFavorite) Icons.Filled.FavoriteBorder else Icons.Filled.Favorite,
             if (isFavorite) stringResource(R.string.home_swipe_unfavorite) else stringResource(R.string.home_swipe_favorite)
         )
     }
+    val iconTint = if (offsetPx < 0f) colors.onErrorContainer else colors.onPrimaryContainer
     // iOS Mail-style trailing reveal, painted as the card's own background:
     // one full-row silhouette in the row's shape, the icon centered in the
     // strip the foreground has slid off of (maintainer finding M1 2026-10-08:
@@ -522,7 +544,7 @@ private fun BoxScope.SwipeBackground(
             contentAlignment = Alignment.Center
         ) {
             if (widthPx > 24f) {
-                Icon(icon, contentDescription = label, tint = Color.White)
+                Icon(icon, contentDescription = label, tint = iconTint)
             }
         }
     }
@@ -532,7 +554,7 @@ private fun BoxScope.SwipeBackground(
 internal fun FoodRow(
     entry: FoodEntry,
     isFavorite: Boolean = false,
-    rowShape: RoundedCornerShape = RoundedCornerShape(16.dp),
+    rowShape: RoundedCornerShape = RoundedCornerShape(AvenCardRadius),
     isSelected: Boolean = false,
     macroChips: List<FoodLogMacroChip> = FoodLogMacroChip.DefaultSelection,
     compact: Boolean = false,
@@ -570,9 +592,10 @@ internal fun FoodRow(
     ) {
         Box(
             Modifier
-                .size(if (compact) 57.dp else 76.dp)
+                // R10: 56 / 72 (`size-thumb-md` / `-lg`, were 57 / 76), radius-md.
+                .size(if (compact) AvenSize.thumbMd else AvenSize.thumbLg)
                 .clip(MaterialTheme.shapes.medium)
-                .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.06f)),
+                .background(AvenTheme.colors.surfaceContainerHigh),
             contentAlignment = Alignment.Center
         ) {
             when {
@@ -612,7 +635,7 @@ internal fun FoodRow(
                 ) {
                     Text(
                         entry.name,
-                        fontSize = 16.sp,
+                        style = AvenType.bodyLg,
                         fontWeight = FontWeight.SemiBold,
                         maxLines = if (compact) 1 else 2,
                         overflow = TextOverflow.Ellipsis,
@@ -636,7 +659,7 @@ internal fun FoodRow(
                     }
                     Text(
                         timeFmt.format(entry.timestamp).lowercase(Locale.getDefault()),
-                        fontSize = 12.sp,
+                        style = AvenType.caption,
                         color = MaterialTheme.colorScheme.outline,
                     )
                     if (planningMode && entry.planned && onLogNow != null) {
@@ -681,7 +704,7 @@ internal fun FoodRow(
             ) {
                 Text(
                     energyText(entry.calories),
-                    fontSize = 14.sp,
+                    style = AvenType.body,
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.primary,
                     maxLines = 1,
@@ -708,7 +731,7 @@ internal fun FoodRow(
                                     )
                                 }
                             },
-                        fontSize = 12.sp,
+                        style = AvenType.caption,
                         maxLines = 1,
                         softWrap = false,
                         overflow = TextOverflow.Clip,

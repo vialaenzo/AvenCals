@@ -1,5 +1,6 @@
 package app.chompass.ui.progress
 
+import app.chompass.ui.theme.AvenTheme
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.shrinkVertically
@@ -14,7 +15,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AddCircle
 import androidx.compose.material.icons.filled.Bluetooth
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -29,13 +29,13 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import app.chompass.R
 import app.chompass.models.BodyCompositionEntry
 import app.chompass.models.BodyCompositionEntry.CompositionMetric
 import app.chompass.models.UnitFormat
 import app.chompass.models.UserProfile
 import app.chompass.models.WeightEntry
+import app.chompass.ui.theme.AvenType
 
 /** How far a weigh-in may sit from a composition row and still supply the TBW% denominator. */
 internal const val TBW_WEIGHT_JOIN_MILLIS: Long = 12L * 60 * 60 * 1000
@@ -130,7 +130,7 @@ internal fun CompositionSection(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     stringResource(R.string.progress_scale_metrics),
-                    fontSize = 16.sp,
+                    style = AvenType.bodyLg,
                     fontWeight = FontWeight.SemiBold,
                     maxLines = 1,
                     modifier = Modifier.weight(1f),
@@ -145,15 +145,15 @@ internal fun CompositionSection(
                         Icon(
                             Icons.Filled.Bluetooth,
                             contentDescription = stringResource(R.string.progress_sync_scale_metrics),
-                            tint = MaterialTheme.colorScheme.primary,
+                            tint = AvenTheme.colors.primary,
                             modifier = Modifier.width(16.dp),
                         )
                         Spacer(Modifier.width(4.dp))
                         Text(
                             stringResource(R.string.progress_sync_scale_metrics),
-                            fontSize = 14.sp,
+                            style = AvenType.body,
                             fontWeight = FontWeight.Medium,
-                            color = MaterialTheme.colorScheme.primary,
+                            color = AvenTheme.colors.primary,
                             maxLines = 1,
                         )
                     }
@@ -165,23 +165,23 @@ internal fun CompositionSection(
                     Icon(
                         Icons.Filled.AddCircle,
                         contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
+                        tint = AvenTheme.colors.primary,
                         modifier = Modifier.width(16.dp),
                     )
                     Spacer(Modifier.width(4.dp))
                     Text(
                         stringResource(R.string.progress_log_scale_metrics),
-                        fontSize = 14.sp,
+                        style = AvenType.body,
                         fontWeight = FontWeight.Medium,
-                        color = MaterialTheme.colorScheme.primary,
+                        color = AvenTheme.colors.primary,
                         maxLines = 1,
                     )
                 }
             }
             Text(
                 stringResource(R.string.progress_scale_metrics_note),
-                fontSize = 11.sp,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = AvenType.caption,
+                color = AvenTheme.colors.onSurfaceVariant,
             )
             for (metric in metrics) {
                 CompositionMetricBlock(
@@ -237,7 +237,7 @@ private fun EstimatedMuscleRow(kg: Double, weightKg: Double?, useMetric: Boolean
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
                 stringResource(R.string.progress_scale_metrics_muscle_estimated),
-                fontSize = 15.sp,
+                style = AvenType.numSm,
                 fontWeight = FontWeight.Medium,
             )
             Spacer(Modifier.weight(1f))
@@ -249,14 +249,14 @@ private fun EstimatedMuscleRow(kg: Double, weightKg: Double?, useMetric: Boolean
                         append(String.format(java.util.Locale.getDefault(), "%.0f%%", it))
                     }
                 },
-                fontSize = 14.sp,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = AvenType.body,
+                color = AvenTheme.colors.onSurfaceVariant,
             )
         }
         Text(
             stringResource(R.string.progress_estimated_smm_body_note),
-            fontSize = 11.sp,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = AvenType.caption,
+            color = AvenTheme.colors.onSurfaceVariant,
         )
     }
 }
@@ -290,12 +290,12 @@ private fun CompositionMetricBlock(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier.progressCollapseHeader(expanded) { expanded = !expanded },
         ) {
-            Text(label, fontSize = 15.sp, fontWeight = FontWeight.Medium)
+            Text(label, style = AvenType.numSm, fontWeight = FontWeight.Medium)
             Spacer(Modifier.weight(1f))
             Text(
                 formatCompositionValue(context, metric, latest, useMetric),
-                fontSize = 14.sp,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = AvenType.body,
+                color = AvenTheme.colors.onSurfaceVariant,
             )
             Spacer(Modifier.width(4.dp))
             CollapseChevron(expanded)
@@ -306,8 +306,8 @@ private fun CompositionMetricBlock(
             if (percent != null) {
                 Text(
                     stringResource(R.string.progress_scale_metrics_tbw_percent, percent),
-                    fontSize = 11.sp,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = AvenType.caption,
+                    color = AvenTheme.colors.onSurfaceVariant,
                 )
             }
         }

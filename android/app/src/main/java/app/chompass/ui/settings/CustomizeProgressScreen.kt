@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -24,7 +23,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import app.chompass.AppContainer
 import app.chompass.R
 import app.chompass.models.BodyMeasurement
@@ -36,7 +34,11 @@ import app.chompass.ui.components.ChompassDialogActions
 
 import app.chompass.ui.progress.TimeRange
 import app.chompass.ui.progress.TrackedItemType
+import app.chompass.ui.theme.AvenType
 import java.util.Locale
+import app.chompass.ui.theme.AvenCardRadius
+import app.chompass.ui.components.AvenSwitch
+import androidx.compose.ui.text.style.TextOverflow
 
 /**
  * Settings → App & Display → Customize progress. Groups everything that tunes the
@@ -80,7 +82,7 @@ fun CustomizeProgressScreen(
     ) {
         ChompassSurface(
             modifier = Modifier.fillMaxWidth(),
-            cornerRadius = 16.dp,
+            cornerRadius = AvenCardRadius,
             padding = 0.dp,
                     ) {
             Column {
@@ -100,7 +102,7 @@ fun CustomizeProgressScreen(
                 ToggleRow(label = stringResource(R.string.settings_progress_show_goal_rule), checked = ui.progressShowGoalRule, onChange = vm::setProgressShowGoalRule)
                 Text(
                     stringResource(R.string.settings_progress_show_goal_rule_subtitle),
-                    fontSize = 12.sp,
+                    style = AvenType.caption,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 10.dp),
                 )
@@ -118,7 +120,7 @@ fun CustomizeProgressScreen(
                 )
                 Text(
                     stringResource(R.string.settings_progress_nutrient_averages_subtitle),
-                    fontSize = 12.sp,
+                    style = AvenType.caption,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 10.dp),
                 )
@@ -148,13 +150,13 @@ fun CustomizeProgressScreen(
         if (availableTrackers.isNotEmpty()) {
             ChompassSurface(
                 modifier = Modifier.fillMaxWidth(),
-                cornerRadius = 16.dp,
+                cornerRadius = AvenCardRadius,
                 padding = 0.dp,
             ) {
                 Column {
                     Text(
                         stringResource(R.string.progress_trackers_title),
-                        fontSize = 13.sp,
+                        style = AvenType.body,
                         fontWeight = FontWeight.SemiBold,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
@@ -186,13 +188,13 @@ fun CustomizeProgressScreen(
         }
         ChompassSurface(
             modifier = Modifier.fillMaxWidth(),
-            cornerRadius = 16.dp,
+            cornerRadius = AvenCardRadius,
             padding = 0.dp,
                     ) {
             Column {
                 Text(
                     stringResource(R.string.settings_progress_plots),
-                    fontSize = 13.sp,
+                    style = AvenType.body,
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
@@ -223,7 +225,7 @@ fun CustomizeProgressScreen(
 
         Text(
             stringResource(R.string.settings_progress_plots_subtitle),
-            fontSize = 13.sp,
+            style = AvenType.body,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(horizontal = 4.dp),
         )
@@ -244,8 +246,10 @@ fun CustomizeProgressScreen(
         ChompassDialog(onDismissRequest = { showNutrientAveragesWarning = false }) {
             Text(
                 stringResource(R.string.settings_progress_nutrient_averages_warning_title),
-                fontSize = 20.sp,
+                style = AvenType.titleSheet,
                 fontWeight = FontWeight.Bold,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
             )
             Text(
                 stringResource(R.string.settings_progress_nutrient_averages_warning_body),
@@ -286,12 +290,12 @@ private fun MeasurementSiteToggleRow(
             )
             Text(
                 subtitle,
-                fontSize = 12.sp,
+                style = AvenType.caption,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
         Spacer(Modifier.padding(start = 8.dp))
-        Switch(checked = checked, onCheckedChange = onChange)
+        AvenSwitch(checked = checked, onCheckedChange = onChange)
     }
 }
 
@@ -342,6 +346,6 @@ private fun NutrientToggleRow(
             modifier = Modifier.weight(1f),
         )
         Spacer(Modifier.padding(start = 8.dp))
-        Switch(checked = checked, onCheckedChange = onChange, enabled = enabled)
+        AvenSwitch(checked = checked, onCheckedChange = onChange, enabled = enabled)
     }
 }

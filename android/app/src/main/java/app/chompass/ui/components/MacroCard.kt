@@ -13,7 +13,12 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Error
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -41,6 +46,12 @@ import app.chompass.models.MacroValueFormatter
 import app.chompass.ui.navigation.LocalEnergyUnit
 import app.chompass.ui.navigation.LocalLaunchFillEpoch
 import app.chompass.ui.theme.AppMotion
+import app.chompass.ui.theme.AvenRadius
+import app.chompass.ui.theme.AvenSize
+import app.chompass.ui.theme.AvenSpace
+import app.chompass.ui.theme.AvenTheme
+import app.chompass.ui.theme.AvenType
+import app.chompass.ui.theme.tabular
 
 /**
  * A single macro shown as a vertical fill bar (rounded tube that fills bottom-up toward the goal),
@@ -97,9 +108,38 @@ fun MacroCard(
     }
 }
 
+/**
+ * Text tone of a nutrient: its bar color, except carbs, whose bar tone misses
+ * 4.5:1 on light grounds and reads `macro-carbs-text` instead (R21).
+ */
+@Composable
+private fun macroTextColor(accent: Color): Color {
+    val colors = AvenTheme.colors
+    return if (accent == colors.macroCarbs) colors.macroCarbsText else accent
+}
+
+/** Over-goal share of the eaten amount: the hatched end of a full bar (0 when not over). */
+private fun MacroCardInput.overFraction(): Float =
+    if (goal > 0 && !fatFloor && current > goal) {
+        ((current - goal) / current).toFloat().coerceIn(0f, 1f)
+    } else {
+        0f
+    }
+
+/** Tube height of the classic card. */
+private val ClassicTubeHeight = 74.dp
+
+/**
+ * Classic tubes with the macro line (R23): the consumed amount in `num-sm`,
+ * "/ goal unit" muted under it, the tube, the name in the nutrient tone, then
+ * what is left ("38 g left") or, past the goal, "11 g over" in `error` with
+ * its icon (hatched over-goal stretch on the tube). Goal or floor met shows a
+ * `success` check; no goal shows the value alone.
+ */
 @Composable
 private fun ClassicMacroCard(input: MacroCardInput) {
     with(input) {
+    val colors = AvenTheme.colors
     val energyUnit = LocalEnergyUnit.current
     fun formatted(value: Double): String = if (isEnergy) {
         EnergyFormat.quantity(value.toInt(), energyUnit).toString()
@@ -110,29 +150,52 @@ private fun ClassicMacroCard(input: MacroCardInput) {
     val progress = if (goal > 0) (current.toFloat() / goal).coerceIn(0f, 1f) else 0f
     val goalValue = goal.toDouble()
     val animated = rememberMacroAnimation(progress, freezeProgress)
+    val textColor = macroTextColor(accentColor)
+    val overShare = overFraction()
+    val over = overShare > 0f
+    val lineAutoSize = TextAutoSize.StepBased(
+        minFontSize = 9.sp,
+        maxFontSize = AvenType.caption.fontSize,
+        stepSize = 0.5.sp,
+    )
 
     Column(
         modifier = modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(10.dp),
+        verticalArrangement = Arrangement.spacedBy(AvenSpace.s8),
     ) {
-        Text(
-            formatted(current),
-            fontSize = 20.sp,
-            fontWeight = FontWeight.Bold,
-            color = accentColor,
-            maxLines = 1,
-        )
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(
+                formatted(current),
+                style = AvenType.numSm,
+                color = if (over) colors.error else textColor,
+                maxLines = 1,
+                autoSize = TextAutoSize.StepBased(
+                    minFontSize = 11.sp,
+                    maxFontSize = AvenType.numSm.fontSize,
+                    stepSize = 0.5.sp,
+                ),
+            )
+            if (goal > 0) {
+                Text(
+                    "/ ${formatted(goalValue)} $displayUnit",
+                    style = AvenType.caption.tabular(),
+                    color = colors.onSurfaceVariant,
+                    maxLines = 1,
+                    autoSize = lineAutoSize,
+                )
+            }
+        }
 
         Box(
-            modifier = Modifier.size(width = 16.dp, height = 74.dp),
+            modifier = Modifier.size(width = 16.dp, height = ClassicTubeHeight),
             contentAlignment = Alignment.BottomCenter,
         ) {
             Box(
                 Modifier
                     .fillMaxSize()
                     .clip(CircleShape)
-                    .background(accentColor.copy(alpha = 0.16f)),
+                    .background(colors.surfaceContainerHighest),
             )
             // Empty macros (0 g, or no goal) render as the bare track: the 16 dp
             // minimum fill only applies once there is progress to show, otherwise
@@ -143,7 +206,7 @@ private fun ClassicMacroCard(input: MacroCardInput) {
                 0f
             }
             if (planned > 0.0 && combined > animated) {
-                val plannedHeight = (74.dp * combined).coerceAtLeast(16.dp)
+                val plannedHeight = (ClassicTubeHeight * combined).coerceAtLeast(16.dp)
                 Box(
                     Modifier
                         .width(16.dp)
@@ -152,55 +215,97 @@ private fun ClassicMacroCard(input: MacroCardInput) {
                         .background(accentColor.copy(alpha = 0.38f)),
                 )
             }
-            val fillHeight = if (animated > 0f) (74.dp * animated).coerceAtLeast(16.dp) else 0.dp
+            val fillHeight = if (animated > 0f) (ClassicTubeHeight * animated).coerceAtLeast(16.dp) else 0.dp
             Box(
                 Modifier
                     .width(16.dp)
                     .height(fillHeight)
                     .clip(CircleShape)
                     .background(accentColor),
-            )
+            ) {
+                if (over) {
+                    // Over-goal stretch at the top of the full tube, hatched (C8).
+                    Box(
+                        Modifier
+                            .align(Alignment.TopCenter)
+                            .fillMaxWidth()
+                            .height(fillHeight * overShare)
+                            .background(rememberHatchBrush(colors.error)),
+                    )
+                }
+            }
         }
 
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(1.dp),
+            verticalArrangement = Arrangement.spacedBy(AvenSpace.s2),
         ) {
             Text(
                 label,
-                fontSize = 12.sp,
-                fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.onSurface,
+                style = AvenType.labelSm,
+                color = textColor,
                 maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
-            Text(
-                when {
-                    goal <= 0 -> stringResource(R.string.macro_status_no_goal)
-                    fatFloor && current >= goalValue -> stringResource(R.string.macro_status_floor_met)
-                    current == goalValue -> stringResource(R.string.macro_status_goal_reached)
-                    current < goalValue -> stringResource(
-                        R.string.macro_status_left,
-                        formatted(goalValue - current),
-                        displayUnit,
+            val status: String
+            val statusColor: Color
+            val statusIcon: androidx.compose.ui.graphics.vector.ImageVector?
+            when {
+                goal <= 0 -> {
+                    status = stringResource(R.string.macro_status_no_goal)
+                    statusColor = colors.onSurfaceVariant
+                    statusIcon = null
+                }
+                fatFloor && current >= goalValue -> {
+                    status = stringResource(R.string.macro_status_floor_met)
+                    statusColor = colors.success
+                    statusIcon = Icons.Filled.CheckCircle
+                }
+                current == goalValue -> {
+                    status = stringResource(R.string.macro_status_goal_reached)
+                    statusColor = colors.success
+                    statusIcon = Icons.Filled.CheckCircle
+                }
+                current < goalValue -> {
+                    status = stringResource(
+                        R.string.home_macro_line_left,
+                        "${formatted(goalValue - current)} $displayUnit",
                     )
-                    else -> stringResource(
-                        R.string.macro_status_over,
-                        formatted(current - goalValue),
-                        displayUnit,
+                    statusColor = colors.onSurfaceVariant
+                    statusIcon = null
+                }
+                else -> {
+                    status = stringResource(
+                        R.string.home_macro_line_over,
+                        "${formatted(current - goalValue)} $displayUnit",
                     )
-                },
-                fontSize = 11.sp,
-                fontWeight = FontWeight.Medium,
-                color = if (goal > 0 && current > goalValue && !fatFloor) {
-                    accentColor
-                } else {
-                    MaterialTheme.colorScheme.onSurfaceVariant
-                },
-                maxLines = 1,
-                // Shrink to fit the card at max font scale: long values + long
-                // suffixes (ru "91,5g übrig") clipped at 1.3× without this.
-                autoSize = TextAutoSize.StepBased(minFontSize = 11.sp, maxFontSize = 11.sp, stepSize = 0.5.sp),
-            )
+                    statusColor = colors.error
+                    statusIcon = Icons.Filled.Error
+                }
+            }
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(AvenSpace.s2),
+            ) {
+                if (statusIcon != null) {
+                    Icon(
+                        statusIcon,
+                        contentDescription = null,
+                        tint = statusColor,
+                        modifier = Modifier.size(14.dp),
+                    )
+                }
+                Text(
+                    status,
+                    style = AvenType.caption.tabular(),
+                    color = statusColor,
+                    maxLines = 1,
+                    // Shrink to fit the card at max font scale: long values + long
+                    // suffixes (ru "91,5 g осталось") clip at 1.3x without this.
+                    autoSize = lineAutoSize,
+                    modifier = Modifier.weight(1f, fill = false),
+                )
+            }
         }
     }
     }
@@ -246,27 +351,33 @@ private fun macroStatusGlyph(input: MacroCardInput, format: (Double) -> String):
     }
 }
 
-/** 6dp progress bar shared by the band and slim-line layouts: ghost + animated fill. */
+/**
+ * 6dp (`size-bar`) progress bar shared by the band and slim-line layouts:
+ * neutral track, `radius-xs` ends (R9), ghost + animated fill, hatched
+ * over-goal end (C8).
+ */
 @Composable
 private fun MacroSlimBar(
     animated: Float,
     combined: Float,
     planned: Double,
     accentColor: Color,
+    overFraction: Float = 0f,
 ) {
+    val colors = AvenTheme.colors
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .height(6.dp)
-            .clip(CircleShape)
-            .background(accentColor.copy(alpha = 0.16f)),
+            .height(AvenSize.bar)
+            .clip(RoundedCornerShape(AvenRadius.xs))
+            .background(colors.surfaceContainerHighest),
         contentAlignment = Alignment.CenterStart,
     ) {
         if (planned > 0.0 && combined > animated) {
             Box(
                 Modifier
                     .fillMaxWidth(combined)
-                    .height(6.dp)
+                    .height(AvenSize.bar)
                     .background(accentColor.copy(alpha = 0.38f)),
             )
         }
@@ -276,8 +387,17 @@ private fun MacroSlimBar(
                 Modifier
                     .fillMaxWidth(animated)
                     .widthIn(min = 16.dp)
-                    .height(6.dp)
+                    .height(AvenSize.bar)
                     .background(accentColor),
+            )
+        }
+        if (overFraction > 0f && animated > 0f) {
+            Box(
+                Modifier
+                    .align(Alignment.CenterEnd)
+                    .fillMaxWidth(overFraction * animated)
+                    .height(AvenSize.bar)
+                    .background(rememberHatchBrush(colors.error)),
             )
         }
     }
@@ -306,7 +426,7 @@ private fun CompactBarsMacroCard(input: MacroCardInput) {
             Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(
                     shortLabel,
-                    fontSize = 11.sp,
+                    style = AvenType.overline,
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onSurface,
                     maxLines = 1,
@@ -317,7 +437,7 @@ private fun CompactBarsMacroCard(input: MacroCardInput) {
                 )
                 Text(
                     displayUnit,
-                    fontSize = 11.sp,
+                    style = AvenType.overline,
                     fontWeight = FontWeight.Medium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
@@ -329,6 +449,7 @@ private fun CompactBarsMacroCard(input: MacroCardInput) {
                 combined = combined,
                 planned = planned,
                 accentColor = accentColor,
+                overFraction = overFraction(),
             )
             Row(
                 horizontalArrangement = Arrangement.spacedBy(3.dp),
@@ -336,11 +457,11 @@ private fun CompactBarsMacroCard(input: MacroCardInput) {
             ) {
                 AnimatedNumberText(
                     value = formatted(current),
-                    fontSize = 12.sp,
+                    fontSize = AvenType.caption.fontSize,
                     fontWeight = FontWeight.SemiBold,
-                    color = accentColor,
+                    color = macroTextColor(accentColor),
                     maxLines = 1,
-                    autoSize = TextAutoSize.StepBased(minFontSize = 9.sp, maxFontSize = 12.sp, stepSize = 0.5.sp),
+                    autoSize = TextAutoSize.StepBased(minFontSize = 9.sp, maxFontSize = AvenType.caption.fontSize, stepSize = 0.5.sp),
                     modifier = Modifier
                         .weight(1f, fill = false)
                         .alignByBaseline(),
@@ -348,13 +469,13 @@ private fun CompactBarsMacroCard(input: MacroCardInput) {
                 if (status != null) {
                     Text(
                         status.text,
-                        fontSize = 11.sp,
+                        style = AvenType.caption,
                         maxLines = 1,
-                        autoSize = TextAutoSize.StepBased(minFontSize = 11.sp, maxFontSize = 11.sp, stepSize = 0.5.sp),
+                        autoSize = TextAutoSize.StepBased(minFontSize = 11.sp, maxFontSize = AvenType.overline.fontSize, stepSize = 0.5.sp),
                         color = when {
-                            status.over -> accentColor
-                            status.met -> accentColor
-                            else -> MaterialTheme.colorScheme.onSurfaceVariant
+                            status.over -> AvenTheme.colors.error
+                            status.met -> AvenTheme.colors.success
+                            else -> AvenTheme.colors.onSurfaceVariant
                         },
                         modifier = Modifier
                             .alignByBaseline()
@@ -398,7 +519,7 @@ private fun SlimLineMacroCard(input: MacroCardInput) {
                 ) {
                     Text(
                         shortLabel,
-                        fontSize = 11.sp,
+                        style = AvenType.overline,
                         fontWeight = FontWeight.SemiBold,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,
@@ -409,15 +530,15 @@ private fun SlimLineMacroCard(input: MacroCardInput) {
                     )
                     AnimatedNumberText(
                         value = formatted(current),
-                        fontSize = 12.sp,
+                        fontSize = AvenType.caption.fontSize,
                         fontWeight = FontWeight.Bold,
-                        color = accentColor,
+                        color = macroTextColor(accentColor),
                         maxLines = 1,
-                        autoSize = TextAutoSize.StepBased(minFontSize = 9.sp, maxFontSize = 12.sp, stepSize = 0.5.sp),
+                        autoSize = TextAutoSize.StepBased(minFontSize = 9.sp, maxFontSize = AvenType.caption.fontSize, stepSize = 0.5.sp),
                     )
                     Text(
                         displayUnit,
-                        fontSize = 11.sp,
+                        style = AvenType.overline,
                         fontWeight = FontWeight.Medium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,
@@ -426,13 +547,13 @@ private fun SlimLineMacroCard(input: MacroCardInput) {
                 if (status != null) {
                     Text(
                         status.text,
-                        fontSize = 10.sp,
+                        style = AvenType.caption,
                         maxLines = 1,
                         autoSize = TextAutoSize.StepBased(minFontSize = 11.sp, maxFontSize = 12.sp, stepSize = 0.5.sp),
                         color = when {
-                            status.over -> accentColor
-                            status.met -> accentColor
-                            else -> MaterialTheme.colorScheme.onSurfaceVariant
+                            status.over -> AvenTheme.colors.error
+                            status.met -> AvenTheme.colors.success
+                            else -> AvenTheme.colors.onSurfaceVariant
                         },
                         modifier = Modifier.semantics { contentDescription = status.a11y },
                     )
@@ -443,6 +564,7 @@ private fun SlimLineMacroCard(input: MacroCardInput) {
                 combined = combined,
                 planned = planned,
                 accentColor = accentColor,
+                overFraction = overFraction(),
             )
         }
     }

@@ -87,6 +87,7 @@ import app.chompass.models.CurrentMealCatalog
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.layout.ContentScale
+import app.chompass.ui.theme.AvenType
 import app.chompass.ui.util.clockTimePattern
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
@@ -118,6 +119,7 @@ import app.chompass.ui.components.ChompassTextField
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import app.chompass.ui.components.ChompassSheetDefaults
 
 private val EmptyFoodAnalysisPlaceholder = FoodAnalysis(
     name = "",
@@ -441,7 +443,7 @@ fun FoodResultSheet(
         }
     }
 
-    val sheetSurface = MaterialTheme.colorScheme.surfaceContainerLow
+    val sheetSurface = ChompassSheetDefaults.containerColor
     val focusManager = LocalFocusManager.current
     val keyboardController = LocalSoftwareKeyboardController.current
     val dismissKeyboard = {
@@ -633,7 +635,7 @@ fun FoodResultSheet(
                         // One reading plane for the review body: bare section
                         // headers and the emoji composite over the Home arc
                         // otherwise. The toolbar above stays on the glass lip.
-                        .background(MaterialTheme.colorScheme.surfaceContainerLow.copy(alpha = 0.96f))
+                        .background(ChompassSheetDefaults.containerColor.copy(alpha = 0.96f))
                         .padding(horizontal = 20.dp)
                         .onFocusChanged { inputFocused = it.isFocused },
                     // Codeberg #14: block bottom-edge overscroll vs sheet
@@ -660,7 +662,7 @@ fun FoodResultSheet(
                                     phase,
                                     fillingFields = partial?.hasAnyField == true,
                                 ),
-                                fontSize = 14.sp,
+                                style = AvenType.body,
                                 fontWeight = FontWeight.SemiBold,
                                 color = MaterialTheme.colorScheme.primary,
                                 textAlign = TextAlign.Center,
@@ -669,7 +671,7 @@ fun FoodResultSheet(
                             if (inferringUnits) {
                                 Text(
                                     stringResource(R.string.entry_analysis_inferring_units),
-                                    fontSize = 14.sp,
+                                    style = AvenType.body,
                                     fontWeight = FontWeight.SemiBold,
                                     color = MaterialTheme.colorScheme.primary,
                                     textAlign = TextAlign.Center,
@@ -688,7 +690,7 @@ fun FoodResultSheet(
                         // One-shot announce when the gate opens (wasReady flips in LaunchedEffect).
                         Text(
                             stringResource(R.string.entry_analysis_ready),
-                            fontSize = 13.sp,
+                            style = AvenType.body,
                             fontWeight = FontWeight.Medium,
                             color = MaterialTheme.colorScheme.outline,
                         )
@@ -849,7 +851,7 @@ fun FoodResultSheet(
             }
             item {
                 SheetPillRow {
-                    Text(stringResource(R.string.sheet_name), fontSize = 16.sp, modifier = Modifier.padding(end = 8.dp))
+                    Text(stringResource(R.string.sheet_name), style = AvenType.bodyLg, modifier = Modifier.padding(end = 8.dp))
                     Spacer(Modifier.weight(1f))
                     androidx.compose.foundation.text.BasicTextField(
                         value = name.ifEmpty { if (!analysisReady) placeholderName else "" },
@@ -861,7 +863,7 @@ fun FoodResultSheet(
                             color = MaterialTheme.colorScheme.onSurface.copy(
                                 alpha = if (analysisReady) 1f else 0.55f,
                             ),
-                            fontSize = 16.sp,
+                            fontSize = AvenType.bodyLg.fontSize,
                             textAlign = androidx.compose.ui.text.style.TextAlign.End
                         ),
                         cursorBrush = androidx.compose.ui.graphics.SolidColor(MaterialTheme.colorScheme.primary),
@@ -873,7 +875,7 @@ fun FoodResultSheet(
             item { SheetSectionHeader(stringResource(R.string.sheet_meal)) }
             item {
                 SheetPillRow(onClick = { if (analysisReady) mealMenuExpanded = true }) {
-                    Text(stringResource(R.string.sheet_meal_type), fontSize = 16.sp, modifier = Modifier.weight(1f))
+                    Text(stringResource(R.string.sheet_meal_type), style = AvenType.bodyLg, modifier = Modifier.weight(1f))
                     // Anchor the DropdownMenu inside the right-side cluster so
                     // it pops open under the value, not the row's left edge.
                     Box {
@@ -889,7 +891,7 @@ fun FoodResultSheet(
                             Spacer(Modifier.width(6.dp))
                             Text(
                                 mealLabel(mealType),
-                                fontSize = 16.sp,
+                                style = AvenType.bodyLg,
                                 color = MaterialTheme.colorScheme.primary,
                                 fontWeight = FontWeight.Medium
                             )
@@ -923,10 +925,10 @@ fun FoodResultSheet(
             }
             item {
                 SheetPillRow(onClick = { if (analysisReady) showLogTimePicker = true }) {
-                    Text(stringResource(R.string.label_time), fontSize = 16.sp, modifier = Modifier.weight(1f))
+                    Text(stringResource(R.string.label_time), style = AvenType.bodyLg, modifier = Modifier.weight(1f))
                     Text(
                         logTime.format(logTimeFormatter),
-                        fontSize = 16.sp,
+                        style = AvenType.bodyLg,
                         color = MaterialTheme.colorScheme.primary,
                         fontWeight = FontWeight.Medium,
                     )
@@ -976,7 +978,7 @@ fun FoodResultSheet(
                 item {
                     Text(
                         stringResource(R.string.sheet_serving_unlocked_hint),
-                        fontSize = 13.sp,
+                        style = AvenType.body,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         lineHeight = 18.sp,
                         modifier = Modifier.padding(horizontal = 18.dp),
@@ -1045,7 +1047,7 @@ fun FoodResultSheet(
                                 fatSummary,
                                 fiberSummary,
                             ),
-                            fontSize = 16.sp,
+                            style = AvenType.bodyLg,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.weight(1f),
@@ -1167,7 +1169,7 @@ fun FoodResultSheet(
 
             item {
                 SheetPillRow(onClick = { if (analysisReady) moreNutritionExpanded = !moreNutritionExpanded }) {
-                    Text(stringResource(R.string.sheet_more_nutrition), fontSize = 16.sp, modifier = Modifier.weight(1f))
+                    Text(stringResource(R.string.sheet_more_nutrition), style = AvenType.bodyLg, modifier = Modifier.weight(1f))
                     Icon(
                         if (moreNutritionExpanded) Icons.Filled.KeyboardArrowDown
                         else Icons.AutoMirrored.Filled.KeyboardArrowRight,
@@ -1206,7 +1208,7 @@ fun FoodResultSheet(
             if (onWhatIfSuggestion != null && analysisReady) {
                 item {
                     SheetPillRow(onClick = { whatIfEntry = previewEntry() }) {
-                        Text(stringResource(R.string.action_what_if), fontSize = 16.sp, modifier = Modifier.weight(1f))
+                        Text(stringResource(R.string.action_what_if), style = AvenType.bodyLg, modifier = Modifier.weight(1f))
                         Icon(
                             Icons.AutoMirrored.Filled.KeyboardArrowRight,
                             contentDescription = null,
@@ -1220,7 +1222,7 @@ fun FoodResultSheet(
             if (onHideFromSuggestions != null) {
                 item {
                     SheetPillRow(onClick = { onHideFromSuggestions() }) {
-                        Text(stringResource(R.string.action_hide_from_suggestions), fontSize = 16.sp, modifier = Modifier.weight(1f))
+                        Text(stringResource(R.string.action_hide_from_suggestions), style = AvenType.bodyLg, modifier = Modifier.weight(1f))
                         Icon(
                             Icons.AutoMirrored.Filled.KeyboardArrowRight,
                             contentDescription = null,
@@ -1242,7 +1244,7 @@ fun FoodResultSheet(
             if (mealTypeFromSavedMeal) {
                 Text(
                     stringResource(R.string.saved_meal_review_hint),
-                    fontSize = 13.sp,
+                    style = AvenType.body,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = 20.dp, vertical = 6.dp),
                 )
@@ -1338,7 +1340,7 @@ internal fun EntryAnalysisTipStrip(
                     Text(
                         stringResource(R.string.entry_analysis_tip_cta),
                         color = MaterialTheme.colorScheme.primary,
-                        fontSize = 14.sp,
+                        style = AvenType.body,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
@@ -1352,7 +1354,7 @@ internal fun EntryAnalysisTipStrip(
                     Text(
                         stringResource(R.string.entry_analysis_add_photo),
                         color = MaterialTheme.colorScheme.primary,
-                        fontSize = 14.sp,
+                        style = AvenType.body,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
@@ -1403,7 +1405,7 @@ internal fun EntryAnalysisTipStrip(
                 )
                 Text(
                     stringResource(R.string.context_note_weight_unit),
-                    fontSize = 16.sp,
+                    style = AvenType.bodyLg,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
@@ -1435,7 +1437,7 @@ internal fun SheetSectionHeaderWithLock(
     ) {
         Text(
             title,
-            fontSize = 14.sp,
+            style = AvenType.body,
             fontWeight = FontWeight.SemiBold,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.weight(1f)
@@ -1500,14 +1502,14 @@ internal fun ReviewNutritionValueRow(
         ) {
             Text(
                 label,
-                fontSize = 16.sp,
+                style = AvenType.bodyLg,
                 color = labelColor,
                 modifier = Modifier.weight(1f)
             )
             if (unlocked) {
                 Text(
                     String.format("%.1f %s", currentValue, unit),
-                    fontSize = 16.sp,
+                    style = AvenType.bodyLg,
                     fontWeight = FontWeight.SemiBold,
                     color = valueColor
                 )
@@ -1526,14 +1528,14 @@ internal fun ReviewNutritionValueRow(
             } else {
                 Text(
                     displayValue,
-                    fontSize = 16.sp,
+                    style = AvenType.bodyLg,
                     fontWeight = FontWeight.SemiBold,
                     color = valueColor
                 )
                 Spacer(Modifier.width(6.dp))
                 Text(
                     unit,
-                    fontSize = 14.sp,
+                    style = AvenType.body,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.width(36.dp)
                 )
@@ -1647,8 +1649,10 @@ internal fun WhatIfMealImpactDialog(
     ChompassDialog(onDismissRequest = onDismiss) {
         Text(
             stringResource(R.string.what_if_title),
-            style = MaterialTheme.typography.headlineSmall,
-            fontWeight = FontWeight.Bold
+            style = MaterialTheme.typography.titleLarge,
+            fontWeight = FontWeight.Bold,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
         )
         Column(
                 // Codeberg #17: cap the content height so the dialog fits small
@@ -1714,7 +1718,7 @@ internal fun WhatIfMealImpactDialog(
                     ) {
                         Text(
                             stringResource(R.string.what_if_ai_suggestion),
-                            fontSize = 14.sp,
+                            style = AvenType.body,
                             fontWeight = FontWeight.SemiBold,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -1768,17 +1772,17 @@ private fun WhatIfImpactRow(
         verticalAlignment = Alignment.CenterVertically
     ) {
         Column(Modifier.weight(1f)) {
-            Text(label, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = accentColor)
+            Text(label, style = AvenType.body, fontWeight = FontWeight.SemiBold, color = accentColor)
             Text(
                 added,
-                fontSize = 13.sp,
+                style = AvenType.body,
                 color = accentColor,
                 fontWeight = FontWeight.Medium
             )
         }
         Text(
             total,
-            fontSize = 14.sp,
+            style = AvenType.body,
             fontWeight = FontWeight.Medium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )

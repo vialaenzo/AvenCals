@@ -42,10 +42,12 @@ import app.chompass.models.HomeDisplayPreferences
 import app.chompass.models.HomeTopNutrient
 import app.chompass.ui.components.ChompassDialog
 import app.chompass.ui.components.ChompassDialogActions
+import app.chompass.ui.theme.AvenType
 import app.chompass.ui.theme.nutrientAccentColor
 import androidx.compose.foundation.shape.CircleShape
 import app.chompass.models.MacroValueFormatter
 import app.chompass.ui.components.isDarkTheme
+import androidx.compose.ui.text.style.TextOverflow
 
 @Composable
 fun HomeTopNutrientPickerDialog(
@@ -82,7 +84,7 @@ fun HomeTopNutrientPickerDialog(
         Text(
             if (flashMax) stringResource(R.string.home_nutrients_pick_max, maxCards)
             else stringResource(R.string.home_nutrients_pick_count, maxCards),
-            fontSize = 14.sp,
+            style = AvenType.body,
             color = if (flashMax) MaterialTheme.colorScheme.primary
             else MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -131,7 +133,7 @@ fun FoodLogMacroChipPickerDialog(
     }
 
     ChompassDialog(onDismissRequest = onDismiss) {
-        Text(stringResource(R.string.home_display_food_log_chips), fontSize = 22.sp, fontWeight = FontWeight.Bold)
+        Text(stringResource(R.string.home_display_food_log_chips), style = AvenType.titleSheet, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
         LazyColumn(
             Modifier
                 .fillMaxWidth()
@@ -214,10 +216,10 @@ private fun NutrientPickerRow(
         }
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
-            Text(label, fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
+            Text(label, fontWeight = FontWeight.SemiBold, style = AvenType.bodyLg)
             Text(
                 unit,
-                fontSize = 12.sp,
+                style = AvenType.caption,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
@@ -227,6 +229,8 @@ private fun NutrientPickerRow(
 @Composable
 fun FoodLogMacroChipView(chip: FoodLogMacroChip, value: Double, dense: Boolean = false) {
     val color = chip.macroKind()?.color() ?: MaterialTheme.colorScheme.primary
+    // Letters and values in the nutrient's text tone (R21: carbs = macro-carbs-text).
+    val textColor = chip.macroKind()?.textColor() ?: color
     val glyph = stringResource(chip.glyphRes())
     val valueText = MacroValueFormatter.string(value)
     val unit = stringResource(R.string.unit_g)
@@ -244,7 +248,7 @@ fun FoodLogMacroChipView(chip: FoodLogMacroChip, value: Double, dense: Boolean =
                 append("$glyph $valueText")
                 if (dense) {
                     addStyle(
-                        SpanStyle(color = color.copy(alpha = 0.6f)),
+                        SpanStyle(color = textColor.copy(alpha = 0.6f)),
                         "$glyph $valueText".length,
                         "$glyph $valueText$unit".length,
                     )
@@ -253,7 +257,7 @@ fun FoodLogMacroChipView(chip: FoodLogMacroChip, value: Double, dense: Boolean =
             },
             fontSize = if (dense) 10.sp else 11.sp,
             fontWeight = FontWeight.SemiBold,
-            color = color,
+            color = textColor,
         )
     }
 }

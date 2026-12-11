@@ -21,7 +21,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.outlined.RadioButtonUnchecked
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -40,14 +39,16 @@ import app.chompass.ui.components.NumericWheelPicker
 import app.chompass.ui.components.SplitDecimalWheelPicker
 import androidx.compose.material3.Icon
 import app.chompass.models.UnitFormat
+import app.chompass.ui.theme.AvenType
+import app.chompass.ui.theme.AvenRadius
+import app.chompass.ui.components.AvenSwitch
 
 @Composable
 internal fun StepHeader(title: String, subtitle: String? = null) {
     Column {
         Text(
             title,
-            style = MaterialTheme.typography.displaySmall,
-            fontWeight = FontWeight.Bold
+            style = AvenType.titleScreen,
         )
         subtitle?.let {
             Spacer(Modifier.height(6.dp))
@@ -78,7 +79,7 @@ internal fun SelectionCard(
     val accent = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onBackground
     val selectedBorder = if (selected) {
         // Border follows the card fill's 20dp radius; percent=50 drifts as the full-width growable card wraps.
-        Modifier.border(BorderStroke(1.4.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.55f)), RoundedCornerShape(20.dp))
+        Modifier.border(BorderStroke(1.4.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.55f)), RoundedCornerShape(AvenRadius.xl))
     } else {
         Modifier
     }
@@ -91,7 +92,7 @@ internal fun SelectionCard(
                 onClick = onClick,
                 role = Role.RadioButton,
             ),
-        cornerRadius = 20.dp,
+        cornerRadius = AvenRadius.xl,
         padding = 16.dp
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -200,7 +201,7 @@ internal fun ToggleCard(label: String, subtitle: String, enabled: Boolean, onTog
         modifier = Modifier
             .fillMaxWidth()
             .clickable { onToggle(!enabled) },
-        cornerRadius = 20.dp,
+        cornerRadius = AvenRadius.xl,
         padding = 0.dp
     ) {
         Row(
@@ -216,7 +217,7 @@ internal fun ToggleCard(label: String, subtitle: String, enabled: Boolean, onTog
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
-            Switch(checked = enabled, onCheckedChange = onToggle)
+            AvenSwitch(checked = enabled, onCheckedChange = onToggle)
         }
     }
 }

@@ -42,6 +42,9 @@ import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
+import app.chompass.ui.theme.AvenRadius
+import androidx.compose.runtime.ReadOnlyComposable
+import app.chompass.ui.theme.AvenTheme
 
 /**
  * Height of the pinned glass toolbar inside a [ChompassPinnedFooterColumn].
@@ -86,7 +89,7 @@ val LocalPinnedToolbarHeight = compositionLocalOf { 0.dp }
  * the whole screen animate this down to zero at the expanded anchor, so the
  * rounding does not carve notches out of the display's own corners.
  */
-val ChompassSheetCornerRadius: Dp = 28.dp
+val ChompassSheetCornerRadius: Dp = AvenRadius.xxl
 
 /**
  * Dismissal thresholds the review/edit sheets pass explicitly (maintainer
@@ -97,13 +100,32 @@ val ChompassSheetCornerRadius: Dp = 28.dp
 val FoodReviewPositionalThreshold: Dp = 300.dp
 val FoodReviewVelocityThreshold: Dp = 1200.dp
 
+/**
+ * Roles of the sheet template (BottomSheet, design system step 5): the
+ * `glass-sheet` tint is `surface-container` (made translucent by
+ * [glassSheetColor] when glass is on), the scrim is the `scrim` role (45 %).
+ * Sheets that need the ground colour for their own chrome (pinned toolbar
+ * frost, sticky bar) read [containerColor] instead of a local value.
+ */
+object ChompassSheetDefaults {
+    val containerColor: Color
+        @Composable
+        @ReadOnlyComposable
+        get() = AvenTheme.colors.surfaceContainer
+
+    val scrimColor: Color
+        @Composable
+        @ReadOnlyComposable
+        get() = AvenTheme.colors.scrim
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ChompassBottomSheet(
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
     sheetState: SheetState = rememberChompassSheetState(),
-    containerColor: Color = MaterialTheme.colorScheme.surfaceContainerLow,
+    containerColor: Color = ChompassSheetDefaults.containerColor,
     shape: Shape = RoundedCornerShape(
         topStart = ChompassSheetCornerRadius,
         topEnd = ChompassSheetCornerRadius,
@@ -116,6 +138,8 @@ fun ChompassBottomSheet(
         modifier = modifier,
         sheetState = sheetState,
         containerColor = glassSheetColor(containerColor),
+        contentColor = AvenTheme.colors.onSurface,
+        scrimColor = ChompassSheetDefaults.scrimColor,
         shape = shape,
         contentWindowInsets = contentWindowInsets,
         content = content,
@@ -144,7 +168,7 @@ fun ChompassBottomSheet(
 fun ChompassPinnedFooterColumn(
     modifier: Modifier = Modifier,
     maxHeightFraction: Float = 0.92f,
-    containerColor: Color = MaterialTheme.colorScheme.surfaceContainerLow,
+    containerColor: Color = ChompassSheetDefaults.containerColor,
     toolbar: (@Composable () -> Unit)? = null,
     footer: @Composable () -> Unit,
     body: @Composable () -> Unit,
@@ -197,7 +221,7 @@ fun ChompassPinnedFooterSheet(
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
     sheetState: SheetState = rememberChompassSheetState(),
-    containerColor: Color = MaterialTheme.colorScheme.surfaceContainerLow,
+    containerColor: Color = ChompassSheetDefaults.containerColor,
     maxHeightFraction: Float = 0.92f,
     toolbar: (@Composable () -> Unit)? = null,
     footer: @Composable () -> Unit,

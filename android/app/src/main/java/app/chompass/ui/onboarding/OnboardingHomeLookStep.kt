@@ -28,7 +28,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import app.chompass.R
 import app.chompass.models.FoodLogMacroChip
 import app.chompass.models.HomeCalorieDisplayMode
@@ -47,6 +46,8 @@ import app.chompass.ui.settings.NutrientCardLayoutPickerDialog
 import app.chompass.ui.settings.calorieHeroLayoutLabel
 import app.chompass.ui.settings.foodLogLayoutLabel
 import app.chompass.ui.settings.nutrientCardLayoutLabel
+import app.chompass.ui.theme.AvenType
+import app.chompass.ui.theme.AvenRadius
 
 @Composable
 internal fun HomeLookStep(
@@ -142,7 +143,7 @@ internal fun HomeLookStep(
             modifier = Modifier
                 .fillMaxWidth()
                 .clickable { showNutrientPicker = true },
-            cornerRadius = 20.dp,
+            cornerRadius = AvenRadius.xl,
             padding = 16.dp,
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -165,7 +166,7 @@ internal fun HomeLookStep(
             modifier = Modifier
                 .fillMaxWidth()
                 .clickable { showChipPicker = true },
-            cornerRadius = 20.dp,
+            cornerRadius = AvenRadius.xl,
             padding = 16.dp,
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -244,11 +245,11 @@ private fun CountRow(
         Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(label, fontSize = 16.sp, modifier = Modifier.weight(1f))
+        Text(label, style = AvenType.bodyLg, modifier = Modifier.weight(1f))
         IconButton(onClick = onDecrement, enabled = decrementEnabled) {
             Icon(Icons.Filled.Remove, contentDescription = stringResource(R.string.cd_decrease))
         }
-        Text(value, fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
+        Text(value, fontWeight = FontWeight.SemiBold, style = AvenType.bodyLg)
         IconButton(onClick = onIncrement, enabled = incrementEnabled) {
             Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.cd_increase))
         }
@@ -261,7 +262,7 @@ private fun LayoutPickerCard(label: String, value: String, onClick: () -> Unit) 
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onClick),
-        cornerRadius = 20.dp,
+        cornerRadius = AvenRadius.xl,
         padding = 16.dp,
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {

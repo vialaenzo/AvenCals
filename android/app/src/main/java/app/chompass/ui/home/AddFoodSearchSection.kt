@@ -8,9 +8,6 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.annotation.StringRes
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
@@ -23,7 +20,6 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import app.chompass.ui.components.pressScale
-import app.chompass.ui.theme.AppMotion
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -38,12 +34,24 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.unit.Constraints
+import app.chompass.ui.components.avenFocusRing
+import app.chompass.ui.components.segmentWidths
+import app.chompass.ui.theme.AvenRadius
+import app.chompass.ui.theme.AvenSize
+import app.chompass.ui.theme.AvenSpace
+import app.chompass.ui.theme.AvenTheme
+import app.chompass.ui.theme.CapsuleShape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.DirectionsRun
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Bookmarks
@@ -52,14 +60,12 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.DriveFileRenameOutline
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Mic
-import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.MoreHoriz
 import androidx.compose.material.icons.filled.PhotoCamera
 import androidx.compose.material.icons.filled.QrCodeScanner
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.Science
 import androidx.compose.material.icons.outlined.EventAvailable
-import androidx.compose.material.icons.outlined.Public
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -71,8 +77,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -101,14 +105,12 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.compose.runtime.remember
 import app.chompass.R
 import app.chompass.models.NutrientSourceKind
@@ -117,9 +119,9 @@ import app.chompass.services.grounding.FoodSuggestion
 import app.chompass.services.grounding.SuggestionKind
 import app.chompass.ui.components.ChompassSheetLazyColumn
 import app.chompass.ui.components.hazeGlassFill
-import app.chompass.ui.components.isDarkTheme
 import app.chompass.ui.components.energyText
 import app.chompass.ui.components.gramsText
+import app.chompass.ui.theme.AvenType
 import dev.chrisbanes.haze.hazeSource
 import dev.chrisbanes.haze.rememberHazeState
 import java.util.Locale
@@ -153,12 +155,6 @@ internal fun AddFoodQueryRow(
     aiFeaturesEnabled: Boolean,
     barcodeEnabled: Boolean,
     fieldModifier: Modifier = Modifier,
-    /** Trackers pill (5.0.0 MUST 1): shown while any tracker row renders. */
-    trackersPillVisible: Boolean = false,
-    trackersExpanded: Boolean = false,
-    onTrackersToggle: () -> Unit = {},
-    /** Quick-log rows revealed by the pill; null when no tracker renders. */
-    trackersContent: (@Composable () -> Unit)? = null,
 ) {
     val submit: (String) -> Unit = { text ->
         if (text.isNotBlank() && aiFeaturesEnabled) onAnalyze(text.trim())
@@ -175,22 +171,25 @@ internal fun AddFoodQueryRow(
                 Icon(
                     Icons.Filled.Search,
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.size(18.dp),
+                    tint = AvenTheme.colors.onSurfaceVariant,
+                    modifier = Modifier.size(AvenSize.iconSm),
                 )
             },
             // The trailing slot carries whatever the field can do for you right
             // now: dictate while it is empty, analyse once there is text. With
             // AI off there is neither, so it falls back to clearing the field.
             trailingIcon = when {
+                // Three states (search field, R12): the microphone while the
+                // field is empty, Analyze on a `primary-container` disc once
+                // there is text, and Clear when the AI features are off.
                 query.isEmpty() && aiFeaturesEnabled -> {
                     {
                         IconButton(onClick = onVoice) {
                             Icon(
                                 Icons.Filled.Mic,
                                 contentDescription = stringResource(R.string.home_menu_voice),
-                                tint = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.size(20.dp),
+                                tint = AvenTheme.colors.primary,
+                                modifier = Modifier.size(AvenSize.icon),
                             )
                         }
                     }
@@ -199,12 +198,19 @@ internal fun AddFoodQueryRow(
                 aiFeaturesEnabled -> {
                     {
                         IconButton(onClick = { submit(query) }) {
-                            Icon(
-                                Icons.Filled.AutoAwesome,
-                                contentDescription = stringResource(R.string.action_analyze),
-                                tint = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.size(20.dp),
-                            )
+                            Box(
+                                Modifier
+                                    .size(SearchActionDisc)
+                                    .background(AvenTheme.colors.primaryContainer, CircleShape),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Icon(
+                                    Icons.Filled.AutoAwesome,
+                                    contentDescription = stringResource(R.string.action_analyze),
+                                    tint = AvenTheme.colors.onPrimaryContainer,
+                                    modifier = Modifier.size(AvenSize.iconSm),
+                                )
+                            }
                         }
                     }
                 }
@@ -214,8 +220,8 @@ internal fun AddFoodQueryRow(
                             Icon(
                                 Icons.Filled.Close,
                                 contentDescription = stringResource(R.string.action_clear),
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.size(18.dp),
+                                tint = AvenTheme.colors.onSurfaceVariant,
+                                modifier = Modifier.size(AvenSize.iconSm),
                             )
                         }
                     }
@@ -223,20 +229,18 @@ internal fun AddFoodQueryRow(
             },
             modifier = fieldModifier,
         )
-        Spacer(Modifier.height(8.dp))
-        // Labelled pills under the field rather than bare glyphs beside it:
-        // these are the three ways in that are not typing, and they read as
-        // choices instead of field decoration.
-        Row(
-            Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
+        Spacer(Modifier.height(AvenSpace.s8))
+        // Labelled tiles under the field rather than bare glyphs beside it:
+        // these are the ways in that are not typing, and they read as choices
+        // instead of field decoration. Photo · More · Barcode (E11: the
+        // Trackers tile is gone). Each tile is as wide as its label, the rest
+        // of the row is shared, and the labels never wrap (R24).
+        AddFoodToolRow {
             if (aiFeaturesEnabled) {
-                AddFoodToolButton(
+                AddFoodToolTile(
                     icon = Icons.Filled.PhotoCamera,
                     label = stringResource(R.string.add_food_hero_photo),
                     onClick = onPhoto,
-                    modifier = Modifier.weight(1f),
                 )
             }
             AddFoodMoreButton(
@@ -253,60 +257,60 @@ internal fun AddFoodQueryRow(
                 /** Meal planning mode: opens the week planner from the menu. */
                 planningMode = planningMode,
                 onPlanWeek = onPlanWeek,
-                modifier = Modifier.weight(1f),
             )
             if (barcodeEnabled) {
-                AddFoodToolButton(
+                AddFoodToolTile(
                     icon = Icons.Filled.QrCodeScanner,
                     label = stringResource(R.string.home_menu_barcode),
                     onClick = onBarcode,
-                    modifier = Modifier.weight(1f),
-                )
-            }
-            // Fourth pill (MUST 1): the trackers fold in here instead of a
-            // standalone section between the field and the results. The
-            // chevron is the header affordance the section used to carry;
-            // TalkBack reads the expanded/collapsed state.
-            if (trackersPillVisible) {
-                val expandedLabel = stringResource(R.string.cd_expanded)
-                val collapsedLabel = stringResource(R.string.cd_collapsed)
-                AddFoodToolButton(
-                    icon = if (trackersExpanded) Icons.Filled.KeyboardArrowDown
-                    else Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                    label = stringResource(R.string.add_food_trackers_section),
-                    onClick = onTrackersToggle,
-                    modifier = Modifier
-                        .weight(1f)
-                        .semantics {
-                            stateDescription = if (trackersExpanded) expandedLabel else collapsedLabel
-                        },
                 )
             }
         }
+    }
+}
 
-        // The quick-log rows open directly under the pill that toggles them:
-        // one tap from the open sheet to a +1 log. Expanding changes the
-        // split inside the sheet's fixed-height pane, never the sheet's own
-        // height, so the anchors (and the grow-on-scroll logic below) stay
-        // put.
-        trackersContent?.let { content ->
-            AnimatedVisibility(
-                visible = trackersExpanded,
-                enter = expandVertically(animationSpec = AppMotion.spatialSpring()),
-                exit = shrinkVertically(animationSpec = AppMotion.spatialSpring()),
-            ) {
-                content()
+/** Analyze action disc inside the search field (40, `primary-container`). */
+private val SearchActionDisc = 40.dp
+
+/**
+ * Lays the tool tiles out at their label width plus an equal share of the
+ * remaining space, like the segmented tabs ([segmentWidths]); equal shares
+ * when the labels do not fit, where the labels ellipsize on their one line.
+ * Every tile gets the height of the tallest one.
+ */
+@Composable
+private fun AddFoodToolRow(content: @Composable () -> Unit) {
+    Layout(content = content, modifier = Modifier.fillMaxWidth()) { measurables, constraints ->
+        val count = measurables.size
+        if (count == 0) {
+            return@Layout layout(constraints.minWidth, constraints.minHeight) {}
+        }
+        val gapPx = AvenSpace.s8.roundToPx()
+        val gaps = gapPx * (count - 1)
+        val natural = measurables.map { it.maxIntrinsicWidth(Constraints.Infinity) }
+        val rowWidth = if (constraints.hasBoundedWidth) constraints.maxWidth else natural.sum() + gaps
+        val widths = segmentWidths(natural, available = (rowWidth - gaps).coerceAtLeast(0))
+        val height = measurables.indices
+            .maxOf { index -> measurables[index].minIntrinsicHeight(widths[index]) }
+            .coerceIn(constraints.minHeight, constraints.maxHeight)
+        val placeables = measurables.mapIndexed { index, measurable ->
+            measurable.measure(Constraints.fixed(widths[index], height))
+        }
+        layout(rowWidth, height) {
+            var x = 0
+            placeables.forEach { placeable ->
+                placeable.placeRelative(x, 0)
+                x += placeable.width + gapPx
             }
         }
     }
 }
 
 /**
- * The Add Food query field on the tool row's chrome — same 12dp shape, hairline
- * border and container fill as [AddFoodToolButton] — instead of
- * ChompassTextField's outlined stroke, which drew a second heavy outline over
- * the sheet's glass and let the content behind show through its transparent
- * fill. Keyboard and Enter-key submit behavior are carried over unchanged.
+ * The Add Food query field on the search-field chrome (R12): a pill on
+ * `surface-container-high` with a 1 dp `outline`, 2 dp `primary` while
+ * focused. It stays a pill on one line and rounds to `radius-2xl` as it
+ * grows to four. Keyboard and Enter-key submit behavior are unchanged.
  */
 @Composable
 private fun AddFoodSearchField(
@@ -320,10 +324,10 @@ private fun AddFoodSearchField(
 ) {
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
-    val shape = MaterialTheme.shapes.medium
-    val borderColor = if (focused) MaterialTheme.colorScheme.primary
-    else MaterialTheme.colorScheme.outlineVariant
-    val borderWidth = if (focused) 1.dp else 0.5.dp
+    val colors = AvenTheme.colors
+    val shape = RoundedCornerShape(AvenRadius.xxl)
+    val borderColor = if (focused) colors.primary else colors.outline
+    val borderWidth = if (focused) 2.dp else 1.dp
     BasicTextField(
         value = value,
         onValueChange = { next ->
@@ -338,10 +342,10 @@ private fun AddFoodSearchField(
         },
         singleLine = false,
         maxLines = 4,
-        textStyle = MaterialTheme.typography.bodyLarge.copy(
-            color = MaterialTheme.colorScheme.onSurface,
+        textStyle = AvenType.bodyLg.copy(
+            color = colors.onSurface,
         ),
-        cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+        cursorBrush = SolidColor(colors.primary),
         // Whichever action the device's keyboard actually shows — Send,
         // Done, Go, Search — runs the analysis rather than just closing the
         // keyboard.
@@ -369,17 +373,17 @@ private fun AddFoodSearchField(
                     }
                 }
             }
-            .heightIn(min = 48.dp)
+            .heightIn(min = AvenSize.touch)
             .clip(shape)
-            .background(MaterialTheme.colorScheme.surfaceContainerLow.copy(alpha = 0.92f))
+            .background(colors.surfaceContainerHigh)
             .border(borderWidth, borderColor, shape),
         decorationBox = { innerTextField ->
             Row(
                 Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 12.dp, vertical = 12.dp),
+                    .padding(start = AvenSpace.s16, end = AvenSpace.s4, top = AvenSpace.s12, bottom = AvenSpace.s12),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                horizontalArrangement = Arrangement.spacedBy(AvenSpace.s8),
             ) {
                 leadingIcon()
                 Box(
@@ -390,8 +394,8 @@ private fun AddFoodSearchField(
                     if (value.isEmpty()) {
                         Text(
                             placeholder,
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = AvenType.bodyLg,
+                            color = colors.onSurfaceVariant,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
@@ -404,40 +408,39 @@ private fun AddFoodSearchField(
 }
 
 /**
- * One capture tool under the search field: icon plus label on the app's
- * standard translucent-with-hairline surface, so it matches the suggestion
- * rows and the More entries rather than inventing a third button style.
+ * One tool tile under the search field (Button tile): 64 high, a 24 icon in
+ * `primary` over a `label-sm` label on one line, `surface-container-high`
+ * with a hairline `outline-variant`, `radius-md`. [AddFoodToolRow] sizes it.
  */
 @Composable
-private fun AddFoodToolButton(
+private fun AddFoodToolTile(
     icon: ImageVector,
     label: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val isDark = isDarkTheme()
+    val colors = AvenTheme.colors
     val shape = MaterialTheme.shapes.medium
-    val fill = MaterialTheme.colorScheme.surfaceContainerLow.copy(alpha = 0.92f)
-    val border = MaterialTheme.colorScheme.outlineVariant
     val toolInteraction = remember { MutableInteractionSource() }
-    Row(
+    Column(
         modifier
-            .height(44.dp)
-            .clip(shape)
+            .avenFocusRing(toolInteraction, cornerRadius = AvenRadius.md)
+            .heightIn(min = AvenSize.tile)
             .pressScale(toolInteraction)
-            .background(fill)
-            .border(0.5.dp, border, shape)
+            .clip(shape)
+            .background(colors.surfaceContainerHigh)
+            .border(AvenSize.hairline, colors.outlineVariant, shape)
             .clickable(interactionSource = toolInteraction, indication = LocalIndication.current, onClick = onClick, role = Role.Button)
-            .padding(horizontal = 10.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.Center,
+            .padding(horizontal = AvenSpace.s8, vertical = AvenSpace.s8),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(AvenSpace.s4, Alignment.CenterVertically),
     ) {
-        Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
-        Spacer(Modifier.width(6.dp))
+        Icon(icon, contentDescription = null, tint = colors.primary, modifier = Modifier.size(AvenSize.icon))
         Text(
             label,
-            fontSize = 13.sp,
-            fontWeight = FontWeight.Medium,
+            style = AvenType.labelSm,
+            color = colors.onSurface,
+            textAlign = TextAlign.Center,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
@@ -459,42 +462,52 @@ private fun AddFoodToolButton(
  */
 @Composable
 private fun PackagedSearchOffChip(onOff: () -> Unit) {
-    val shape = MaterialTheme.shapes.medium
-    Row(
+    // A selected filter chip (Chip, step 7): `primary-container` pill with a
+    // check, `label-sm`. 48 dp touch target around a 32 dp chip: the heading
+    // grows into its own tap area, the chip stays a one-line accent.
+    val colors = AvenTheme.colors
+    val source = remember { MutableInteractionSource() }
+    Box(
         Modifier
-            // 48dp touch target without a taller visual chip: the heading
-            // grows into its own tap area, the chip stays a one-line accent.
-            .heightIn(min = 48.dp)
-            .clip(shape)
-            .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.10f))
-            .border(0.5.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.45f), shape)
+            .heightIn(min = AvenSize.touch)
             .toggleable(
                 value = true,
+                interactionSource = source,
+                indication = null,
                 role = Role.Switch,
                 onValueChange = { onOff() },
-            )
-            .padding(horizontal = 10.dp, vertical = 6.dp),
-        verticalAlignment = Alignment.CenterVertically,
+            ),
+        contentAlignment = Alignment.Center,
     ) {
-        Icon(
-            // The icon Settings gives this source, so the two controls read
-            // as one seen twice.
-            Icons.Outlined.Public,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.size(14.dp),
-        )
-        Spacer(Modifier.width(4.dp))
-        Text(
-            stringResource(R.string.food_search_source_off),
-            fontSize = 11.sp,
-            fontWeight = FontWeight.Medium,
-            color = MaterialTheme.colorScheme.onSurface,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
+        Row(
+            Modifier
+                .avenFocusRing(source)
+                .heightIn(min = OffChipHeight)
+                .clip(CapsuleShape)
+                .background(colors.primaryContainer)
+                .padding(horizontal = AvenSpace.s12),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(
+                Icons.Filled.Check,
+                contentDescription = null,
+                tint = colors.onPrimaryContainer,
+                modifier = Modifier.size(AvenSize.iconXs),
+            )
+            Spacer(Modifier.width(AvenSpace.s4))
+            Text(
+                stringResource(R.string.food_search_source_off),
+                style = AvenType.labelSm,
+                color = colors.onPrimaryContainer,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
     }
 }
+
+/** Visual height of a chip (Chip: 32, inside a 48 touch target). */
+private val OffChipHeight = 32.dp
 
 /**
  * The unified result list. It fills whatever the fixed-height rows above and
@@ -676,7 +689,7 @@ internal fun AddFoodSuggestionList(
                                 ) {
                                     Text(
                                         stringResource(R.string.food_search_source_off),
-                                        fontSize = 11.sp,
+                                        style = AvenType.caption,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     )
                                     Icon(
@@ -776,12 +789,12 @@ internal fun sheetGrowAction(scrolled: Boolean, worthExpanding: Boolean): SheetG
 private fun AddFoodEmptyLine(@StringRes textRes: Int) {
     Text(
         stringResource(textRes),
-        fontSize = 13.sp,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        style = AvenType.body,
+        color = AvenTheme.colors.onSurfaceVariant,
         textAlign = TextAlign.Center,
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 6.dp, horizontal = 4.dp),
+            .padding(vertical = AvenSpace.s8, horizontal = AvenSpace.s4),
     )
 }
 
@@ -815,11 +828,11 @@ private fun AddFoodSectionLabel(
                 .padding(horizontal = ORBIT_INSET_X, vertical = ORBIT_INSET_Y),
             contentAlignment = Alignment.Center,
         ) {
+            // Section heading of a sheet: `overline` in capitals, `on-surface`.
             Text(
-                stringResource(group.labelRes),
-                fontSize = 12.sp,
-                fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                stringResource(group.labelRes).uppercase(Locale.getDefault()),
+                style = AvenType.overline,
+                color = AvenTheme.colors.onSurface,
                 textAlign = TextAlign.Center,
             )
         }
@@ -983,53 +996,58 @@ private fun AddFoodSuggestionRow(
     planningMode: Boolean = false,
     onPlanSuggestion: ((FoodSuggestion) -> Unit)? = null,
 ) {
-    val isDark = isDarkTheme()
+    // SuggestionRow (step 7): 64 high on the sheet's light glass row
+    // (`surface-container-high` at 72 %, hairline, `radius-lg`), 44 thumbnail,
+    // name in `body`, kcal in `num-sm` `kcal`, details in `caption`, and the
+    // "+" on a 32 `primary-container` disc in a 48 slot.
+    val colors = AvenTheme.colors
     val shape = MaterialTheme.shapes.large
-    val fill = MaterialTheme.colorScheme.surfaceContainerLow.copy(alpha = 0.92f)
-    val border = MaterialTheme.colorScheme.outlineVariant
+    val fill = colors.surfaceContainerHigh.copy(alpha = SheetPillFillAlpha)
     val reviewLabel = stringResource(R.string.sheet_review_food)
     val rowInteraction = remember { MutableInteractionSource() }
     Row(
         Modifier
             .fillMaxWidth()
+            .avenFocusRing(rowInteraction, cornerRadius = AvenRadius.lg)
+            .heightIn(min = AvenSize.rowSuggestion)
             .clip(shape)
             .pressScale(rowInteraction)
             .background(fill)
-            .border(0.5.dp, border, shape)
+            .border(AvenSize.hairline, colors.outlineVariant, shape)
             .combinedClickable(
                 interactionSource = rowInteraction,
-                indication = null,
+                indication = LocalIndication.current,
                 onClick = onClick,
                 onLongClick = onLongClick,
                 onLongClickLabel = reviewLabel,
             )
-            .padding(horizontal = 12.dp, vertical = 10.dp),
+            .padding(start = AvenSpace.s12, end = AvenSpace.s4, top = AvenSpace.s8, bottom = AvenSpace.s8),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        horizontalArrangement = Arrangement.spacedBy(AvenSpace.s12),
     ) {
         SuggestionThumbnail(suggestion)
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(AvenSpace.s2)) {
             Text(
                 suggestion.name,
-                fontSize = 16.sp,
-                fontWeight = FontWeight.Medium,
+                style = AvenType.body,
+                color = colors.onSurface,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                horizontalArrangement = Arrangement.spacedBy(AvenSpace.s8),
             ) {
                 Text(
                     energyText(suggestionCalories(suggestion)),
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.primary,
+                    style = AvenType.numSm,
+                    color = colors.kcal,
+                    maxLines = 1,
                 )
                 Text(
                     suggestionSubtitle(suggestion),
-                    fontSize = 12.sp,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = AvenType.caption,
+                    color = colors.onSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -1037,8 +1055,8 @@ private fun AddFoodSuggestionRow(
             suggestionMacros(suggestion)?.let { macros ->
                 Text(
                     macros,
-                    fontSize = 11.sp,
-                    color = MaterialTheme.colorScheme.outline,
+                    style = AvenType.caption,
+                    color = colors.onSurfaceVariant,
                     maxLines = 1,
                 )
             }
@@ -1052,18 +1070,28 @@ private fun AddFoodSuggestionRow(
                 Icon(
                     Icons.Outlined.EventAvailable,
                     contentDescription = stringResource(R.string.cd_plan_suggestion),
-                    tint = MaterialTheme.colorScheme.primary,
+                    tint = colors.primary,
                 )
             }
         } else {
             // Mirrors the re-log chip's affordance, so "tap adds it" reads the
-            // same in the list as it does in the chip row above.
-            Icon(
-                Icons.Filled.Add,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(18.dp),
-            )
+            // same in the list as it does in the chip row above. Decorative:
+            // the row itself is the action.
+            Box(Modifier.size(AvenSize.touch), contentAlignment = Alignment.Center) {
+                Box(
+                    Modifier
+                        .size(SuggestionAddDisc)
+                        .background(colors.primaryContainer, CircleShape),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        Icons.Filled.Add,
+                        contentDescription = null,
+                        tint = colors.onPrimaryContainer,
+                        modifier = Modifier.size(AvenSize.iconSm),
+                    )
+                }
+            }
         }
     }
 }
@@ -1075,28 +1103,30 @@ private fun AddFoodSuggestionRow(
  */
 @Composable
 private fun SuggestionThumbnail(suggestion: FoodSuggestion) {
-    val shape = MaterialTheme.shapes.medium
+    // `size-thumb-sm` (44), `radius-md`, `surface-container-high`.
     Box(
         Modifier
-            .size(44.dp)
-            .clip(shape)
-            .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.06f))
-            .border(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.15f), shape),
+            .size(AvenSize.thumbSm)
+            .clip(MaterialTheme.shapes.medium)
+            .background(AvenTheme.colors.surfaceContainerHigh),
         contentAlignment = Alignment.Center,
     ) {
         val emoji = suggestionEmoji(suggestion)
         if (emoji != null) {
-            Text(emoji, fontSize = 22.sp)
+            Text(emoji, style = AvenType.titleSheet)
         } else {
             Icon(
                 Icons.Filled.Search,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(18.dp),
+                tint = AvenTheme.colors.primary,
+                modifier = Modifier.size(AvenSize.iconSm),
             )
         }
     }
 }
+
+/** The 32 `primary-container` disc of a suggestion row's "+". */
+private val SuggestionAddDisc = 32.dp
 
 /**
  * "More options" as a pill beside the capture tools, opening the entries that
@@ -1133,11 +1163,13 @@ private fun AddFoodMoreButton(
     var anchorWidth by remember { mutableStateOf(0.dp) }
     val menuOffset = DpOffset(x = (anchorWidth - ADD_FOOD_MENU_WIDTH) / 2, y = 4.dp)
     Box(modifier.onSizeChanged { anchorWidth = with(density) { it.width.toDp() } }) {
-        AddFoodToolButton(
+        AddFoodToolTile(
             icon = Icons.Filled.MoreHoriz,
             label = stringResource(R.string.home_view_more),
             onClick = { open = true },
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .fillMaxHeight(),
         )
         SheetGlassDropdownMenu(
             expanded = open,

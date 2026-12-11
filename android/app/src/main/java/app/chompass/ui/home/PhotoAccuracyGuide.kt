@@ -10,14 +10,11 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Info
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import app.chompass.ui.components.glassDialogColor
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -28,6 +25,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import app.chompass.R
+import app.chompass.ui.components.ChompassInfoDialog
 /**
  * Progressive accuracy guidance for photo entry: a dismissible tip card for early
  * entries, otherwise a compact Info control that opens the same body in a dialog.
@@ -132,20 +130,10 @@ fun PhotoAccuracyInfoButton(
 
 @Composable
 fun PhotoAccuracyGuideDialog(onDismiss: () -> Unit) {
-    AlertDialog(
+    ChompassInfoDialog(
+        title = stringResource(R.string.photo_accuracy_guide_title),
+        message = stringResource(R.string.photo_accuracy_guide_body),
         onDismissRequest = onDismiss,
-        containerColor = glassDialogColor(MaterialTheme.colorScheme.surfaceContainerHigh),
-        title = { Text(stringResource(R.string.photo_accuracy_guide_title)) },
-        text = {
-            Text(
-                stringResource(R.string.photo_accuracy_guide_body),
-                style = MaterialTheme.typography.bodyMedium,
-            )
-        },
-        confirmButton = {
-            TextButton(onClick = onDismiss) {
-                Text(stringResource(R.string.photo_accuracy_guide_dismiss))
-            }
-        },
+        confirmText = stringResource(R.string.photo_accuracy_guide_dismiss),
     )
 }

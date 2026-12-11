@@ -1,5 +1,6 @@
 package app.chompass.ui.progress
 
+import app.chompass.ui.theme.AvenTheme
 import app.chompass.ui.components.rememberChompassSheetState
 import app.chompass.ui.components.ChompassBottomSheet
 import androidx.compose.foundation.background
@@ -19,7 +20,6 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -28,12 +28,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import app.chompass.R
 import app.chompass.models.LocaleFormat
 import app.chompass.models.BodyFatEntry
 import app.chompass.models.WeightEntry
 import app.chompass.ui.components.ChompassSurface
+import app.chompass.ui.theme.AvenType
+import app.chompass.ui.theme.AvenCardRadius
+import app.chompass.ui.components.ChompassSheetDefaults
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun AllWeightHistorySheet(
@@ -44,7 +46,7 @@ internal fun AllWeightHistorySheet(
 ) {
     val state = rememberChompassSheetState()
     val fmt = LocaleFormat.mediumDateZoned()
-    val sheetSurface = MaterialTheme.colorScheme.surfaceContainerLow
+    val sheetSurface = ChompassSheetDefaults.containerColor
     ChompassBottomSheet(
         onDismiss = onDismiss,
         sheetState = state,
@@ -52,14 +54,14 @@ internal fun AllWeightHistorySheet(
     ) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 10.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(R.string.progress_weight_history), fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                Text(stringResource(R.string.progress_weight_history), style = AvenType.bodyLg, fontWeight = FontWeight.SemiBold)
                 Spacer(Modifier.weight(1f))
-                TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_done), color = MaterialTheme.colorScheme.primary) }
+                TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_done), color = AvenTheme.colors.primary) }
             }
             Spacer(Modifier.height(12.dp))
             ChompassSurface(
                 modifier = Modifier.fillMaxWidth(),
-                cornerRadius = 16.dp,
+                cornerRadius = AvenCardRadius,
                 padding = 0.dp
             ) {
                 LazyColumn(
@@ -74,20 +76,20 @@ internal fun AllWeightHistorySheet(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Column(Modifier.weight(1f)) {
-                                Text(formatWeight(entry.weightKg, useMetric), fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                                Text(formatWeight(entry.weightKg, useMetric), style = AvenType.bodyLg, fontWeight = FontWeight.SemiBold)
                                 Spacer(Modifier.height(2.dp))
-                                Text(fmt.format(entry.date), fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Text(fmt.format(entry.date), style = AvenType.body, color = AvenTheme.colors.onSurfaceVariant)
                             }
                             IconButton(onClick = { onDelete(entry.id) }) {
                                 Icon(
                                     Icons.Filled.Delete,
                                     contentDescription = stringResource(R.string.action_delete),
-                                    tint = MaterialTheme.colorScheme.outline,
+                                    tint = AvenTheme.colors.outlineVariant,
                                     modifier = Modifier.size(18.dp)
                                 )
                             }
                         }
-                        Box(Modifier.padding(start = 16.dp).fillMaxWidth().height(0.5.dp).background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f)))
+                        Box(Modifier.padding(start = 16.dp).fillMaxWidth().height(0.5.dp).background(AvenTheme.colors.onSurface.copy(alpha = 0.08f)))
                     }
                 }
             }
@@ -105,7 +107,7 @@ internal fun AllBodyFatHistorySheet(
 ) {
     val state = rememberChompassSheetState()
     val fmt = LocaleFormat.mediumDateZoned()
-    val sheetSurface = MaterialTheme.colorScheme.surfaceContainerLow
+    val sheetSurface = ChompassSheetDefaults.containerColor
     ChompassBottomSheet(
         onDismiss = onDismiss,
         sheetState = state,
@@ -113,14 +115,14 @@ internal fun AllBodyFatHistorySheet(
     ) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 10.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(R.string.progress_body_fat_history), fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                Text(stringResource(R.string.progress_body_fat_history), style = AvenType.bodyLg, fontWeight = FontWeight.SemiBold)
                 Spacer(Modifier.weight(1f))
-                TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_done), color = MaterialTheme.colorScheme.primary) }
+                TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_done), color = AvenTheme.colors.primary) }
             }
             Spacer(Modifier.height(12.dp))
             ChompassSurface(
                 modifier = Modifier.fillMaxWidth(),
-                cornerRadius = 16.dp,
+                cornerRadius = AvenCardRadius,
                 padding = 0.dp
             ) {
                 LazyColumn(
@@ -135,20 +137,20 @@ internal fun AllBodyFatHistorySheet(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Column(Modifier.weight(1f)) {
-                                Text("${LocaleFormat.decimal(entry.bodyFatPercent, 1)}${stringResource(R.string.unit_percent)}", fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                                Text("${LocaleFormat.decimal(entry.bodyFatPercent, 1)}${stringResource(R.string.unit_percent)}", style = AvenType.bodyLg, fontWeight = FontWeight.SemiBold)
                                 Spacer(Modifier.height(2.dp))
-                                Text(fmt.format(entry.date), fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Text(fmt.format(entry.date), style = AvenType.body, color = AvenTheme.colors.onSurfaceVariant)
                             }
                             IconButton(onClick = { onDelete(entry.id) }) {
                                 Icon(
                                     Icons.Filled.Delete,
                                     contentDescription = stringResource(R.string.action_delete),
-                                    tint = MaterialTheme.colorScheme.outline,
+                                    tint = AvenTheme.colors.outlineVariant,
                                     modifier = Modifier.size(18.dp)
                                 )
                             }
                         }
-                        Box(Modifier.padding(start = 16.dp).fillMaxWidth().height(0.5.dp).background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f)))
+                        Box(Modifier.padding(start = 16.dp).fillMaxWidth().height(0.5.dp).background(AvenTheme.colors.onSurface.copy(alpha = 0.08f)))
                     }
                 }
             }

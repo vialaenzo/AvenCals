@@ -1,0 +1,313 @@
+{
+ "$schema": "avencals-tokens/1-tel-quel",
+ "meta": {
+  "name": "AvenCals tel quel",
+  "note": "Valeurs relevées dans l’analyse fournie. « null » = valeur non fournie."
+ },
+ "brand": {
+  "peach": {
+   "100": "#FFF0E4",
+   "200": "#FFD9C2",
+   "300": "#FFB994",
+   "400": "#FF9A6C",
+   "500": "#FF7A4D",
+   "600": "#E85D3A",
+   "700": "#C44428",
+   "800": "#8C2E18",
+   "900": "#3D1608"
+  },
+  "fig": {
+   "100": "#F7E9F0",
+   "200": "#EBCDDD",
+   "300": "#D6A2BE",
+   "400": "#B8759C",
+   "500": "#8F4B78",
+   "600": "#6E2F5C",
+   "700": "#512046",
+   "800": "#371430",
+   "900": "#1F0C1B"
+  },
+  "ink": "#1C131A",
+  "cream": "#FFF6EC",
+  "blush": "#FBF0F4",
+  "plum": "#170E16"
+ },
+ "web": {
+  "dark": {
+   "--bg": "#170E16",
+   "--card": "#221621",
+   "--surface": "#2A1B28",
+   "--text": "#FBF0F4",
+   "--muted": "#B9A8B3",
+   "--line": "rgba(251,240,244,0.12)",
+   "--teal": "#D6A2BE",
+   "--teal-deep": null,
+   "nav-bar": "#1C1119",
+   "nav-pill": "#3A2A38",
+   "focus": "#FFB994",
+   "--kcal": "#E891A8",
+   "--water": "#4A90D9",
+   "--danger": "#E08585",
+   "--ok-success": "#9CD67D",
+   "--sugar": "#C47A3A",
+   "--caffeine": "#8A5A3A"
+  },
+  "light": {
+   "--bg": "#FFF6EC",
+   "--card": "#FFFFFF",
+   "--surface": "#FFFAF6",
+   "--surface-high": "#FBF0F4",
+   "--text": "#1C131A",
+   "--muted": "#6E5C63",
+   "--line": "rgba(110,92,99,0.24)",
+   "--teal": "#8F4B78",
+   "nav-pill": "#FFD9C2",
+   "--kcal": "#E891A8",
+   "--water": "#4A90D9",
+   "--danger": "#E08585",
+   "success": "#386A20",
+   "--sugar": "#C47A3A",
+   "--caffeine": "#8A5A3A"
+  },
+  "undefined_vars": {
+   "--primary": "repli selon l’endroit",
+   "--nicotine": "repli",
+   "--border": "bordure de note invisible",
+   "--fg": "repli",
+   "--ok": "repli"
+  },
+  "hardcoded_examples": {
+   "fasting_fallback": "#6750A4",
+   "red": "#B3261E",
+   "green": "#1A7F4B"
+  },
+  "radius_rem_or_px": {
+   "section-card": 22,
+   "container": 18,
+   "field": 14,
+   "sheet": 28,
+   "pill-card": 24,
+   "pill": 20,
+   "card": 16,
+   "tile": 12,
+   "track": 10,
+   "chip": 8,
+   "pill-full": 999,
+   "dialog": "1.15rem"
+  },
+  "glass": {
+   "blur": "12–22px",
+   "saturate": "1.2–1.25"
+  },
+  "shadows": {
+   "fab": "0 8px 20px",
+   "primary": "lueur teintée accent",
+   "highlight": "inset 1px blanc 6 %"
+  },
+  "easing": {
+   "bounce": "cubic-bezier(.34,1.56,.64,1)",
+   "exit": "cubic-bezier(.22,1,.36,1)"
+  },
+  "fonts": {
+   "used": "system-ui",
+   "loaded_unused": "Manrope"
+  },
+  "font_sizes_count": 34,
+  "font_weights": [
+   400,
+   500,
+   550,
+   600,
+   650,
+   700,
+   750,
+   800
+  ]
+ },
+ "android": {
+  "dark": {
+   "background": "#170E16",
+   "surfaceContainerLow": "#1E131D",
+   "surfaceContainer": "#221621",
+   "surfaceContainerHigh": "#2A1B28",
+   "primary": "#D6A2BE",
+   "onSurface": "#FBF0F4",
+   "onSurfaceVariant": "#B9A8B3"
+  },
+  "light": {
+   "background": "#FFF6EC",
+   "surface": "#FFFAF6",
+   "surfaceContainer": "#FFFFFF",
+   "surfaceContainerHigh": "#FBF0F4",
+   "primary": "#8F4B78",
+   "primaryContainer": "mix(primary, white 82%) = #EBDFE7",
+   "onSurface": "#1C131A",
+   "onSurfaceVariant": "#6E5C63"
+  },
+  "oled": {
+   "background": "#000000",
+   "note": "mêmes accents"
+  },
+  "tertiary": "couleur des protéines (#5A6BD8 en Prune) ; sert aussi à la dépense active et au jour non suivi",
+  "extensions": [
+   "water",
+   "caffeine",
+   "fasting",
+   "warning",
+   "success"
+  ],
+  "shapes": {
+   "extraSmall": 4,
+   "small": 8,
+   "medium": 12,
+   "large": 16,
+   "extraLarge": 28
+  },
+  "typography": {
+   "display": [
+    57,
+    45,
+    36
+   ],
+   "headline": [
+    32,
+    28,
+    24
+   ],
+   "title": [
+    22,
+    16,
+    14
+   ],
+   "body": [
+    16,
+    14,
+    12
+   ],
+   "label": [
+    14,
+    12,
+    11
+   ],
+   "hardcoded_sizes": 594,
+   "top_sizes_sp": {
+    "16": 128,
+    "14": 118,
+    "13": 118,
+    "12": 84,
+    "20": 48,
+    "11": 37
+   }
+  },
+  "glass": {
+   "levels": [
+    "Léger",
+    "Moyen",
+    "Fort"
+   ],
+   "sheet_alpha": [
+    0.82,
+    0.94
+   ],
+   "dialog_alpha": [
+    0.86,
+    0.96
+   ],
+   "home_rows": "surfaceContainerLow 92 % + filet"
+  },
+  "elevation": {
+   "card": "1dp"
+  },
+  "hairline": "0.5dp",
+  "springs": {
+   "gauge": {
+    "damping": 0.85,
+    "stiffness": 55
+   },
+   "move": {
+    "damping": 0.8,
+    "stiffness": 400
+   }
+  }
+ },
+ "macros_prune": {
+  "P": "#5A6BD8",
+  "G": "#D9A014",
+  "L": "#C25E86",
+  "fibres": "#4F9E63"
+ },
+ "macros_other_accents": null,
+ "daytypes_material400": {
+  "vert": "#66BB6A",
+  "bleu": "#42A5F5",
+  "ambre": "#FFCA28",
+  "violet": "#AB47BC",
+  "rose": "#EC407A",
+  "sarcelle": "#26A69A",
+  "orange": "#FFA726",
+  "rouge": "#EF5350"
+ },
+ "accents": {
+  "Systeme": "Material You",
+  "Prune": [
+   "#8F4B78",
+   "#D6A2BE"
+  ],
+  "Peche": [
+   "#C24327",
+   "#FF9A6C"
+  ],
+  "Sarcelle": [
+   "#006B5E",
+   null
+  ],
+  "Bleu": [
+   "#0061A4",
+   null
+  ],
+  "Vert": [
+   "#386A20",
+   null
+  ],
+  "Violet": [
+   "#6750A4",
+   null
+  ],
+  "Rose": [
+   "#984061",
+   null
+  ],
+  "Orange": [
+   "#8B5000",
+   null
+  ],
+  "Indigo": [
+   "#4F378B",
+   null
+  ],
+  "Neutre": [
+   "#5E5E62",
+   null
+  ]
+ },
+ "motion": {
+  "fade": [
+   180,
+   220,
+   300
+  ],
+  "sheet_in": 260,
+  "dialog_in": {
+   "ms": 220,
+   "scale_from": [
+    0.94,
+    0.95
+   ]
+  },
+  "number": {
+   "in": 220,
+   "out": 180,
+   "shift": "0.5 line"
+  }
+ }
+}

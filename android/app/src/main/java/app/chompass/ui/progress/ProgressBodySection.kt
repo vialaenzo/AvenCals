@@ -1,6 +1,5 @@
 package app.chompass.ui.progress
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -13,14 +12,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AddCircle
 import androidx.compose.material.icons.filled.MonitorWeight
 import androidx.compose.material.icons.filled.Percent
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -35,13 +31,16 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import app.chompass.R
 import app.chompass.models.BodyFatEntry
 import app.chompass.models.BodyMeasurement
 import app.chompass.models.WeightEntry
 import app.chompass.models.UnitFormat
 import app.chompass.ui.theme.AppColors
+import app.chompass.ui.theme.AvenTheme
+import app.chompass.ui.theme.AvenType
+import app.chompass.ui.theme.tabular
+import app.chompass.ui.components.AvenFilterChip
 
 internal fun formatPercent(fraction: Double): String =
     UnitFormat.percent(fraction * 100)
@@ -163,7 +162,7 @@ internal fun BodySection(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     stringResource(R.string.progress_body_section),
-                    fontSize = 16.sp,
+                    style = AvenType.bodyLg,
                     fontWeight = FontWeight.SemiBold,
                     maxLines = 1,
                     modifier = Modifier.weight(1f),
@@ -236,8 +235,8 @@ internal fun BodySection(
                                     else -> R.string.progress_no_entries_in_range
                                 }
                             ),
-                            fontSize = 14.sp,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = AvenType.body,
+                            color = AvenTheme.colors.onSurfaceVariant,
                         )
                     }
                 } else if (model.series.isNotEmpty()) {
@@ -256,27 +255,25 @@ internal fun BodySection(
                     FlowRow(
                         horizontalArrangement = Arrangement.spacedBy(16.dp),
                     ) {
-                        for (series in model.series) {
+                        // The swatch repeats the series' stroke pattern so the
+                        // legend reads without color (design system v2, 2.2).
+                        model.series.forEachIndexed { seriesIndex, series ->
                             Row(
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(6.dp),
                             ) {
-                                Box(
-                                    Modifier
-                                        .size(8.dp)
-                                        .background(series.color, CircleShape)
-                                )
+                                SeriesLegendSwatch(series.color, seriesIndex)
                                 Text(
                                     "${series.label} ${series.currentValue?.let { formatTick(it) + series.unitLabel } ?: "–"}",
-                                    fontSize = 12.sp,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    style = AvenType.caption,
+                                    color = AvenTheme.colors.onSurfaceVariant,
                                 )
                                 series.deltaOverRange?.let { delta ->
                                     Text(
                                         UnitFormat.signedDelta(delta) + series.unitLabel,
-                                        fontSize = 12.sp,
-                                        color = if (delta < 0) MaterialTheme.colorScheme.primary
-                                        else MaterialTheme.colorScheme.onSurface,
+                                        style = AvenType.caption.tabular(),
+                                        color = if (delta < 0) AvenTheme.colors.primary
+                                        else AvenTheme.colors.onSurface,
                                     )
                                 }
                             }
@@ -304,13 +301,13 @@ private fun LogPill(label: String, onClick: () -> Unit) {
         modifier = Modifier.clickable(onClick = onClick),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(Icons.Filled.AddCircle, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(16.dp))
+        Icon(Icons.Filled.AddCircle, null, tint = AvenTheme.colors.primary, modifier = Modifier.size(16.dp))
         Spacer(Modifier.width(4.dp))
         Text(
             label,
-            fontSize = 14.sp,
+            style = AvenType.body,
             fontWeight = FontWeight.Medium,
-            color = MaterialTheme.colorScheme.primary,
+            color = AvenTheme.colors.primary,
             maxLines = 1,
         )
     }
@@ -325,7 +322,7 @@ private fun SeriesChip(
     enabled: Boolean,
     onClick: () -> Unit,
 ) {
-    FilterChip(
+    AvenFilterChip(
         selected = selected,
         onClick = onClick,
         enabled = enabled,
@@ -335,7 +332,7 @@ private fun SeriesChip(
             } else {
                 Text(
                     label.orEmpty(),
-                    fontSize = 12.sp,
+                    style = AvenType.caption,
                     maxLines = 1,
                 )
             }

@@ -127,16 +127,16 @@ function showUpdateToast(registration, deployed) {
   if (existing) return;
 
   const toast = document.createElement("div");
-  toast.className = "update-toast";
+  toast.className = "update-toast banner banner--highlight";
   toast.setAttribute("role", "status");
   toast.innerHTML = `
-    <div class="update-toast__text">
+    <div class="update-toast__text banner__text">
       <span>${t("update.ready")}</span>
       <span class="update-toast__version"></span>
     </div>
-    <div class="update-toast__actions">
-      <button type="button" class="btn btn--primary update-toast__reload">${t("update.reload")}</button>
-      <button type="button" class="update-toast__dismiss" aria-label="${t("install.dismiss")}">✕</button>
+    <div class="update-toast__actions banner__actions">
+      <button type="button" class="btn btn--text btn--sm update-toast__reload">${t("update.reload")}</button>
+      <button type="button" class="update-toast__dismiss banner__close" aria-label="${t("install.dismiss")}">✕</button>
     </div>
   `;
 

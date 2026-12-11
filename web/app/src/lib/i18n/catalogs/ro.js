@@ -533,4 +533,9 @@ export const ro = Object.freeze({
   "goal_phases.error_no_slot": "Planul tău de tipuri de zi este plin (7 tipuri). Eliberează întâi unul.",
   "goal_phases.adherence_format": "medie {delta}/zi · net {net}",
   "goal_phases.overlap_days": "{count} zile înregistrate",
+  "diary.calories_over": "{amount} în plus",
+  "diary.macro_left": "{amount} rămase",
+  "diary.macro_over": "{amount} în plus",
+  "diary.macro_goal_reached": "Obiectiv atins",
+  "diary.macro_floor_met": "Minim atins",
 });

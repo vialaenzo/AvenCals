@@ -534,4 +534,9 @@ export const ar = Object.freeze({
   "goal_phases.error_no_slot": "خطة أنواع أيامك ممتلئة (7 أنواع). افرغ نوعًا أولًا.",
   "goal_phases.adherence_format": "بمعدل {delta}/يوم · صافي {net}",
   "goal_phases.overlap_days": "{count} يومًا مسجلة",
+  "diary.calories_over": "{amount} زيادة",
+  "diary.macro_left": "متبقٍ {amount}",
+  "diary.macro_over": "{amount} زيادة",
+  "diary.macro_goal_reached": "تم تحقيق الهدف",
+  "diary.macro_floor_met": "تم تحقيق الحد الأدنى",
 });

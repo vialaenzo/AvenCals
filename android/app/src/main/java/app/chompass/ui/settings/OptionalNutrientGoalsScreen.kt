@@ -31,7 +31,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import app.chompass.AppContainer
 import app.chompass.R
 import app.chompass.models.OptionalNutrient
@@ -41,7 +40,10 @@ import app.chompass.ui.components.ChompassSurface
 import app.chompass.ui.components.ChompassIconBubble
 import app.chompass.ui.components.contentMaxWidth
 import app.chompass.ui.navigation.BottomNavScrollPadding
+import app.chompass.ui.theme.AvenType
 import app.chompass.ui.theme.macroAccentColor
+import app.chompass.ui.theme.AvenCardRadius
+import androidx.compose.ui.text.style.TextOverflow
 
 @Composable
 fun OptionalNutrientGoalsScreen(
@@ -81,7 +83,7 @@ fun OptionalNutrientGoalsScreen(
                 item {
                     ChompassSurface(
                         modifier = Modifier.fillMaxWidth(),
-                        cornerRadius = 16.dp,
+                        cornerRadius = AvenCardRadius,
                         padding = 0.dp,
                                 ) {
                         Row(
@@ -122,7 +124,7 @@ fun OptionalNutrientGoalsScreen(
             item {
                 ChompassSurface(
                     modifier = Modifier.fillMaxWidth(),
-                    cornerRadius = 16.dp,
+                    cornerRadius = AvenCardRadius,
                     padding = 0.dp,
                         ) {
                     Column {
@@ -178,8 +180,10 @@ fun OptionalNutrientGoalsScreen(
         ChompassDialog(onDismissRequest = { vm.dismissOptionalNutrientEstimateAlert() }) {
             Text(
                 stringResource(R.string.settings_optional_nutrient_estimate_failed_title),
-                fontSize = 20.sp,
-                fontWeight = FontWeight.Bold
+                style = AvenType.titleSheet,
+                fontWeight = FontWeight.Bold,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
             )
             Text(
                 message,

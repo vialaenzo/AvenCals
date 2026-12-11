@@ -6,6 +6,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import app.chompass.ui.components.pressScale
+import app.chompass.ui.components.AvenTrackerBar
+import app.chompass.ui.components.trackerOverFraction
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -20,17 +22,13 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -46,7 +44,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import app.chompass.R
 import app.chompass.models.HabitPreset
 import app.chompass.models.HabitPresetDomain
@@ -57,12 +54,16 @@ import app.chompass.ui.components.ChompassPinnedFooterSheet
 import app.chompass.ui.components.LocalPinnedToolbarHeight
 import app.chompass.ui.components.NumericWheelPicker
 import app.chompass.ui.components.rememberChompassSheetState
+import app.chompass.ui.theme.AvenType
+import app.chompass.ui.theme.tabular
 import app.chompass.ui.theme.warning
 import app.chompass.ui.util.clockTimePattern
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import app.chompass.ui.components.AvenFilterChip
+import app.chompass.ui.theme.AvenTheme
 
 /**
  * Optional nicotine tracker row (docs/local/PLAN_NICOTINE_TRACKER.md).
@@ -98,7 +99,7 @@ fun NicotineProgressRow(
             Text(
                 stringResource(R.string.nicotine),
                 fontWeight = FontWeight.SemiBold,
-                fontSize = 14.sp,
+                style = AvenType.body,
             )
             Spacer(Modifier.weight(1f))
             Text(
@@ -107,19 +108,17 @@ fun NicotineProgressRow(
                 } else {
                     stringResource(R.string.nicotine_count_today, current)
                 },
-                color = MaterialTheme.colorScheme.warning,
-                fontSize = 12.sp,
+                // `warning` only past the limit (the bar hatches too); the
+                // nicotine tone otherwise.
+                color = if (hasLimit && current > limit) AvenTheme.colors.warning else AvenTheme.colors.nicotine,
+                style = AvenType.caption.tabular(),
             )
         }
         if (hasLimit) {
-            LinearProgressIndicator(
-                progress = { progress },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(5.dp)
-                    .clip(RoundedCornerShape(3.dp)),
-                color = MaterialTheme.colorScheme.primary,
-                trackColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.16f),
+            AvenTrackerBar(
+                progress = progress,
+                color = AvenTheme.colors.nicotine,
+                overFraction = trackerOverFraction(current.toDouble(), limit),
             )
         }
     }
@@ -172,13 +171,12 @@ fun NicotineCustomCountSheet(
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     presets.forEach { option ->
-                        FilterChip(
+                        AvenFilterChip(
                             selected = kind == option.id,
                             onClick = { switchKind(option) },
                             label = { Text(trackerPresetLabel(presets, option.id, HabitPresetDomain.NICOTINE)) },
-                            colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = MaterialTheme.colorScheme.warning.copy(alpha = 0.18f),
-                            ),
+                            selectedContainerColor = MaterialTheme.colorScheme.warning.copy(alpha = 0.18f),
+                            selectedLabelColor = AvenTheme.colors.onSurface,
                         )
                     }
                 }
@@ -186,7 +184,7 @@ fun NicotineCustomCountSheet(
                 Text(
                     stringResource(R.string.nicotine_count),
                     fontWeight = FontWeight.SemiBold,
-                    fontSize = 18.sp,
+                    style = AvenType.titleSection,
                 )
                 NumericWheelPicker(
                     value = count,
@@ -199,7 +197,7 @@ fun NicotineCustomCountSheet(
                 Text(
                     stringResource(R.string.nicotine_mg_optional),
                     fontWeight = FontWeight.SemiBold,
-                    fontSize = 18.sp,
+                    style = AvenType.titleSection,
                 )
                 NumericWheelPicker(
                     value = mg,
@@ -244,6 +242,11 @@ fun NicotineHistorySheet(
     onDelete: (NicotineEntry) -> Unit,
     /** Custom-amount log: with every preset deleted this is the only path left (5.0.0 MUST 2). */
     onCustom: () -> Unit = {},
+    /**
+     * Quick-log row shown under the title (presets, Custom). It lived in the
+     * Add Food sheet's Trackers zone before E11 removed that zone.
+     */
+    quickLog: (@Composable () -> Unit)? = null,
 ) {
     val sheetState = rememberChompassSheetState()
     val ctx = LocalContext.current
@@ -268,6 +271,7 @@ fun NicotineHistorySheet(
                 title = stringResource(R.string.nicotine_history_title),
                 onCancel = onDismiss,
             )
+            quickLog?.invoke()
 
             val dayLabel = remember(ctx) {
                 DateTimeFormatter.ofLocalizedDate(java.time.format.FormatStyle.MEDIUM)
@@ -278,7 +282,7 @@ fun NicotineHistorySheet(
                 Text(
                     stringResource(R.string.nicotine_history_total, dayLabel, total),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    fontSize = 13.sp,
+                    style = AvenType.body,
                 )
             }
 
@@ -343,13 +347,13 @@ private fun NicotineHistoryRow(
         Text(
             timeFmt.format(entry.date),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            fontSize = 13.sp,
+            style = AvenType.body,
         )
         Spacer(Modifier.width(10.dp))
         Text(
             trackerPresetLabel(presets, entry.kind, HabitPresetDomain.NICOTINE),
             fontWeight = FontWeight.Medium,
-            fontSize = 13.sp,
+            style = AvenType.body,
         )
         Spacer(Modifier.weight(1f))
         Text(
@@ -359,7 +363,7 @@ private fun NicotineHistoryRow(
                 entry.count.toString()
             },
             fontWeight = FontWeight.SemiBold,
-            fontSize = 14.sp,
+            style = AvenType.body,
             color = MaterialTheme.colorScheme.warning,
         )
         IconButton(onClick = onDelete) {
@@ -419,13 +423,12 @@ fun NicotineEditSheet(
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     chips.forEach { option ->
-                        FilterChip(
+                        AvenFilterChip(
                             selected = kind == option.id,
                             onClick = { kind = option.id },
                             label = { Text(trackerPresetLabel(chips, option.id, HabitPresetDomain.NICOTINE)) },
-                            colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = MaterialTheme.colorScheme.warning.copy(alpha = 0.18f),
-                            ),
+                            selectedContainerColor = MaterialTheme.colorScheme.warning.copy(alpha = 0.18f),
+                            selectedLabelColor = AvenTheme.colors.onSurface,
                         )
                     }
                 }
@@ -433,7 +436,7 @@ fun NicotineEditSheet(
                 Text(
                     stringResource(R.string.nicotine_count),
                     fontWeight = FontWeight.SemiBold,
-                    fontSize = 18.sp,
+                    style = AvenType.titleSection,
                 )
                 NumericWheelPicker(
                     value = count,
@@ -446,7 +449,7 @@ fun NicotineEditSheet(
                 Text(
                     stringResource(R.string.nicotine_mg_optional),
                     fontWeight = FontWeight.SemiBold,
-                    fontSize = 18.sp,
+                    style = AvenType.titleSection,
                 )
                 NumericWheelPicker(
                     value = mg,

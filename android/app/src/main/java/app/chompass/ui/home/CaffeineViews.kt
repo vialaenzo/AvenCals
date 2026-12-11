@@ -6,6 +6,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import app.chompass.ui.components.pressScale
+import app.chompass.ui.components.AvenTrackerBar
+import app.chompass.ui.components.trackerOverFraction
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -18,14 +20,11 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.TextButton
@@ -33,7 +32,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.getValue
@@ -46,7 +44,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import app.chompass.R
 import app.chompass.models.CaffeineEntry
 import app.chompass.models.CaffeineKind
@@ -59,12 +56,16 @@ import app.chompass.ui.components.ChompassPinnedFooterSheet
 import app.chompass.ui.components.LocalPinnedToolbarHeight
 import app.chompass.ui.components.NumericWheelPicker
 import app.chompass.ui.components.rememberChompassSheetState
+import app.chompass.ui.theme.AvenType
+import app.chompass.ui.theme.tabular
 import app.chompass.ui.theme.caffeine
 import app.chompass.ui.util.clockTimePattern
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import app.chompass.ui.components.AvenFilterChip
+import app.chompass.ui.theme.AvenTheme
 
 /** Renders a mg value compactly: whole numbers without decimals. */
 internal fun formatMg(mg: Double): String =
@@ -105,7 +106,7 @@ fun CaffeineProgressRow(
             Text(
                 stringResource(R.string.caffeine),
                 fontWeight = FontWeight.SemiBold,
-                fontSize = 14.sp,
+                style = AvenType.body,
             )
             Spacer(Modifier.weight(1f))
             Text(
@@ -114,19 +115,16 @@ fun CaffeineProgressRow(
                 } else {
                     stringResource(R.string.caffeine_total_today, formatMg(currentMg))
                 },
-                color = MaterialTheme.colorScheme.caffeine,
-                fontSize = 12.sp,
+                // `warning` past the limit (the bar hatches too).
+                color = if (hasLimit && currentMg > limit) AvenTheme.colors.warning else AvenTheme.colors.caffeine,
+                style = AvenType.caption.tabular(),
             )
         }
         if (hasLimit) {
-            LinearProgressIndicator(
-                progress = { progress },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(5.dp)
-                    .clip(RoundedCornerShape(3.dp)),
-                color = MaterialTheme.colorScheme.caffeine,
-                trackColor = MaterialTheme.colorScheme.caffeine.copy(alpha = 0.16f),
+            AvenTrackerBar(
+                progress = progress,
+                color = AvenTheme.colors.caffeine,
+                overFraction = trackerOverFraction(currentMg, limit),
             )
         }
     }
@@ -185,13 +183,12 @@ fun CaffeineCustomSheet(
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     presets.forEach { option ->
-                        FilterChip(
+                        AvenFilterChip(
                             selected = kind == option.id,
                             onClick = { switchKind(option) },
                             label = { Text(trackerPresetLabel(presets, option.id, HabitPresetDomain.CAFFEINE)) },
-                            colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = MaterialTheme.colorScheme.caffeine.copy(alpha = 0.14f),
-                            ),
+                            selectedContainerColor = MaterialTheme.colorScheme.caffeine.copy(alpha = 0.14f),
+                            selectedLabelColor = AvenTheme.colors.onSurface,
                         )
                     }
                 }
@@ -199,7 +196,7 @@ fun CaffeineCustomSheet(
                 Text(
                     stringResource(R.string.caffeine_mg),
                     fontWeight = FontWeight.SemiBold,
-                    fontSize = 18.sp,
+                    style = AvenType.titleSection,
                 )
                 NumericWheelPicker(
                     value = mg,
@@ -251,6 +248,11 @@ fun CaffeineHistorySheet(
     onDelete: (CaffeineEntry) -> Unit,
     /** Custom-amount log: with every preset deleted this is the only path left (5.0.0 MUST 2). */
     onCustom: () -> Unit = {},
+    /**
+     * Quick-log row shown under the title (presets, Custom). It lived in the
+     * Add Food sheet's Trackers zone before E11 removed that zone.
+     */
+    quickLog: (@Composable () -> Unit)? = null,
 ) {
     val sheetState = rememberChompassSheetState()
     val ctx = LocalContext.current
@@ -275,6 +277,7 @@ fun CaffeineHistorySheet(
                 title = stringResource(R.string.caffeine_history_title),
                 onCancel = onDismiss,
             )
+            quickLog?.invoke()
 
             val dayLabel = remember(ctx) {
                 DateTimeFormatter.ofLocalizedDate(java.time.format.FormatStyle.MEDIUM)
@@ -285,7 +288,7 @@ fun CaffeineHistorySheet(
                 Text(
                     stringResource(R.string.caffeine_history_total, dayLabel, formatMg(totalMg)),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    fontSize = 13.sp,
+                    style = AvenType.body,
                 )
             }
 
@@ -350,19 +353,19 @@ private fun CaffeineHistoryRow(
         Text(
             timeFmt.format(entry.date),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            fontSize = 13.sp,
+            style = AvenType.body,
         )
         Spacer(Modifier.width(10.dp))
         Text(
             trackerPresetLabel(presets, entry.kind, HabitPresetDomain.CAFFEINE),
             fontWeight = FontWeight.Medium,
-            fontSize = 13.sp,
+            style = AvenType.body,
         )
         Spacer(Modifier.weight(1f))
         Text(
             stringResource(R.string.caffeine_mg_value, formatMg(entry.mg)),
             fontWeight = FontWeight.SemiBold,
-            fontSize = 14.sp,
+            style = AvenType.body,
             color = MaterialTheme.colorScheme.caffeine,
         )
         IconButton(onClick = onDelete) {
@@ -421,13 +424,12 @@ fun CaffeineEditSheet(
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     chips.forEach { option ->
-                        FilterChip(
+                        AvenFilterChip(
                             selected = kind == option.id,
                             onClick = { kind = option.id },
                             label = { Text(trackerPresetLabel(chips, option.id, HabitPresetDomain.CAFFEINE)) },
-                            colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = MaterialTheme.colorScheme.caffeine.copy(alpha = 0.14f),
-                            ),
+                            selectedContainerColor = MaterialTheme.colorScheme.caffeine.copy(alpha = 0.14f),
+                            selectedLabelColor = AvenTheme.colors.onSurface,
                         )
                     }
                 }
@@ -435,7 +437,7 @@ fun CaffeineEditSheet(
                 Text(
                     stringResource(R.string.caffeine_mg),
                     fontWeight = FontWeight.SemiBold,
-                    fontSize = 18.sp,
+                    style = AvenType.titleSection,
                 )
                 NumericWheelPicker(
                     value = mg,
@@ -474,7 +476,7 @@ internal fun CaffeineMilkSection(
     Text(
         stringResource(R.string.caffeine_milk_section),
         fontWeight = FontWeight.SemiBold,
-        fontSize = 18.sp,
+        style = AvenType.titleSection,
     )
     FlowRow(
         Modifier.fillMaxWidth(),
@@ -482,20 +484,19 @@ internal fun CaffeineMilkSection(
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         MilkKind.entries.forEach { option ->
-            FilterChip(
+            AvenFilterChip(
                 selected = milkKind == option,
                 onClick = { onKindChange(option) },
                 label = { Text(stringResource(option.labelRes)) },
-                colors = FilterChipDefaults.filterChipColors(
-                    selectedContainerColor = MaterialTheme.colorScheme.caffeine.copy(alpha = 0.14f),
-                ),
+                selectedContainerColor = MaterialTheme.colorScheme.caffeine.copy(alpha = 0.14f),
+                selectedLabelColor = AvenTheme.colors.onSurface,
             )
         }
     }
     Text(
         stringResource(R.string.caffeine_milk_ml),
         fontWeight = FontWeight.SemiBold,
-        fontSize = 18.sp,
+        style = AvenType.titleSection,
     )
     NumericWheelPicker(
         value = milkMl,

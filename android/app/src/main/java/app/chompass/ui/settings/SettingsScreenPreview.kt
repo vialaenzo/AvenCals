@@ -35,9 +35,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import app.chompass.R
 import app.chompass.ui.components.ChompassSurface
+import app.chompass.ui.theme.AvenType
+import app.chompass.ui.theme.AvenCardRadius
 
 /**
  * SettingRow stress layout for release screenshot previews: long label + long
@@ -56,7 +57,7 @@ internal fun SettingRowStressPreviewContent() {
     ) {
         ChompassSurface(
             modifier = Modifier.fillMaxWidth(),
-            cornerRadius = 16.dp,
+            cornerRadius = AvenCardRadius,
             padding = 0.dp,
                     ) {
             Column(Modifier.padding(vertical = 4.dp)) {
@@ -92,7 +93,7 @@ internal fun SettingRowAlignmentPreviewContent() {
     ) {
         ChompassSurface(
             modifier = Modifier.fillMaxWidth(),
-            cornerRadius = 16.dp,
+            cornerRadius = AvenCardRadius,
             padding = 0.dp,
                     ) {
             Column(Modifier.padding(vertical = 4.dp)) {
@@ -148,7 +149,7 @@ internal fun SettingsScreenPreviewContent(
         ) {
             Text(
                 stringResource(R.string.nav_settings),
-                fontSize = 28.sp,
+                style = AvenType.titleScreen,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onBackground,
             )
@@ -157,7 +158,7 @@ internal fun SettingsScreenPreviewContent(
 
             ChompassSurface(
                 modifier = Modifier.fillMaxWidth(),
-                cornerRadius = 16.dp,
+                cornerRadius = AvenCardRadius,
                 padding = 0.dp,
                             ) {
                 Column(Modifier.padding(vertical = 4.dp)) {
@@ -235,7 +236,7 @@ internal fun SettingsScreenPreviewContent(
 
             ChompassSurface(
                 modifier = Modifier.fillMaxWidth(),
-                cornerRadius = 16.dp,
+                cornerRadius = AvenCardRadius,
                 padding = 0.dp,
             ) {
                 Column(Modifier.padding(vertical = 4.dp)) {

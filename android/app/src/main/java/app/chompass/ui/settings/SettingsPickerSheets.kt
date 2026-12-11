@@ -25,11 +25,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -72,7 +69,6 @@ import app.chompass.ui.components.SplitDecimalWheelPicker
 import app.chompass.ui.components.UnitToggle
 import app.chompass.ui.components.WheelPicker
 import app.chompass.ui.components.isDarkTheme
-import app.chompass.ui.components.glassDialogColor
 import app.chompass.ui.theme.AppColors
 import app.chompass.ui.util.formatMinutesOfDay
 import androidx.compose.ui.platform.LocalContext
@@ -82,6 +78,9 @@ import java.time.ZoneId
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import app.chompass.models.UnitFormat
+import app.chompass.ui.components.AvenFilterChip
+import app.chompass.ui.components.ChompassConfirmDialog
+import androidx.compose.ui.text.style.TextOverflow
 
 internal fun optionalNutrientSummary(goals: OptionalNutrientGoals): String =
     "Fiber ${goals.fiber}g, Sodium ${goals.sodium}mg"
@@ -144,7 +143,7 @@ internal fun <T> ListSheet(
     onDismiss: (() -> Unit)? = null
 ) {
     val isDark = isDarkTheme()
-    Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+    Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
     Spacer(Modifier.height(12.dp))
     var internalQuery by remember { mutableStateOf("") }
     val controlled = onQueryChange != null
@@ -314,7 +313,7 @@ internal fun ApiKeySheet(
     fun save(v: String) {
         if (v.isBlank() && initial.isNotBlank()) confirmClear = true else onSave(v)
     }
-    Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+    Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
     Spacer(Modifier.height(12.dp))
     ChompassTextField(
         value = value,
@@ -381,20 +380,16 @@ internal fun ApiKeySheet(
     Spacer(Modifier.height(4.dp))
     TextButton(onClick = { onSave("") }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.settings_clear_key)) }
     if (confirmClear) {
-        AlertDialog(
+        ChompassConfirmDialog(
+            title = stringResource(R.string.settings_ai_key_remove_title),
+            message = stringResource(R.string.settings_ai_key_remove_body),
+            confirmText = stringResource(R.string.action_delete),
+            onConfirm = {
+                confirmClear = false
+                onSave("")
+            },
             onDismissRequest = { confirmClear = false },
-            containerColor = glassDialogColor(MaterialTheme.colorScheme.surfaceContainerHigh),
-            title = { Text(stringResource(R.string.settings_ai_key_remove_title)) },
-            text = { Text(stringResource(R.string.settings_ai_key_remove_body)) },
-            confirmButton = {
-                TextButton(onClick = {
-                    confirmClear = false
-                    onSave("")
-                }) { Text(stringResource(R.string.action_delete)) }
-            },
-            dismissButton = {
-                TextButton(onClick = { confirmClear = false }) { Text(stringResource(R.string.action_cancel)) }
-            },
+            destructive = true,
         )
     }
 }
@@ -409,7 +404,7 @@ internal fun TextFieldSheet(
     onDismiss: () -> Unit
 ) {
     var value by remember(initial) { mutableStateOf(initial) }
-    Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+    Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
     Spacer(Modifier.height(12.dp))
     ChompassTextField(
         value = value,
@@ -436,7 +431,7 @@ internal fun CustomBaseUrlSheet(
     onDismiss: () -> Unit,
 ) {
     var value by remember(initial) { mutableStateOf(initial) }
-    Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+    Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
     Spacer(Modifier.height(12.dp))
     ChompassTextField(
         value = value,
@@ -453,7 +448,7 @@ internal fun CustomBaseUrlSheet(
 internal fun HeightSheet(current: Int, useMetric: Boolean, onUnitChange: (Boolean) -> Unit, onSave: (Int) -> Unit, onDismiss: () -> Unit) {
     var cm by remember(current) { mutableStateOf(current) }
     var metric by remember { mutableStateOf(useMetric) }
-    Text(stringResource(R.string.sheet_height), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+    Text(stringResource(R.string.sheet_height), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
     Spacer(Modifier.height(12.dp))
     UnitToggle(stringResource(R.string.unit_cm), stringResource(R.string.unit_ft_in), metric, { metric = it; onUnitChange(it) }, Modifier.fillMaxWidth())
     Spacer(Modifier.height(20.dp))
@@ -468,7 +463,7 @@ internal fun HeightSheet(current: Int, useMetric: Boolean, onUnitChange: (Boolea
 internal fun WeightSheet(titleText: String, current: Double, useMetric: Boolean, onUnitChange: (Boolean) -> Unit, onSave: (Double) -> Unit, onDismiss: () -> Unit) {
     var kg by remember(current) { mutableStateOf(current) }
     var metric by remember { mutableStateOf(useMetric) }
-    Text(titleText, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+    Text(titleText, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
     Spacer(Modifier.height(12.dp))
     UnitToggle(stringResource(R.string.unit_kg), stringResource(R.string.unit_lbs), metric, { metric = it; onUnitChange(it) }, Modifier.fillMaxWidth())
     Spacer(Modifier.height(20.dp))
@@ -497,7 +492,7 @@ internal fun BodyFatSheet(
         mutableStateOf(accuracyOverride)
     }
     val shownAccuracy = accuracyOverride ?: selectedMethod?.accuracyPoints ?: 5.0
-    Text(stringResource(R.string.sheet_body_fat_percent), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+    Text(stringResource(R.string.sheet_body_fat_percent), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
     Spacer(Modifier.height(12.dp))
     DecimalWheelPicker(pct, { pct = it }, 3.0, 65.0, 0.1, stringResource(R.string.unit_percent))
     Spacer(Modifier.height(12.dp))
@@ -508,7 +503,7 @@ internal fun BodyFatSheet(
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         BodyFatMethod.entries.forEach { candidate ->
-            FilterChip(
+            AvenFilterChip(
                 selected = selectedMethod == candidate,
                 onClick = {
                     selectedMethod = if (selectedMethod == candidate) null else candidate
@@ -544,7 +539,7 @@ internal fun BodyFatSheet(
 internal fun GoalBodyFatSheet(currentGoal: Double?, currentBodyFat: Double?, onSave: (Double?) -> Unit, onDismiss: () -> Unit) {
     val seed = currentGoal ?: currentBodyFat ?: 0.15
     var pct by remember(currentGoal) { mutableStateOf(seed * 100) }
-    Text(stringResource(R.string.sheet_goal_body_fat), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+    Text(stringResource(R.string.sheet_goal_body_fat), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
     if (currentBodyFat != null) {
         Spacer(Modifier.height(4.dp))
         Text(
@@ -567,7 +562,7 @@ internal fun GoalBodyFatSheet(currentGoal: Double?, currentBodyFat: Double?, onS
 internal fun WaterGoalSheet(current: Int, useMetric: Boolean, onSave: (Int) -> Unit, onDismiss: () -> Unit) {
     val initialGoal = (((current.coerceIn(50, 10_000) + 25) / 50) * 50).coerceIn(50, 10_000)
     var goal by remember(current) { mutableIntStateOf(initialGoal) }
-    Text(stringResource(R.string.settings_water_goal), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+    Text(stringResource(R.string.settings_water_goal), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
     Spacer(Modifier.height(20.dp))
     if (useMetric) {
         NumericWheelPicker(
@@ -610,7 +605,7 @@ internal fun WaterGoalSheet(current: Int, useMetric: Boolean, onSave: (Int) -> U
 internal fun NicotineLimitSheet(current: Int, onSave: (Int) -> Unit, onDismiss: () -> Unit) {
     var limit by remember(current) { mutableIntStateOf(current.coerceIn(0, 100)) }
     Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
-        Text(stringResource(R.string.nicotine_daily_limit), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+        Text(stringResource(R.string.nicotine_daily_limit), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
         Spacer(Modifier.height(20.dp))
         NumericWheelPicker(
             value = limit,
@@ -637,7 +632,7 @@ internal fun NicotineLimitSheet(current: Int, onSave: (Int) -> Unit, onDismiss: 
 internal fun CaffeineLimitSheet(current: Int, onSave: (Int) -> Unit, onDismiss: () -> Unit) {
     var limit by remember(current) { mutableIntStateOf(current.coerceIn(0, 1000)) }
     Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
-        Text(stringResource(R.string.caffeine_daily_limit), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+        Text(stringResource(R.string.caffeine_daily_limit), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
         Spacer(Modifier.height(20.dp))
         NumericWheelPicker(
             value = limit,
@@ -678,7 +673,7 @@ internal fun FastingGoalSheet(
     // class). Whole-body scroll with the single CTA inside it — the
     // CaffeineLimitSheet / NicotineLimitSheet pattern.
     Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
-        Text(stringResource(R.string.settings_fasting_goal), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+        Text(stringResource(R.string.settings_fasting_goal), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
         Spacer(Modifier.height(12.dp))
         // Popular-protocol quick picks (12:12 … 23:1). Ratio labels are
         // language-neutral; the detail line below explains the selected one.
@@ -689,16 +684,13 @@ internal fun FastingGoalSheet(
         ) {
             FastingGoalPreset.Popular.forEach { preset ->
                 val selected = fast == preset.fastHours && eat == preset.eatHours
-                FilterChip(
+                AvenFilterChip(
                     selected = selected,
                     onClick = {
                         fast = preset.fastHours
                         eat = preset.eatHours
                     },
                     label = { Text(preset.label) },
-                    colors = FilterChipDefaults.filterChipColors(
-                        selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                    ),
                 )
             }
         }
@@ -770,6 +762,8 @@ internal fun FastingStartTimeSheet(
         stringResource(R.string.settings_fasting_start_time),
         style = MaterialTheme.typography.titleLarge,
         fontWeight = FontWeight.Bold,
+        maxLines = 2,
+        overflow = TextOverflow.Ellipsis,
     )
     Spacer(Modifier.height(16.dp))
     WheelPicker(
@@ -792,7 +786,7 @@ internal fun FastingReminderLeadSheet(
     onDismiss: () -> Unit,
 ) {
     var lead by remember(current) { mutableIntStateOf(current.coerceIn(0, MAX_FASTING_REMINDER_LEAD_MINUTES)) }
-    Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+    Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
     Spacer(Modifier.height(20.dp))
     NumericWheelPicker(
         value = lead,
@@ -851,6 +845,8 @@ internal fun WaterQuickPresetsSheet(
             stringResource(R.string.settings_water_quick_presets),
             style = MaterialTheme.typography.titleLarge,
             fontWeight = FontWeight.Bold,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
         )
         Spacer(Modifier.height(8.dp))
         Text(
@@ -947,7 +943,7 @@ internal fun WaterQuickPresetsSheet(
 @Composable
 internal fun GoalSpeedSheet(current: Double, goal: WeightGoal, useMetric: Boolean, onSave: (Double) -> Unit) {
     val isDark = isDarkTheme()
-    Text(stringResource(R.string.sheet_weekly_change), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+    Text(stringResource(R.string.sheet_weekly_change), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
     Spacer(Modifier.height(12.dp))
     val wUnit = if (useMetric) stringResource(R.string.unit_kg) else stringResource(R.string.unit_lbs)
     val paceRes = if (goal == WeightGoal.LOSE) R.string.settings_pace_loss_format else R.string.settings_pace_gain_format
@@ -1018,7 +1014,7 @@ internal fun BirthdaySheet(current: Instant, onSave: (Instant) -> Unit, onDismis
         val newInstant = commitDate().atStartOfDay(ZoneId.systemDefault()).toInstant()
         onSave(newInstant)
     }
-    Text(stringResource(R.string.sheet_birthday), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+    Text(stringResource(R.string.sheet_birthday), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
     Spacer(Modifier.height(8.dp))
     DateWheelPicker(
         selected = pickedDate,
@@ -1034,21 +1030,12 @@ internal fun BirthdaySheet(current: Instant, onSave: (Instant) -> Unit, onDismis
     }
     Spacer(Modifier.height(8.dp))
     if (confirmMinor) {
-        AlertDialog(
+        ChompassConfirmDialog(
+            title = stringResource(R.string.onboarding_minor_title),
+            message = stringResource(R.string.onboarding_minor_message),
+            confirmText = stringResource(R.string.onboarding_minor_continue),
+            onConfirm = { confirmMinor = false; commit() },
             onDismissRequest = { confirmMinor = false },
-            containerColor = glassDialogColor(MaterialTheme.colorScheme.surfaceContainerHigh),
-            title = { Text(stringResource(R.string.onboarding_minor_title)) },
-            text = { Text(stringResource(R.string.onboarding_minor_message)) },
-            confirmButton = {
-                TextButton(onClick = { confirmMinor = false; commit() }) {
-                    Text(stringResource(R.string.onboarding_minor_continue))
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { confirmMinor = false }) {
-                    Text(stringResource(R.string.action_cancel))
-                }
-            },
         )
     }
 }

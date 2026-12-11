@@ -207,13 +207,13 @@ function fillBanner(banner) {
   const hasPrompt = !!deferredPrompt;
   const actionLabel = hasPrompt ? t("install.install") : t("install.how_to_add");
   banner.innerHTML = `
-    <div class="install-banner__text">
+    <div class="install-banner__text banner__text">
       <span>${platformTip()}</span>
       <a class="install-banner__how" href="#/settings?section=install">${t("install.full_guide_short")}</a>
     </div>
-    <div class="install-banner__actions">
-      <button type="button" class="btn btn--primary install-banner__install">${actionLabel}</button>
-      <button type="button" class="install-banner__dismiss" aria-label="${t("install.dismiss")}">✕</button>
+    <div class="install-banner__actions banner__actions">
+      <button type="button" class="btn btn--text btn--sm install-banner__install">${actionLabel}</button>
+      <button type="button" class="install-banner__dismiss banner__close" aria-label="${t("install.dismiss")}">✕</button>
     </div>
   `;
 
@@ -241,7 +241,7 @@ export function maybeShowInstallBanner() {
   }
 
   const banner = document.createElement("div");
-  banner.className = "install-banner";
+  banner.className = "install-banner banner banner--highlight";
   banner.setAttribute("role", "status");
   fillBanner(banner);
   document.body.appendChild(banner);

@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -18,42 +17,25 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.DriveFileRenameOutline
-import androidx.compose.material.icons.filled.WaterDrop
 import app.chompass.services.grounding.GroundedEntryFeature
 import app.chompass.ui.components.pressScale
 import app.chompass.ui.theme.AppMotion
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.SheetState
 import androidx.compose.material3.SheetValue
-import androidx.compose.material3.AssistChip
-import androidx.compose.material3.AssistChipDefaults
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Slider
-import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -71,24 +53,17 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.delay
-import kotlin.math.roundToInt
 import app.chompass.R
 import app.chompass.services.grounding.FoodSuggestion
-import app.chompass.models.FastingPhase
-import app.chompass.models.HabitPreset
-import app.chompass.models.HabitPresetCatalog
-import app.chompass.models.HabitPresetDomain
 
-import app.chompass.ui.components.AnimatedNumberText
 import app.chompass.ui.components.ChompassBottomSheet
 import app.chompass.ui.components.ChompassSheetCornerRadius
 import app.chompass.ui.components.rememberChompassSheetState
-import app.chompass.ui.components.blockSheetDragAtScrollEdges
-import app.chompass.ui.theme.warning
-import app.chompass.ui.theme.water
-import app.chompass.ui.theme.caffeine
-import app.chompass.models.WaterQuickPresets
-import app.chompass.models.WaterAmountFormat
+import androidx.compose.ui.text.style.TextOverflow
+import app.chompass.ui.components.ChompassSheetDefaults
+import app.chompass.ui.components.AvenButton
+import app.chompass.ui.components.AvenButtonVariant
+import app.chompass.ui.theme.AvenSpace
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -110,34 +85,6 @@ fun AddFoodSheet(
     onDismiss: () -> Unit,
     aiFeaturesEnabled: Boolean = true,
     barcodeEnabled: Boolean = true,
-    waterTrackingEnabled: Boolean = false,
-    waterQuickPresetsMl: List<Int> = WaterQuickPresets.DEFAULT_AMOUNTS_ML,
-    waterUseMetric: Boolean = true,
-    onWater: (Int) -> Unit = {},
-    onWaterCustom: () -> Unit = {},
-    nicotineTrackingEnabled: Boolean = false,
-    nicotineQuickKinds: List<String> = HabitPresetDomain.NICOTINE.defaultQuickKindIds,
-    nicotinePresets: List<HabitPreset> = HabitPresetDomain.NICOTINE.defaultCatalog.presets,
-    onNicotine: (String) -> Unit = {},
-    onNicotineCustom: () -> Unit = {},
-    caffeineTrackingEnabled: Boolean = false,
-    caffeineQuickKinds: List<String> = HabitPresetDomain.CAFFEINE.defaultQuickKindIds,
-    caffeinePresets: List<HabitPreset> = HabitPresetDomain.CAFFEINE.defaultCatalog.presets,
-    onCaffeine: (String) -> Unit = {},
-    onCaffeineCustom: () -> Unit = {},
-    fastingEnabled: Boolean = false,
-    fastingPhase: FastingPhase = FastingPhase.IDLE,
-    fastingElapsedMillis: Long = 0L,
-    fastingEatingElapsedMillis: Long = 0L,
-    fastingGoalHours: Int = 0,
-    fastingEatHours: Int = 0,
-    fastingGoalReached: Boolean = false,
-    fastingAutoStarted: Boolean = false,
-    fastingNextFastStartMillis: Long? = null,
-    fastingNowMillis: Long = 0L,
-    fastingAutoWindows: Boolean = false,
-    onStartFast: () -> Unit = {},
-    onStopFast: () -> Unit = {},
     savedTab: SavedTab = SavedTab.RECENTS,
     savedRows: List<FoodSuggestion> = emptyList(),
     onSavedTabChange: (SavedTab) -> Unit = {},
@@ -206,34 +153,6 @@ fun AddFoodSheet(
             queuePendingCount = queuePendingCount,
             aiFeaturesEnabled = aiFeaturesEnabled,
             barcodeEnabled = barcodeEnabled,
-            waterTrackingEnabled = waterTrackingEnabled,
-            waterQuickPresetsMl = waterQuickPresetsMl,
-            waterUseMetric = waterUseMetric,
-            onWater = { ml -> onDismiss(); onWater(ml) },
-            onWaterCustom = { onDismiss(); onWaterCustom() },
-            nicotineTrackingEnabled = nicotineTrackingEnabled,
-            nicotineQuickKinds = nicotineQuickKinds,
-            nicotinePresets = nicotinePresets,
-            onNicotine = { kind -> onDismiss(); onNicotine(kind) },
-            onNicotineCustom = { onDismiss(); onNicotineCustom() },
-            caffeineTrackingEnabled = caffeineTrackingEnabled,
-            caffeineQuickKinds = caffeineQuickKinds,
-            caffeinePresets = caffeinePresets,
-            onCaffeine = { kind -> onDismiss(); onCaffeine(kind) },
-            onCaffeineCustom = { onDismiss(); onCaffeineCustom() },
-            fastingEnabled = fastingEnabled,
-            fastingPhase = fastingPhase,
-            fastingElapsedMillis = fastingElapsedMillis,
-            fastingEatingElapsedMillis = fastingEatingElapsedMillis,
-            fastingGoalHours = fastingGoalHours,
-            fastingEatHours = fastingEatHours,
-            fastingGoalReached = fastingGoalReached,
-            fastingAutoStarted = fastingAutoStarted,
-            fastingNextFastStartMillis = fastingNextFastStartMillis,
-            fastingNowMillis = fastingNowMillis,
-            fastingAutoWindows = fastingAutoWindows,
-            onStartFast = { onDismiss(); onStartFast() },
-            onStopFast = { onDismiss(); onStopFast() },
             savedTab = savedTab,
             savedRows = savedRows,
             // Switching tabs stays in the sheet, like typing does.
@@ -293,37 +212,9 @@ internal fun AddFoodSheetContent(
     onQueue: () -> Unit = {},
     queuePendingCount: Int = 0,
     /** Codeberg #20 phase 2: false hides the AI logging tiles (photo/note/voice);
-     *  barcode, search, manual, recents, copy-from-day and water all stay. */
+     *  barcode, search, manual, recents and copy-from-day all stay. */
     aiFeaturesEnabled: Boolean = true,
     barcodeEnabled: Boolean = true,
-    waterTrackingEnabled: Boolean = false,
-    waterQuickPresetsMl: List<Int> = WaterQuickPresets.DEFAULT_AMOUNTS_ML,
-    waterUseMetric: Boolean = true,
-    onWater: (Int) -> Unit = {},
-    onWaterCustom: () -> Unit = {},
-    nicotineTrackingEnabled: Boolean = false,
-    nicotineQuickKinds: List<String> = HabitPresetDomain.NICOTINE.defaultQuickKindIds,
-    nicotinePresets: List<HabitPreset> = HabitPresetDomain.NICOTINE.defaultCatalog.presets,
-    onNicotine: (String) -> Unit = {},
-    onNicotineCustom: () -> Unit = {},
-    caffeineTrackingEnabled: Boolean = false,
-    caffeineQuickKinds: List<String> = HabitPresetDomain.CAFFEINE.defaultQuickKindIds,
-    caffeinePresets: List<HabitPreset> = HabitPresetDomain.CAFFEINE.defaultCatalog.presets,
-    onCaffeine: (String) -> Unit = {},
-    onCaffeineCustom: () -> Unit = {},
-    fastingEnabled: Boolean = false,
-    fastingPhase: FastingPhase = FastingPhase.IDLE,
-    fastingElapsedMillis: Long = 0L,
-    fastingEatingElapsedMillis: Long = 0L,
-    fastingGoalHours: Int = 0,
-    fastingEatHours: Int = 0,
-    fastingGoalReached: Boolean = false,
-    fastingAutoStarted: Boolean = false,
-    fastingNextFastStartMillis: Long? = null,
-    fastingNowMillis: Long = 0L,
-    fastingAutoWindows: Boolean = false,
-    onStartFast: () -> Unit = {},
-    onStopFast: () -> Unit = {},
     savedTab: SavedTab = SavedTab.RECENTS,
     savedRows: List<FoodSuggestion> = emptyList(),
     onSavedTabChange: (SavedTab) -> Unit = {},
@@ -346,7 +237,6 @@ internal fun AddFoodSheetContent(
     onAnalyzeQuery: (String) -> Unit = {},
     autoFocusQuery: Boolean = false,
 ) {
-    val scrollState = rememberScrollState()
     val searching = query.isNotBlank()
     val scope = rememberCoroutineScope()
     val focusManager = LocalFocusManager.current
@@ -385,8 +275,8 @@ internal fun AddFoodSheetContent(
             // scrolling all the way down. imePadding stays, because the
             // keyboard must not cover the field it is typing into.
             .imePadding()
-            .padding(horizontal = 20.dp)
-            .padding(top = 4.dp)
+            .padding(horizontal = AvenSpace.s16)
+            .padding(top = AvenSpace.s4)
     ) {
         Text(
             stringResource(R.string.add_food_sheet_title),
@@ -394,32 +284,15 @@ internal fun AddFoodSheetContent(
             fontWeight = FontWeight.Bold,
             textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth(),
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
         )
-        Spacer(Modifier.height(14.dp))
+        Spacer(Modifier.height(AvenSpace.s12))
 
-        // Empty chip sets are legal (MUST 2: every preset deleted or every
-        // quick kind deselected) and hide their row entirely — the Custom
-        // button goes with it; custom amounts stay reachable from the Home
-        // tracker sheet.
-        val nicotineChips = remember(nicotineQuickKinds, nicotinePresets) {
-            HabitPresetDomain.NICOTINE.hubPresets(nicotineQuickKinds, HabitPresetCatalog(nicotinePresets))
-        }
-        val caffeineChips = remember(caffeineQuickKinds, caffeinePresets) {
-            HabitPresetDomain.CAFFEINE.hubPresets(caffeineQuickKinds, HabitPresetCatalog(caffeinePresets))
-        }
-        val enabledTrackerCount = listOf(
-            waterTrackingEnabled,
-            nicotineTrackingEnabled && nicotineChips.isNotEmpty(),
-            caffeineTrackingEnabled && caffeineChips.isNotEmpty(),
-            fastingEnabled,
-        ).count { it }
-        val hasTrackers = enabledTrackerCount > 0
-        // Three or more trackers bury the results pane, so the pill starts
-        // collapsed; two or fewer start open — the rows are then the reason
-        // the user pulled the sheet up, and hiding them costs a tap for
-        // nothing.
-        var trackersExpanded by rememberSaveable { mutableStateOf(enabledTrackerCount <= 2) }
-
+        // E11 (decided in the design system): no Trackers pill and no
+        // quick-log zone here. Water, nicotine and caffeine quick-log from the
+        // history sheet their Home card opens; fasting starts and stops on its
+        // Home card.
         AddFoodQueryRow(
             query = query,
             onQueryChange = onQueryChange,
@@ -441,72 +314,6 @@ internal fun AddFoodSheetContent(
             onPlanWeek = onPlanWeek,
             aiFeaturesEnabled = aiFeaturesEnabled,
             barcodeEnabled = barcodeEnabled,
-            trackersPillVisible = hasTrackers,
-            trackersExpanded = trackersExpanded,
-            onTrackersToggle = { trackersExpanded = !trackersExpanded },
-            trackersContent = if (hasTrackers) {
-                {
-                    Spacer(Modifier.height(8.dp))
-                    // Tracker content scrolls on its own. Device pass #2
-                    // (2026-08-24): the trackers outgrow the sheet on shorter
-                    // screens, so this column has to scroll; like
-                    // TextInputSheet it blocks drag-from-content dismissal
-                    // (handle/scrim still dismiss).
-                    Column(
-                        Modifier
-                            .fillMaxWidth()
-                            .verticalScroll(scrollState)
-                            .blockSheetDragAtScrollEdges(scrollState)
-                    ) {
-                        if (waterTrackingEnabled) {
-                            Spacer(Modifier.height(12.dp))
-                            AddFoodWaterQuickRow(
-                                presetsMl = waterQuickPresetsMl,
-                                useMetric = waterUseMetric,
-                                onWater = onWater,
-                                onWaterCustom = onWaterCustom,
-                            )
-                        }
-                        if (nicotineTrackingEnabled && nicotineChips.isNotEmpty()) {
-                            Spacer(Modifier.height(12.dp))
-                            AddFoodNicotineQuickRow(
-                                chips = nicotineChips,
-                                presets = nicotinePresets,
-                                onNicotine = onNicotine,
-                                onNicotineCustom = onNicotineCustom,
-                            )
-                        }
-                        if (caffeineTrackingEnabled && caffeineChips.isNotEmpty()) {
-                            Spacer(Modifier.height(12.dp))
-                            AddFoodCaffeineQuickRow(
-                                chips = caffeineChips,
-                                presets = caffeinePresets,
-                                onCaffeine = onCaffeine,
-                                onCaffeineCustom = onCaffeineCustom,
-                            )
-                        }
-                        if (fastingEnabled) {
-                            Spacer(Modifier.height(12.dp))
-                            FastingHubControl(
-                                phase = fastingPhase,
-                                fastHours = fastingGoalHours,
-                                eatHours = fastingEatHours,
-                                fastElapsedMillis = fastingElapsedMillis,
-                                eatElapsedMillis = fastingEatingElapsedMillis,
-                                goalReached = fastingGoalReached,
-                                autoStarted = fastingAutoStarted,
-                                nextFastStartMillis = fastingNextFastStartMillis,
-                                nowMillis = fastingNowMillis,
-                                autoMode = fastingAutoWindows,
-                                onStart = onStartFast,
-                                onStop = onStopFast,
-                            )
-                        }
-                    }
-                }
-            } else {
-                null
-            },
         )
 
         // The tabs' slot out of search. In search it keeps only enough height
@@ -552,22 +359,25 @@ internal fun AddFoodSheetContent(
         // open the full list (edit / duplicate / delete) right from here.
         if (!searching && savedTab == SavedTab.RECIPES) {
             Row(
-                Modifier.fillMaxWidth().padding(horizontal = 12.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
+                Modifier
+                    .fillMaxWidth()
+                    .padding(bottom = AvenSpace.s8),
+                horizontalArrangement = Arrangement.spacedBy(AvenSpace.s8),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                androidx.compose.material3.TextButton(onClick = { dismissKeyboard(); onNewRecipe() }) {
-                    androidx.compose.material3.Icon(
-                        Icons.Filled.Add,
-                        contentDescription = null,
-                        modifier = Modifier.size(18.dp),
-                    )
-                    Spacer(Modifier.width(4.dp))
-                    Text(stringResource(R.string.recipe_new))
-                }
-                androidx.compose.material3.TextButton(onClick = { dismissKeyboard(); onManageRecipes() }) {
-                    Text(stringResource(R.string.recipe_manage))
-                }
+                AvenButton(
+                    text = stringResource(R.string.recipe_new),
+                    onClick = { dismissKeyboard(); onNewRecipe() },
+                    variant = AvenButtonVariant.Tonal,
+                    compact = true,
+                    icon = Icons.Filled.Add,
+                )
+                AvenButton(
+                    text = stringResource(R.string.recipe_manage),
+                    onClick = { dismissKeyboard(); onManageRecipes() },
+                    variant = AvenButtonVariant.Text,
+                    compact = true,
+                )
             }
         }
 
@@ -620,200 +430,6 @@ internal fun AddFoodSheetContent(
  */
 private val ADD_FOOD_BOTTOM_SPACE = 60.dp
 
-@Composable
-private fun AddFoodWaterQuickRow(
-    presetsMl: List<Int>,
-    useMetric: Boolean,
-    onWater: (Int) -> Unit,
-    onWaterCustom: () -> Unit,
-) {
-    val presets = remember(presetsMl) {
-        WaterQuickPresets(presetsMl).validatedOrDefault().amountsMl
-    }
-    var selectedIndex by remember(presets) {
-        mutableIntStateOf((presets.size / 2).coerceAtMost(presets.lastIndex).coerceAtLeast(0))
-    }
-    LaunchedEffect(presets) {
-        selectedIndex = selectedIndex.coerceIn(0, presets.lastIndex)
-    }
-    val selectedMl = presets[selectedIndex]
-
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .clip(MaterialTheme.shapes.medium)
-            .background(MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.55f))
-            .padding(start = 10.dp, end = 4.dp, top = 6.dp, bottom = 6.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Icon(
-            Icons.Filled.WaterDrop,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.water,
-            modifier = Modifier.size(18.dp),
-        )
-        if (presets.size > 1) {
-            Slider(
-                value = selectedIndex.toFloat(),
-                onValueChange = { selectedIndex = it.roundToInt().coerceIn(0, presets.lastIndex) },
-                valueRange = 0f..presets.lastIndex.toFloat(),
-                steps = (presets.size - 2).coerceAtLeast(0),
-                modifier = Modifier
-                    .weight(1f)
-                    .padding(horizontal = 4.dp),
-                colors = SliderDefaults.colors(
-                    thumbColor = MaterialTheme.colorScheme.primary,
-                    activeTrackColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.75f),
-                    inactiveTrackColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.16f),
-                ),
-            )
-        } else {
-            Spacer(Modifier.weight(1f))
-        }
-        AnimatedNumberText(
-            value = waterAmountLabel(selectedMl, useMetric),
-            style = MaterialTheme.typography.labelMedium,
-            fontWeight = FontWeight.SemiBold,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.widthIn(min = 52.dp),
-        )
-        IconButton(
-            onClick = { onWater(selectedMl) },
-        ) {
-            Icon(
-                Icons.Filled.Add,
-                contentDescription = stringResource(R.string.cd_log_water),
-                tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(22.dp),
-            )
-        }
-        TextButton(
-            onClick = onWaterCustom,
-            contentPadding = PaddingValues(horizontal = 4.dp),
-        ) {
-            Icon(
-                Icons.Filled.DriveFileRenameOutline,
-                contentDescription = stringResource(R.string.water_custom_short),
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(18.dp),
-            )
-        }
-    }
-}
-
-@Composable
-private fun waterAmountLabel(ml: Int, useMetric: Boolean): String =
-    if (useMetric) {
-        stringResource(R.string.water_amount_ml, ml)
-    } else {
-        stringResource(R.string.water_amount_fl_oz, WaterAmountFormat.flOzFromMl(ml))
-    }
-
-/**
- * Nicotine quick-log row (optional tracker): one chip per quick kind (+1) and
- * a Custom button opening [NicotineCustomCountSheet]. Mirrors the water row.
- */
-@Composable
-private fun AddFoodNicotineQuickRow(
-    chips: List<HabitPreset>,
-    presets: List<HabitPreset>,
-    onNicotine: (String) -> Unit,
-    onNicotineCustom: () -> Unit,
-) {
-    // Enabled presets in catalog order; the caller hides the row when empty.
-    FlowRow(
-        Modifier
-            .fillMaxWidth()
-            .clip(MaterialTheme.shapes.medium)
-            .background(MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.55f))
-            .padding(horizontal = 10.dp, vertical = 6.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        chips.forEach { preset ->
-            AssistChip(
-                onClick = { onNicotine(preset.id) },
-                label = {
-                    Text(
-                        stringResource(
-                            R.string.nicotine_quick_plus_one,
-                            trackerPresetLabel(presets, preset.id, HabitPresetDomain.NICOTINE),
-                        ),
-                        maxLines = 1,
-                    )
-                },
-                colors = AssistChipDefaults.assistChipColors(
-                    containerColor = MaterialTheme.colorScheme.warning.copy(alpha = 0.12f),
-                ),
-            )
-        }
-        TextButton(
-            onClick = onNicotineCustom,
-            contentPadding = PaddingValues(horizontal = 4.dp),
-        ) {
-            Icon(
-                Icons.Filled.DriveFileRenameOutline,
-                contentDescription = stringResource(R.string.nicotine_custom_short),
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(18.dp),
-            )
-        }
-    }
-}
-
-/** Caffeine quick-log row (optional tracker): one chip per quick kind (+1
- * with the kind's default mg) and a Custom button opening
- * [CaffeineCustomSheet]. Mirrors the nicotine row.
- */
-@Composable
-private fun AddFoodCaffeineQuickRow(
-    chips: List<HabitPreset>,
-    presets: List<HabitPreset>,
-    onCaffeine: (String) -> Unit,
-    onCaffeineCustom: () -> Unit,
-) {
-    // Enabled presets in catalog order; +1 logs the preset default mg. The
-    // caller hides the row when empty.
-    FlowRow(
-        Modifier
-            .fillMaxWidth()
-            .clip(MaterialTheme.shapes.medium)
-            .background(MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.55f))
-            .padding(horizontal = 10.dp, vertical = 6.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        chips.forEach { preset ->
-            AssistChip(
-                onClick = { onCaffeine(preset.id) },
-                label = {
-                    Text(
-                        stringResource(
-                            R.string.caffeine_quick_plus_one,
-                            trackerPresetLabel(presets, preset.id, HabitPresetDomain.CAFFEINE),
-                        ),
-                        maxLines = 1,
-                    )
-                },
-                colors = AssistChipDefaults.assistChipColors(
-                    containerColor = MaterialTheme.colorScheme.caffeine.copy(alpha = 0.12f),
-                ),
-            )
-        }
-        TextButton(
-            onClick = onCaffeineCustom,
-            contentPadding = PaddingValues(horizontal = 4.dp),
-        ) {
-            Icon(
-                Icons.Filled.DriveFileRenameOutline,
-                contentDescription = stringResource(R.string.caffeine_custom_short),
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(18.dp),
-            )
-        }
-    }
-}
-
 /** Home with a static add-food sheet overlay for release screenshots (no ModalBottomSheet). */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -841,7 +457,7 @@ internal fun HomeAddFoodScreenshotContent(
                 .align(Alignment.BottomCenter)
                 .fillMaxWidth(),
             shape = MaterialTheme.shapes.extraLarge,
-            color = MaterialTheme.colorScheme.surfaceContainerLow,
+            color = ChompassSheetDefaults.containerColor,
         ) {
             AddFoodSheetContent(
                 savedRows = savedRows,

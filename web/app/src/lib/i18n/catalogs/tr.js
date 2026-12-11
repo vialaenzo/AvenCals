@@ -558,4 +558,9 @@ export const tr = Object.freeze({
   "goal_phases.error_no_slot": "Gün türü planın dolu (7 tür). Önce bir tane boşalt.",
   "goal_phases.adherence_format": "ort. {delta}/gün · net {net}",
   "goal_phases.overlap_days": "{count} gün kayıtlı",
+  "diary.calories_over": "{amount} fazla",
+  "diary.macro_left": "{amount} kaldı",
+  "diary.macro_over": "{amount} fazla",
+  "diary.macro_goal_reached": "Hedefe ulaşıldı",
+  "diary.macro_floor_met": "Minimum değere ulaşıldı",
 });

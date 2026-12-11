@@ -45,8 +45,6 @@ import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Today
 import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -84,7 +82,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
@@ -96,6 +93,8 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import app.chompass.ui.theme.AvenSpace
+import app.chompass.ui.theme.AvenType
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
@@ -152,6 +151,16 @@ import app.chompass.ui.theme.nutrientAccentColor
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import app.chompass.ui.theme.AvenCardRadius
+import app.chompass.ui.components.AvenButton
+import app.chompass.ui.components.AvenButtonVariant
+import app.chompass.ui.components.AvenFab
+import app.chompass.ui.theme.AvenTheme
+import app.chompass.ui.components.AvenBanner
+import app.chompass.ui.components.AvenBannerVariant
+import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.filled.History
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -772,7 +781,7 @@ fun HomeScreen(
                                         ) {
                                             Text(
                                                 stringResource(R.string.home_today),
-                                                style = MaterialTheme.typography.labelSmall,
+                                                style = MaterialTheme.typography.labelMedium,
                                                 color = MaterialTheme.colorScheme.onPrimaryContainer,
                                             )
                                             Icon(
@@ -821,8 +830,10 @@ fun HomeScreen(
                             budgetClass = ui.budgetClassCue,
                         )
                     }
+                    // R14 rhythm, order unchanged: 8 inside a group (hero → steps →
+                    // nutrients), 24 between groups (nutrients → trackers).
                     if (ui.homeDisplay.showSteps) {
-                        Spacer(Modifier.height(4.dp))
+                        Spacer(Modifier.height(AvenSpace.s8))
                         Row(
                             Modifier
                                 .fillMaxWidth()
@@ -835,9 +846,9 @@ fun HomeScreen(
                                 modifier = Modifier.weight(1f),
                             )
                         }
-                        Spacer(Modifier.height(4.dp))
+                        Spacer(Modifier.height(AvenSpace.s8))
                     } else {
-                        Spacer(Modifier.height(4.dp))
+                        Spacer(Modifier.height(AvenSpace.s8))
                     }
                     // Current/goal resolved once per state change instead of
                     // per card per recomposition (current() scans the day's
@@ -896,8 +907,13 @@ fun HomeScreen(
                             )
                         }
                     }
+                    // Trackers form one group: the first one opens it 24 below the
+                    // nutrients, the next ones follow 8 apart (R14).
+                    val waterOpensTrackers = !ui.fastingEnabled
+                    val nicotineOpensTrackers = waterOpensTrackers && !ui.waterTrackingEnabled
+                    val caffeineOpensTrackers = nicotineOpensTrackers && !ui.nicotineTrackingEnabled
                     if (ui.fastingEnabled) {
-                        Spacer(Modifier.height(12.dp))
+                        Spacer(Modifier.height(AvenSpace.s24))
                         FastingProgressRow(
                             phase = ui.fastingPhase,
                             fastHours = ui.fastingGoalHours,
@@ -915,7 +931,7 @@ fun HomeScreen(
                         )
                     }
                     if (ui.waterTrackingEnabled) {
-                        Spacer(Modifier.height(12.dp))
+                        Spacer(Modifier.height(if (waterOpensTrackers) AvenSpace.s24 else AvenSpace.s8))
                         val nextDrinkLabel = ui.waterNextPlan?.let { plan ->
                             val amount = if (ui.weightMetric) {
                                 stringResource(R.string.water_amount_ml, plan.drinkMl)
@@ -946,7 +962,7 @@ fun HomeScreen(
                         )
                     }
                     if (ui.nicotineTrackingEnabled) {
-                        Spacer(Modifier.height(12.dp))
+                        Spacer(Modifier.height(if (nicotineOpensTrackers) AvenSpace.s24 else AvenSpace.s8))
                         NicotineProgressRow(
                             current = ui.nicotineTodayCount,
                             limit = ui.nicotineDailyLimit,
@@ -955,7 +971,7 @@ fun HomeScreen(
                         )
                     }
                     if (ui.caffeineTrackingEnabled) {
-                        Spacer(Modifier.height(12.dp))
+                        Spacer(Modifier.height(if (caffeineOpensTrackers) AvenSpace.s24 else AvenSpace.s8))
                         CaffeineProgressRow(
                             currentMg = ui.caffeineTodayMg,
                             limit = ui.optionalNutrientGoals.caffeine,
@@ -988,7 +1004,8 @@ fun HomeScreen(
                         onClick = { showDailyNoteEditor = true },
                     )
                 }
-                item { Spacer(Modifier.height(8.dp)) }
+                // Note → journal: 24 with the section header's own 12 top (R14).
+                item { Spacer(Modifier.height(AvenSpace.s12)) }
             }
             if (ui.diaryLoaded && mealGroups.isEmpty()) {
                 item { SectionHeader(if (isToday) stringResource(R.string.home_todays_food) else stringResource(R.string.home_food_log)) }
@@ -1160,7 +1177,7 @@ fun HomeScreen(
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
 
-                FloatingActionButton(
+                AvenFab(
                     onClick = {
                         MealShare.share(ctx, selectedEntries)
                         selectedEntryIds = emptySet()
@@ -1173,7 +1190,7 @@ fun HomeScreen(
                         contentDescription = stringResource(R.string.cd_share_meal),
                     )
                 }
-                FloatingActionButton(
+                AvenFab(
                     onClick = {
                         completingPasteAction = null
                         vm.setCopiedEntries(selectedEntries)
@@ -1186,7 +1203,7 @@ fun HomeScreen(
                         contentDescription = stringResource(R.string.cd_copy_entries),
                     )
                 }
-                FloatingActionButton(
+                AvenFab(
                     onClick = {
                         vm.clearCopiedEntries()
                         selectedEntryIds = emptySet()
@@ -1201,15 +1218,13 @@ fun HomeScreen(
                         contentDescription = stringResource(R.string.action_cancel),
                     )
                 }
-                FloatingActionButton(
+                AvenFab(
                     onClick = {
                         if (PerfLog.enabled) hubOpenedAtNs = System.nanoTime()
                         vm.prefetchAddFoodIndex()
                         addFoodFlowActive = true
                         showAddFoodSheet = true
                     },
-                    containerColor = MaterialTheme.colorScheme.primaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
                 ) {
                     Icon(
                         Icons.Filled.Add,
@@ -1270,6 +1285,8 @@ fun HomeScreen(
                                 pluralStringResource(R.plurals.paste_n_entries, copied.size, copied.size),
                                 modifier = Modifier.weight(1f),
                                 style = MaterialTheme.typography.titleLarge,
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis,
                             )
                             IconButton(onClick = {
                                 vm.clearCopiedEntries()
@@ -1332,7 +1349,7 @@ fun HomeScreen(
             }
         } else {
             // Normal add-food action.
-            FloatingActionButton(
+            AvenFab(
                 onClick = {
                     if (PerfLog.enabled) hubOpenedAtNs = System.nanoTime()
                     vm.prefetchAddFoodIndex()
@@ -1343,8 +1360,6 @@ fun HomeScreen(
                     .align(Alignment.BottomEnd)
                     .navigationBarsPadding()
                     .padding(end = 24.dp, bottom = BottomOverlayPadding),
-                containerColor = MaterialTheme.colorScheme.primaryContainer,
-                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
             ) {
                 Icon(
                     Icons.Filled.Add,
@@ -1362,14 +1377,15 @@ fun HomeScreen(
             !showCameraCapture &&
             !showMultiPhotoCapture
         if (showProgressiveChip) {
-            FloatingActionButton(
+            AvenFab(
                 onClick = { vm.showProgressiveMealSheet(true) },
                 modifier = Modifier
                     .align(Alignment.BottomStart)
                     .navigationBarsPadding()
                     .padding(start = 24.dp, bottom = BottomOverlayPadding),
-                containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                containerColor = AvenTheme.colors.secondaryContainer,
+                contentColor = AvenTheme.colors.onSecondaryContainer,
+                shape = CapsuleShape,
             ) {
                 Text(
                     stringResource(R.string.progressive_meal_continue, draftForChip.items.size),
@@ -1433,122 +1449,37 @@ fun HomeScreen(
                     } else {
                         stringResource(R.string.home_day_type_diverge_unnamed, dayTypePrompt.currentName)
                     }
-                    ChompassSurface(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable { showDayTypeSheet = true },
-                        cornerRadius = 16.dp,
-                        padding = 0.dp,
-                    ) {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(start = 16.dp, end = 4.dp, top = 2.dp, bottom = 2.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Text(
-                                promptText,
-                                modifier = Modifier.weight(1f),
-                                color = MaterialTheme.colorScheme.onSurface,
-                                fontWeight = FontWeight.Medium,
-                                fontSize = 14.sp,
-                                maxLines = 2,
-                                overflow = TextOverflow.Ellipsis,
-                            )
-                            IconButton(
-                                onClick = vm::dismissDayTypePrompt,
-                                modifier = Modifier.size(44.dp),
-                            ) {
-                                Icon(
-                                    Icons.Filled.Close,
-                                    contentDescription = stringResource(R.string.cd_dismiss_day_type_prompt),
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    modifier = Modifier.size(18.dp),
-                                )
-                            }
-                        }
-                    }
+                    AvenBanner(
+                        text = promptText,
+                        variant = AvenBannerVariant.Highlight,
+                        icon = Icons.Outlined.Info,
+                        onClick = { showDayTypeSheet = true },
+                        onDismiss = vm::dismissDayTypePrompt,
+                        dismissContentDescription = stringResource(R.string.cd_dismiss_day_type_prompt),
+                    )
                 }
                 if (showFillGapsChip && fillGapsBanner != null) {
-                    ChompassSurface(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable {
-                                showFillGapsSheet = true
-                            },
-                        cornerRadius = 16.dp,
-                        padding = 0.dp
-                    ) {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(start = 16.dp, end = 4.dp, top = 2.dp, bottom = 2.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.SpaceBetween
-                        ) {
-                            Text(
-                                pluralStringResource(R.plurals.home_fill_gaps_banner, fillGapsBanner.count, fillGapsBanner.count),
-                                modifier = Modifier.weight(1f, fill = false),
-                                color = MaterialTheme.colorScheme.onSurface,
-                                fontWeight = FontWeight.Medium,
-                                fontSize = 14.sp,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                            )
-                            IconButton(
-                                onClick = { vm.onFillGapsBannerDismissed() },
-                                modifier = Modifier.size(44.dp)
-                            ) {
-                                Icon(
-                                    Icons.Filled.Close,
-                                    contentDescription = stringResource(R.string.cd_dismiss_fill_gaps_banner),
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    modifier = Modifier.size(18.dp)
-                                )
-                            }
-                        }
-                    }
+                    AvenBanner(
+                        text = pluralStringResource(R.plurals.home_fill_gaps_banner, fillGapsBanner.count, fillGapsBanner.count),
+                        variant = AvenBannerVariant.Highlight,
+                        icon = Icons.Filled.AutoAwesome,
+                        onClick = { showFillGapsSheet = true },
+                        onDismiss = { vm.onFillGapsBannerDismissed() },
+                        dismissContentDescription = stringResource(R.string.cd_dismiss_fill_gaps_banner),
+                    )
                 }
                 if (showRecoveredChip && recoveredReview != null) {
-                    ChompassSurface(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable(onClick = vm::restoreRecoveredReview),
-                        cornerRadius = 16.dp,
-                        padding = 0.dp
-                    ) {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(start = 16.dp, end = 4.dp, top = 2.dp, bottom = 2.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.SpaceBetween
-                        ) {
-                            Text(
-                                stringResource(
-                                    R.string.recovered_review_chip,
-                                    recoveredReview.analysis.name
-                                ),
-                                modifier = Modifier.weight(1f, fill = false),
-                                color = MaterialTheme.colorScheme.onSurface,
-                                fontWeight = FontWeight.Medium,
-                                fontSize = 14.sp,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                            )
-                            IconButton(
-                                onClick = vm::discardRecoveredReview,
-                                modifier = Modifier.size(44.dp)
-                            ) {
-                                Icon(
-                                    Icons.Filled.Close,
-                                    contentDescription = stringResource(R.string.cd_discard_recovered_review),
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    modifier = Modifier.size(18.dp)
-                                )
-                            }
-                        }
-                    }
+                    AvenBanner(
+                        text = stringResource(
+                            R.string.recovered_review_chip,
+                            recoveredReview.analysis.name
+                        ),
+                        variant = AvenBannerVariant.Highlight,
+                        icon = Icons.Filled.History,
+                        onClick = vm::restoreRecoveredReview,
+                        onDismiss = vm::discardRecoveredReview,
+                        dismissContentDescription = stringResource(R.string.cd_discard_recovered_review),
+                    )
                 }
             }
         }
@@ -1568,9 +1499,6 @@ fun HomeScreen(
     if (showAddFoodSheet) {
         AddFoodSheet(
             aiFeaturesEnabled = aiFeaturesEnabled,
-            waterTrackingEnabled = ui.waterTrackingEnabled,
-            waterQuickPresetsMl = ui.waterQuickPresetsMl,
-            waterUseMetric = ui.weightMetric,
             savedTab = ui.addFoodSavedTab,
             savedRows = ui.addFoodSavedRows,
             onSavedTabChange = vm::selectAddFoodSavedTab,
@@ -1626,45 +1554,9 @@ fun HomeScreen(
                 vm.openQueue()
             },
             queuePendingCount = ui.queuePendingCount,
-            onWater = { ml -> vm.addWater(ml) },
-            onWaterCustom = { showCustomWaterLog = true },
-            nicotineTrackingEnabled = ui.nicotineTrackingEnabled,
-            nicotineQuickKinds = ui.nicotineQuickKinds,
-            nicotinePresets = ui.nicotinePresets,
-            onNicotine = { kind -> vm.addNicotine(kind) },
-            onNicotineCustom = { showNicotineCustom = true },
-            caffeineTrackingEnabled = ui.caffeineTrackingEnabled,
-            caffeineQuickKinds = ui.caffeineQuickKinds,
-            caffeinePresets = ui.caffeinePresets,
-            onCaffeine = { kind ->
-                // A chip without an effective default (e.g. the bare "Other"
-                // builtin) opens the custom sheet instead of logging 0 mg.
-                val preset = ui.caffeinePresets.firstOrNull { it.id == kind }
-                val presetMg = preset?.defaultMg ?: builtinCaffeineDefaultMg(kind)
-                if (presetMg != null && presetMg > 0) {
-                    vm.addCaffeine(
-                        kind,
-                        milkKind = MilkKind.fromStorage(preset?.milkKind),
-                        milkMl = preset?.milkMl ?: 0,
-                    )
-                } else {
-                    showCaffeineCustom = true
-                }
-            },
-            onCaffeineCustom = { showCaffeineCustom = true },
-            fastingEnabled = ui.fastingEnabled,
-            fastingPhase = ui.fastingPhase,
-            fastingElapsedMillis = ui.fastingElapsedMillis,
-            fastingEatingElapsedMillis = ui.fastingEatingElapsedMillis,
-            fastingGoalHours = ui.fastingGoalHours,
-            fastingEatHours = ui.fastingEatHours,
-            fastingGoalReached = ui.fastingGoalReached,
-            fastingAutoStarted = ui.fastingAutoStarted,
-            fastingNextFastStartMillis = ui.fastingNextFastStartMillis,
-            fastingNowMillis = ui.fastingNowMillis,
-            fastingAutoWindows = ui.fastingAutoWindows,
-            onStartFast = vm::startFast,
-            onStopFast = vm::stopFast,
+            // E11: no Trackers zone in this sheet any more. Water, nicotine
+            // and caffeine quick-log from their Home card's history sheet
+            // (below), fasting starts and stops on its Home card.
             query = ui.addFoodQuery,
             onQueryChange = vm::onAddFoodQueryChange,
             suggestions = ui.addFoodSuggestions,
@@ -1757,6 +1649,18 @@ fun HomeScreen(
             onDismiss = { showWaterHistory = false },
             onEdit = { editingWaterEntry = it },
             onDelete = { vm.deleteWater(it.id) },
+            // E11: the quick presets moved here from the Add Food sheet.
+            quickLog = {
+                WaterQuickLogRow(
+                    presetsMl = ui.waterQuickPresetsMl,
+                    useMetric = ui.weightMetric,
+                    onWater = { ml -> vm.addWater(ml) },
+                    onWaterCustom = {
+                        showWaterHistory = false
+                        showCustomWaterLog = true
+                    },
+                )
+            },
         )
     }
 
@@ -1800,6 +1704,18 @@ fun HomeScreen(
                 showNicotineHistory = false
                 showNicotineCustom = true
             },
+            // E11: the +1 chips moved here from the Add Food sheet.
+            quickLog = {
+                NicotineQuickLogRow(
+                    quickKinds = ui.nicotineQuickKinds,
+                    presets = ui.nicotinePresets,
+                    onNicotine = { kind -> vm.addNicotine(kind) },
+                    onNicotineCustom = {
+                        showNicotineHistory = false
+                        showNicotineCustom = true
+                    },
+                )
+            },
         )
     }
 
@@ -1832,6 +1748,33 @@ fun HomeScreen(
             onCustom = {
                 showCaffeineHistory = false
                 showCaffeineCustom = true
+            },
+            // E11: the +1 chips moved here from the Add Food sheet.
+            quickLog = {
+                CaffeineQuickLogRow(
+                    quickKinds = ui.caffeineQuickKinds,
+                    presets = ui.caffeinePresets,
+                    onCaffeine = { kind ->
+                        // A chip without an effective default (e.g. the bare "Other"
+                        // builtin) opens the custom sheet instead of logging 0 mg.
+                        val preset = ui.caffeinePresets.firstOrNull { it.id == kind }
+                        val presetMg = preset?.defaultMg ?: builtinCaffeineDefaultMg(kind)
+                        if (presetMg != null && presetMg > 0) {
+                            vm.addCaffeine(
+                                kind,
+                                milkKind = MilkKind.fromStorage(preset?.milkKind),
+                                milkMl = preset?.milkMl ?: 0,
+                            )
+                        } else {
+                            showCaffeineHistory = false
+                            showCaffeineCustom = true
+                        }
+                    },
+                    onCaffeineCustom = {
+                        showCaffeineHistory = false
+                        showCaffeineCustom = true
+                    },
+                )
             },
         )
     }
@@ -2120,8 +2063,10 @@ fun HomeScreen(
         ) {
             Text(
                 stringResource(R.string.add_food_photo_source_title),
-                fontSize = 20.sp,
+                style = AvenType.titleSheet,
                 fontWeight = FontWeight.Bold,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
             )
             ChompassDialogActions(
                 primaryText = stringResource(R.string.add_food_photo_camera),
@@ -2392,14 +2337,14 @@ fun HomeScreen(
         val autoSavedToQueue = ui.pendingQueueEntryId != null
         val uriHandler = LocalUriHandler.current
         ChompassDialog(onDismissRequest = { vm.clearError() }) {
-            Text(stringResource(R.string.error_title), fontSize = 20.sp, fontWeight = FontWeight.Bold)
+            Text(stringResource(R.string.error_title), style = AvenType.titleSheet, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
             Text(err, color = MaterialTheme.colorScheme.onSurfaceVariant)
             ui.errorDetail?.let { detail ->
                 SelectionContainer {
                     Text(
                         detail,
                         fontFamily = FontFamily.Monospace,
-                        fontSize = 13.sp,
+                        style = AvenType.body,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
@@ -2409,7 +2354,7 @@ fun HomeScreen(
                     Text(
                         barcode,
                         fontFamily = FontFamily.Monospace,
-                        fontSize = 16.sp,
+                        style = AvenType.bodyLg,
                         fontWeight = FontWeight.Medium,
                     )
                 }
@@ -2445,7 +2390,7 @@ fun HomeScreen(
                 // the analysis queue — nothing is lost, and it can run later.
                 Text(
                     stringResource(R.string.analysis_queue_saved_note),
-                    fontSize = 12.sp,
+                    style = AvenType.caption,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 TextButton(
@@ -2642,7 +2587,8 @@ private fun PasteQuickActionButton(
     completed: Boolean,
     onClick: () -> Unit,
 ) {
-    FilledTonalButton(
+    AvenButton(
+        variant = AvenButtonVariant.Tonal,
         onClick = onClick,
         enabled = enabled,
         modifier = Modifier.fillMaxWidth(),
@@ -2665,7 +2611,7 @@ private fun PasteQuickActionButton(
             Text(
                 times,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.labelSmall,
+                style = MaterialTheme.typography.bodySmall,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -2888,14 +2834,12 @@ internal fun HomeScreenPreviewContent(
                 }
             }
 
-            FloatingActionButton(
+            AvenFab(
                 onClick = {},
                 modifier = Modifier
                     .align(Alignment.BottomEnd)
                     .navigationBarsPadding()
                     .padding(end = 24.dp, bottom = BottomOverlayPadding),
-                containerColor = MaterialTheme.colorScheme.primaryContainer,
-                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
             ) {
                 Icon(
                     Icons.Filled.Add,

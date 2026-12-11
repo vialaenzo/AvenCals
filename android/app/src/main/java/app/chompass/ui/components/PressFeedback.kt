@@ -28,7 +28,7 @@ import app.chompass.ui.theme.AppMotion
 fun Modifier.pressScale(
     interactionSource: InteractionSource,
     enabled: Boolean = true,
-    pressedScale: Float = 0.97f,
+    pressedScale: Float = AppMotion.PressScale,
 ): Modifier {
     val pressed by interactionSource.collectIsPressedAsState()
     val scale = animateFloatAsState(

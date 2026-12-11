@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -22,12 +21,13 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import app.chompass.R
 import app.chompass.ui.components.ChompassSurface
 import app.chompass.ui.components.contentMaxWidth
 import app.chompass.ui.navigation.BottomNavScrollPadding
+import app.chompass.ui.theme.AvenType
 import app.chompass.ui.theme.warning
+import app.chompass.ui.theme.AvenCardRadius
 
 @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
@@ -257,7 +257,7 @@ internal fun CalcFormulaCard(
     val uriHandler = LocalUriHandler.current
     ChompassSurface(
         modifier = Modifier.fillMaxWidth(),
-        cornerRadius = 16.dp,
+        cornerRadius = AvenCardRadius,
         padding = 14.dp,
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -283,7 +283,7 @@ internal fun CalcFormulaCard(
                     Text(
                         formula,
                         fontFamily = FontFamily.Monospace,
-                        fontSize = 12.sp,
+                        style = AvenType.caption,
                         color = MaterialTheme.colorScheme.onSurface
                     )
                 }
@@ -306,7 +306,7 @@ internal fun CalcFormulaCard(
                         fontWeight = FontWeight.Medium,
                         color = MaterialTheme.colorScheme.primary,
                         modifier = Modifier
-                            .clip(RoundedCornerShape(6.dp))
+                            .clip(MaterialTheme.shapes.small)
                             .clickable { uriHandler.openUri(url) }
                             .padding(vertical = 2.dp)
                     )

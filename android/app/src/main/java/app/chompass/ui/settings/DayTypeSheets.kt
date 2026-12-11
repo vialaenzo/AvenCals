@@ -39,7 +39,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import app.chompass.R
 import app.chompass.models.DayTargets
 import app.chompass.models.EnergyFormat
@@ -52,10 +51,12 @@ import app.chompass.ui.components.ChompassTextField
 import app.chompass.ui.components.NumericWheelPicker
 import app.chompass.ui.components.energyUnitLabel
 import app.chompass.ui.navigation.LocalEnergyUnit
+import app.chompass.ui.theme.AvenType
 import app.chompass.ui.theme.DayTypePaletteKeys
 import app.chompass.ui.theme.dayTypeColor
 import androidx.compose.ui.semantics.Role
 import java.util.UUID
+import androidx.compose.ui.text.style.TextOverflow
 
 /**
  * Profile picker sheet for the Day types schedule (#60 phase 2): one row per
@@ -81,6 +82,8 @@ internal fun DayTypePickerSheet(
             style = MaterialTheme.typography.titleLarge,
             fontWeight = FontWeight.Bold,
             modifier = Modifier.padding(horizontal = 18.dp),
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
         )
         Spacer(Modifier.height(12.dp))
         Column(
@@ -212,6 +215,8 @@ internal fun DayTypeProfileEditorSheet(
             style = MaterialTheme.typography.titleLarge,
             fontWeight = FontWeight.Bold,
             modifier = Modifier.padding(horizontal = 18.dp),
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
         )
         Spacer(Modifier.height(12.dp))
         // Wheels scroll (4 of them exceed the sheet on small screens / large
@@ -386,8 +391,10 @@ internal fun DayTypeProfileEditorSheet(
         ) {
             Text(
                 stringResource(R.string.settings_day_types_delete_used_title, editing.name),
-                fontSize = 20.sp,
+                style = AvenType.titleSheet,
                 fontWeight = FontWeight.Bold,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
             )
             Text(
                 stringResource(R.string.settings_day_types_delete_used_message),

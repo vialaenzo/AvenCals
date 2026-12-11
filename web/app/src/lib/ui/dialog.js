@@ -35,11 +35,12 @@ export function openConfirm(opts) {
   return new Promise((resolve) => {
     const host = mountDialog({
       title: opts.title,
+      role: "alertdialog",
       bodyHtml: `<p class="dialog__message">${escapeHtml(opts.message)}</p>`,
       actions: [
         {
           label: opts.cancelLabel ?? "Cancel",
-          className: "btn btn--ghost",
+          className: "btn btn--text",
           value: false,
           autofocus: opts.danger === true,
         },
@@ -88,7 +89,7 @@ export function openInput(opts) {
       actions: [
         {
           label: opts.cancelLabel ?? "Cancel",
-          className: "btn btn--ghost",
+          className: "btn btn--text",
           value: null,
         },
         {
@@ -170,7 +171,7 @@ export function openWheelDialog(opts) {
       title: opts.title,
       bodyHtml,
       actions: [
-        { label: opts.cancelLabel ?? "Cancel", className: "btn btn--ghost", value: null },
+        { label: opts.cancelLabel ?? "Cancel", className: "btn btn--text", value: null },
         { label: opts.confirmLabel ?? "Save", className: "btn btn--primary", value: "submit", autofocus: true },
       ],
       onResult: (v, dialogHost) => {
@@ -260,7 +261,13 @@ export function openInfo(opts) {
  *   actions: { label: string, className: string, value: unknown, autofocus?: boolean }[],
  *   onResult: (value: unknown, host: HTMLElement) => void,
  *   submitOnEnter?: boolean,
+ *   role?: "dialog" | "alertdialog",
  * }} opts
+ *
+ * The single dialog template (ChompassDialog, design system step 5): title,
+ * body, then the actions on the right — Cancel as a text button, the action
+ * as a pill. A confirmation is an `alertdialog`, the other variants (input,
+ * wheels, information) a `dialog`. Escape and the scrim mean Cancel.
  */
 function mountDialog(opts) {
   const host = document.createElement("div");
@@ -272,7 +279,7 @@ function mountDialog(opts) {
 
   const panel = document.createElement("div");
   panel.className = "dialog__panel";
-  panel.setAttribute("role", "alertdialog");
+  panel.setAttribute("role", opts.role ?? "dialog");
   panel.setAttribute("aria-modal", "true");
 
   const titleId = `dialog-title-${Math.random().toString(36).slice(2, 8)}`;

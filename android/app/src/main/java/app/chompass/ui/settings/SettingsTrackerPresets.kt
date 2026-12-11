@@ -17,7 +17,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -40,7 +39,6 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import app.chompass.R
 import app.chompass.models.HabitPreset
 import app.chompass.models.HabitPresetCatalog
@@ -53,10 +51,11 @@ import app.chompass.ui.components.LocalPinnedToolbarHeight
 import app.chompass.ui.components.ChompassTextField
 import app.chompass.ui.components.NumericWheelPicker
 import app.chompass.ui.components.rememberChompassSheetState
-import app.chompass.ui.components.glassDialogColor
 import app.chompass.ui.home.SheetReviewToolbar
 import app.chompass.ui.home.formatMg
 import app.chompass.ui.home.CaffeineMilkSection
+import app.chompass.ui.theme.AvenType
+import app.chompass.ui.components.ChompassConfirmDialog
 
 /**
  * Tracker preset manager pieces (custom / renamed caffeine + nicotine
@@ -177,13 +176,13 @@ private fun TrackerPresetRow(
         ) {
             Text(
                 presetLabel(preset, domain),
-                fontSize = 16.sp,
+                style = AvenType.bodyLg,
             )
             val summary = presetValueSummary(preset, domain)
             if (summary.isNotEmpty()) {
                 Text(
                     summary,
-                    fontSize = 13.sp,
+                    style = AvenType.body,
                     color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.55f),
                 )
             }
@@ -214,23 +213,15 @@ internal fun TrackerPresetDeleteDialog(
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    AlertDialog(
+    ChompassConfirmDialog(
+        title = stringResource(R.string.settings_tracker_preset_delete_title),
+        message = stringResource(R.string.settings_tracker_preset_delete_named, presetLabel(preset, domain)) + "\n\n" +
+            pluralStringResource(R.plurals.settings_tracker_preset_delete_entries, usageCount, usageCount) + " " +
+            stringResource(R.string.settings_tracker_preset_amounts_kept),
+        confirmText = stringResource(R.string.action_delete),
+        onConfirm = onConfirm,
         onDismissRequest = onDismiss,
-        containerColor = glassDialogColor(MaterialTheme.colorScheme.surfaceContainerHigh),
-        title = { Text(stringResource(R.string.settings_tracker_preset_delete_title)) },
-        text = {
-            Text(
-                stringResource(R.string.settings_tracker_preset_delete_named, presetLabel(preset, domain)) + "\n\n" +
-                    pluralStringResource(R.plurals.settings_tracker_preset_delete_entries, usageCount, usageCount) + " " +
-                    stringResource(R.string.settings_tracker_preset_amounts_kept)
-            )
-        },
-        confirmButton = {
-            TextButton(onClick = onConfirm) { Text(stringResource(R.string.action_delete)) }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
-        },
+        destructive = true,
     )
 }
 
@@ -291,7 +282,7 @@ internal fun CaffeinePresetEditorSheet(
                     Text(
                         stringResource(R.string.settings_tracker_preset_name),
                         fontWeight = FontWeight.SemiBold,
-                        fontSize = 16.sp,
+                        style = AvenType.bodyLg,
                     )
                     ChompassTextField(
                         value = name,
@@ -304,7 +295,7 @@ internal fun CaffeinePresetEditorSheet(
                 Text(
                     stringResource(R.string.caffeine_preset_default_mg),
                     fontWeight = FontWeight.SemiBold,
-                    fontSize = 16.sp,
+                    style = AvenType.bodyLg,
                 )
                 NumericWheelPicker(
                     value = mg,
@@ -401,7 +392,7 @@ internal fun NicotinePresetEditorSheet(
                     Text(
                         stringResource(R.string.settings_tracker_preset_name),
                         fontWeight = FontWeight.SemiBold,
-                        fontSize = 16.sp,
+                        style = AvenType.bodyLg,
                     )
                     ChompassTextField(
                         value = name,
@@ -414,7 +405,7 @@ internal fun NicotinePresetEditorSheet(
                 Text(
                     stringResource(R.string.nicotine_preset_default_count),
                     fontWeight = FontWeight.SemiBold,
-                    fontSize = 16.sp,
+                    style = AvenType.bodyLg,
                 )
                 NumericWheelPicker(
                     value = count,
@@ -427,7 +418,7 @@ internal fun NicotinePresetEditorSheet(
                 Text(
                     stringResource(R.string.nicotine_preset_default_dose),
                     fontWeight = FontWeight.SemiBold,
-                    fontSize = 16.sp,
+                    style = AvenType.bodyLg,
                 )
                 NumericWheelPicker(
                     value = doseMg,

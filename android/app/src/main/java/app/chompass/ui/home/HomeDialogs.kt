@@ -77,10 +77,13 @@ import app.chompass.ui.components.ExpandableMacroPicker
 import app.chompass.ui.components.ExpandableDecimalMacroPicker
 import app.chompass.ui.components.energyUnitLabel
 import app.chompass.ui.navigation.LocalEnergyUnit
+import app.chompass.ui.theme.AvenType
 import app.chompass.ui.util.clockTimePattern
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import app.chompass.ui.theme.AvenRadius
+import androidx.compose.ui.text.style.TextOverflow
 
 // ── Dialogs (unchanged styling polish) ──────────────────────────────
 
@@ -128,7 +131,7 @@ internal fun EntryAnalysisOverlay(
             val phaseLabel = entryAnalysisPhaseLabel(phase, fillingFields = partial?.hasAnyField == true)
             Text(
                 text = phaseLabel,
-                fontSize = 16.sp,
+                style = AvenType.bodyLg,
                 fontWeight = FontWeight.SemiBold,
                 color = MaterialTheme.colorScheme.primary,
                 textAlign = androidx.compose.ui.text.style.TextAlign.Center,
@@ -154,7 +157,7 @@ internal fun EntryAnalysisOverlay(
                         if (phase == EntryAnalysisPhase.CallingAi) {
                             Text(
                                 stringResource(R.string.entry_analysis_waiting_response),
-                                fontSize = 14.sp,
+                                style = AvenType.body,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                             )
@@ -274,10 +277,12 @@ internal fun ProgressiveAnalysisCard(
             )
             Text(
                 text = "${partial.emoji ?: "🍽"}  ${partial.name ?: "····"}",
-                fontSize = 18.sp,
+                style = AvenType.titleSheet,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.graphicsLayer { alpha = nameAlpha },
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
             )
             ProgressiveNutritionRow(
                 label = stringResource(R.string.nutrition_label_calories),
@@ -311,7 +316,7 @@ internal fun ProgressiveAnalysisCard(
                 partial.servingSizeGrams?.let {
                     stringResource(R.string.home_serving_format, it.toInt())
                 } ?: stringResource(R.string.entry_analysis_field_pending),
-                fontSize = 12.sp,
+                style = AvenType.caption,
                 color = MaterialTheme.colorScheme.onSurface.copy(
                     alpha = if (partial.servingSizeGrams != null) 0.55f else 0.4f
                 ),
@@ -319,21 +324,21 @@ internal fun ProgressiveAnalysisCard(
             if (partial.micronutrientCount > 0) {
                 Text(
                     stringResource(R.string.entry_analysis_micros_found, partial.micronutrientCount),
-                    fontSize = 12.sp,
+                    style = AvenType.caption,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
             if (partial.hasUnitOptions) {
                 Text(
                     stringResource(R.string.entry_analysis_units_found),
-                    fontSize = 12.sp,
+                    style = AvenType.caption,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
             if (partial.streaming) {
                 Text(
                     stringResource(R.string.entry_analysis_streaming_hint),
-                    fontSize = 11.sp,
+                    style = AvenType.caption,
                     color = MaterialTheme.colorScheme.outline,
                 )
             }
@@ -374,21 +379,21 @@ private fun ProgressiveNutritionRow(
     ) {
         Text(
             text = label,
-            fontSize = 14.sp,
+            style = AvenType.body,
             fontWeight = FontWeight.Medium,
             color = accentColor,
             modifier = Modifier.weight(1f),
         )
         Text(
             text = displayValue ?: "···",
-            fontSize = 14.sp,
+            style = AvenType.body,
             fontWeight = FontWeight.SemiBold,
             color = if (filled) accentColor else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.55f),
         )
         Spacer(modifier = Modifier.width(6.dp))
         Text(
             text = unit,
-            fontSize = 13.sp,
+            style = AvenType.body,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.width(36.dp),
         )
@@ -448,7 +453,7 @@ internal fun AnalyzingOverlay(imageBytes: ByteArray? = null) {
             // .analyzingText). pendingImageBytes is the discriminator.
             Text(
                 if (bitmap != null) stringResource(R.string.home_analyzing_food) else stringResource(R.string.home_looking_up_nutrition),
-                fontSize = 16.sp,
+                style = AvenType.bodyLg,
                 fontWeight = FontWeight.SemiBold,
                 color = MaterialTheme.colorScheme.primary
             )
@@ -482,7 +487,7 @@ internal fun CameraPairTransitionOverlay() {
                     scaleX = scale
                     scaleY = scale
                 },
-            cornerRadius = 28.dp,
+            cornerRadius = AvenRadius.xxl,
             padding = 22.dp,
             contentAlignment = Alignment.Center
         ) {
@@ -506,13 +511,15 @@ internal fun CameraPairTransitionOverlay() {
                 }
                 Text(
                     stringResource(R.string.home_first_photo_saved),
-                    fontSize = 19.sp,
+                    style = AvenType.titleSheet,
                     fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurface
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
                 )
                 Text(
                     stringResource(R.string.home_take_second_shot),
-                    fontSize = 14.sp,
+                    style = AvenType.body,
                     fontWeight = FontWeight.Medium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -638,7 +645,7 @@ internal fun ManualEntryDialog(
         decorFitsSystemWindows = false,
         scrollable = true,
     ) {
-                Text(stringResource(R.string.manual_title), fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                Text(stringResource(R.string.manual_title), style = AvenType.bodyLg, fontWeight = FontWeight.SemiBold)
 
                 ChompassTextField(
                     value = name,
@@ -655,7 +662,7 @@ internal fun ManualEntryDialog(
                 // calorie pink, anchored to the right cluster).
                 SheetSectionHeader(stringResource(R.string.sheet_meal))
                 SheetPillRow(onClick = { mealMenuExpanded = true }) {
-                    Text(stringResource(R.string.sheet_meal_type), fontSize = 16.sp, modifier = Modifier.weight(1f))
+                    Text(stringResource(R.string.sheet_meal_type), style = AvenType.bodyLg, modifier = Modifier.weight(1f))
                     // Wrap only the right cluster in a Box so the DropdownMenu
                     // anchors on the right side of the row (under the value),
                     // not at the row's left edge.
@@ -670,7 +677,7 @@ internal fun ManualEntryDialog(
                             Spacer(Modifier.width(6.dp))
                             Text(
                                 mealLabel(mealType),
-                                fontSize = 16.sp,
+                                style = AvenType.bodyLg,
                                 color = MaterialTheme.colorScheme.primary,
                                 fontWeight = FontWeight.Medium
                             )
@@ -705,10 +712,10 @@ internal fun ManualEntryDialog(
                 // Time — clock-time chooser for this entry. The target date
                 // stays the selected Home day; only the clock moves.
                 SheetPillRow(onClick = { showTimePicker = true }) {
-                    Text(stringResource(R.string.label_time), fontSize = 16.sp, modifier = Modifier.weight(1f))
+                    Text(stringResource(R.string.label_time), style = AvenType.bodyLg, modifier = Modifier.weight(1f))
                     Text(
                         logTime.format(timeFormatter),
-                        fontSize = 16.sp,
+                        style = AvenType.bodyLg,
                         color = MaterialTheme.colorScheme.primary,
                         fontWeight = FontWeight.Medium
                     )
@@ -784,7 +791,7 @@ internal fun ManualEntryDialog(
                 // sheet uses, kept inside its own scroll so the dialog stays
                 // compact on small screens (Codeberg #17 lesson).
                 SheetPillRow(onClick = { moreNutritionExpanded = !moreNutritionExpanded }) {
-                    Text(stringResource(R.string.sheet_more_nutrition), fontSize = 16.sp, modifier = Modifier.weight(1f))
+                    Text(stringResource(R.string.sheet_more_nutrition), style = AvenType.bodyLg, modifier = Modifier.weight(1f))
                     Icon(
                         if (moreNutritionExpanded) Icons.Filled.KeyboardArrowDown else Icons.AutoMirrored.Filled.KeyboardArrowRight,
                         contentDescription = null,
@@ -914,6 +921,6 @@ private fun filterDecimalInput(value: String): String =
     value.filter { it.isDigit() || it == '.' || it == ',' }
 
 @Composable
-private fun MacroLine(text: String, color: Color, fontSize: androidx.compose.ui.unit.TextUnit = 16.sp) {
+private fun MacroLine(text: String, color: Color, fontSize: androidx.compose.ui.unit.TextUnit = AvenType.bodyLg.fontSize) {
     Text(text, fontSize = fontSize, color = color, fontWeight = FontWeight.Medium)
 }
