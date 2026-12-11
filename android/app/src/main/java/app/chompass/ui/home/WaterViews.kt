@@ -9,6 +9,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import app.chompass.ui.components.pressScale
+import app.chompass.ui.components.AvenTrackerBar
+import app.chompass.ui.theme.AvenTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -25,7 +27,6 @@ import androidx.compose.material.icons.filled.WaterDrop
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -51,7 +52,6 @@ import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
-import app.chompass.ui.theme.CapsuleShape
 
 @Composable
 private fun waterProgressLabel(currentMl: Int, goalMl: Int, useMetric: Boolean): String =
@@ -134,14 +134,9 @@ fun WaterProgressRow(
                 fontSize = AvenType.caption.fontSize,
             )
         }
-        LinearProgressIndicator(
-            progress = { progress },
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(5.dp)
-                .clip(CapsuleShape),
-            color = MaterialTheme.colorScheme.water,
-            trackColor = MaterialTheme.colorScheme.water.copy(alpha = 0.16f),
+        AvenTrackerBar(
+            progress = progress,
+            color = AvenTheme.colors.water,
         )
         if (nextDrinkLabel != null) {
             Text(

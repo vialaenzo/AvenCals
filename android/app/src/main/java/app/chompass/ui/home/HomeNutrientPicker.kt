@@ -229,6 +229,8 @@ private fun NutrientPickerRow(
 @Composable
 fun FoodLogMacroChipView(chip: FoodLogMacroChip, value: Double, dense: Boolean = false) {
     val color = chip.macroKind()?.color() ?: MaterialTheme.colorScheme.primary
+    // Letters and values in the nutrient's text tone (R21: carbs = macro-carbs-text).
+    val textColor = chip.macroKind()?.textColor() ?: color
     val glyph = stringResource(chip.glyphRes())
     val valueText = MacroValueFormatter.string(value)
     val unit = stringResource(R.string.unit_g)
@@ -246,7 +248,7 @@ fun FoodLogMacroChipView(chip: FoodLogMacroChip, value: Double, dense: Boolean =
                 append("$glyph $valueText")
                 if (dense) {
                     addStyle(
-                        SpanStyle(color = color.copy(alpha = 0.6f)),
+                        SpanStyle(color = textColor.copy(alpha = 0.6f)),
                         "$glyph $valueText".length,
                         "$glyph $valueText$unit".length,
                     )
@@ -255,7 +257,7 @@ fun FoodLogMacroChipView(chip: FoodLogMacroChip, value: Double, dense: Boolean =
             },
             fontSize = if (dense) 10.sp else 11.sp,
             fontWeight = FontWeight.SemiBold,
-            color = color,
+            color = textColor,
         )
     }
 }

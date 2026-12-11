@@ -532,4 +532,9 @@ export const ja = Object.freeze({
   "goal_phases.error_no_slot": "一日タイプのプランが満杯です（7件）。先に空きを作ってください。",
   "goal_phases.adherence_format": "平均 {delta}/日 · 合計 {net}",
   "goal_phases.overlap_days": "記録{count}日",
+  "diary.calories_over": "{amount} 超過",
+  "diary.macro_left": "残り {amount}",
+  "diary.macro_over": "{amount} 超過",
+  "diary.macro_goal_reached": "目標達成",
+  "diary.macro_floor_met": "最低値達成",
 });

@@ -1176,6 +1176,9 @@ bilirsən?</string>
     <string name="macro_status_left">%1$s%2$s qalıb</string>
     <string name="macro_status_no_goal">Məqsəd yoxdur</string>
     <string name="macro_status_over">%1$s%2$s artıq</string>
+    <string name="home_macro_line_left">%1$s qalıb</string>
+    <string name="home_macro_line_over">%1$s artıq</string>
+    <string name="home_calories_over">%1$s artıq</string>
     <string name="macro_status_floor_met">Minimum səviyyəyə çatıldı</string>
     <string name="manual_protein">Protein (q)</string>
     <string name="meal_photo_cd">Şəkil %1$d</string>

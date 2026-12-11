@@ -331,19 +331,31 @@ export function nutritionGoalText(goal, percent) {
 }
 
 /**
- * Status text for a tube (unit-aware; Android macro_status_left/over formats:
- * "64g left" / "24g over" — no space between value and unit).
+ * Macro line state (R23): what is left under the goal, what went over, or a
+ * met goal / fat floor. Amounts are whole units, rounded like the values the
+ * line shows; `none` means there is no goal (value only, no bar status).
  * @param {number} value
  * @param {number} target
- * @param {string} unit
+ * @param {boolean} [isFloor] fat is a floor target: at or above reads "minimum met"
+ * @returns {{ kind: "none" | "left" | "over" | "met" | "floor", amount: number }}
  */
-export function tubeStatus(value, target, unit, isFloor = false) {
-  if (target <= 0) return "—";
-  if (isFloor && Math.round(value) >= Math.round(target)) return "minimum met";
-  if (Math.round(value) === Math.round(target)) return "goal";
-  const left = Math.round(target - value);
-  if (value < target) return `${left}${unit} left`;
-  return `${Math.round(value - target)}${unit} over`;
+export function macroLineStatus(value, target, isFloor = false) {
+  if (!(target > 0)) return { kind: "none", amount: 0 };
+  if (isFloor && Math.round(value) >= Math.round(target)) return { kind: "floor", amount: 0 };
+  if (Math.round(value) === Math.round(target)) return { kind: "met", amount: 0 };
+  if (value < target) return { kind: "left", amount: Math.round(target - value) };
+  return { kind: "over", amount: Math.round(value - target) };
+}
+
+/**
+ * Overflow share of a full bar (0 when within the goal): the fraction past the
+ * goal that the gauge and the macro bars hatch. 0.25 = the last quarter.
+ * @param {number} value
+ * @param {number} target
+ */
+export function overflowFraction(value, target) {
+  if (!(target > 0) || !(value > target)) return 0;
+  return (value - target) / value;
 }
 
 /** Macro chip letters are per-locale (Codeberg #111): pt-BR fat = "G" (Gordura,

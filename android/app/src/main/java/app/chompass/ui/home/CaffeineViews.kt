@@ -6,6 +6,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import app.chompass.ui.components.pressScale
+import app.chompass.ui.components.AvenTrackerBar
+import app.chompass.ui.components.trackerOverFraction
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -30,7 +32,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.getValue
@@ -56,13 +57,13 @@ import app.chompass.ui.components.LocalPinnedToolbarHeight
 import app.chompass.ui.components.NumericWheelPicker
 import app.chompass.ui.components.rememberChompassSheetState
 import app.chompass.ui.theme.AvenType
+import app.chompass.ui.theme.tabular
 import app.chompass.ui.theme.caffeine
 import app.chompass.ui.util.clockTimePattern
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
-import app.chompass.ui.theme.CapsuleShape
 import app.chompass.ui.components.AvenFilterChip
 import app.chompass.ui.theme.AvenTheme
 
@@ -114,19 +115,16 @@ fun CaffeineProgressRow(
                 } else {
                     stringResource(R.string.caffeine_total_today, formatMg(currentMg))
                 },
-                color = MaterialTheme.colorScheme.caffeine,
-                style = AvenType.caption,
+                // `warning` past the limit (the bar hatches too).
+                color = if (hasLimit && currentMg > limit) AvenTheme.colors.warning else AvenTheme.colors.caffeine,
+                style = AvenType.caption.tabular(),
             )
         }
         if (hasLimit) {
-            LinearProgressIndicator(
-                progress = { progress },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(5.dp)
-                    .clip(CapsuleShape),
-                color = MaterialTheme.colorScheme.caffeine,
-                trackColor = MaterialTheme.colorScheme.caffeine.copy(alpha = 0.16f),
+            AvenTrackerBar(
+                progress = progress,
+                color = AvenTheme.colors.caffeine,
+                overFraction = trackerOverFraction(currentMg, limit),
             )
         }
     }

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Guard the design-system tokens (docs/design-system/, steps 1 to 5).
+"""Guard the design-system tokens (docs/design-system/, steps 1 to 6).
 
 1. The generated files (web/app/css/tokens.css, AvenTokens.kt) match
    docs/design-system/tokens/ (runs `design_tokens.py --check`).
@@ -47,6 +47,12 @@
    file. Sheet and dialog titles (`AvenType.titleSheet`,
    `typography.titleLarge`) pass `maxLines` (R15: two lines, then an
    ellipsis), with a per-file baseline for the non-title uses of those styles.
+8. Home (step 6): no 🔥 emoji in the Home sources (the active burn is the
+   `local_fire_department` icon in `energy-active`, R8); the gauge, the week
+   strip and the burn caption never read the protein blue (`--macro-protein`,
+   `--tertiary`, `--teal`; Android `colorScheme.tertiary`, C8); the web
+   tracker and nutrient bars are `var(--size-bar)` high (R9), and the Android
+   tracker cards draw `AvenTrackerBar`, not a raw `LinearProgressIndicator`.
 
 Run from anywhere; stdlib only.
 """
@@ -135,6 +141,32 @@ KOTLIN_LITERAL_BASELINE = {
     "app/chompass/widget/WidgetTheme.kt": 17,  # Glance widgets, step 10 (R20)
     "com/health/openscale/core/data/Enums.kt": 4,  # vendored openScale code
 }
+
+# Step 6: Home sources that must not carry the flame emoji (R8).
+HOME_SOURCES = [
+    WEB / "src/components/diary-view.js",
+    MAIN_CSS,
+    KOTLIN_SRC / "app/chompass/ui/home/HomeCalorieHero.kt",
+    KOTLIN_SRC / "app/chompass/ui/home/HomeScreen.kt",
+    KOTLIN_SRC / "app/chompass/ui/components/MacroCard.kt",
+    KOTLIN_SRC / "app/chompass/ui/components/WeekStrip.kt",
+]
+# Web rules of the gauge, the burn caption and the week strip (C8).
+HOME_ENERGY_SELECTOR = re.compile(r"\.(?:calorie-ring|calorie-bar|calorie-hero|gauge-burn|gauge-legend|week-day)")
+PROTEIN_BLUE = re.compile(r"var\(--(macro-protein|tertiary|teal)\b")
+# R9: one bar thickness for trackers and nutrient lines.
+WEB_BAR_RULES = (".water-bar", ".macro-row__track")
+KT_TERTIARY = re.compile(r"\bcolorScheme\.tertiary\b")
+KOTLIN_C8_FILES = (
+    "app/chompass/ui/home/HomeCalorieHero.kt",
+    "app/chompass/ui/components/WeekStrip.kt",
+)
+KOTLIN_TRACKER_FILES = (
+    "app/chompass/ui/home/WaterViews.kt",
+    "app/chompass/ui/home/FastingViews.kt",
+    "app/chompass/ui/home/NicotineViews.kt",
+    "app/chompass/ui/home/CaffeineViews.kt",
+)
 
 failures: list[str] = []
 
@@ -480,6 +512,42 @@ def check_kotlin_sheets() -> None:
                 )
 
 
+def check_home() -> None:
+    for path in HOME_SOURCES:
+        for number, line in enumerate(path.read_text().splitlines(), 1):
+            if "\U0001F525" in line:
+                failures.append(
+                    f"{path.relative_to(ROOT)}:{number}: flame emoji on Home "
+                    "(use the local_fire_department icon in energy-active, R8)"
+                )
+    css = strip_css_comments(MAIN_CSS.read_text())
+    for match in CSS_RULE_BODY.finditer(css):
+        selector = " ".join(match.group(1).split())
+        line = css.count("\n", 0, match.start(2)) + 1
+        if HOME_ENERGY_SELECTOR.search(selector):
+            for name in PROTEIN_BLUE.findall(match.group(2)):
+                failures.append(
+                    f"main.css:{line}: `{selector}` reads var(--{name}): the gauge, the burn caption and the "
+                    "week strip use kcal, energy-active, hc-* or untracked (C8)"
+                )
+        if selector in WEB_BAR_RULES:
+            height = re.search(r"(?<![-\w])height\s*:\s*([^;]+)", match.group(2))
+            if not height or height.group(1).strip() != "var(--size-bar)":
+                failures.append(f"main.css:{line}: `{selector}` must be var(--size-bar) high (R9)")
+    for relative in KOTLIN_C8_FILES:
+        text = (KOTLIN_SRC / relative).read_text()
+        for match in KT_TERTIARY.finditer(text):
+            line = text.count("\n", 0, match.start()) + 1
+            failures.append(
+                f"{relative}:{line}: colorScheme.tertiary is the protein blue; read AvenTheme.colors "
+                "(kcal, energyActive, hcEstimate, hcNow, untracked), C8"
+            )
+    for relative in KOTLIN_TRACKER_FILES:
+        text = (KOTLIN_SRC / relative).read_text()
+        if "LinearProgressIndicator(" in text:
+            failures.append(f"{relative}: tracker bar drawn with LinearProgressIndicator (use AvenTrackerBar, R9)")
+
+
 def main() -> int:
     check_generated()
     check_web_literals()
@@ -493,6 +561,7 @@ def main() -> int:
     check_kotlin_components()
     check_web_sheets()
     check_kotlin_sheets()
+    check_home()
     if failures:
         print("Design tokens check failed:")
         for failure in dict.fromkeys(failures):
@@ -500,8 +569,8 @@ def main() -> int:
         return 1
     print(
         "Design tokens OK (generated files; web literals, variables, type sizes, radii, spacing, glass, "
-        "focus ring, shared components and the sheet / dialog template; Kotlin literals, font sizes, radii, "
-        "wrapped controls, sheet / dialog containers and R15 titles)"
+        "focus ring, shared components, the sheet / dialog template and Home roles and bars; Kotlin literals, "
+        "font sizes, radii, wrapped controls, sheet / dialog containers, R15 titles and Home roles and bars)"
     )
     return 0
 

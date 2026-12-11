@@ -19,6 +19,8 @@ import {
   migrateLegacyCaffeineLimit,
   chipGlyph,
   formatMacroChip,
+  macroLineStatus,
+  overflowFraction,
 } from "../home-nutrients.js";
 import { setActiveLocale } from "../i18n/index.js";
 import { loadCatalog } from "../i18n/catalogs/index.js";
@@ -368,4 +370,21 @@ test("macro chip glyphs follow the active locale (Codeberg #111)", async () => {
     '9<span class="macro-chip macro-chip--fat">G</span>',
   );
   setActiveLocale("en");
+});
+
+test("macroLineStatus: left, over, met, floor and no goal (R23)", () => {
+  assert.deepEqual(macroLineStatus(92, 130), { kind: "left", amount: 38 });
+  assert.deepEqual(macroLineStatus(141, 130), { kind: "over", amount: 11 });
+  assert.deepEqual(macroLineStatus(129.6, 130), { kind: "met", amount: 0 });
+  assert.deepEqual(macroLineStatus(95, 80, true), { kind: "floor", amount: 0 });
+  assert.deepEqual(macroLineStatus(60, 80, true), { kind: "left", amount: 20 });
+  assert.deepEqual(macroLineStatus(95, 0), { kind: "none", amount: 0 });
+  assert.deepEqual(macroLineStatus(95, Number.NaN), { kind: "none", amount: 0 });
+});
+
+test("overflowFraction: share of the bar past the goal", () => {
+  assert.equal(overflowFraction(100, 200), 0);
+  assert.equal(overflowFraction(200, 200), 0);
+  assert.equal(overflowFraction(400, 300), 0.25);
+  assert.equal(overflowFraction(50, 0), 0);
 });

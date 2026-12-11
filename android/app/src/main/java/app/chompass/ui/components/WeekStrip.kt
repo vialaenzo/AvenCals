@@ -38,14 +38,17 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import app.chompass.R
 import app.chompass.models.LocaleFormat
 import app.chompass.models.WeekStartDay
 import app.chompass.ui.theme.AppMotion
+import app.chompass.ui.theme.AvenRadius
+import app.chompass.ui.theme.AvenSize
+import app.chompass.ui.theme.AvenTheme
 import app.chompass.ui.theme.AvenType
+import androidx.compose.foundation.shape.RoundedCornerShape
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -251,13 +254,12 @@ private fun DayTile(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(6.dp)
     ) {
-        // Narrow weekday label; unselected reads as secondary text.
+        val colors = AvenTheme.colors
+        // Narrow weekday label (overline); unselected reads as secondary text.
         Text(
             narrowDay(date.dayOfWeek),
             style = AvenType.overline,
-            fontWeight = FontWeight.Medium,
-            color = if (isSelected) MaterialTheme.colorScheme.primary
-                    else MaterialTheme.colorScheme.onSurfaceVariant,
+            color = if (isSelected) colors.primary else colors.onSurfaceVariant,
             modifier = if (untracked) Modifier.alpha(0.45f) else Modifier,
         )
 
@@ -267,7 +269,7 @@ private fun DayTile(
         // any scale. Morphe-style pop per docs/local/MORPHE_DESIGN_ANALYSIS.md
         // §1.2–§1.3 (parameters reimplemented; reference is GPL-3.0).
         val circleColor by animateColorAsState(
-            targetValue = if (isSelected) MaterialTheme.colorScheme.primary else Color.Transparent,
+            targetValue = if (isSelected) colors.primary else Color.Transparent,
             animationSpec = AppMotion.spatialSpring(),
             label = "dayTileCircleColor",
         )
@@ -278,28 +280,29 @@ private fun DayTile(
         )
         val numberColor by animateColorAsState(
             targetValue = when {
-                isSelected -> MaterialTheme.colorScheme.onPrimary
-                isToday -> MaterialTheme.colorScheme.primary
-                else -> MaterialTheme.colorScheme.onSurface
+                isSelected -> colors.onPrimary
+                isToday -> colors.primary
+                else -> colors.onSurface
             },
             animationSpec = AppMotion.spatialSpring(),
             label = "dayTileNumberColor",
         )
         Box(
             modifier = Modifier
-                .size(36.dp)
+                .size(AvenSize.day)
                 .let {
+                    // Today: a 2dp primary ring around the day (design system v2).
                     if (!isSelected && isToday) {
                         it
                             .clip(CircleShape)
-                            .border(1.5.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.35f), CircleShape)
+                            .border(2.dp, colors.primary, CircleShape)
                     } else it
                 },
             contentAlignment = Alignment.Center
         ) {
             Box(
                 modifier = Modifier
-                    .size(36.dp)
+                    .size(AvenSize.day)
                     // Scale state read in the layer block: selection pops
                     // without recomposing the tile per frame.
                     .graphicsLayer {
@@ -312,19 +315,19 @@ private fun DayTile(
             )
             Text(
                 date.dayOfMonth.toString(),
-                style = AvenType.bodyLg,
-                fontWeight = FontWeight.SemiBold,
+                style = AvenType.numSm,
                 color = numberColor,
                 modifier = if (untracked) Modifier.alpha(0.45f) else Modifier,
             )
         }
-        // Marker lane under the day circle: solid type dot, hollow dash for
-        // untracked days (UI-UX §10).
+        // Marker lane under the day circle: solid type dot, a short dash in
+        // `untracked` for untracked days (UI-UX §10, C8).
         if (untracked) {
             Box(
                 Modifier
-                    .size(4.dp)
-                    .border(1.5.dp, MaterialTheme.colorScheme.onSurfaceVariant, CircleShape),
+                    .padding(vertical = 1.dp)
+                    .size(width = 10.dp, height = 2.dp)
+                    .background(colors.untracked, RoundedCornerShape(AvenRadius.xs)),
             )
         } else if (typeColor != null) {
             Box(

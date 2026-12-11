@@ -25,6 +25,12 @@ enum class MacroKind {
         FIBER -> AppColors.Fiber
     }
 
+    /**
+     * Text tone of the nutrient (letters, values): its bar color, except carbs,
+     * whose yellow misses 4.5:1 on light grounds and reads `macro-carbs-text` (R21).
+     */
+    fun textColor(): Color = if (this == CARBS) AppColors.CarbsText else color()
+
     /** Chip letter before the gram value — per-locale (#111): pt-BR fat = "G" (Gordura). */
     fun glyphRes(): Int = when (this) {
         PROTEIN -> R.string.macro_glyph_protein

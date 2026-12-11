@@ -93,6 +93,7 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import app.chompass.ui.theme.AvenSpace
 import app.chompass.ui.theme.AvenType
 import java.time.Instant
 import java.time.LocalDate
@@ -829,8 +830,10 @@ fun HomeScreen(
                             budgetClass = ui.budgetClassCue,
                         )
                     }
+                    // R14 rhythm, order unchanged: 8 inside a group (hero → steps →
+                    // nutrients), 24 between groups (nutrients → trackers).
                     if (ui.homeDisplay.showSteps) {
-                        Spacer(Modifier.height(4.dp))
+                        Spacer(Modifier.height(AvenSpace.s8))
                         Row(
                             Modifier
                                 .fillMaxWidth()
@@ -843,9 +846,9 @@ fun HomeScreen(
                                 modifier = Modifier.weight(1f),
                             )
                         }
-                        Spacer(Modifier.height(4.dp))
+                        Spacer(Modifier.height(AvenSpace.s8))
                     } else {
-                        Spacer(Modifier.height(4.dp))
+                        Spacer(Modifier.height(AvenSpace.s8))
                     }
                     // Current/goal resolved once per state change instead of
                     // per card per recomposition (current() scans the day's
@@ -904,8 +907,13 @@ fun HomeScreen(
                             )
                         }
                     }
+                    // Trackers form one group: the first one opens it 24 below the
+                    // nutrients, the next ones follow 8 apart (R14).
+                    val waterOpensTrackers = !ui.fastingEnabled
+                    val nicotineOpensTrackers = waterOpensTrackers && !ui.waterTrackingEnabled
+                    val caffeineOpensTrackers = nicotineOpensTrackers && !ui.nicotineTrackingEnabled
                     if (ui.fastingEnabled) {
-                        Spacer(Modifier.height(12.dp))
+                        Spacer(Modifier.height(AvenSpace.s24))
                         FastingProgressRow(
                             phase = ui.fastingPhase,
                             fastHours = ui.fastingGoalHours,
@@ -923,7 +931,7 @@ fun HomeScreen(
                         )
                     }
                     if (ui.waterTrackingEnabled) {
-                        Spacer(Modifier.height(12.dp))
+                        Spacer(Modifier.height(if (waterOpensTrackers) AvenSpace.s24 else AvenSpace.s8))
                         val nextDrinkLabel = ui.waterNextPlan?.let { plan ->
                             val amount = if (ui.weightMetric) {
                                 stringResource(R.string.water_amount_ml, plan.drinkMl)
@@ -954,7 +962,7 @@ fun HomeScreen(
                         )
                     }
                     if (ui.nicotineTrackingEnabled) {
-                        Spacer(Modifier.height(12.dp))
+                        Spacer(Modifier.height(if (nicotineOpensTrackers) AvenSpace.s24 else AvenSpace.s8))
                         NicotineProgressRow(
                             current = ui.nicotineTodayCount,
                             limit = ui.nicotineDailyLimit,
@@ -963,7 +971,7 @@ fun HomeScreen(
                         )
                     }
                     if (ui.caffeineTrackingEnabled) {
-                        Spacer(Modifier.height(12.dp))
+                        Spacer(Modifier.height(if (caffeineOpensTrackers) AvenSpace.s24 else AvenSpace.s8))
                         CaffeineProgressRow(
                             currentMg = ui.caffeineTodayMg,
                             limit = ui.optionalNutrientGoals.caffeine,
@@ -996,7 +1004,8 @@ fun HomeScreen(
                         onClick = { showDailyNoteEditor = true },
                     )
                 }
-                item { Spacer(Modifier.height(8.dp)) }
+                // Note → journal: 24 with the section header's own 12 top (R14).
+                item { Spacer(Modifier.height(AvenSpace.s12)) }
             }
             if (ui.diaryLoaded && mealGroups.isEmpty()) {
                 item { SectionHeader(if (isToday) stringResource(R.string.home_todays_food) else stringResource(R.string.home_food_log)) }

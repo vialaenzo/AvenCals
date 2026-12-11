@@ -533,4 +533,9 @@ export const ru = Object.freeze({
   "goal_phases.error_no_slot": "План типов дней заполнен (7 типов). Сначала освободите один.",
   "goal_phases.adherence_format": "в ср. {delta}/день · итого {net}",
   "goal_phases.overlap_days": "Дней с записями: {count}",
+  "diary.calories_over": "{amount} сверх нормы",
+  "diary.macro_left": "осталось {amount}",
+  "diary.macro_over": "{amount} сверх нормы",
+  "diary.macro_goal_reached": "Цель достигнута",
+  "diary.macro_floor_met": "Минимум достигнут",
 });

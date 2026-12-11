@@ -120,14 +120,33 @@ Un seul gabarit par conteneur, sur les deux plateformes. Les fiches et dialogues
 - **En attente** : E7 (en-tête commun de fiche) et E8 (snackbar web) ne sont pas tranchés ; le web garde ses titres de fiche et ses toasts, seulement passés aux jetons.
 - **Lint** : sur le web, aucun sélecteur hors gabarit n'atteint `.sheet__panel`, `.sheet__body`, `.sheet__scrim`, `.sheet__handle`, `.dialog__panel` ni `.dialog__scrim`, et `--glass-sheet`, `--glass-dialog`, `--scrim`, `--shadow-sheet` ne sont lus que par le gabarit ; `.banner` a une seule règle de base. Sur Android, pas de `ModalBottomSheet`, `AlertDialog`, `BasicAlertDialog`, `Dialog`, `DatePickerDialog`, `TimePickerDialog`, `SnackbarHost`, `Snackbar` ni `DropdownMenu` brut hors des fichiers du gabarit (exceptions épinglées par fichier), tout titre `titleSheet` / `titleLarge` passe `maxLines`, et une fiche ne lit pas `surfaceContainerLow`.
 
+## Accueil
+
+L'écran d'accueil lit les rôles réels (`AvenTheme.colors` sur Android, rôles CSS sur le web), jamais le bleu des protéines pour l'énergie.
+
+| Élément | Web (`diary-view.js`, `main.css`) | Android |
+|---|---|---|
+| Bande des jours | `.week-day` : cercle `size-day`, lettre `overline`, chiffre `num-sm` ; aujourd'hui = anneau 2 `primary`, sélection = disque `primary` ; jour marqué non suivi = tiret `untracked` (`.is-untracked`) ; chaque jour porte sa date complète | `WeekStrip` (mêmes états) |
+| Jauge | arc mobile et barre bureau : piste `surface-container-highest`, mangé `kcal` (dégradé), zone d'activité `hc-estimate` ; au-delà de l'objectif, fin hachurée `error` + icône + « X en trop » (`diary.calories_over`) | `CalorieHero`, 5 dispositions : piste, `kcal`, `kcalPlanned`, zone `energyActiveFill`, bandes Health Connect `hcEstimate` / `hcNow` ; dépassement haché + icône + `home_calories_over` |
+| Dépense active | `.gauge-burn` : flamme `local_fire_department` en `energy-active`, vrai bouton ; sur mobile, centré sous le chiffre par une légende `1fr · auto · 1fr` (`.gauge-legend`) | flamme en `energyActive`, légende centrée sous le chiffre |
+| Ligne de macro (R23) | `macroLineStatus()` (`home-nutrients.js`) : consommé `num-sm` puis « / objectif » atténué ; sous la barre « X g restants », ou « X g dépassé » en `error` avec l'icône, ou coche `success` ; dépassement haché | tubes (`MacroCard` classique) ; la bande et les lignes fines gardent leurs signes « −84 / +12 / ✓ » (largeur de 69 dp), recolorés |
+| Barres (R9) | `.water-bar`, `.macro-row__track` : `size-bar` (6), bouts `radius-xs` ; limite de caféine ou de nicotine dépassée = hachures + valeur `warning` | `AvenTrackerBar` (6, `radius-xs`, hachures `warning`) |
+| Journal | en-tête : bulle 32 `surface-container-high`, titre `title-section` ; ligne : kcal `num-sm` en `kcal` ; glissés `error-container` + icône `delete`, `primary-container` + icône ; lettres de macros en `macro-*-text` (R21) | vignettes 56 / 72 (R10), mêmes fonds de glissé, `MacroKind.textColor()` |
+| Rythme (R14) | `.home-group` : 8 entre les cartes d'un groupe, 24 entre les groupes (jauge, suivis, note, journal) | mêmes valeurs dans `HomeScreen` |
+
+- **Hachures** : web `repeating-linear-gradient(-45deg, …)` sur `--hatch` (motif SVG `#calorie-ring-hatch` pour l'arc), Android `rememberHatchBrush()` (`HatchBrush.kt`).
+- **Aperçus** : `HomeGaugePreview.kt` montre les 5 dispositions de jauge (sous l'objectif, prévu + dépense active, dépassement) et les états de la ligne de macro, en clair et en sombre.
+- **En attente** : E2 (carte « Suivis » regroupée), E6 (disposition des nutriments au choix sur le web) et E10 (arc sur le bureau) ne sont pas tranchés ; le web garde l'arc sur mobile, la barre sur bureau, les tubes sur mobile et les lignes sur bureau.
+- **Lint** : pas d'emoji 🔥 dans les sources de l'Accueil ; la jauge, la légende et la bande des jours ne lisent ni `--macro-protein`, ni `--tertiary`, ni `--teal` (Android : pas de `colorScheme.tertiary` dans `HomeCalorieHero.kt` et `WeekStrip.kt`) ; `.water-bar` et `.macro-row__track` font `var(--size-bar)` ; les cartes de suivi Android dessinent `AvenTrackerBar`, pas de `LinearProgressIndicator`.
+
 ## Plan de migration
 
 1. Jetons de couleur et nommage.
 2. Typographie.
 3. Rayons, espacements, élévation, verre et mouvement.
 4. Composants.
-5. Fiches, dialogues et messages (cette étape).
-6. Accueil.
+5. Fiches, dialogues et messages.
+6. Accueil (cette étape).
 7. Écrans secondaires.
 8. Graphiques.
 9. Réglages et logo.

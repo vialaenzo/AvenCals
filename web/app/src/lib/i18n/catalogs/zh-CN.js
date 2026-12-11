@@ -532,4 +532,9 @@ export const zh_CN = Object.freeze({
   "goal_phases.error_no_slot": "日类型计划已满（7 个）。请先释放一个。",
   "goal_phases.adherence_format": "日均 {delta} · 合计 {net}",
   "goal_phases.overlap_days": "已记录 {count} 天",
+  "diary.calories_over": "超出 {amount}",
+  "diary.macro_left": "剩余 {amount}",
+  "diary.macro_over": "超出 {amount}",
+  "diary.macro_goal_reached": "已达目标",
+  "diary.macro_floor_met": "已达到最低值",
 });

@@ -32,7 +32,8 @@ fun MacroChip(
             "$glyph ${macroGramsText(value)}",
             style = AvenType.overline,
             fontWeight = FontWeight.SemiBold,
-            color = color,
+            // R21: carbs letters read macro-carbs-text.
+            color = kind.textColor(),
         )
     }
 }

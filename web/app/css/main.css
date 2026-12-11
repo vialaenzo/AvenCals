@@ -391,8 +391,10 @@ main.view {
   display: none;
 }
 
-/* Week-strip day tiles — Android WeekEnergyStrip DayTile: 36dp circle,
-   gradient fill + glow when selected, hollow ring when today. */
+/* Week-strip day tiles (WeekStrip): 36 circle (`size-day`), day letter in
+   `overline`, number in `num-sm`. Today = 2 px `primary` ring; selected =
+   `primary` disc; a marked "not tracked" day = `untracked` dash under the
+   number (C8: no longer the protein blue); future = 38 %. */
 .week-strip {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
@@ -404,7 +406,7 @@ main.view {
   flex-direction: column;
   align-items: center;
   gap: var(--space-4);
-  padding: var(--space-4) var(--space-2) var(--space-8);
+  padding: var(--space-4) var(--space-2);
   border: none;
   background: transparent;
   cursor: pointer;
@@ -412,24 +414,32 @@ main.view {
 }
 
 .week-day__dow {
-  font-size: var(--t-overline-size);
-  font-weight: 600;
-  color: color-mix(in srgb, var(--on-surface) 36%, transparent);
+  font: var(--t-overline);
+  letter-spacing: var(--t-overline-tracking);
+  color: var(--on-surface-variant);
 }
 
 .week-day__num {
   display: grid;
   place-items: center;
-  width: 2.25rem;
-  height: 2.25rem;
+  width: var(--size-day);
+  height: var(--size-day);
   border-radius: var(--radius-full);
-  font-weight: 700;
-  font-size: var(--t-title-section-size);
-  line-height: 1;
+  font: var(--t-num-sm);
+  font-variant-numeric: tabular-nums;
   color: var(--on-surface);
   transition: background var(--duration-fast) var(--easing-standard), color var(--duration-fast) var(--easing-standard),
-    border-color var(--duration-fast) var(--easing-standard), box-shadow var(--duration-fast) var(--easing-standard);
-  font-variant-numeric: tabular-nums;
+    box-shadow var(--duration-fast) var(--easing-standard);
+}
+
+.week-day__mark {
+  width: 0.625rem;
+  height: 0.125rem;
+  border-radius: var(--radius-xs);
+}
+
+.week-day.is-untracked .week-day__mark {
+  background: var(--untracked);
 }
 
 .week-day.is-selected .week-day__dow {
@@ -437,21 +447,16 @@ main.view {
 }
 
 .week-day.is-selected .week-day__num {
-  /* Selection: the container pair, readable in both themes (design system:
-     selected = primary-container / on-primary-container). */
-  background: var(--primary-container);
-  color: var(--on-primary-container);
-  box-shadow: 0 4px 12px color-mix(in srgb, var(--primary) 35%, transparent);
+  background: var(--primary);
+  color: var(--on-primary);
 }
 
-/* Today when not selected: hollow teal ring (Android strokeBorder). */
 .week-day.is-today:not(.is-selected) .week-day__num {
-  border: 1.5px solid color-mix(in srgb, var(--primary) 35%, transparent);
-  color: var(--primary);
+  box-shadow: inset 0 0 0 2px var(--primary);
 }
 
 .week-day:disabled {
-  opacity: 0.35;
+  opacity: var(--opacity-disabled-content);
   cursor: not-allowed;
 }
 
@@ -459,7 +464,7 @@ main.view {
    desktop keeps the glass card (pwa-only layout) —— */
 .home-hero {
   padding: var(--space-2) 0 var(--space-4);
-  margin-bottom: var(--space-16);
+  margin-bottom: var(--space-24);
   background: transparent;
   border: none;
 }
@@ -514,7 +519,7 @@ main.view {
 .home-hero__gauge-wrap > .gauge-info-btn {
   position: absolute;
   top: 74%;
-  left: calc(50% + 1.9rem);
+  left: calc(50% + 2.4rem);
   transform: translateY(-50%);
 }
 
@@ -570,42 +575,65 @@ main.view {
 }
 
 .calorie-ring__label {
-  font-size: var(--t-num-lg-size);
-  font-weight: 700;
-  fill: var(--primary);
+  font-size: var(--t-num-hero-size);
+  font-weight: var(--t-num-hero-weight);
+  letter-spacing: var(--t-num-hero-tracking);
+  fill: var(--kcal);
   font-variant-numeric: tabular-nums;
 }
 
 .calorie-ring__sub {
   font-size: var(--t-caption-size);
-  font-weight: 550;
+  font-weight: var(--t-caption-weight);
   fill: var(--on-surface-variant);
   font-variant-numeric: tabular-nums;
 }
 
 .calorie-ring__left {
   font-size: var(--t-label-sm-size);
-  font-weight: 650;
-  fill: var(--primary);
+  font-weight: var(--t-label-sm-weight);
+  fill: var(--on-surface);
   font-variant-numeric: tabular-nums;
+}
+
+/* Over the goal (C8, R8): "N over" in `error` with its icon, never colour alone. */
+.calorie-ring__over-label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4);
+  height: 100%;
+  font-size: var(--t-label-sm-size);
+  font-weight: var(--t-label-sm-weight);
+  line-height: 1;
+  color: var(--error);
+  font-variant-numeric: tabular-nums;
+}
+
+.calorie-ring__over-label svg {
+  width: 1.25em;
+  height: 1.25em;
+  flex: none;
+}
+
+.calorie-ring__track {
+  stroke: var(--surface-container-highest);
 }
 
 .calorie-ring__progress {
   transition: stroke-dasharray var(--duration-slow) var(--easing-exit);
 }
 
-/* Accent ramp on the eaten stroke (mirrors Android `heroGradientEnd`): the
-   legible accent tone at the base, 20% toward white at the tip. `--accent-text`
-   is the per-ground accent role, so the light theme's arc is the deep accent
-   instead of the pale fill tone. */
-.calorie-ring__ramp-start { stop-color: var(--primary); }
+/* Accent ramp on the eaten stroke (mirrors Android `heroGradientEnd`): `kcal`
+   at the base, 20% toward white at the tip. */
+.calorie-ring__ramp-start { stop-color: var(--kcal); }
 .calorie-ring__ramp-end {
-  stop-color: color-mix(in srgb, var(--primary) 80%, white);
+  stop-color: color-mix(in srgb, var(--kcal) 80%, white);
 }
 
+/* Activity-earned zone: the estimated-burn band (`hc-estimate`, R8). */
 .calorie-ring__tail {
-  transition: stroke-dasharray var(--duration-slow) var(--easing-exit);
-  opacity: 0.45;
+  stroke: var(--hc-estimate);
 }
 
 .calorie-ring__boundary {
@@ -614,11 +642,61 @@ main.view {
   opacity: 0.55;
 }
 
-.calorie-ring__burn-label {
-  font-size: var(--t-caption-size);
-  font-weight: 600;
-  fill: var(--macro-protein);
+/* Past the goal: hatched `error`, revealed once the eaten arc lands. */
+.calorie-ring__hatch-bg { fill: var(--error); opacity: 0.45; }
+.calorie-ring__hatch-fg { fill: var(--error); }
+
+.calorie-ring__over {
+  animation: gauge-over-in var(--duration-base) var(--easing-standard) var(--duration-slow) both;
+}
+
+@keyframes gauge-over-in {
+  from { opacity: 0; }
+}
+
+/* Active burn caption (C8, R8): flame + caption in `energy-active`, centred under the
+   kcal number by a 1fr · auto · 1fr legend so nothing beside it shifts it. */
+.gauge-legend {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: var(--space-8);
+}
+
+.gauge-burn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+  min-height: 2rem;
+  padding: 0 var(--space-8);
+  border: 0;
+  border-radius: var(--radius-full);
+  background: color-mix(in srgb, var(--energy-active) 12%, transparent);
+  color: var(--energy-active);
+  font: var(--t-label);
   font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.gauge-burn::after {
+  content: "";
+  position: absolute;
+  inset: calc((100% - var(--size-touch-web)) / 2) 0;
+}
+
+.gauge-burn svg {
+  width: 1.125rem;
+  height: 1.125rem;
+  flex: none;
+}
+
+.gauge-burn:hover {
+  background-color: color-mix(in srgb, var(--energy-active) 20%, transparent);
+}
+
+.gauge-burn--bar {
+  justify-self: start;
 }
 
 .macro-tubes {
@@ -642,27 +720,70 @@ main.view {
   min-width: 0;
 }
 
-.macro-tube__value {
-  font-size: var(--t-num-md-size);
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  color: var(--tube-color, var(--primary));
-  line-height: 1;
+/* Macro line (R23): consumed in `num-sm`, then "/ goal" muted; under the bar
+   "X g left", or "X g over" in `error` with its icon, or a `success` check. */
+.macro-line__amounts {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  white-space: nowrap;
 }
 
-.macro-tubes--4 .macro-tube__value { font-size: var(--t-num-sm-size);
+.macro-line__value {
+  font: var(--t-num-sm);
   font-variant-numeric: tabular-nums;
+  color: var(--on-surface);
+}
+
+.macro-line__goal {
+  font: var(--t-caption);
+  font-variant-numeric: tabular-nums;
+  color: var(--on-surface-variant);
+}
+
+.macro-line__status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font: var(--t-caption);
+  font-variant-numeric: tabular-nums;
+  color: var(--on-surface-variant);
+}
+
+.macro-line__status svg {
+  width: 1rem;
+  height: 1rem;
+  flex: none;
+}
+
+.is-over > .macro-line__status { color: var(--error); }
+.is-met > .macro-line__status { color: var(--success); }
+
+/* In tubes the consumed value and its goal stack under each other. */
+.macro-tube > .macro-line__amounts {
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+}
+
+.macro-tube > .macro-line__status {
+  justify-content: center;
+  flex-wrap: wrap;
+  max-width: 100%;
+  line-height: 1.15;
 }
 
 .macro-tube__track {
   width: 1rem;
   height: 4.6rem;
   border-radius: var(--radius-full);
-  background: color-mix(in srgb, var(--tube-color, var(--primary)) 16%, var(--surface-container-high));
+  background: var(--surface-container-highest);
   overflow: hidden;
   display: flex;
   align-items: flex-end;
 }
+
+.macro-tube.is-nogoal .macro-tube__track { visibility: hidden; }
 
 .macro-tube__fill {
   display: block;
@@ -676,25 +797,16 @@ main.view {
 
 .macro-tube__label {
   font-size: var(--t-label-sm-size);
-  font-weight: 650;
+  font-weight: var(--t-label-sm-weight);
   line-height: 1.1;
   max-width: 100%;
+  color: var(--tube-text, var(--tube-color, var(--on-surface)));
 }
 
-.macro-tubes--4 .macro-tube__label { font-size: var(--t-label-sm-size); }
-
-.macro-tube__status {
-  font-size: var(--t-caption-size);
-  color: var(--on-surface-variant);
-  line-height: 1.15;
-  font-variant-numeric: tabular-nums;
-  max-width: 100%;
-}
-
-.macro-tube.is-over .macro-tube__status,
-.macro-row.is-over .macro-row__status {
-  color: var(--error);
-  font-weight: 650;
+/* Past the goal the bar is full and its overflow share is hatched `error`. */
+.macro-tube.is-over .macro-tube__fill {
+  --hatch: var(--error);
+  background: linear-gradient(to top, var(--tube-color) 0 var(--over-from), transparent 0), repeating-linear-gradient(-45deg, var(--hatch) 0 3px, color-mix(in srgb, var(--hatch) 45%, transparent) 3px 6px);
 }
 
 .home-hero__more {
@@ -770,7 +882,7 @@ main.view {
 }
 
 .macro-tube--protein { --tube-color: var(--macro-protein); }
-.macro-tube--carbs { --tube-color: var(--macro-carbs); }
+.macro-tube--carbs { --tube-color: var(--macro-carbs); --tube-text: var(--macro-carbs-text); }
 .macro-tube--fat { --tube-color: var(--macro-fat); }
 .macro-tube--fiber { --tube-color: var(--macro-fiber); }
 .macro-tube--sugar,
@@ -853,7 +965,7 @@ main.view {
   font-size: var(--t-num-lg-size);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
-  color: var(--primary);
+  color: var(--kcal);
   line-height: 1;
 }
 
@@ -865,10 +977,12 @@ main.view {
 }
 
 .calorie-hero__left {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
   flex-shrink: 0;
-  font-size: var(--t-label-sm-size);
-  font-weight: 650;
-  color: var(--primary);
+  font: var(--t-label);
+  color: var(--on-surface);
   font-variant-numeric: tabular-nums;
   padding-bottom: var(--space-2);
 }
@@ -877,12 +991,17 @@ main.view {
   color: var(--error);
 }
 
+.calorie-hero__left svg {
+  width: 1.125rem;
+  height: 1.125rem;
+  flex: none;
+}
+
 .calorie-bar {
   position: relative;
-  height: 0.7rem;
+  height: var(--size-gauge-stroke-compact);
   border-radius: var(--radius-full);
-  background: color-mix(in srgb, var(--primary) 16%, var(--surface-container-high));
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--primary) 18%, transparent);
+  background: var(--surface-container-highest);
   overflow: hidden;
 }
 
@@ -893,32 +1012,13 @@ main.view {
   position: relative;
   z-index: 1;
   border-radius: inherit;
-  background: linear-gradient(
-    90deg,
-    var(--primary-container),
-    var(--primary)
-  );
+  background: linear-gradient(90deg, var(--kcal), color-mix(in srgb, var(--kcal) 80%, white));
   transition: width var(--duration-slow) var(--easing-exit);
 }
 
-.calorie-hero__burn {
-  display: block;
-  margin-top: var(--space-8);
-  padding: 0;
-  border: 0;
-  background: none;
-  font: inherit;
-  font-size: var(--t-caption-size);
-  font-weight: 600;
-  color: var(--macro-protein);
-  text-align: inherit;
-  cursor: pointer;
-  font-variant-numeric: tabular-nums;
-}
-
-/* AvenCals: the burn caption opens the day's activity list. */
-.calorie-ring__burn-label[data-open-active] {
-  cursor: pointer;
+.calorie-hero--bar.is-over .calorie-bar > span:first-child {
+  --hatch: var(--error);
+  background: linear-gradient(90deg, var(--kcal) 0 var(--over-from), transparent 0), repeating-linear-gradient(-45deg, var(--hatch) 0 3px, color-mix(in srgb, var(--hatch) 45%, transparent) 3px 6px);
 }
 
 .manual-active-deleted {
@@ -937,7 +1037,7 @@ main.view {
   width: 0;
   z-index: 0;
   border-radius: inherit;
-  background: color-mix(in srgb, var(--macro-protein) 45%, transparent);
+  background: var(--hc-estimate);
   transition: width var(--duration-slow) var(--easing-exit);
 }
 
@@ -966,40 +1066,28 @@ main.view {
 
 .macro-row__meta {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto auto;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: baseline;
   gap: var(--space-8);
 }
 
 .macro-row__label {
-  font-size: var(--t-label-sm-size);
-  font-weight: 650;
-  line-height: 1.1;
+  font: var(--t-label);
+  color: var(--tube-text, var(--tube-color));
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.macro-row__value {
-  font-size: var(--t-num-sm-size);
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  color: var(--tube-color);
-  line-height: 1;
+.macro-row > .macro-line__status {
+  justify-self: end;
 }
 
-.macro-row__status {
-  font-size: var(--t-caption-size);
-  color: var(--on-surface-variant);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
+/* R9: one bar thickness (`size-bar`, 6) with `radius-xs` ends. */
 .macro-row__track {
-  height: 0.45rem;
-  border-radius: var(--radius-full);
-  background: color-mix(in srgb, var(--tube-color) 18%, var(--surface-container-high));
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tube-color) 20%, transparent);
+  height: var(--size-bar);
+  border-radius: var(--radius-xs);
+  background: var(--surface-container-highest);
   overflow: hidden;
 }
 
@@ -1008,16 +1096,17 @@ main.view {
   height: 100%;
   width: 0;
   border-radius: inherit;
-  background: linear-gradient(
-    90deg,
-    var(--tube-color),
-    color-mix(in srgb, var(--tube-color) 82%, white)
-  );
+  background: var(--tube-color);
   transition: width var(--duration-slow) var(--easing-exit);
 }
 
+.macro-row.is-over .macro-row__fill {
+  --hatch: var(--error);
+  background: linear-gradient(90deg, var(--tube-color) 0 var(--over-from), transparent 0), repeating-linear-gradient(-45deg, var(--hatch) 0 3px, color-mix(in srgb, var(--hatch) 45%, transparent) 3px 6px);
+}
+
 .macro-row--protein { --tube-color: var(--macro-protein); }
-.macro-row--carbs { --tube-color: var(--macro-carbs); }
+.macro-row--carbs { --tube-color: var(--macro-carbs); --tube-text: var(--macro-carbs-text); }
 .macro-row--fat { --tube-color: var(--macro-fat); }
 .macro-row--fiber { --tube-color: var(--macro-fiber); }
 .macro-row--sugar,
@@ -1055,17 +1144,17 @@ main.view {
   font-variant-numeric: tabular-nums;
   line-height: 1.3;
   background: color-mix(in srgb, var(--pill-color) 12%, transparent);
-  color: var(--pill-color);
+  color: var(--pill-text, var(--pill-color));
 }
 
 .macro-pill--protein { --pill-color: var(--macro-protein); }
-.macro-pill--carbs { --pill-color: var(--macro-carbs); }
+.macro-pill--carbs { --pill-color: var(--macro-carbs); --pill-text: var(--macro-carbs-text); }
 .macro-pill--fat { --pill-color: var(--macro-fat); }
 .macro-pill--fiber { --pill-color: var(--macro-fiber); }
 .macro-pill--sugar { --pill-color: var(--sugar); }
 
 .macro-chip--protein { color: var(--macro-protein); }
-.macro-chip--carbs { color: var(--macro-carbs); }
+.macro-chip--carbs { color: var(--macro-carbs-text); }
 .macro-chip--fat { color: var(--macro-fat); }
 .macro-chip--fiber { color: var(--macro-fiber); }
 .macro-chip--sugar { color: var(--sugar); }
@@ -1209,6 +1298,7 @@ main.view {
 .water-row {
   display: grid;
   gap: var(--space-8);
+  --row-color: var(--water);
 }
 
 .water-row__top {
@@ -1222,11 +1312,12 @@ main.view {
 .water-row__meta { font-size: var(--t-body-size);
   font-variant-numeric: tabular-nums;
 }
-.water-row__meta strong { color: var(--water); }
+.water-row__meta strong { color: var(--row-color); }
 
-/* Fasting row: primary accent + remaining-time hint under the bar. */
-.fasting-row .water-row__meta strong { color: var(--fasting); }
-.fasting-row .water-bar > span { background: var(--fasting); }
+/* Each tracker reads its semantic role; the fasting row adds the
+   remaining-time hint under the bar. */
+.fasting-row { --row-color: var(--fasting); }
+.caffeine-row { --row-color: var(--caffeine); }
 .water-row__meta-sub { color: var(--on-surface-variant); font-size: var(--t-caption-size); }
 .water-row__hint { color: var(--on-surface-variant); font-size: var(--t-caption-size); margin-top: var(--space-4); }
 
@@ -1243,14 +1334,14 @@ main.view {
   color: var(--surface);
 }
 
-/* Optional nicotine tracker row: same shape as water, amber accent. */
-.nicotine-row .water-row__meta strong { color: var(--nicotine); }
-.nicotine-row .water-bar > span { background: var(--nicotine); }
+/* Optional nicotine tracker row: same shape as water. */
+.nicotine-row { --row-color: var(--nicotine); }
 
+/* R9: trackers share the nutrients' 6 bar with `radius-xs` ends. */
 .water-bar {
-  height: 0.35rem;
-  border-radius: var(--radius-full);
-  background: var(--surface-container-high);
+  height: var(--size-bar);
+  border-radius: var(--radius-xs);
+  background: var(--surface-container-highest);
   overflow: hidden;
 }
 
@@ -1259,8 +1350,15 @@ main.view {
   height: 100%;
   width: 0;
   border-radius: inherit;
-  background: var(--water);
+  background: var(--row-color, var(--water));
   transition: width var(--duration-slow) var(--easing-exit);
+}
+
+/* A daily limit passed (caffeine, nicotine): value in `warning`, overflow hatched. */
+.water-row.is-over .water-row__meta strong { color: var(--warning); }
+.water-row.is-over .water-bar > span {
+  --hatch: var(--warning);
+  background: linear-gradient(90deg, var(--row-color) 0 var(--over-from), transparent 0), repeating-linear-gradient(-45deg, var(--hatch) 0 3px, color-mix(in srgb, var(--hatch) 45%, transparent) 3px 6px);
 }
 
 /* —— Day note (Codeberg #58a) —— */
@@ -1303,6 +1401,23 @@ main.view {
   color: var(--on-surface);
 }
 
+.note-row__empty svg {
+  width: 1.25rem;
+  height: 1.25rem;
+  flex: none;
+}
+
+/* Home rhythm (R14): 24 between groups, 8 between the cards of a group. */
+.home-group {
+  display: grid;
+  gap: var(--space-8);
+  margin-bottom: var(--space-24);
+}
+
+.home-group > .card {
+  margin: 0;
+}
+
 .water-presets {
   display: flex;
   gap: var(--space-4);
@@ -1312,12 +1427,12 @@ main.view {
 /* —— Meal cards —— */
 .meal-card {
   padding: var(--space-12) var(--space-16) var(--space-4);
-  margin-bottom: var(--space-12);
+  margin-bottom: var(--space-8);
 }
 
 .meal-card__header {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: var(--space-12);
   width: 100%;
   margin: 0 0 var(--space-4);
@@ -1330,18 +1445,19 @@ main.view {
   cursor: pointer;
 }
 
+/* Meal header: 32 icon bubble, `title-section`, kcal on `on-surface`. */
 .meal-card__icon {
   display: grid;
   place-items: center;
-  width: 1.3rem;
-  height: 1.3rem;
+  width: 2rem;
+  height: 2rem;
   flex-shrink: 0;
-  margin-top: var(--space-2);
-  background: transparent;
-  color: color-mix(in srgb, var(--on-surface) 55%, transparent);
+  border-radius: var(--radius-full);
+  background: var(--surface-container-high);
+  color: var(--on-surface-variant);
 }
 
-.meal-card__icon svg { width: 1.05rem; height: 1.05rem; }
+.meal-card__icon svg { width: 1.125rem; height: 1.125rem; }
 
 .meal-card__titles {
   flex: 1;
@@ -1350,9 +1466,7 @@ main.view {
 
 .meal-card__title {
   margin: 0;
-  font-size: var(--t-title-section-size);
-  font-weight: 600;
-  letter-spacing: 0.01em;
+  font: var(--t-title-section);
 }
 
 .meal-card__summary {
@@ -1363,8 +1477,8 @@ main.view {
 }
 
 .meal-card__kcal {
-  color: var(--kcal);
-  font-weight: 650;
+  color: var(--on-surface);
+  font-weight: var(--t-num-sm-weight);
 }
 
 .meal-card__list { margin: 0 calc(-1 * var(--space-4)); }
@@ -1378,36 +1492,38 @@ main.view {
 
 .meal-card__list .food-swipe:last-child { border-bottom: none; }
 
+/* Swipe backgrounds (FoodRow): left = `error-container` + delete icon,
+   right = `primary-container` + its icon. Behaviour unchanged. */
 .food-swipe__behind {
   position: absolute;
   inset: 0;
   display: flex;
   align-items: center;
-  font-weight: 700;
-  font-size: var(--t-label-size);
+  gap: var(--space-8);
+  font: var(--t-label);
   pointer-events: none;
   opacity: 0;
+}
+
+.food-swipe__behind svg {
+  width: 1.375rem;
+  height: 1.375rem;
+  flex: none;
 }
 
 .food-swipe__behind--del {
   justify-content: flex-end;
   padding-right: var(--space-16);
-  background: color-mix(in srgb, var(--error) 28%, var(--surface-container-high));
-  color: var(--error);
+  background: var(--error-container);
+  color: var(--on-error-container);
 }
 
-.food-swipe__behind--dup {
-  justify-content: flex-start;
-  padding-left: var(--space-16);
-  background: color-mix(in srgb, var(--primary) 24%, var(--surface-container-high));
-  color: var(--primary);
-}
-
+.food-swipe__behind--dup,
 .food-swipe__behind--fav {
   justify-content: flex-start;
   padding-left: var(--space-16);
-  background: color-mix(in srgb, var(--kcal) 28%, var(--surface-container-high));
-  color: var(--kcal);
+  background: var(--primary-container);
+  color: var(--on-primary-container);
 }
 
 .food-swipe.is-swiping-left .food-swipe__behind--del,
@@ -1459,9 +1575,8 @@ main.view {
 }
 
 .food-item__name {
-  font-weight: 650;
-  font-size: var(--t-body-size);
-  line-height: 1.3;
+  font: var(--t-body);
+  font-weight: 600;
 }
 
 .food-item__meta-time {
@@ -1479,11 +1594,10 @@ main.view {
 }
 
 .food-item__cals {
-  font-weight: 650;
+  font: var(--t-num-sm);
   white-space: nowrap;
-  color: var(--primary);
+  color: var(--kcal);
   font-variant-numeric: tabular-nums;
-  font-size: var(--t-num-sm-size);
 }
 
 .food-item__serving {

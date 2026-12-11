@@ -19,6 +19,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -27,6 +28,7 @@ import app.chompass.models.LocaleFormat
 import app.chompass.models.EnergyFormat
 import app.chompass.ui.components.energyUnitLabel
 import app.chompass.ui.navigation.LocalEnergyUnit
+import app.chompass.ui.theme.AvenTheme
 import app.chompass.ui.theme.AvenType
 @Composable
 fun StepsCard(
@@ -76,8 +78,10 @@ fun StepsCard(
 fun ActiveCaloriesCard(
     activeCalories: Int,
     modifier: Modifier = Modifier,
-    accentColor: Color = MaterialTheme.colorScheme.tertiary,
+    /** Unspecified = `energy-active` (peach): active burn never borrows the protein hue (C8). */
+    accentColor: Color = Color.Unspecified,
 ) {
+    val tone = accentColor.takeOrElse { AvenTheme.colors.energyActive }
     Column(
         modifier
             .fillMaxWidth()
@@ -88,14 +92,14 @@ fun ActiveCaloriesCard(
         Icon(
             Icons.Filled.LocalFireDepartment,
             contentDescription = null,
-            tint = accentColor,
+            tint = tone,
             modifier = Modifier.size(16.dp)
         )
         AnimatedNumberText(
             LocaleFormat.integer(EnergyFormat.quantity(activeCalories, LocalEnergyUnit.current)),
             fontSize = AvenType.numMd.fontSize,
             fontWeight = FontWeight.Bold,
-            color = accentColor,
+            color = tone,
         )
         Text(
             stringResource(R.string.home_active_calories_label, energyUnitLabel()),

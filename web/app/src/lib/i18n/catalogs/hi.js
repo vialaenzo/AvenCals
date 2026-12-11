@@ -532,4 +532,9 @@ export const hi = Object.freeze({
   "goal_phases.error_no_slot": "आपकी दिन-प्रकार योजना भरी है (7 प्रकार)। पहले एक खाली करें।",
   "goal_phases.adherence_format": "औसत {delta}/दिन · कुल {net}",
   "goal_phases.overlap_days": "{count} दिन दर्ज",
+  "diary.calories_over": "{amount} अधिक",
+  "diary.macro_left": "{amount} बाकी",
+  "diary.macro_over": "{amount} अधिक",
+  "diary.macro_goal_reached": "लक्ष्य प्राप्त",
+  "diary.macro_floor_met": "न्यूनतम पूरा हुआ",
 });

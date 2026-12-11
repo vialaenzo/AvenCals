@@ -21,7 +21,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -36,11 +35,12 @@ import app.chompass.R
 import app.chompass.models.FastingPhase
 import app.chompass.models.FastingSession
 import app.chompass.ui.components.AnimatedNumberText
+import app.chompass.ui.components.AvenTrackerBar
+import app.chompass.ui.theme.AvenTheme
 import app.chompass.ui.theme.AppMotion
 import app.chompass.ui.theme.AvenType
 import app.chompass.ui.theme.fasting
 import app.chompass.ui.util.formatClockMillis
-import app.chompass.ui.theme.CapsuleShape
 
 /**
  * Fasting cycle bar on Home (docs/local/PLAN_FASTING_TRACKER.md §5). Tells the
@@ -156,14 +156,9 @@ fun FastingProgressRow(
             )
         }
         if ((phase == FastingPhase.FASTING && hasGoal) || phase == FastingPhase.EATING) {
-            LinearProgressIndicator(
-                progress = { progress },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(5.dp)
-                    .clip(CapsuleShape),
-                color = MaterialTheme.colorScheme.fasting,
-                trackColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.16f),
+            AvenTrackerBar(
+                progress = progress,
+                color = AvenTheme.colors.fasting,
             )
             if (countdownHint != null) {
                 AnimatedNumberText(

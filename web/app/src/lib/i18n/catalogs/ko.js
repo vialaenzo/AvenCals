@@ -532,4 +532,9 @@ export const ko = Object.freeze({
   "goal_phases.error_no_slot": "날 유형 계획이 가득 찼습니다(7개). 먼저 하나를 비우세요.",
   "goal_phases.adherence_format": "평균 {delta}/일 · 순 {net}",
   "goal_phases.overlap_days": "기록된 날 {count}일",
+  "diary.calories_over": "{amount} 초과",
+  "diary.macro_left": "{amount} 남음",
+  "diary.macro_over": "{amount} 초과",
+  "diary.macro_goal_reached": "목표 달성",
+  "diary.macro_floor_met": "최소 기준 충족",
 });

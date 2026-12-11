@@ -532,4 +532,9 @@ export const it = Object.freeze({
   "goal_phases.error_no_slot": "Il tuo piano di tipi di giorno è pieno (7 tipi). Liberane prima uno.",
   "goal_phases.adherence_format": "media {delta}/giorno · netto {net}",
   "goal_phases.overlap_days": "{count} giorni registrati",
+  "diary.calories_over": "{amount} in eccesso",
+  "diary.macro_left": "{amount} rimanenti",
+  "diary.macro_over": "{amount} in eccesso",
+  "diary.macro_goal_reached": "Obiettivo raggiunto",
+  "diary.macro_floor_met": "Minimo raggiunto",
 });

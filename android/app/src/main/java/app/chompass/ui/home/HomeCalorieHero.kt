@@ -25,6 +25,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.Error
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.LocalFireDepartment
@@ -52,6 +53,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.layout
@@ -90,11 +92,13 @@ import app.chompass.ui.navigation.LocalLaunchFillEpoch
 import app.chompass.ui.navigation.LocalEnergyUnit
 import app.chompass.ui.components.pressScale
 import app.chompass.ui.components.AnimatedNumberText
+import app.chompass.ui.components.rememberHatchBrush
 import app.chompass.ui.theme.AppMotion
+import app.chompass.ui.theme.AvenSize
+import app.chompass.ui.theme.AvenTheme
 import app.chompass.ui.theme.AvenType
 import app.chompass.ui.theme.CapsuleShape
 import app.chompass.ui.theme.heroGradientEnd
-import app.chompass.ui.theme.success
 import app.chompass.ui.progress.LegendSwatch
 import app.chompass.ui.theme.tabular
 
@@ -224,6 +228,10 @@ private data class CalorieHeroDerived(
     val shadesActive: Boolean,
     /** Planned kcal for the "+X planned" caption; 0 hides caption, segment, and legend row. */
     val planned: Int,
+    /** Eaten past the target: "X over" replaces "X left" (C8, R8). 0 under the target. */
+    val over: Int = 0,
+    /** Hatched share at the end of the gauge when over: over / eaten (0 under the target). */
+    val overFraction: Float = 0f,
 )
 
 private fun calorieHeroDerived(input: CalorieHeroInput): CalorieHeroDerived = with(input) {
@@ -252,6 +260,12 @@ private fun calorieHeroDerived(input: CalorieHeroInput): CalorieHeroDerived = wi
         plannedFillRatio = plannedFillRatio,
         shadesActive = shadesActive,
         planned = planned,
+        over = if (target > 0) (current - target).coerceAtLeast(0) else 0,
+        overFraction = if (target > 0 && current > target) {
+            ((current - target).toFloat() / current).coerceIn(0f, 1f)
+        } else {
+            0f
+        },
     )
 }
 
@@ -352,10 +366,72 @@ private fun rememberHeroBandAnims(
 )
 
 /**
+ * Gauge roles (design system v2, C8 / R8), one meaning per hue across every
+ * layout: neutral track, `kcal` ramp for the eaten fill, `kcal-planned` ghost,
+ * `energy-active-fill` for the activity-earned zone, the Health Connect bands
+ * from `hc-estimate` (projected burn) and `hc-now` (live burn), `success` for
+ * a burn above the typical day, hatched `error` past the target. The flame and
+ * the burn caption read `energy-active` (peach), never the protein hue.
+ */
+private class HeroColors(
+    val track: Color,
+    val progress: Color,
+    val progressEnd: Color,
+    val planned: Color,
+    val bonus: Color,
+    val typical: Color,
+    val liveBurn: Color,
+    val success: Color,
+    val muted: Color,
+    val over: Color,
+)
+
+@Composable
+private fun heroColors(): HeroColors {
+    val c = AvenTheme.colors
+    val track = c.surfaceContainerHighest
+    return HeroColors(
+        track = track,
+        progress = c.kcal,
+        progressEnd = heroGradientEnd(c.kcal),
+        planned = c.kcalPlanned,
+        bonus = c.energyActiveFill.copy(alpha = 0.35f),
+        typical = c.hcEstimate,
+        // Opaque like the old live shade: the consumed re-pass reads over it.
+        liveBurn = c.hcNow.compositeOver(track),
+        success = c.success,
+        muted = c.onSurfaceVariant,
+        over = c.error,
+    )
+}
+
+/** "766 left", or "120 over" past the target (C8, R8). */
+@Composable
+private fun remainingCaptionText(d: CalorieHeroDerived): String {
+    val unit = LocalEnergyUnit.current
+    return if (d.over > 0) {
+        stringResource(R.string.home_calories_over, LocaleFormat.integer(EnergyFormat.quantity(d.over, unit)))
+    } else {
+        stringResource(R.string.home_calories_left, LocaleFormat.integer(EnergyFormat.quantity(d.remaining, unit)))
+    }
+}
+
+/** Over-goal mark beside the caption: the state never rests on color alone. */
+@Composable
+private fun OverGoalIcon(size: Dp, modifier: Modifier = Modifier) {
+    Icon(
+        Icons.Filled.Error,
+        contentDescription = null,
+        tint = AvenTheme.colors.error,
+        modifier = modifier.size(size),
+    )
+}
+
+/**
  * Planned fill-end→planned-end band over the 0.35 ghost. 0.50 sits above the
  * ghost and below the 0.55 consumed-over-burn overlay so the same primary hue
- * never collides with either stack (peach/fig/plum: 0.55-on-tertiary is burn;
- * 0.50-on-ghost is planned). Estimated-active is tertiary@0.45, a different hue.
+ * never collides with either stack (0.55 over the `hc-*` bands is burn;
+ * 0.50-on-ghost is planned). The burn bands are peach, a different hue.
  */
 private const val PlannedSegmentAlpha = 0.50f
 
@@ -380,16 +456,22 @@ private fun CalorieArcCanvas(
     trackColor: Color,
     progressColor: Color,
     progressEndColor: Color,
+    plannedColor: Color,
     bonusColor: Color,
+    typicalColor: Color,
     liveBurnColor: Color,
     successColor: Color,
+    overColor: Color,
     shadesActive: Boolean,
     shade: ActiveBurnShade?,
     baseGoal: Int,
     effectiveGoal: Int,
     displayMode: HomeCalorieDisplayMode,
     semanticsDescription: String? = null,
+    /** Hatched share at the arc end past the target (0 = none). */
+    overFraction: Float = 0f,
 ) {
+    val overBrush = rememberHatchBrush(overColor)
     val bands = rememberHeroBandAnims(
         heroBandTargets(
             eaten = fillRatio,
@@ -451,7 +533,7 @@ private fun CalorieArcCanvas(
         if (plannedFrac > eatenFrac) {
             val plannedDraw = plannedFrac.coerceIn(0f, 1f)
             drawArc(
-                color = progressColor.copy(alpha = 0.35f),
+                color = plannedColor,
                 startAngle = 180f,
                 sweepAngle = 180f * plannedDraw,
                 useCenter = false,
@@ -509,7 +591,7 @@ private fun CalorieArcCanvas(
                 val sweep = (typicalSweep + if (overTypicalSweep > 0f) capExtension else 0f)
                     .coerceAtMost(180f - baseAngle)
                 drawArc(
-                    color = bonusColor,
+                    color = typicalColor,
                     startAngle = 180f + baseAngle,
                     sweepAngle = sweep,
                     useCenter = false,
@@ -599,6 +681,20 @@ private fun CalorieArcCanvas(
                     style = Stroke(width = strokePx, cap = StrokeCap.Round),
                 )
             }
+        }
+        // Past the target the arc is full: its last over/eaten share turns
+        // into hatched `error` (R8), growing with the eaten spring.
+        if (overFraction > 0f && eatenFrac > 0f) {
+            val overSweep = 180f * overFraction.coerceIn(0f, 1f) * eatenFrac
+            drawArc(
+                brush = overBrush,
+                startAngle = 360f - overSweep,
+                sweepAngle = overSweep,
+                useCenter = false,
+                topLeft = topLeft,
+                size = arcSize,
+                style = Stroke(width = strokePx, cap = StrokeCap.Round),
+            )
         }
     }
 }
@@ -943,23 +1039,11 @@ private fun DefaultCalorieHero(input: CalorieHeroInput, modifier: Modifier = Mod
         val ringA11y = calorieArcContextDescription(input, d)
         val unitLabel = energyUnitLabel()
         var showBudgetSheet by remember { mutableStateOf(false) }
-        // Ring color roles, one meaning per hue across every mode:
-        // - trackColor (neutral) = unfilled budget, always.
-        // - progressColor (primary) = consumed/eaten, ramped 20% toward white
-        //   along the stroke. The flat primary is reused only by the
-        //   consumed-tint pass over the burn bands. Planned stays on primary
-        //   (0.35 ghost, 0.50 fill-end→planned-end); it does not get its own hue.
-        // - tertiary = activity-derived calories, exclusively — the estimate zone
-        //   (fixed tint) and the live burn shade (opaque) share it.
-        // - success = over-typical active burn.
-        val trackColor = MaterialTheme.colorScheme.surfaceVariant
-        val progressColor = MaterialTheme.colorScheme.primary
-        val progressEndColor = heroGradientEnd(progressColor)
-        val bonusColor = MaterialTheme.colorScheme.tertiary.copy(alpha = 0.45f)
-        val liveBurnColor = MaterialTheme.colorScheme.tertiary
-        val tertiary = MaterialTheme.colorScheme.tertiary
-        val muted = MaterialTheme.colorScheme.onSurfaceVariant
-        val successColor = MaterialTheme.colorScheme.success
+        // Ring color roles: see [HeroColors]. The eaten `kcal` fill is ramped
+        // 20% toward white along the stroke; planned keeps the `kcal` hue
+        // (ghost + 0.50 fill-end→planned-end), never its own.
+        val hc = heroColors()
+        val muted = hc.muted
 
         BoxWithConstraints(
             modifier = modifier
@@ -984,22 +1068,26 @@ private fun DefaultCalorieHero(input: CalorieHeroInput, modifier: Modifier = Mod
                 modifier = Modifier
                     .width(260.dp)
                     .aspectRatio(2f),
-                stroke = 16.dp,
+                stroke = AvenSize.gaugeStroke,
                 fillRatio = d.fillRatio,
                 plannedFillRatio = d.plannedFillRatio,
                 freezeProgress = freezeProgress,
-                trackColor = trackColor,
-                progressColor = progressColor,
-                progressEndColor = progressEndColor,
-                bonusColor = bonusColor,
-                liveBurnColor = liveBurnColor,
-                successColor = successColor,
+                trackColor = hc.track,
+                progressColor = hc.progress,
+                progressEndColor = hc.progressEnd,
+                plannedColor = hc.planned,
+                bonusColor = hc.bonus,
+                typicalColor = hc.typical,
+                liveBurnColor = hc.liveBurn,
+                successColor = hc.success,
+                overColor = hc.over,
                 shadesActive = d.shadesActive,
                 shade = burnShade,
                 baseGoal = baseGoal,
                 effectiveGoal = d.effectiveGoal,
                 displayMode = displayMode,
                 semanticsDescription = ringA11y,
+                overFraction = d.overFraction,
             )
 
             // Chips sit under the section's "Today" label, in the empty wedge at
@@ -1050,7 +1138,7 @@ private fun DefaultCalorieHero(input: CalorieHeroInput, modifier: Modifier = Mod
                     modifier = Modifier.widthIn(max = 140.dp),
                     contentDescription = eatenA11y,
                     style = AvenType.numHero,
-                    color = MaterialTheme.colorScheme.primary,
+                    color = hc.progress,
                     maxLines = 1,
                     autoSize = TextAutoSize.StepBased(minFontSize = 30.sp, maxFontSize = AvenType.numHero.fontSize, stepSize = 1.sp),
                 )
@@ -1068,7 +1156,7 @@ private fun DefaultCalorieHero(input: CalorieHeroInput, modifier: Modifier = Mod
                                 unitLabel,
                             ),
                             color = muted,
-                            tint = tertiary,
+                            tint = muted,
                             onOpen = { if (!preview) showBudgetSheet = true },
                             description = budgetDescription,
                             maxTextWidth = 180.dp,
@@ -1115,23 +1203,26 @@ private fun DefaultCalorieHero(input: CalorieHeroInput, modifier: Modifier = Mod
                 horizontalAlignment = Alignment.End,
                 verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
-                HeroFigureText(
-                    text = stringResource(
-                        R.string.home_calories_left,
-                        LocaleFormat.integer(EnergyFormat.quantity(d.remaining, unit)),
-                    ),
-                    animate = !freezeProgress,
-                    modifier = Modifier.widthIn(max = (cornerWidth - 16.dp).coerceAtLeast(48.dp)),
-                    fontSize = AvenType.caption.fontSize,
-                    fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.primary,
-                    maxLines = 1,
-                    autoSize = TextAutoSize.StepBased(
-                        minFontSize = 8.sp,
-                        maxFontSize = AvenType.caption.fontSize,
-                        stepSize = 0.5.sp,
-                    ),
-                )
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(2.dp),
+                ) {
+                    if (d.over > 0) OverGoalIcon(14.dp)
+                    HeroFigureText(
+                        text = remainingCaptionText(d),
+                        animate = !freezeProgress,
+                        modifier = Modifier.widthIn(max = (cornerWidth - 16.dp).coerceAtLeast(48.dp)),
+                        fontSize = AvenType.caption.fontSize,
+                        fontWeight = FontWeight.SemiBold,
+                        color = if (d.over > 0) hc.over else hc.progress,
+                        maxLines = 1,
+                        autoSize = TextAutoSize.StepBased(
+                            minFontSize = 8.sp,
+                            maxFontSize = AvenType.caption.fontSize,
+                            stepSize = 0.5.sp,
+                        ),
+                    )
+                }
                 plannedCaption?.let { caption ->
                     PlannedCaptionText(
                         text = caption,
@@ -1177,14 +1268,8 @@ private fun SideGaugeCalorieHero(input: CalorieHeroInput, modifier: Modifier = M
         val unitLabel = energyUnitLabel()
         val eatenA11y = stringResource(R.string.home_calories_eaten_a11y, energyText(current))
         var showBudgetSheet by remember { mutableStateOf(false) }
-        val trackColor = MaterialTheme.colorScheme.surfaceVariant
-        val progressColor = MaterialTheme.colorScheme.primary
-        val progressEndColor = heroGradientEnd(progressColor)
-        val bonusColor = MaterialTheme.colorScheme.tertiary.copy(alpha = 0.45f)
-        val liveBurnColor = MaterialTheme.colorScheme.tertiary
-        val muted = MaterialTheme.colorScheme.onSurfaceVariant
-        val tertiary = MaterialTheme.colorScheme.tertiary
-        val successColor = MaterialTheme.colorScheme.success
+        val hc = heroColors()
+        val muted = hc.muted
 
         Row(
             modifier = modifier
@@ -1204,18 +1289,22 @@ private fun SideGaugeCalorieHero(input: CalorieHeroInput, modifier: Modifier = M
                     fillRatio = d.fillRatio,
                     plannedFillRatio = d.plannedFillRatio,
                     freezeProgress = freezeProgress,
-                    trackColor = trackColor,
-                    progressColor = progressColor,
-                    progressEndColor = progressEndColor,
-                    bonusColor = bonusColor,
-                    liveBurnColor = liveBurnColor,
-                    successColor = successColor,
+                    trackColor = hc.track,
+                    progressColor = hc.progress,
+                    progressEndColor = hc.progressEnd,
+                    plannedColor = hc.planned,
+                    bonusColor = hc.bonus,
+                    typicalColor = hc.typical,
+                    liveBurnColor = hc.liveBurn,
+                    successColor = hc.success,
+                    overColor = hc.over,
                     shadesActive = d.shadesActive,
                     shade = burnShade,
                     baseGoal = baseGoal,
                     effectiveGoal = d.effectiveGoal,
                     displayMode = displayMode,
                     semanticsDescription = ringA11y,
+                    overFraction = d.overFraction,
                 )
             }
             Column(
@@ -1228,7 +1317,7 @@ private fun SideGaugeCalorieHero(input: CalorieHeroInput, modifier: Modifier = M
                     modifier = Modifier.widthIn(max = 140.dp),
                     contentDescription = eatenA11y,
                     style = AvenType.numLg,
-                    color = MaterialTheme.colorScheme.primary,
+                    color = hc.progress,
                     maxLines = 1,
                     autoSize = TextAutoSize.StepBased(
                         minFontSize = 20.sp,
@@ -1245,7 +1334,7 @@ private fun SideGaugeCalorieHero(input: CalorieHeroInput, modifier: Modifier = M
                             unitLabel,
                         ),
                         color = muted,
-                        tint = tertiary,
+                        tint = muted,
                         onOpen = { if (!preview) showBudgetSheet = true },
                         description = budgetDescription,
                         maxTextWidth = 180.dp,
@@ -1278,22 +1367,16 @@ private fun SideGaugeCalorieHero(input: CalorieHeroInput, modifier: Modifier = M
                     verticalArrangement = Arrangement.spacedBy(4.dp),
                     itemVerticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Icon(
-                        Icons.Filled.LocalFireDepartment,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(13.dp)
-                    )
+                    // The flame now means active burn only (C8): the remaining
+                    // caption carries no icon, the over state an error mark.
+                    if (d.over > 0) OverGoalIcon(16.dp)
                     HeroFigureText(
-                        text = stringResource(
-                            R.string.home_calories_left,
-                            LocaleFormat.integer(EnergyFormat.quantity(d.remaining, unit)),
-                        ),
+                        text = remainingCaptionText(d),
                         animate = !freezeProgress,
                         modifier = Modifier.widthIn(max = 130.dp),
                         fontSize = AvenType.body.fontSize,
                         fontWeight = FontWeight.SemiBold,
-                        color = MaterialTheme.colorScheme.primary,
+                        color = if (d.over > 0) hc.over else hc.progress,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         autoSize = TextAutoSize.StepBased(
@@ -1359,14 +1442,8 @@ private fun CompactArcCalorieHero(input: CalorieHeroInput, modifier: Modifier = 
         val unitLabel = energyUnitLabel()
         val eatenA11y = stringResource(R.string.home_calories_eaten_a11y, energyText(current))
         var showBudgetSheet by remember { mutableStateOf(false) }
-        val trackColor = MaterialTheme.colorScheme.surfaceVariant
-        val progressColor = MaterialTheme.colorScheme.primary
-        val progressEndColor = heroGradientEnd(progressColor)
-        val bonusColor = MaterialTheme.colorScheme.tertiary.copy(alpha = 0.45f)
-        val liveBurnColor = MaterialTheme.colorScheme.tertiary
-        val muted = MaterialTheme.colorScheme.onSurfaceVariant
-        val tertiary = MaterialTheme.colorScheme.tertiary
-        val successColor = MaterialTheme.colorScheme.success
+        val hc = heroColors()
+        val muted = hc.muted
 
         BoxWithConstraints(
             modifier = modifier
@@ -1389,22 +1466,26 @@ private fun CompactArcCalorieHero(input: CalorieHeroInput, modifier: Modifier = 
                 modifier = Modifier
                     .width(200.dp)
                     .aspectRatio(2f),
-                stroke = 12.dp,
+                stroke = AvenSize.gaugeStrokeCompact,
                 fillRatio = d.fillRatio,
                 plannedFillRatio = d.plannedFillRatio,
                 freezeProgress = freezeProgress,
-                trackColor = trackColor,
-                progressColor = progressColor,
-                progressEndColor = progressEndColor,
-                bonusColor = bonusColor,
-                liveBurnColor = liveBurnColor,
-                successColor = successColor,
+                trackColor = hc.track,
+                progressColor = hc.progress,
+                progressEndColor = hc.progressEnd,
+                plannedColor = hc.planned,
+                bonusColor = hc.bonus,
+                typicalColor = hc.typical,
+                liveBurnColor = hc.liveBurn,
+                successColor = hc.success,
+                overColor = hc.over,
                 shadesActive = d.shadesActive,
                 shade = burnShade,
                 baseGoal = baseGoal,
                 effectiveGoal = d.effectiveGoal,
                 displayMode = displayMode,
                 semanticsDescription = ringA11y,
+                overFraction = d.overFraction,
             )
 
             if (showsChips) {
@@ -1448,7 +1529,7 @@ private fun CompactArcCalorieHero(input: CalorieHeroInput, modifier: Modifier = 
                     modifier = Modifier.widthIn(max = 120.dp),
                     contentDescription = eatenA11y,
                     style = AvenType.numLg,
-                    color = MaterialTheme.colorScheme.primary,
+                    color = hc.progress,
                     maxLines = 1,
                     autoSize = TextAutoSize.StepBased(
                         minFontSize = 20.sp,
@@ -1468,7 +1549,7 @@ private fun CompactArcCalorieHero(input: CalorieHeroInput, modifier: Modifier = 
                                 unitLabel,
                             ),
                             color = muted,
-                            tint = tertiary,
+                            tint = muted,
                             onOpen = { if (!preview) showBudgetSheet = true },
                             description = budgetDescription,
                             maxTextWidth = 130.dp,
@@ -1516,24 +1597,17 @@ private fun CompactArcCalorieHero(input: CalorieHeroInput, modifier: Modifier = 
                     horizontalArrangement = Arrangement.spacedBy(4.dp),
                     verticalAlignment = Alignment.Top,
                 ) {
-                    Icon(
-                        Icons.Filled.LocalFireDepartment,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier
-                            .padding(top = 1.dp)
-                            .size(12.dp),
-                    )
+                    // The flame now means active burn only (C8).
+                    if (d.over > 0) {
+                        OverGoalIcon(12.dp, Modifier.padding(top = 2.dp))
+                    }
                     HeroFigureText(
-                        text = stringResource(
-                            R.string.home_calories_left,
-                            LocaleFormat.integer(EnergyFormat.quantity(d.remaining, unit)),
-                        ),
+                        text = remainingCaptionText(d),
                         animate = !freezeProgress,
                         modifier = Modifier.widthIn(max = (cornerWidth - 15.dp).coerceAtLeast(40.dp)),
                         fontSize = AvenType.caption.fontSize,
                         fontWeight = FontWeight.SemiBold,
-                        color = MaterialTheme.colorScheme.primary,
+                        color = if (d.over > 0) hc.over else hc.progress,
                         maxLines = 1,
                         autoSize = TextAutoSize.StepBased(
                             minFontSize = 8.sp,
@@ -1599,13 +1673,16 @@ private fun CompactHorizontalCalorieHero(input: CalorieHeroInput, modifier: Modi
         val baseTarget = bands.targets.base
         val typicalTarget = bands.targets.typical
         val liveTarget = bands.targets.live
-        val trackColor = MaterialTheme.colorScheme.surfaceVariant
-        val progressColor = MaterialTheme.colorScheme.primary
-        val progressEndColor = heroGradientEnd(progressColor)
-        val activeColor = MaterialTheme.colorScheme.tertiary.copy(alpha = 0.45f)
-        val muted = MaterialTheme.colorScheme.onSurfaceVariant
-        val tertiary = MaterialTheme.colorScheme.tertiary
-        val successColor = MaterialTheme.colorScheme.success
+        // Same roles as the arcs (see [HeroColors]).
+        val hc = heroColors()
+        val trackColor = hc.track
+        val progressColor = hc.progress
+        val progressEndColor = hc.progressEnd
+        val activeColor = hc.typical
+        val liveColor = hc.liveBurn
+        val muted = hc.muted
+        val successColor = hc.success
+        val overBrush = rememberHatchBrush(hc.over)
         val unitLabel = energyUnitLabel()
         val eatenA11y = stringResource(R.string.home_calories_eaten_a11y, energyText(current))
         val budgetDescription = calorieBudgetDescription(input)
@@ -1644,7 +1721,7 @@ private fun CompactHorizontalCalorieHero(input: CalorieHeroInput, modifier: Modi
                 drawRoundRect(trackColor, cornerRadius = CornerRadius(radius, radius))
                 if (plannedFrac > eatenFrac) {
                     drawRoundRect(
-                        progressColor.copy(alpha = 0.35f),
+                        hc.planned,
                         size = Size(size.width * plannedFrac, size.height),
                         cornerRadius = CornerRadius(radius, radius),
                     )
@@ -1755,11 +1832,11 @@ private fun CompactHorizontalCalorieHero(input: CalorieHeroInput, modifier: Modi
                                         ),
                                     )
                                 },
-                                tertiary,
+                                liveColor,
                             )
                         } else {
                             drawRoundRect(
-                                tertiary,
+                                liveColor,
                                 topLeft = Offset(baseX, 0f),
                                 size = Size(withinTypicalW, size.height),
                                 cornerRadius = CornerRadius(radius, radius),
@@ -1790,7 +1867,7 @@ private fun CompactHorizontalCalorieHero(input: CalorieHeroInput, modifier: Modi
                     // Flat activity-earned zone, only once the shade stack has
                     // shrunk away. The same base animatable is the boundary.
                     drawRoundRect(
-                        activeColor,
+                        hc.bonus,
                         topLeft = Offset(baseX, 0f),
                         size = Size((size.width - baseX).coerceAtLeast(0f), size.height),
                         cornerRadius = CornerRadius(radius, radius),
@@ -1816,6 +1893,23 @@ private fun CompactHorizontalCalorieHero(input: CalorieHeroInput, modifier: Modi
                             cornerRadius = CornerRadius(radius, radius),
                         )
                     }
+                }
+                // Past the target the bar is full: its last over/eaten share
+                // turns into hatched `error` (R8), square on the left.
+                if (d.overFraction > 0f && eatenFrac > 0f) {
+                    val overW = size.width * d.overFraction * eatenFrac
+                    drawPath(
+                        Path().apply {
+                            addRoundRect(
+                                RoundRect(
+                                    rect = Rect(size.width - overW, 0f, size.width, size.height),
+                                    topRight = CornerRadius(radius, radius),
+                                    bottomRight = CornerRadius(radius, radius),
+                                ),
+                            )
+                        },
+                        overBrush,
+                    )
                 }
             }
             // FlowRow: one line at 1x, wraps instead of squeezing to zero width
@@ -1850,7 +1944,7 @@ private fun CompactHorizontalCalorieHero(input: CalorieHeroInput, modifier: Modi
                             unitLabel,
                         ),
                         color = muted,
-                        tint = tertiary,
+                        tint = muted,
                         onOpen = { if (!preview) showBudgetSheet = true },
                         description = budgetDescription,
                         maxTextWidth = 140.dp,
@@ -1876,22 +1970,15 @@ private fun CompactHorizontalCalorieHero(input: CalorieHeroInput, modifier: Modi
                         ),
                     )
                 }
-                Icon(
-                    Icons.Filled.LocalFireDepartment,
-                    contentDescription = null,
-                    tint = progressColor,
-                    modifier = Modifier.size(13.dp),
-                )
+                // The flame now means active burn only (C8).
+                if (d.over > 0) OverGoalIcon(16.dp)
                 HeroFigureText(
-                    text = stringResource(
-                        R.string.home_calories_left,
-                        LocaleFormat.integer(EnergyFormat.quantity(d.remaining, unit)),
-                    ),
+                    text = remainingCaptionText(d),
                     animate = !freezeProgress,
                     modifier = Modifier.widthIn(max = 120.dp),
                     fontSize = AvenType.body.fontSize,
                     fontWeight = FontWeight.SemiBold,
-                    color = progressColor,
+                    color = if (d.over > 0) hc.over else progressColor,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     autoSize = TextAutoSize.StepBased(
@@ -2079,7 +2166,8 @@ private fun BurnCaption(
     modifier: Modifier = Modifier,
     animateNumbers: Boolean = false,
 ) {
-    val tertiary = MaterialTheme.colorScheme.tertiary
+    // Active burn reads `energy-active` (peach) with its flame (C8, R8).
+    val burnColor = AvenTheme.colors.energyActive
     val activeQ = EnergyFormat.quantity(active, LocalEnergyUnit.current)
     val a11y = stringResource(R.string.home_active_burn_a11y, activeQ)
     val caption = stringResource(R.string.home_active_burn_caption, activeQ)
@@ -2091,8 +2179,8 @@ private fun BurnCaption(
         Icon(
             Icons.Filled.LocalFireDepartment,
             contentDescription = null,
-            tint = tertiary,
-            modifier = Modifier.size(11.dp)
+            tint = burnColor,
+            modifier = Modifier.size(14.dp)
         )
         if (animateNumbers) {
             HeroFigureText(
@@ -2100,7 +2188,7 @@ private fun BurnCaption(
                 animate = true,
                 fontSize = AvenType.caption.fontSize,
                 fontWeight = FontWeight.SemiBold,
-                color = tertiary,
+                color = burnColor,
                 maxLines = Int.MAX_VALUE,
             )
         } else {
@@ -2108,7 +2196,7 @@ private fun BurnCaption(
                 caption,
                 style = AvenType.caption,
                 fontWeight = FontWeight.SemiBold,
-                color = tertiary,
+                color = burnColor,
             )
         }
     }
@@ -2122,8 +2210,9 @@ private fun BurnShadeCaption(
     center: Boolean = false,
     animateNumbers: Boolean = false,
 ) {
-    val tertiary = MaterialTheme.colorScheme.tertiary
-    val success = MaterialTheme.colorScheme.success
+    // Active burn reads `energy-active` (peach) with its flame (C8, R8).
+    val burnColor = AvenTheme.colors.energyActive
+    val success = AvenTheme.colors.success
     val unit = LocalEnergyUnit.current
     val liveQ = EnergyFormat.quantity(burn.live, unit)
     val typicalQ = EnergyFormat.quantity(burn.typical, unit)
@@ -2155,8 +2244,8 @@ private fun BurnShadeCaption(
         Icon(
             Icons.Filled.LocalFireDepartment,
             contentDescription = null,
-            tint = tertiary,
-            modifier = Modifier.size(11.dp),
+            tint = burnColor,
+            modifier = Modifier.size(14.dp),
         )
         if (animateNumbers) {
             HeroFigureText(
@@ -2165,7 +2254,7 @@ private fun BurnShadeCaption(
                 modifier = Modifier.weight(1f, fill = false),
                 fontSize = AvenType.caption.fontSize,
                 fontWeight = FontWeight.SemiBold,
-                color = tertiary,
+                color = burnColor,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 softWrap = false,
@@ -2176,7 +2265,7 @@ private fun BurnShadeCaption(
                 progressText,
                 style = AvenType.caption,
                 fontWeight = FontWeight.SemiBold,
-                color = tertiary,
+                color = burnColor,
                 maxLines = 1,
                 softWrap = false,
                 overflow = TextOverflow.Ellipsis,
@@ -2245,7 +2334,7 @@ private fun BudgetExplanationDialog(
                     classLabel,
                     style = AvenType.bodyLg,
                     fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.tertiary,
+                    color = AvenTheme.colors.energyActive,
                 )
                 Text(
                     stringResource(BudgetClassCopy.sheetRes(budgetClass.step, budgetClass.hourlyReady)),
@@ -2261,7 +2350,7 @@ private fun BudgetExplanationDialog(
                     ),
                     style = AvenType.bodyLg,
                     fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.tertiary,
+                    color = AvenTheme.colors.energyActive,
                 )
             }
             when (source) {
@@ -2348,16 +2437,18 @@ private fun BudgetExplanationDialog(
                         label = stringResource(R.string.diary_planned),
                     )
                 }
+                // Same roles as the gauge (see [HeroColors]).
+                val hc = heroColors()
                 LegendSwatch(
-                    color = MaterialTheme.colorScheme.tertiary.copy(alpha = 0.45f),
+                    color = hc.typical.compositeOver(hc.track),
                     label = stringResource(R.string.home_budget_legend_estimated_active),
                 )
                 LegendSwatch(
-                    color = MaterialTheme.colorScheme.tertiary,
+                    color = hc.liveBurn,
                     label = stringResource(R.string.home_budget_legend_live_burn),
                 )
                 LegendSwatch(
-                    color = MaterialTheme.colorScheme.success,
+                    color = hc.success,
                     label = stringResource(R.string.home_budget_legend_over_typical),
                 )
             }
