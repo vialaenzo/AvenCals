@@ -1,5 +1,6 @@
 package app.chompass.ui.home
 
+import app.chompass.ui.icons.AvenIcons
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -18,10 +19,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.DirectionsRun
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -220,7 +217,7 @@ private fun DeletedNote(name: String) {
     AvenInlineSnackbar(
         message = stringResource(R.string.manual_active_deleted, name),
         modifier = Modifier.padding(top = 16.dp),
-        icon = Icons.Filled.CheckCircle,
+        icon = AvenIcons.Filled.CheckCircle,
     )
 }
 
@@ -242,7 +239,7 @@ private fun ManualActiveHistoryRow(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(
-            Icons.AutoMirrored.Filled.DirectionsRun,
+            AvenIcons.AutoMirrored.Filled.DirectionsRun,
             contentDescription = null,
             tint = MaterialTheme.colorScheme.tertiary,
             modifier = Modifier.size(18.dp),
@@ -263,7 +260,7 @@ private fun ManualActiveHistoryRow(
         )
         IconButton(onClick = onDelete) {
             Icon(
-                Icons.Filled.Delete,
+                AvenIcons.Filled.Delete,
                 contentDescription = stringResource(R.string.cd_delete_manual_active),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )

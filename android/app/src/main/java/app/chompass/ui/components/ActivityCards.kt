@@ -1,5 +1,6 @@
 package app.chompass.ui.components
 
+import app.chompass.ui.icons.AvenIcons
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -8,9 +9,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.DirectionsWalk
-import androidx.compose.material.icons.filled.LocalFireDepartment
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -46,7 +44,7 @@ fun StepsCard(
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(
-                imageVector = Icons.AutoMirrored.Filled.DirectionsWalk,
+                imageVector = AvenIcons.AutoMirrored.Filled.DirectionsWalk,
                 contentDescription = null,
                 tint = accentColor,
                 modifier = Modifier.size(14.dp)
@@ -90,7 +88,7 @@ fun ActiveCaloriesCard(
         verticalArrangement = Arrangement.spacedBy(6.dp)
     ) {
         Icon(
-            Icons.Filled.LocalFireDepartment,
+            AvenIcons.Filled.LocalFireDepartment,
             contentDescription = null,
             tint = tone,
             modifier = Modifier.size(16.dp)

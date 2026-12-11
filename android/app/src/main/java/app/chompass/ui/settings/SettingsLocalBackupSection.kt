@@ -1,5 +1,6 @@
 package app.chompass.ui.settings
 
+import app.chompass.ui.icons.AvenIcons
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -7,9 +8,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.FolderOpen
-import androidx.compose.material.icons.outlined.Save
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -56,7 +54,7 @@ internal fun SettingsLocalBackupSection(
                     .padding(vertical = 14.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                SettingsIconBubble(icon = Icons.Outlined.FolderOpen)
+                SettingsIconBubble(icon = AvenIcons.Outlined.FolderOpen)
                 Spacer(Modifier.width(SettingsIconGap))
                 Column {
                     Text(
@@ -98,7 +96,7 @@ internal fun SettingsLocalBackupSection(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             SettingsIconBubble(
-                icon = Icons.Outlined.Save,
+                icon = AvenIcons.Outlined.Save,
                 tint = if (enabled) null else MaterialTheme.colorScheme.outline,
             )
             Spacer(Modifier.width(SettingsIconGap))

@@ -1,5 +1,6 @@
 package app.chompass.ui.components
 
+import app.chompass.ui.icons.AvenIcons
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -15,9 +16,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.TextAutoSize
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.Error
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -259,12 +257,12 @@ private fun ClassicMacroCard(input: MacroCardInput) {
                 fatFloor && current >= goalValue -> {
                     status = stringResource(R.string.macro_status_floor_met)
                     statusColor = colors.success
-                    statusIcon = Icons.Filled.CheckCircle
+                    statusIcon = AvenIcons.Filled.CheckCircle
                 }
                 current == goalValue -> {
                     status = stringResource(R.string.macro_status_goal_reached)
                     statusColor = colors.success
-                    statusIcon = Icons.Filled.CheckCircle
+                    statusIcon = AvenIcons.Filled.CheckCircle
                 }
                 current < goalValue -> {
                     status = stringResource(
@@ -280,7 +278,7 @@ private fun ClassicMacroCard(input: MacroCardInput) {
                         "${formatted(current - goalValue)} $displayUnit",
                     )
                     statusColor = colors.error
-                    statusIcon = Icons.Filled.Error
+                    statusIcon = AvenIcons.Filled.Error
                 }
             }
             Row(

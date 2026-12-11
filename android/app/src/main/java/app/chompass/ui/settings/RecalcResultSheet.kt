@@ -1,5 +1,6 @@
 package app.chompass.ui.settings
 
+import app.chompass.ui.icons.AvenIcons
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -17,8 +18,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -131,7 +130,7 @@ internal fun RecalcResultSheet(
                 if (editable && caloriesLocked) {
                     Spacer(Modifier.width(6.dp))
                     Icon(
-                        Icons.Outlined.Lock,
+                        AvenIcons.Outlined.Lock,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(16.dp),
@@ -458,7 +457,7 @@ private fun editableMacro(
                 if (locked) {
                     Spacer(Modifier.width(4.dp))
                     Icon(
-                        Icons.Outlined.Lock,
+                        AvenIcons.Outlined.Lock,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(14.dp),

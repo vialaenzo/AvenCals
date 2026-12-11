@@ -1,9 +1,6 @@
 package app.chompass.ui.progress
 
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.AddCircle
-import androidx.compose.material.icons.filled.KeyboardArrowDown
+import app.chompass.ui.icons.AvenIcons
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -80,7 +77,7 @@ internal fun MeasurementAddButton(siteLabel: String, onClick: () -> Unit) {
         contentAlignment = Alignment.Center,
     ) {
         Icon(
-            Icons.Filled.AddCircle,
+            AvenIcons.Filled.AddCircle,
             contentDescription = null,
             tint = AvenTheme.colors.primary,
             modifier = Modifier.size(17.dp),
@@ -192,8 +189,8 @@ internal fun Modifier.progressCollapseHeader(expanded: Boolean, onToggle: () -> 
 @Composable
 internal fun CollapseChevron(expanded: Boolean) {
     Icon(
-        if (expanded) Icons.Filled.KeyboardArrowDown
-        else Icons.AutoMirrored.Filled.KeyboardArrowRight,
+        if (expanded) AvenIcons.Filled.KeyboardArrowDown
+        else AvenIcons.AutoMirrored.Filled.KeyboardArrowRight,
         contentDescription = null,
         tint = AvenTheme.colors.onSurfaceVariant,
         modifier = Modifier.size(18.dp),

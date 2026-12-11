@@ -1,5 +1,6 @@
 package app.chompass.ui.home
 
+import app.chompass.ui.icons.AvenIcons
 import app.chompass.ui.components.ChompassBottomSheet
 import app.chompass.ui.components.ChompassDialog
 import app.chompass.ui.components.ChompassDialogActions
@@ -26,11 +27,6 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AddAPhoto
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.History
-import androidx.compose.material.icons.filled.PhotoLibrary
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -233,7 +229,7 @@ fun ContextNoteSheet(
                         .height(48.dp),
                 ) {
                     androidx.compose.material3.Icon(
-                        Icons.Filled.AddAPhoto,
+                        AvenIcons.Filled.AddAPhoto,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(18.dp)
@@ -458,7 +454,7 @@ fun MultiPhotoCaptureSheet(
                                     .background(Color.Black.copy(alpha = PhotoRemoveBadgeScrimAlpha), CircleShape),
                             ) {
                                 Icon(
-                                    Icons.Filled.Close,
+                                    AvenIcons.Filled.Close,
                                     contentDescription = stringResource(R.string.action_remove),
                                     tint = Color.White,
                                 )
@@ -520,7 +516,7 @@ fun MultiPhotoCaptureSheet(
                                 contentPadding = PaddingValues(horizontal = 4.dp),
                             ) {
                                 Icon(
-                                    Icons.Filled.History,
+                                    AvenIcons.Filled.History,
                                     contentDescription = null,
                                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                     modifier = Modifier.size(16.dp),
@@ -623,7 +619,7 @@ internal fun MealPhotoAddTile(
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Icon(
-                if (addsFromLibrary) Icons.Filled.PhotoLibrary else Icons.Filled.AddAPhoto,
+                if (addsFromLibrary) AvenIcons.Filled.PhotoLibrary else AvenIcons.Filled.AddAPhoto,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.size(28.dp),

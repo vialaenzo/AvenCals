@@ -17,18 +17,11 @@
  */
 package com.health.openscale.core.bluetooth.scales
 
+import app.chompass.ui.icons.AvenIcons
 import android.bluetooth.le.ScanResult
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AutoGraph
-import androidx.compose.material.icons.filled.FitnessCenter
-import androidx.compose.material.icons.filled.Group
-import androidx.compose.material.icons.filled.History
-import androidx.compose.material.icons.filled.Schedule
-import androidx.compose.material.icons.filled.Tune
-import androidx.compose.material.icons.outlined.BatteryStd
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -69,13 +62,13 @@ enum class DeviceCapability(
     @param:StringRes val labelRes: Int,
     val icon: ImageVector
 ) {
-    BODY_COMPOSITION( R.string.cap_body_composition, Icons.Filled.FitnessCenter ),
-    TIME_SYNC(        R.string.cap_time_sync,        Icons.Filled.Schedule ),
-    USER_SYNC(        R.string.cap_user_sync,        Icons.Filled.Group ),
-    HISTORY_READ(     R.string.cap_history_read,     Icons.Filled.History ),
-    LIVE_WEIGHT_STREAM(R.string.cap_live_weight,     Icons.Filled.AutoGraph ),
-    UNIT_CONFIG(      R.string.cap_unit_config,      Icons.Filled.Tune ),
-    BATTERY_LEVEL(    R.string.cap_battery,          Icons.Outlined.BatteryStd )
+    BODY_COMPOSITION( R.string.cap_body_composition, AvenIcons.Filled.FitnessCenter ),
+    TIME_SYNC(        R.string.cap_time_sync,        AvenIcons.Filled.Schedule ),
+    USER_SYNC(        R.string.cap_user_sync,        AvenIcons.Filled.Group ),
+    HISTORY_READ(     R.string.cap_history_read,     AvenIcons.Filled.History ),
+    LIVE_WEIGHT_STREAM(R.string.cap_live_weight,     AvenIcons.Filled.AutoGraph ),
+    UNIT_CONFIG(      R.string.cap_unit_config,      AvenIcons.Filled.Tune ),
+    BATTERY_LEVEL(    R.string.cap_battery,          AvenIcons.Outlined.BatteryStd )
 }
 
 /**

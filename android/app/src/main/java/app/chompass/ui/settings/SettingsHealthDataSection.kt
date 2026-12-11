@@ -1,5 +1,6 @@
 package app.chompass.ui.settings
 
+import app.chompass.ui.icons.AvenIcons
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -9,15 +10,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.outlined.Favorite
-import androidx.compose.material.icons.outlined.Share
-import androidx.compose.material.icons.outlined.Info
-import androidx.compose.material.icons.outlined.Link
-import androidx.compose.material.icons.outlined.MonitorWeight
-import androidx.compose.material.icons.outlined.Restaurant
-import androidx.compose.material.icons.outlined.Sync
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -43,12 +35,12 @@ internal fun SettingsHealthConnectSection(
     onBackgroundSyncToggle: (Boolean) -> Unit,
 ) {
     SectionCard(title = stringResource(R.string.settings_section_health)) {
-                ToggleRow(stringResource(R.string.settings_health_connect), ui.healthConnectEnabled, icon = Icons.Outlined.Favorite, onChange = onHealthConnectToggle)
+                ToggleRow(stringResource(R.string.settings_health_connect), ui.healthConnectEnabled, icon = AvenIcons.Outlined.Favorite, onChange = onHealthConnectToggle)
                 HorizontalDivider()
                 SettingRow(
                     stringResource(R.string.settings_manage_health_access),
                     stringResource(R.string.settings_permissions),
-                    icon = Icons.Outlined.Link,
+                    icon = AvenIcons.Outlined.Link,
                     onClick = onManageHealthAccess,
                 )
                 if (ui.healthConnectEnabled) {
@@ -86,7 +78,7 @@ internal fun SettingsHealthConnectSection(
                         if (safetyMedicalExpanded) R.string.settings_safety_hide
                         else R.string.settings_safety_open
                     ),
-                    icon = Icons.Outlined.Info
+                    icon = AvenIcons.Outlined.Info
                 ) { onToggleSafetyMedical() }
                 if (safetyMedicalExpanded) {
                     HorizontalDivider()
@@ -170,7 +162,7 @@ internal fun SettingsDataTransferSection(
                         .padding(horizontal = 16.dp, vertical = 14.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    SettingsIconBubble(icon = Icons.Outlined.Restaurant)
+                    SettingsIconBubble(icon = AvenIcons.Outlined.Restaurant)
                     Spacer(Modifier.width(SettingsIconGap))
                     Text(
                         stringResource(R.string.settings_saved_foods),
@@ -179,7 +171,7 @@ internal fun SettingsDataTransferSection(
                     )
                     Spacer(Modifier.weight(1f))
                     Icon(
-                        Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                        AvenIcons.AutoMirrored.Filled.KeyboardArrowRight,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.outline,
                     )
@@ -192,7 +184,7 @@ internal fun SettingsDataTransferSection(
                         .padding(horizontal = 16.dp, vertical = 14.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    SettingsIconBubble(icon = Icons.Outlined.Share)
+                    SettingsIconBubble(icon = AvenIcons.Outlined.Share)
                     Spacer(Modifier.width(SettingsIconGap))
                     Text(
                         stringResource(R.string.export_diary_title),
@@ -208,7 +200,7 @@ internal fun SettingsDataTransferSection(
                         .padding(horizontal = 16.dp, vertical = 14.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    SettingsIconBubble(icon = Icons.Outlined.MonitorWeight)
+                    SettingsIconBubble(icon = AvenIcons.Outlined.MonitorWeight)
                     Spacer(Modifier.width(SettingsIconGap))
                     Text(
                         stringResource(R.string.export_body_metrics_title),
@@ -224,7 +216,7 @@ internal fun SettingsDataTransferSection(
                         .padding(horizontal = 16.dp, vertical = 14.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    SettingsIconBubble(icon = Icons.Outlined.Link)
+                    SettingsIconBubble(icon = AvenIcons.Outlined.Link)
                     Spacer(Modifier.width(SettingsIconGap))
                     Text(
                         stringResource(R.string.import_diary_title),
@@ -240,7 +232,7 @@ internal fun SettingsDataTransferSection(
                         .padding(horizontal = 16.dp, vertical = 14.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    SettingsIconBubble(icon = Icons.Outlined.MonitorWeight)
+                    SettingsIconBubble(icon = AvenIcons.Outlined.MonitorWeight)
                     Spacer(Modifier.width(SettingsIconGap))
                     Text(
                         stringResource(R.string.import_body_metrics_title),
@@ -257,7 +249,7 @@ internal fun SettingsDataTransferSection(
                         .padding(horizontal = 16.dp, vertical = 14.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    SettingsIconBubble(icon = Icons.Outlined.Sync)
+                    SettingsIconBubble(icon = AvenIcons.Outlined.Sync)
                     Spacer(Modifier.width(SettingsIconGap))
                     Column(Modifier.weight(1f)) {
                         Text(
@@ -274,7 +266,7 @@ internal fun SettingsDataTransferSection(
                         }
                     }
                     Icon(
-                        Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                        AvenIcons.AutoMirrored.Filled.KeyboardArrowRight,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.outline,
                     )

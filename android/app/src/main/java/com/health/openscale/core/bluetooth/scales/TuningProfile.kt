@@ -17,11 +17,8 @@
  */
 package com.health.openscale.core.bluetooth.scales
 
+import app.chompass.ui.icons.AvenIcons
 import androidx.annotation.StringRes
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.SignalCellularAlt
-import androidx.compose.material.icons.filled.SignalCellularAlt1Bar
-import androidx.compose.material.icons.outlined.SignalCellularAlt2Bar
 import androidx.compose.ui.graphics.vector.ImageVector
 import app.chompass.R
 
@@ -38,14 +35,14 @@ enum class TuningProfile(
 ) {
     Conservative(
         labelRes = R.string.tuning_conservative,
-        icon = Icons.Filled.SignalCellularAlt1Bar
+        icon = AvenIcons.Filled.SignalCellularAlt1Bar
     ),
     Balanced(
         labelRes = R.string.tuning_balanced,
-        icon = Icons.Outlined.SignalCellularAlt2Bar
+        icon = AvenIcons.Outlined.SignalCellularAlt2Bar
     ),
     Aggressive(
         labelRes = R.string.tuning_aggressive,
-        icon = Icons.Filled.SignalCellularAlt
+        icon = AvenIcons.Filled.SignalCellularAlt
     )
 }

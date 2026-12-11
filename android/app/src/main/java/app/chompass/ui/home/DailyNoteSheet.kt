@@ -1,5 +1,6 @@
 package app.chompass.ui.home
 
+import app.chompass.ui.icons.AvenIcons
 import app.chompass.ui.components.ChompassPrimaryButton
 import app.chompass.R
 import app.chompass.models.DailyNote
@@ -21,8 +22,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -70,7 +69,7 @@ internal fun DailyNoteCard(
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Icon(
-                Icons.Filled.Edit,
+                AvenIcons.Filled.Edit,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.width(18.dp),
@@ -103,7 +102,7 @@ internal fun DailyNoteCard(
                 modifier = Modifier.weight(1f),
             )
             Icon(
-                Icons.Filled.Edit,
+                AvenIcons.Filled.Edit,
                 contentDescription = stringResource(R.string.note_edit_title),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier

@@ -1,5 +1,6 @@
 package app.chompass.ui.settings
 
+import app.chompass.ui.icons.AvenIcons
 import app.chompass.ui.components.ChompassPrimaryButton
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -19,8 +20,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -161,7 +160,7 @@ private fun DayTypePickerRow(
         }
         if (selected) {
             Icon(
-                Icons.Filled.Check,
+                AvenIcons.Filled.Check,
                 contentDescription = stringResource(R.string.sheet_selected_a11y),
                 tint = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.size(20.dp),
@@ -418,7 +417,7 @@ internal fun DayTypeProfileEditorSheet(
                             modifier = Modifier.weight(1f),
                         )
                         Icon(
-                            Icons.Filled.Check,
+                            AvenIcons.Filled.Check,
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.outline,
                             modifier = Modifier.size(18.dp),

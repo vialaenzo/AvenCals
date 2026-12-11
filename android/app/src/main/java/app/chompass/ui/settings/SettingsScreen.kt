@@ -1,5 +1,6 @@
 package app.chompass.ui.settings
 
+import app.chompass.ui.icons.AvenIcons
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -14,23 +15,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.outlined.BugReport
-import androidx.compose.material.icons.outlined.Equalizer
-import androidx.compose.material.icons.outlined.FolderOpen
-import androidx.compose.material.icons.outlined.Favorite
-import androidx.compose.material.icons.outlined.Info
-import androidx.compose.material.icons.outlined.LocalFireDepartment
-import androidx.compose.material.icons.outlined.Lock
-import androidx.compose.material.icons.outlined.Mic
-import androidx.compose.material.icons.outlined.Person
-import androidx.compose.material.icons.outlined.Restaurant
-import androidx.compose.material.icons.outlined.Search
-import androidx.compose.material.icons.outlined.Settings
-import androidx.compose.material.icons.outlined.SmartToy
-import androidx.compose.material.icons.outlined.TrackChanges
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -108,70 +92,70 @@ fun SettingsScreen(container: AppContainer, nav: NavHostController) {
                         SettingsHubRow(
                             label = stringResource(R.string.settings_section_personal),
                             summary = stringResource(R.string.settings_group_personal_summary),
-                            icon = Icons.Outlined.Person,
+                            icon = AvenIcons.Outlined.Person,
                             onClick = { nav.navigate(ChompassRoutes.SETTINGS_PERSONAL) },
                         )
                         HorizontalDivider()
                         SettingsHubRow(
                             label = stringResource(R.string.settings_section_goals),
                             summary = stringResource(R.string.settings_group_goals_summary),
-                            icon = Icons.Outlined.Equalizer,
+                            icon = AvenIcons.Outlined.Equalizer,
                             onClick = { nav.navigate(ChompassRoutes.SETTINGS_GOALS) },
                         )
                         HorizontalDivider()
                         SettingsHubRow(
                             label = stringResource(R.string.settings_section_nutrition_targets),
                             summary = stringResource(R.string.settings_section_nutrition_targets_summary),
-                            icon = Icons.Outlined.LocalFireDepartment,
+                            icon = AvenIcons.Outlined.LocalFireDepartment,
                             onClick = { nav.navigate(ChompassRoutes.SETTINGS_NUTRITION_TARGETS) },
                         )
                         HorizontalDivider()
                         SettingsHubRow(
                             label = stringResource(R.string.settings_group_food),
                             summary = stringResource(R.string.settings_group_food_summary),
-                            icon = Icons.Outlined.Restaurant,
+                            icon = AvenIcons.Outlined.Restaurant,
                             onClick = { nav.navigate(ChompassRoutes.SETTINGS_FOOD) },
                         )
                         HorizontalDivider()
                         SettingsHubRow(
                             label = stringResource(R.string.settings_group_app_display),
                             summary = stringResource(R.string.settings_group_app_summary),
-                            icon = Icons.Outlined.Settings,
+                            icon = AvenIcons.Outlined.Settings,
                             onClick = { nav.navigate(ChompassRoutes.SETTINGS_APP) },
                         )
                         HorizontalDivider()
                         SettingsHubRow(
                             label = stringResource(R.string.settings_group_trackers),
                             summary = stringResource(R.string.settings_group_trackers_summary),
-                            icon = Icons.Outlined.TrackChanges,
+                            icon = AvenIcons.Outlined.TrackChanges,
                             onClick = { nav.navigate(ChompassRoutes.SETTINGS_TRACKERS) },
                         )
                         HorizontalDivider()
                         SettingsHubRow(
                             label = stringResource(R.string.settings_group_ai),
                             summary = stringResource(R.string.settings_section_ai_summary),
-                            icon = Icons.Outlined.SmartToy,
+                            icon = AvenIcons.Outlined.SmartToy,
                             onClick = { nav.navigate(ChompassRoutes.SETTINGS_AI) },
                         )
                         HorizontalDivider()
                         SettingsHubRow(
                             label = stringResource(R.string.settings_section_speech),
                             summary = stringResource(R.string.settings_section_speech_summary),
-                            icon = Icons.Outlined.Mic,
+                            icon = AvenIcons.Outlined.Mic,
                             onClick = { nav.navigate(ChompassRoutes.SETTINGS_SPEECH) },
                         )
                         HorizontalDivider()
                         SettingsHubRow(
                             label = stringResource(R.string.settings_section_health),
                             summary = stringResource(R.string.settings_section_health_summary),
-                            icon = Icons.Outlined.Favorite,
+                            icon = AvenIcons.Outlined.Favorite,
                             onClick = { nav.navigate(ChompassRoutes.SETTINGS_HEALTH) },
                         )
                         HorizontalDivider()
                         SettingsHubRow(
                             label = stringResource(R.string.settings_group_data),
                             summary = stringResource(R.string.settings_group_data_summary),
-                            icon = Icons.Outlined.FolderOpen,
+                            icon = AvenIcons.Outlined.FolderOpen,
                             onClick = { nav.navigate(ChompassRoutes.SETTINGS_DATA) },
                         )
                     }
@@ -186,21 +170,21 @@ fun SettingsScreen(container: AppContainer, nav: NavHostController) {
                         SettingsHubRow(
                             label = stringResource(R.string.nav_about),
                             summary = stringResource(R.string.settings_about_summary),
-                            icon = Icons.Outlined.Info,
+                            icon = AvenIcons.Outlined.Info,
                             onClick = { nav.navigate(ChompassRoutes.SETTINGS_ABOUT) },
                         )
                         HorizontalDivider()
                         SettingsHubRow(
                             label = stringResource(R.string.settings_group_support),
                             summary = stringResource(R.string.settings_group_support_summary),
-                            icon = Icons.Outlined.BugReport,
+                            icon = AvenIcons.Outlined.BugReport,
                             onClick = { nav.navigate(ChompassRoutes.SETTINGS_SUPPORT) },
                         )
                         HorizontalDivider()
                         SettingsHubRow(
                             label = stringResource(R.string.settings_group_legal),
                             summary = stringResource(R.string.settings_group_legal_summary),
-                            icon = Icons.Outlined.Lock,
+                            icon = AvenIcons.Outlined.Lock,
                             onClick = { nav.navigate(ChompassRoutes.SETTINGS_LEGAL) },
                         )
                     }
@@ -231,7 +215,7 @@ internal fun SettingsSearchField(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Icon(
-                Icons.Outlined.Search,
+                AvenIcons.Outlined.Search,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.size(20.dp),
@@ -263,7 +247,7 @@ internal fun SettingsSearchField(
                     modifier = Modifier.size(32.dp),
                 ) {
                     Icon(
-                        Icons.Filled.Close,
+                        AvenIcons.Filled.Close,
                         contentDescription = stringResource(R.string.settings_suggestions_dismiss),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(16.dp),
@@ -333,7 +317,7 @@ private fun SettingsSearchResults(query: String, nav: NavHostController) {
                         )
                     }
                     Icon(
-                        Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                        AvenIcons.AutoMirrored.Filled.KeyboardArrowRight,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.outline,
                     )
@@ -384,7 +368,7 @@ private fun SuggestionsCard(
                     }
                     IconButton(onClick = { onDismiss(suggestion.id) }, modifier = Modifier.size(32.dp)) {
                         Icon(
-                            Icons.Filled.Close,
+                            AvenIcons.Filled.Close,
                             contentDescription = stringResource(R.string.settings_suggestions_dismiss),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.size(16.dp),

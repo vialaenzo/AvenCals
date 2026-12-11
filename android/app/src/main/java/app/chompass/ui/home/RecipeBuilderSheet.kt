@@ -1,5 +1,6 @@
 package app.chompass.ui.home
 
+import app.chompass.ui.icons.AvenIcons
 import app.chompass.ui.components.ChompassBottomSheet
 import app.chompass.ui.components.rememberChompassSheetState
 import androidx.compose.foundation.LocalIndication
@@ -22,14 +23,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Remove
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Restaurant
-import androidx.compose.material.icons.outlined.ContentCopy
-import androidx.compose.material.icons.outlined.Delete
-import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.CircularProgressIndicator
@@ -365,7 +358,7 @@ fun RecipeBuilderSheet(
                     ) {
                         if (onDuplicate != null) {
                             TextButton(onClick = { if (canSave) onDuplicate(current()) }, enabled = canSave) {
-                                Icon(Icons.Outlined.ContentCopy, contentDescription = null, modifier = Modifier.size(18.dp))
+                                Icon(AvenIcons.Outlined.ContentCopy, contentDescription = null, modifier = Modifier.size(18.dp))
                                 Spacer(Modifier.width(6.dp))
                                 Text(stringResource(R.string.recipe_duplicate))
                             }
@@ -379,7 +372,7 @@ fun RecipeBuilderSheet(
                                     contentColor = MaterialTheme.colorScheme.error,
                                 ),
                             ) {
-                                Icon(Icons.Outlined.Delete, contentDescription = null, modifier = Modifier.size(18.dp))
+                                Icon(AvenIcons.Outlined.Delete, contentDescription = null, modifier = Modifier.size(18.dp))
                                 Spacer(Modifier.width(6.dp))
                                 Text(stringResource(R.string.recipe_delete))
                             }
@@ -461,7 +454,7 @@ internal fun IngredientRow(
                 if (ingredient.emoji != null) {
                     Text(ingredient.emoji, fontSize = 20.sp)
                 } else {
-                    Icon(Icons.Filled.Restaurant, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
+                    Icon(AvenIcons.Filled.Restaurant, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
                 }
             }
 
@@ -496,7 +489,7 @@ internal fun IngredientRow(
                 IconButton(
                     onClick = { onChange(ingredient.copy(quantityScale = (ingredient.quantityScale - 0.25).coerceAtLeast(0.25))) },
                     modifier = Modifier.minimumInteractiveComponentSize().size(28.dp)
-                ) { Icon(Icons.Filled.Remove, contentDescription = stringResource(R.string.cd_ingredient_decrease), modifier = Modifier.size(16.dp)) }
+                ) { Icon(AvenIcons.Filled.Remove, contentDescription = stringResource(R.string.cd_ingredient_decrease), modifier = Modifier.size(16.dp)) }
 
                 Text(
                     stringResource(R.string.recipe_builder_scale_format, ingredient.quantityScale),
@@ -508,12 +501,12 @@ internal fun IngredientRow(
                 IconButton(
                     onClick = { onChange(ingredient.copy(quantityScale = ingredient.quantityScale + 0.25)) },
                     modifier = Modifier.minimumInteractiveComponentSize().size(28.dp)
-                ) { Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.cd_ingredient_increase), modifier = Modifier.size(16.dp)) }
+                ) { Icon(AvenIcons.Filled.Add, contentDescription = stringResource(R.string.cd_ingredient_increase), modifier = Modifier.size(16.dp)) }
             }
 
             IconButton(onClick = onRemove, modifier = Modifier.size(28.dp)) {
                 Icon(
-                    Icons.Filled.Close,
+                    AvenIcons.Filled.Close,
                     contentDescription = stringResource(R.string.recipe_builder_remove_ingredient),
                     modifier = Modifier.size(16.dp)
                 )

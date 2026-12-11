@@ -1,5 +1,6 @@
 package app.chompass.ui.home
 
+import app.chompass.ui.icons.AvenIcons
 import android.Manifest
 import android.content.Context
 import android.content.ContextWrapper
@@ -33,17 +34,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.automirrored.outlined.Reply
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.AddCircle
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Share
-import androidx.compose.material.icons.filled.Today
-import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -158,9 +148,6 @@ import app.chompass.ui.components.AvenFab
 import app.chompass.ui.theme.AvenTheme
 import app.chompass.ui.components.AvenBanner
 import app.chompass.ui.components.AvenBannerVariant
-import androidx.compose.material.icons.outlined.Info
-import androidx.compose.material.icons.filled.AutoAwesome
-import androidx.compose.material.icons.filled.History
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -785,7 +772,7 @@ fun HomeScreen(
                                                 color = MaterialTheme.colorScheme.onPrimaryContainer,
                                             )
                                             Icon(
-                                                Icons.AutoMirrored.Outlined.Reply,
+                                                AvenIcons.AutoMirrored.Outlined.Reply,
                                                 contentDescription = null,
                                                 tint = MaterialTheme.colorScheme.onPrimaryContainer,
                                                 modifier = Modifier.size(14.dp),
@@ -1186,7 +1173,7 @@ fun HomeScreen(
                     }
                 ) {
                     Icon(
-                        Icons.Filled.Share,
+                        AvenIcons.Filled.Share,
                         contentDescription = stringResource(R.string.cd_share_meal),
                     )
                 }
@@ -1199,7 +1186,7 @@ fun HomeScreen(
                     },
                 ) {
                     Icon(
-                        Icons.Outlined.ContentCopy,
+                        AvenIcons.Outlined.ContentCopy,
                         contentDescription = stringResource(R.string.cd_copy_entries),
                     )
                 }
@@ -1214,7 +1201,7 @@ fun HomeScreen(
                     contentColor = MaterialTheme.colorScheme.onErrorContainer,
                 ) {
                     Icon(
-                        Icons.Filled.Close,
+                        AvenIcons.Filled.Close,
                         contentDescription = stringResource(R.string.action_cancel),
                     )
                 }
@@ -1227,7 +1214,7 @@ fun HomeScreen(
                     },
                 ) {
                     Icon(
-                        Icons.Filled.Add,
+                        AvenIcons.Filled.Add,
                         contentDescription = stringResource(R.string.cd_add_food),
                     )
                 }
@@ -1295,7 +1282,7 @@ fun HomeScreen(
                                 showPasteActions = false
                             }) {
                                 Icon(
-                                    Icons.Filled.Close,
+                                    AvenIcons.Filled.Close,
                                     contentDescription = stringResource(R.string.cd_dismiss_paste),
                                 )
                             }
@@ -1317,7 +1304,7 @@ fun HomeScreen(
                                 destination = stringResource(R.string.paste_at_original_times),
                                 targetDate = selectedDatesText,
                                 times = originalTimes,
-                                icon = Icons.Filled.AddCircle,
+                                icon = AvenIcons.Filled.AddCircle,
                                 enabled = !pasteBusy && completingPasteAction == null,
                                 completed = completingPasteAction == "original",
                                 onClick = {
@@ -1332,7 +1319,7 @@ fun HomeScreen(
                                 destination = stringResource(R.string.paste_at_current_time),
                                 targetDate = selectedDatesText,
                                 times = loggingTimeText,
-                                icon = Icons.Filled.Today,
+                                icon = AvenIcons.Filled.Today,
                                 enabled = !pasteBusy && completingPasteAction == null,
                                 completed = completingPasteAction == "current",
                                 onClick = {
@@ -1362,7 +1349,7 @@ fun HomeScreen(
                     .padding(end = 24.dp, bottom = BottomOverlayPadding),
             ) {
                 Icon(
-                    Icons.Filled.Add,
+                    AvenIcons.Filled.Add,
                     contentDescription = stringResource(R.string.cd_add_food),
                 )
             }
@@ -1452,7 +1439,7 @@ fun HomeScreen(
                     AvenBanner(
                         text = promptText,
                         variant = AvenBannerVariant.Highlight,
-                        icon = Icons.Outlined.Info,
+                        icon = AvenIcons.Outlined.Info,
                         onClick = { showDayTypeSheet = true },
                         onDismiss = vm::dismissDayTypePrompt,
                         dismissContentDescription = stringResource(R.string.cd_dismiss_day_type_prompt),
@@ -1462,7 +1449,7 @@ fun HomeScreen(
                     AvenBanner(
                         text = pluralStringResource(R.plurals.home_fill_gaps_banner, fillGapsBanner.count, fillGapsBanner.count),
                         variant = AvenBannerVariant.Highlight,
-                        icon = Icons.Filled.AutoAwesome,
+                        icon = AvenIcons.Filled.AutoAwesome,
                         onClick = { showFillGapsSheet = true },
                         onDismiss = { vm.onFillGapsBannerDismissed() },
                         dismissContentDescription = stringResource(R.string.cd_dismiss_fill_gaps_banner),
@@ -1475,7 +1462,7 @@ fun HomeScreen(
                             recoveredReview.analysis.name
                         ),
                         variant = AvenBannerVariant.Highlight,
-                        icon = Icons.Filled.History,
+                        icon = AvenIcons.Filled.History,
                         onClick = vm::restoreRecoveredReview,
                         onDismiss = vm::discardRecoveredReview,
                         dismissContentDescription = stringResource(R.string.cd_discard_recovered_review),
@@ -2594,7 +2581,7 @@ private fun PasteQuickActionButton(
         modifier = Modifier.fillMaxWidth(),
     ) {
         Icon(
-            if (completed) Icons.Filled.Check else icon,
+            if (completed) AvenIcons.Filled.Check else icon,
             contentDescription = null,
             modifier = Modifier.size(18.dp),
         )
@@ -2842,7 +2829,7 @@ internal fun HomeScreenPreviewContent(
                     .padding(end = 24.dp, bottom = BottomOverlayPadding),
             ) {
                 Icon(
-                    Icons.Filled.Add,
+                    AvenIcons.Filled.Add,
                     contentDescription = stringResource(R.string.cd_add_food),
                 )
             }
@@ -2872,7 +2859,7 @@ private fun DaySwipeChevron(backward: Boolean, visible: Boolean) {
         label = "daySwipeChevron",
     )
     Icon(
-        if (backward) Icons.AutoMirrored.Filled.KeyboardArrowLeft else Icons.AutoMirrored.Filled.KeyboardArrowRight,
+        if (backward) AvenIcons.AutoMirrored.Filled.KeyboardArrowLeft else AvenIcons.AutoMirrored.Filled.KeyboardArrowRight,
         contentDescription = null,
         tint = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier

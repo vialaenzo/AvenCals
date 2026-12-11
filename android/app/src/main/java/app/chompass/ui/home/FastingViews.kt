@@ -1,5 +1,6 @@
 package app.chompass.ui.home
 
+import app.chompass.ui.icons.AvenIcons
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -15,8 +16,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.minimumInteractiveComponentSize
@@ -128,7 +127,7 @@ fun FastingProgressRow(
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(
-                Icons.Outlined.Schedule,
+                AvenIcons.Outlined.Schedule,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.fasting,
                 modifier = Modifier.height(17.dp),
@@ -264,7 +263,7 @@ fun FastingHubControl(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Icon(
-                Icons.Outlined.Schedule,
+                AvenIcons.Outlined.Schedule,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.fasting,
                 modifier = Modifier.height(18.dp),

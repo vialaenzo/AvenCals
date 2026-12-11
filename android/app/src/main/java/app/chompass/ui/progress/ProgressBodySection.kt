@@ -1,5 +1,6 @@
 package app.chompass.ui.progress
 
+import app.chompass.ui.icons.AvenIcons
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -12,10 +13,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AddCircle
-import androidx.compose.material.icons.filled.MonitorWeight
-import androidx.compose.material.icons.filled.Percent
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -183,7 +180,7 @@ internal fun BodySection(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     SeriesChip(
-                        icon = Icons.Filled.MonitorWeight,
+                        icon = AvenIcons.Filled.MonitorWeight,
                         accessibilityLabel = weightLabel,
                         selected = OVERLAY_KEY_WEIGHT in selectedKeys,
                         enabled = true,
@@ -196,7 +193,7 @@ internal fun BodySection(
                     )
                     if (bodyFatAvailable) {
                         SeriesChip(
-                            icon = Icons.Filled.Percent,
+                            icon = AvenIcons.Filled.Percent,
                             accessibilityLabel = bodyFatLabel,
                             selected = OVERLAY_KEY_BODY_FAT in selectedKeys,
                             enabled = true,
@@ -301,7 +298,7 @@ private fun LogPill(label: String, onClick: () -> Unit) {
         modifier = Modifier.clickable(onClick = onClick),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(Icons.Filled.AddCircle, null, tint = AvenTheme.colors.primary, modifier = Modifier.size(16.dp))
+        Icon(AvenIcons.Filled.AddCircle, null, tint = AvenTheme.colors.primary, modifier = Modifier.size(16.dp))
         Spacer(Modifier.width(4.dp))
         Text(
             label,

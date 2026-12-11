@@ -1,5 +1,6 @@
 package app.chompass.ui.home
 
+import app.chompass.ui.icons.AvenIcons
 import app.chompass.ui.components.ChompassSheetLazyColumn
 import app.chompass.ui.components.ChompassBottomSheet
 import app.chompass.ui.components.rememberChompassSheetState
@@ -19,10 +20,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.KeyboardArrowDown
-import androidx.compose.material.icons.filled.UnfoldMore
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -595,7 +592,7 @@ fun EditFavoriteSheet(
                                         )
                                         Spacer(Modifier.width(6.dp))
                                         Icon(
-                                            Icons.Filled.UnfoldMore,
+                                            AvenIcons.Filled.UnfoldMore,
                                             contentDescription = null,
                                             tint = MaterialTheme.colorScheme.primary
                                         )
@@ -781,8 +778,8 @@ fun EditFavoriteSheet(
                                 SheetPillRow(onClick = { moreNutritionExpanded = !moreNutritionExpanded }) {
                                     Text(stringResource(R.string.sheet_more_nutrition), style = AvenType.bodyLg, modifier = Modifier.weight(1f))
                                     Icon(
-                                        if (moreNutritionExpanded) Icons.Filled.KeyboardArrowDown
-                                        else Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                                        if (moreNutritionExpanded) AvenIcons.Filled.KeyboardArrowDown
+                                        else AvenIcons.AutoMirrored.Filled.KeyboardArrowRight,
                                         contentDescription = null,
                                         tint = MaterialTheme.colorScheme.onSurfaceVariant
                                     )

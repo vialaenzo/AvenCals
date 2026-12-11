@@ -1,5 +1,6 @@
 package app.chompass.ui.home
 
+import app.chompass.ui.icons.AvenIcons
 import app.chompass.ui.components.rememberChompassSheetState
 import app.chompass.ui.components.ChompassSheetLazyColumn
 import app.chompass.ui.components.ChompassBottomSheet
@@ -16,14 +17,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Bolt
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.Coffee
-import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.filled.LocalFireDepartment
-import androidx.compose.material.icons.filled.Spa
-import androidx.compose.material.icons.filled.WaterDrop
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -64,8 +57,6 @@ import java.util.Locale
 import kotlin.math.roundToInt
 import app.chompass.ui.theme.AvenRadius
 import app.chompass.ui.components.ChompassSheetDefaults
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.Error
 import androidx.compose.ui.text.style.TextOverflow
 import app.chompass.ui.theme.AvenSize
 import app.chompass.ui.theme.AvenSpace
@@ -181,7 +172,7 @@ fun NutritionDetailSheet(
                     val proteinGlyph = stringResource(R.string.macro_glyph_protein)
                     val carbsGlyph = stringResource(R.string.macro_glyph_carbs)
                     val fatGlyph = stringResource(R.string.macro_glyph_fat)
-                    DetailRow(Icons.Filled.LocalFireDepartment, stringResource(R.string.nutrition_label_calories), "${EnergyFormat.quantity(calories, LocalEnergyUnit.current)}", energyUnitLabel(), goal = "${EnergyFormat.quantity(calorieGoal, LocalEnergyUnit.current)}", percent = nutritionGoalPercent(calories.toDouble(), calorieGoal.toDouble()), accentColor = AvenTheme.colors.kcal)
+                    DetailRow(AvenIcons.Filled.LocalFireDepartment, stringResource(R.string.nutrition_label_calories), "${EnergyFormat.quantity(calories, LocalEnergyUnit.current)}", energyUnitLabel(), goal = "${EnergyFormat.quantity(calorieGoal, LocalEnergyUnit.current)}", percent = nutritionGoalPercent(calories.toDouble(), calorieGoal.toDouble()), accentColor = AvenTheme.colors.kcal)
                     Hairline()
                     DetailRow(null, stringResource(R.string.nutrition_label_protein), MacroValueFormatter.string(protein), stringResource(R.string.unit_g), goal = "$proteinGoal", percent = nutritionGoalPercent(protein, proteinGoal.toDouble()), labelGlyph = proteinGlyph, accentColor = AppColors.Protein, status = nutritionLineStatus(protein, proteinGoal.toDouble()))
                     Hairline()
@@ -198,29 +189,29 @@ fun NutritionDetailSheet(
                     Hairline()
                     DetailRow(null, stringResource(R.string.nutrition_label_added_sugar), fmt(addedSugar), stringResource(R.string.unit_g), goal = "${optionalGoals.addedSugar}", percent = nutritionGoalPercent(addedSugar, optionalGoals.addedSugar.toDouble()), labelGlyph = "+")
                     Hairline()
-                    DetailRow(Icons.Filled.Spa, stringResource(R.string.nutrition_label_fiber), fmt(fiber), stringResource(R.string.unit_g), goal = "${optionalGoals.fiber}", percent = nutritionGoalPercent(fiber, optionalGoals.fiber.toDouble()), accentColor = AppColors.Fiber)
+                    DetailRow(AvenIcons.Filled.Spa, stringResource(R.string.nutrition_label_fiber), fmt(fiber), stringResource(R.string.unit_g), goal = "${optionalGoals.fiber}", percent = nutritionGoalPercent(fiber, optionalGoals.fiber.toDouble()), accentColor = AppColors.Fiber)
                     Hairline()
-                    DetailRow(Icons.Filled.WaterDrop, stringResource(R.string.nutrition_label_saturated_fat), fmt(satFat), stringResource(R.string.unit_g), goal = "${optionalGoals.saturatedFat}", percent = nutritionGoalPercent(satFat, optionalGoals.saturatedFat.toDouble()))
+                    DetailRow(AvenIcons.Filled.WaterDrop, stringResource(R.string.nutrition_label_saturated_fat), fmt(satFat), stringResource(R.string.unit_g), goal = "${optionalGoals.saturatedFat}", percent = nutritionGoalPercent(satFat, optionalGoals.saturatedFat.toDouble()))
                     Hairline()
-                    DetailRow(Icons.Filled.WaterDrop, stringResource(R.string.nutrition_label_mono_fat), fmt(monoFat), stringResource(R.string.unit_g))
+                    DetailRow(AvenIcons.Filled.WaterDrop, stringResource(R.string.nutrition_label_mono_fat), fmt(monoFat), stringResource(R.string.unit_g))
                     Hairline()
-                    DetailRow(Icons.Filled.WaterDrop, stringResource(R.string.nutrition_label_poly_fat), fmt(polyFat), stringResource(R.string.unit_g))
+                    DetailRow(AvenIcons.Filled.WaterDrop, stringResource(R.string.nutrition_label_poly_fat), fmt(polyFat), stringResource(R.string.unit_g))
                     Hairline()
-                    DetailRow(Icons.Filled.Favorite, stringResource(R.string.nutrition_label_cholesterol), fmt(cholesterol), stringResource(R.string.unit_mg), goal = "${optionalGoals.cholesterol}", percent = nutritionGoalPercent(cholesterol, optionalGoals.cholesterol.toDouble()))
+                    DetailRow(AvenIcons.Filled.Favorite, stringResource(R.string.nutrition_label_cholesterol), fmt(cholesterol), stringResource(R.string.unit_mg), goal = "${optionalGoals.cholesterol}", percent = nutritionGoalPercent(cholesterol, optionalGoals.cholesterol.toDouble()))
                     Hairline()
-                    DetailRow(Icons.Filled.Bolt, stringResource(R.string.nutrition_label_sodium), fmt(sodium), stringResource(R.string.unit_mg), goal = "${optionalGoals.sodium}", percent = nutritionGoalPercent(sodium, optionalGoals.sodium.toDouble()))
+                    DetailRow(AvenIcons.Filled.Bolt, stringResource(R.string.nutrition_label_sodium), fmt(sodium), stringResource(R.string.unit_mg), goal = "${optionalGoals.sodium}", percent = nutritionGoalPercent(sodium, optionalGoals.sodium.toDouble()))
                     Hairline()
-                    DetailRow(Icons.Filled.Bolt, stringResource(R.string.nutrition_label_potassium), fmt(potassium), stringResource(R.string.unit_mg), goal = "${optionalGoals.potassium}", percent = nutritionGoalPercent(potassium, optionalGoals.potassium.toDouble()))
+                    DetailRow(AvenIcons.Filled.Bolt, stringResource(R.string.nutrition_label_potassium), fmt(potassium), stringResource(R.string.unit_mg), goal = "${optionalGoals.potassium}", percent = nutritionGoalPercent(potassium, optionalGoals.potassium.toDouble()))
                     Hairline()
-                    DetailRow(Icons.Filled.WaterDrop, stringResource(R.string.nutrition_label_trans_fat), fmt(transFat), stringResource(R.string.unit_g), goal = "${optionalGoals.transFat}", percent = nutritionGoalPercent(transFat, optionalGoals.transFat.toDouble()))
+                    DetailRow(AvenIcons.Filled.WaterDrop, stringResource(R.string.nutrition_label_trans_fat), fmt(transFat), stringResource(R.string.unit_g), goal = "${optionalGoals.transFat}", percent = nutritionGoalPercent(transFat, optionalGoals.transFat.toDouble()))
                     Hairline()
-                    DetailRow(Icons.Filled.Bolt, stringResource(R.string.nutrition_label_calcium), fmt(calcium), stringResource(R.string.unit_mg), goal = "${optionalGoals.calcium}", percent = nutritionGoalPercent(calcium, optionalGoals.calcium.toDouble()))
+                    DetailRow(AvenIcons.Filled.Bolt, stringResource(R.string.nutrition_label_calcium), fmt(calcium), stringResource(R.string.unit_mg), goal = "${optionalGoals.calcium}", percent = nutritionGoalPercent(calcium, optionalGoals.calcium.toDouble()))
                     Hairline()
-                    DetailRow(Icons.Filled.Bolt, stringResource(R.string.nutrition_label_iron), fmt(iron), stringResource(R.string.unit_mg), goal = "${optionalGoals.iron}", percent = nutritionGoalPercent(iron, optionalGoals.iron.toDouble()))
+                    DetailRow(AvenIcons.Filled.Bolt, stringResource(R.string.nutrition_label_iron), fmt(iron), stringResource(R.string.unit_mg), goal = "${optionalGoals.iron}", percent = nutritionGoalPercent(iron, optionalGoals.iron.toDouble()))
                     Hairline()
-                    DetailRow(Icons.Filled.Bolt, stringResource(R.string.nutrition_label_magnesium), fmt(magnesium), stringResource(R.string.unit_mg), goal = "${optionalGoals.magnesium}", percent = nutritionGoalPercent(magnesium, optionalGoals.magnesium.toDouble()))
+                    DetailRow(AvenIcons.Filled.Bolt, stringResource(R.string.nutrition_label_magnesium), fmt(magnesium), stringResource(R.string.unit_mg), goal = "${optionalGoals.magnesium}", percent = nutritionGoalPercent(magnesium, optionalGoals.magnesium.toDouble()))
                     Hairline()
-                    DetailRow(Icons.Filled.Bolt, stringResource(R.string.nutrition_label_zinc), fmt(zinc), stringResource(R.string.unit_mg), goal = "${optionalGoals.zinc}", percent = nutritionGoalPercent(zinc, optionalGoals.zinc.toDouble()))
+                    DetailRow(AvenIcons.Filled.Bolt, stringResource(R.string.nutrition_label_zinc), fmt(zinc), stringResource(R.string.unit_mg), goal = "${optionalGoals.zinc}", percent = nutritionGoalPercent(zinc, optionalGoals.zinc.toDouble()))
                     Hairline()
                     DetailRow(null, stringResource(R.string.nutrition_label_vitamin_a), fmt(vitaminA), stringResource(R.string.unit_mcg), goal = "${optionalGoals.vitaminA}", percent = nutritionGoalPercent(vitaminA, optionalGoals.vitaminA.toDouble()), labelGlyph = "A")
                     Hairline()
@@ -234,11 +225,11 @@ fun NutritionDetailSheet(
                     Hairline()
                     DetailRow(null, stringResource(R.string.nutrition_label_vitamin_k), fmt(vitaminK), stringResource(R.string.unit_mcg), goal = "${optionalGoals.vitaminK}", percent = nutritionGoalPercent(vitaminK, optionalGoals.vitaminK.toDouble()), labelGlyph = "K")
                     Hairline()
-                    DetailRow(Icons.Filled.Spa, stringResource(R.string.nutrition_label_folate), fmt(folate), stringResource(R.string.unit_mcg), goal = "${optionalGoals.folate}", percent = nutritionGoalPercent(folate, optionalGoals.folate.toDouble()))
+                    DetailRow(AvenIcons.Filled.Spa, stringResource(R.string.nutrition_label_folate), fmt(folate), stringResource(R.string.unit_mcg), goal = "${optionalGoals.folate}", percent = nutritionGoalPercent(folate, optionalGoals.folate.toDouble()))
                     Hairline()
-                    DetailRow(Icons.Filled.WaterDrop, stringResource(R.string.nutrition_label_omega3), fmt(omega3), stringResource(R.string.unit_g), goal = "${optionalGoals.omega3}", percent = nutritionGoalPercent(omega3, optionalGoals.omega3.toDouble()))
+                    DetailRow(AvenIcons.Filled.WaterDrop, stringResource(R.string.nutrition_label_omega3), fmt(omega3), stringResource(R.string.unit_g), goal = "${optionalGoals.omega3}", percent = nutritionGoalPercent(omega3, optionalGoals.omega3.toDouble()))
                     Hairline()
-                    DetailRow(Icons.Filled.Coffee, stringResource(R.string.nutrition_label_caffeine), fmt(caffeine), stringResource(R.string.unit_mg), goal = "${optionalGoals.caffeine}", percent = nutritionGoalPercent(caffeine, optionalGoals.caffeine.toDouble()))
+                    DetailRow(AvenIcons.Filled.Coffee, stringResource(R.string.nutrition_label_caffeine), fmt(caffeine), stringResource(R.string.unit_mg), goal = "${optionalGoals.caffeine}", percent = nutritionGoalPercent(caffeine, optionalGoals.caffeine.toDouble()))
                 }
             }
             // #86: per-ingredient breakdown with the same micros +% block as
@@ -311,7 +302,7 @@ private fun HomeCardsRow(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Icon(Icons.Filled.Spa, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
+        Icon(AvenIcons.Filled.Spa, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
         Column(Modifier.weight(1f)) {
             Text(stringResource(R.string.home_nutrient_cards), style = AvenType.bodyLg)
             Text(
@@ -321,7 +312,7 @@ private fun HomeCardsRow(
             )
         }
         Icon(
-            Icons.AutoMirrored.Filled.KeyboardArrowRight,
+            AvenIcons.AutoMirrored.Filled.KeyboardArrowRight,
             contentDescription = null,
             tint = MaterialTheme.colorScheme.outline,
             modifier = Modifier.size(20.dp)
@@ -457,12 +448,12 @@ private fun NutritionStatusLine(status: NutritionLineStatus, unit: String) {
         NutritionLineKind.FLOOR -> {
             text = stringResource(R.string.macro_status_floor_met)
             color = colors.success
-            icon = Icons.Filled.CheckCircle
+            icon = AvenIcons.Filled.CheckCircle
         }
         NutritionLineKind.MET -> {
             text = stringResource(R.string.macro_status_goal_reached)
             color = colors.success
-            icon = Icons.Filled.CheckCircle
+            icon = AvenIcons.Filled.CheckCircle
         }
         NutritionLineKind.LEFT -> {
             text = stringResource(R.string.home_macro_line_left, "${status.amount} $unit")
@@ -472,7 +463,7 @@ private fun NutritionStatusLine(status: NutritionLineStatus, unit: String) {
         NutritionLineKind.OVER -> {
             text = stringResource(R.string.home_macro_line_over, "${status.amount} $unit")
             color = colors.error
-            icon = Icons.Filled.Error
+            icon = AvenIcons.Filled.Error
         }
     }
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(AvenSpace.s4)) {

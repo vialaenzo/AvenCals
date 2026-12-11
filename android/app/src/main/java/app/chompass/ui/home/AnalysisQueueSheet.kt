@@ -1,5 +1,6 @@
 package app.chompass.ui.home
 
+import app.chompass.ui.icons.AvenIcons
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -27,18 +28,6 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AddAPhoto
-import androidx.compose.material.icons.filled.ChevronLeft
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.History
-import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.PhotoLibrary
-import androidx.compose.material.icons.filled.Schedule
-import androidx.compose.material.icons.outlined.SwapHoriz
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -154,7 +143,7 @@ fun AnalysisQueueSheet(
                         val pending = entries.filter { it.status == QueueStatus.PENDING }
                         if (pending.isEmpty()) {
                             QueueEmptyState(
-                                icon = Icons.Filled.Schedule,
+                                icon = AvenIcons.Filled.Schedule,
                                 text = stringResource(R.string.analysis_queue_empty_queue),
                             )
                         } else {
@@ -187,7 +176,7 @@ fun AnalysisQueueSheet(
                         val history = entries.filter { it.status != QueueStatus.PENDING }
                         if (history.isEmpty()) {
                             QueueEmptyState(
-                                icon = Icons.Filled.History,
+                                icon = AvenIcons.Filled.History,
                                 text = stringResource(R.string.analysis_queue_empty_history),
                             )
                         } else {
@@ -422,7 +411,7 @@ private fun QueueEntryRow(
         } else {
             IconButton(onClick = onRun) {
                 Icon(
-                    Icons.Filled.PlayArrow,
+                    AvenIcons.Filled.PlayArrow,
                     contentDescription = stringResource(R.string.analysis_queue_run_now),
                     tint = MaterialTheme.colorScheme.primary,
                 )
@@ -430,7 +419,7 @@ private fun QueueEntryRow(
         }
         IconButton(onClick = onRunWith) {
             Icon(
-                Icons.Outlined.SwapHoriz,
+                AvenIcons.Outlined.SwapHoriz,
                 contentDescription = stringResource(R.string.queue_run_with),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.size(18.dp),
@@ -438,7 +427,7 @@ private fun QueueEntryRow(
         }
         IconButton(onClick = onEdit) {
             Icon(
-                Icons.Filled.Edit,
+                AvenIcons.Filled.Edit,
                 contentDescription = stringResource(R.string.analysis_queue_edit),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.size(18.dp),
@@ -446,7 +435,7 @@ private fun QueueEntryRow(
         }
         IconButton(onClick = onDelete) {
             Icon(
-                Icons.Filled.Delete,
+                AvenIcons.Filled.Delete,
                 contentDescription = stringResource(R.string.action_delete),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.size(18.dp),
@@ -513,7 +502,7 @@ private fun HistoryEntryRow(
         } else {
             IconButton(onClick = onRun) {
                 Icon(
-                    Icons.Filled.PlayArrow,
+                    AvenIcons.Filled.PlayArrow,
                     contentDescription = stringResource(R.string.analysis_queue_re_run),
                     tint = MaterialTheme.colorScheme.primary,
                 )
@@ -521,7 +510,7 @@ private fun HistoryEntryRow(
         }
         IconButton(onClick = onRunWith) {
             Icon(
-                Icons.Outlined.SwapHoriz,
+                AvenIcons.Outlined.SwapHoriz,
                 contentDescription = stringResource(R.string.queue_run_with),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.size(18.dp),
@@ -529,7 +518,7 @@ private fun HistoryEntryRow(
         }
         IconButton(onClick = onDelete) {
             Icon(
-                Icons.Filled.Delete,
+                AvenIcons.Filled.Delete,
                 contentDescription = stringResource(R.string.action_delete),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.size(18.dp),
@@ -595,7 +584,7 @@ private fun QueueThumbnail(filename: String?, store: app.chompass.data.AnalysisQ
                 strokeWidth = 2.dp,
             )
             QueueThumb.Missing -> Icon(
-                Icons.Filled.PhotoLibrary,
+                AvenIcons.Filled.PhotoLibrary,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.outline,
                 modifier = Modifier.size(22.dp),
@@ -696,7 +685,7 @@ private fun EditQueuedSheet(
                 ) {
                     IconButton(onClick = { targetDate = targetDate.minusDays(1) }) {
                         Icon(
-                            Icons.Filled.ChevronLeft,
+                            AvenIcons.Filled.ChevronLeft,
                             contentDescription = stringResource(R.string.analysis_queue_day_back),
                         )
                     }
@@ -711,7 +700,7 @@ private fun EditQueuedSheet(
                         enabled = canAdvanceDiaryDay(targetDate, LocalDate.now()),
                     ) {
                         Icon(
-                            Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                            AvenIcons.AutoMirrored.Filled.KeyboardArrowRight,
                             contentDescription = stringResource(R.string.analysis_queue_day_forward),
                         )
                     }
@@ -764,7 +753,7 @@ private fun EditQueuedSheet(
                                     contentAlignment = Alignment.Center,
                                 ) {
                                     Icon(
-                                        Icons.Filled.Close,
+                                        AvenIcons.Filled.Close,
                                         contentDescription = stringResource(R.string.action_remove),
                                         tint = Color.White,
                                         modifier = Modifier.size(14.dp),
@@ -786,7 +775,7 @@ private fun EditQueuedSheet(
                             ) {
                                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                     Icon(
-                                        Icons.Filled.AddAPhoto,
+                                        AvenIcons.Filled.AddAPhoto,
                                         contentDescription = null,
                                         tint = MaterialTheme.colorScheme.primary,
                                         modifier = Modifier.size(22.dp),

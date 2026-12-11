@@ -1,5 +1,6 @@
 package app.chompass.ui.home
 
+import app.chompass.ui.icons.AvenIcons
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.Animatable
@@ -37,7 +38,6 @@ import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.unit.Constraints
 import app.chompass.ui.components.avenFocusRing
@@ -50,24 +50,6 @@ import app.chompass.ui.theme.CapsuleShape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.DirectionsRun
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.AutoAwesome
-import androidx.compose.material.icons.filled.Bookmarks
-import androidx.compose.material.icons.filled.CalendarMonth
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.DriveFileRenameOutline
-import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.Mic
-import androidx.compose.material.icons.filled.MoreHoriz
-import androidx.compose.material.icons.filled.PhotoCamera
-import androidx.compose.material.icons.filled.QrCodeScanner
-import androidx.compose.material.icons.filled.Schedule
-import androidx.compose.material.icons.filled.Science
-import androidx.compose.material.icons.outlined.EventAvailable
-import androidx.compose.material.icons.outlined.Settings
-import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.SheetState
@@ -169,7 +151,7 @@ internal fun AddFoodQueryRow(
             submit = submit,
             leadingIcon = {
                 Icon(
-                    Icons.Filled.Search,
+                    AvenIcons.Filled.Search,
                     contentDescription = null,
                     tint = AvenTheme.colors.onSurfaceVariant,
                     modifier = Modifier.size(AvenSize.iconSm),
@@ -186,7 +168,7 @@ internal fun AddFoodQueryRow(
                     {
                         IconButton(onClick = onVoice) {
                             Icon(
-                                Icons.Filled.Mic,
+                                AvenIcons.Filled.Mic,
                                 contentDescription = stringResource(R.string.home_menu_voice),
                                 tint = AvenTheme.colors.primary,
                                 modifier = Modifier.size(AvenSize.icon),
@@ -205,7 +187,7 @@ internal fun AddFoodQueryRow(
                                 contentAlignment = Alignment.Center,
                             ) {
                                 Icon(
-                                    Icons.Filled.AutoAwesome,
+                                    AvenIcons.Filled.AutoAwesome,
                                     contentDescription = stringResource(R.string.action_analyze),
                                     tint = AvenTheme.colors.onPrimaryContainer,
                                     modifier = Modifier.size(AvenSize.iconSm),
@@ -218,7 +200,7 @@ internal fun AddFoodQueryRow(
                     {
                         IconButton(onClick = { onQueryChange("") }) {
                             Icon(
-                                Icons.Filled.Close,
+                                AvenIcons.Filled.Close,
                                 contentDescription = stringResource(R.string.action_clear),
                                 tint = AvenTheme.colors.onSurfaceVariant,
                                 modifier = Modifier.size(AvenSize.iconSm),
@@ -238,7 +220,7 @@ internal fun AddFoodQueryRow(
         AddFoodToolRow {
             if (aiFeaturesEnabled) {
                 AddFoodToolTile(
-                    icon = Icons.Filled.PhotoCamera,
+                    icon = AvenIcons.Filled.PhotoCamera,
                     label = stringResource(R.string.add_food_hero_photo),
                     onClick = onPhoto,
                 )
@@ -260,7 +242,7 @@ internal fun AddFoodQueryRow(
             )
             if (barcodeEnabled) {
                 AddFoodToolTile(
-                    icon = Icons.Filled.QrCodeScanner,
+                    icon = AvenIcons.Filled.QrCodeScanner,
                     label = stringResource(R.string.home_menu_barcode),
                     onClick = onBarcode,
                 )
@@ -489,7 +471,7 @@ private fun PackagedSearchOffChip(onOff: () -> Unit) {
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Icon(
-                Icons.Filled.Check,
+                AvenIcons.Filled.Check,
                 contentDescription = null,
                 tint = colors.onPrimaryContainer,
                 modifier = Modifier.size(AvenSize.iconXs),
@@ -693,7 +675,7 @@ internal fun AddFoodSuggestionList(
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     )
                                     Icon(
-                                        Icons.Outlined.Settings,
+                                        AvenIcons.Outlined.Settings,
                                         contentDescription = null,
                                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                         modifier = Modifier.size(14.dp),
@@ -1068,7 +1050,7 @@ private fun AddFoodSuggestionRow(
         ) {
             IconButton(onClick = { onPlanSuggestion(suggestion) }) {
                 Icon(
-                    Icons.Outlined.EventAvailable,
+                    AvenIcons.Outlined.EventAvailable,
                     contentDescription = stringResource(R.string.cd_plan_suggestion),
                     tint = colors.primary,
                 )
@@ -1085,7 +1067,7 @@ private fun AddFoodSuggestionRow(
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(
-                        Icons.Filled.Add,
+                        AvenIcons.Filled.Add,
                         contentDescription = null,
                         tint = colors.onPrimaryContainer,
                         modifier = Modifier.size(AvenSize.iconSm),
@@ -1116,7 +1098,7 @@ private fun SuggestionThumbnail(suggestion: FoodSuggestion) {
             Text(emoji, style = AvenType.titleSheet)
         } else {
             Icon(
-                Icons.Filled.Search,
+                AvenIcons.Filled.Search,
                 contentDescription = null,
                 tint = AvenTheme.colors.primary,
                 modifier = Modifier.size(AvenSize.iconSm),
@@ -1164,7 +1146,7 @@ private fun AddFoodMoreButton(
     val menuOffset = DpOffset(x = (anchorWidth - ADD_FOOD_MENU_WIDTH) / 2, y = 4.dp)
     Box(modifier.onSizeChanged { anchorWidth = with(density) { it.width.toDp() } }) {
         AddFoodToolTile(
-            icon = Icons.Filled.MoreHoriz,
+            icon = AvenIcons.Filled.MoreHoriz,
             label = stringResource(R.string.home_view_more),
             onClick = { open = true },
             modifier = Modifier
@@ -1184,7 +1166,7 @@ private fun AddFoodMoreButton(
             if (aiFeaturesEnabled) {
                 SheetGlassDropdownMenuItem(
                     label = stringResource(R.string.add_food_hero_note),
-                    leadingIcon = Icons.Filled.Edit,
+                    leadingIcon = AvenIcons.Filled.Edit,
                 ) { open = false; onNote() }
             }
             // The inline tabs list the rows; the full sheet is still the only
@@ -1192,25 +1174,25 @@ private fun AddFoodMoreButton(
             // (Codeberg #66) or create a recipe.
             SheetGlassDropdownMenuItem(
                 label = stringResource(R.string.home_menu_saved_meals),
-                leadingIcon = Icons.Filled.Bookmarks,
+                leadingIcon = AvenIcons.Filled.Bookmarks,
             ) { open = false; onSavedMeals() }
             if (planningMode) {
                 SheetGlassDropdownMenuItem(
                     label = stringResource(R.string.plan_week_title),
-                    leadingIcon = Icons.Outlined.EventAvailable,
+                    leadingIcon = AvenIcons.Outlined.EventAvailable,
                 ) { open = false; onPlanWeek() }
             }
             SheetGlassDropdownMenuItem(
                 label = stringResource(R.string.home_menu_manual_entry),
-                leadingIcon = Icons.Filled.DriveFileRenameOutline,
+                leadingIcon = AvenIcons.Filled.DriveFileRenameOutline,
             ) { open = false; onManual() }
             SheetGlassDropdownMenuItem(
                 label = stringResource(R.string.home_menu_copy_from_day),
-                leadingIcon = Icons.Filled.CalendarMonth,
+                leadingIcon = AvenIcons.Filled.CalendarMonth,
             ) { open = false; onCopyFromDay() }
             SheetGlassDropdownMenuItem(
                 label = stringResource(R.string.home_menu_manual_active),
-                leadingIcon = Icons.AutoMirrored.Filled.DirectionsRun,
+                leadingIcon = AvenIcons.AutoMirrored.Filled.DirectionsRun,
             ) { open = false; onManualActive() }
             if (aiFeaturesEnabled) {
                 SheetGlassDropdownMenuItem(
@@ -1219,13 +1201,13 @@ private fun AddFoodMoreButton(
                     } else {
                         stringResource(R.string.analysis_queue_tile_label)
                     },
-                    leadingIcon = Icons.Filled.Schedule,
+                    leadingIcon = AvenIcons.Filled.Schedule,
                 ) { open = false; onQueue() }
             }
             if (groundedEnabled) {
                 SheetGlassDropdownMenuItem(
                     label = stringResource(R.string.home_menu_grounded),
-                    leadingIcon = Icons.Filled.Science,
+                    leadingIcon = AvenIcons.Filled.Science,
                 ) { open = false; onGrounded() }
             }
         }

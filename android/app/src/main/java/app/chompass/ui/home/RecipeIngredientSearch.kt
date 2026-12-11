@@ -1,5 +1,6 @@
 package app.chompass.ui.home
 
+import app.chompass.ui.icons.AvenIcons
 import android.Manifest
 import android.content.pm.PackageManager
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -13,11 +14,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.outlined.Edit
-import androidx.compose.material.icons.filled.QrCodeScanner
-import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -200,16 +196,16 @@ internal fun IngredientSearchPanel(
             onValueChange = { query = it },
             placeholder = { Text(stringResource(R.string.recipe_ingredient_search_placeholder)) },
             singleLine = true,
-            leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null) },
+            leadingIcon = { Icon(AvenIcons.Outlined.Search, contentDescription = null) },
             trailingIcon = {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     if (query.isNotEmpty()) {
                         IconButton(onClick = { query = "" }) {
-                            Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.action_clear))
+                            Icon(AvenIcons.Filled.Close, contentDescription = stringResource(R.string.action_clear))
                         }
                     }
                     IconButton(onClick = { openScanner() }) {
-                        Icon(Icons.Filled.QrCodeScanner, contentDescription = stringResource(R.string.recipe_ingredient_scan))
+                        Icon(AvenIcons.Filled.QrCodeScanner, contentDescription = stringResource(R.string.recipe_ingredient_scan))
                     }
                 }
             },
@@ -243,7 +239,7 @@ internal fun IngredientSearchPanel(
         }
 
         TextButton(onClick = onManualEntry) {
-            Icon(Icons.Outlined.Edit, contentDescription = null, modifier = Modifier.size(18.dp))
+            Icon(AvenIcons.Outlined.Edit, contentDescription = null, modifier = Modifier.size(18.dp))
             Text(
                 stringResource(R.string.recipe_builder_add_manual),
                 modifier = Modifier.padding(start = 6.dp),

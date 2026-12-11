@@ -1,14 +1,12 @@
 package app.chompass.ui.components
 
+import app.chompass.ui.icons.AvenIcons
 import android.content.res.Configuration
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -54,8 +52,8 @@ private fun AvenButtonsPreview() {
                 AvenButton(text = variant.name, onClick = {}, variant = variant, enabled = false)
             }
         }
-        AvenButton(text = "Icon", onClick = {}, icon = Icons.Filled.Check)
-        AvenButton(text = "Loading", onClick = {}, loading = true, icon = Icons.Filled.Check)
+        AvenButton(text = "Icon", onClick = {}, icon = AvenIcons.Filled.Check)
+        AvenButton(text = "Loading", onClick = {}, loading = true, icon = AvenIcons.Filled.Check)
         AvenButton(text = "Compact", onClick = {}, variant = AvenButtonVariant.Secondary, compact = true)
         ChompassPrimaryButton(text = "Primary (sheet)", onClick = {})
     }
@@ -66,7 +64,7 @@ private fun AvenButtonsPreview() {
 private fun AvenFabPreview() {
     ControlsFrame {
         AvenFab(onClick = {}) {
-            Icon(Icons.Filled.Add, contentDescription = null)
+            Icon(AvenIcons.Filled.Add, contentDescription = null)
         }
     }
 }

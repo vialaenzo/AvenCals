@@ -1,5 +1,6 @@
 package app.chompass.ui.progress
 
+import app.chompass.ui.icons.AvenIcons
 import app.chompass.ui.theme.AvenTheme
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.LocalIndication
@@ -18,9 +19,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.automirrored.filled.ListAlt
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -112,7 +110,7 @@ internal fun WeightHistoryLink(count: Int, onClick: () -> Unit) {
         Box(Modifier.fillMaxWidth().padding(14.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 ChompassIconBubble(
-                    icon = Icons.AutoMirrored.Filled.ListAlt,
+                    icon = AvenIcons.AutoMirrored.Filled.ListAlt,
                     size = 28.dp,
                     iconSize = 16.dp
                 )
@@ -126,7 +124,7 @@ internal fun WeightHistoryLink(count: Int, onClick: () -> Unit) {
                     )
                 }
                 Icon(
-                    Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                    AvenIcons.AutoMirrored.Filled.KeyboardArrowRight,
                     null,
                     tint = AvenTheme.colors.outlineVariant,
                     modifier = Modifier.size(18.dp)
@@ -149,7 +147,7 @@ internal fun BodyFatHistoryLink(count: Int, onClick: () -> Unit) {
         Box(Modifier.fillMaxWidth().padding(14.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 ChompassIconBubble(
-                    icon = Icons.AutoMirrored.Filled.ListAlt,
+                    icon = AvenIcons.AutoMirrored.Filled.ListAlt,
                     size = 28.dp,
                     iconSize = 16.dp
                 )
@@ -163,7 +161,7 @@ internal fun BodyFatHistoryLink(count: Int, onClick: () -> Unit) {
                     )
                 }
                 Icon(
-                    Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                    AvenIcons.AutoMirrored.Filled.KeyboardArrowRight,
                     null,
                     tint = AvenTheme.colors.outlineVariant,
                     modifier = Modifier.size(18.dp)

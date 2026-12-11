@@ -1,5 +1,6 @@
 package app.chompass.ui.home
 
+import app.chompass.ui.icons.AvenIcons
 import app.chompass.ui.components.ChompassSegmentedTabs
 import app.chompass.ui.components.pressScale
 import app.chompass.ui.components.ChompassSheetLazyColumn
@@ -31,22 +32,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AddCircle
-import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.filled.KeyboardArrowDown
-import androidx.compose.material.icons.filled.KeyboardArrowUp
-import androidx.compose.material.icons.filled.Restaurant
-import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material.icons.outlined.ContentCopy
-import androidx.compose.material.icons.outlined.MoreVert
-import androidx.compose.material.icons.outlined.Delete
-import androidx.compose.material.icons.outlined.Download
-import androidx.compose.material.icons.outlined.Edit
-import androidx.compose.material.icons.outlined.Favorite
-import androidx.compose.material.icons.outlined.Refresh
-import androidx.compose.material.icons.outlined.Schedule
-import androidx.compose.material.icons.outlined.Search
 import androidx.compose.ui.res.stringResource
 import app.chompass.R
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -270,12 +255,12 @@ fun SavedMealsSheet(
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
                 leadingIcon = {
-                    Icon(Icons.Outlined.Search, contentDescription = null)
+                    Icon(AvenIcons.Outlined.Search, contentDescription = null)
                 },
                 trailingIcon = if (isSearching) {
                     {
                         androidx.compose.material3.IconButton(onClick = { searchQuery = "" }) {
-                            Icon(Icons.Outlined.Close, contentDescription = null)
+                            Icon(AvenIcons.Outlined.Close, contentDescription = null)
                         }
                     }
                 } else null,
@@ -299,7 +284,7 @@ fun SavedMealsSheet(
                     if (displayedRecents.isEmpty()) {
                         val msg = if (isSearching) stringResource(R.string.saved_meals_no_match)
                                   else stringResource(R.string.saved_meals_no_logs)
-                        EmptyState(icon = if (isSearching) Icons.Outlined.Search else Icons.Outlined.Schedule, text = msg)
+                        EmptyState(icon = if (isSearching) AvenIcons.Outlined.Search else AvenIcons.Outlined.Schedule, text = msg)
                     } else {
                         SavedList(items = displayedRecents) { entry ->
                             SavedMealRow(
@@ -318,7 +303,7 @@ fun SavedMealsSheet(
                     if (mergedFilteredFrequent.isEmpty()) {
                         val msg = if (isSearching) stringResource(R.string.saved_meals_no_match)
                                   else stringResource(R.string.saved_meals_no_logs)
-                        EmptyState(icon = if (isSearching) Icons.Outlined.Search else Icons.Outlined.Refresh, text = msg)
+                        EmptyState(icon = if (isSearching) AvenIcons.Outlined.Search else AvenIcons.Outlined.Refresh, text = msg)
                     } else {
                         SavedList(items = mergedFilteredFrequent) { group ->
                             SavedMealRow(
@@ -341,11 +326,11 @@ fun SavedMealsSheet(
                 SavedTab.FAVORITES -> {
                     if (favorites.isEmpty()) {
                         EmptyState(
-                            icon = Icons.Outlined.Favorite,
+                            icon = AvenIcons.Outlined.Favorite,
                             text = stringResource(R.string.saved_meals_no_favorites)
                         )
                     } else if (filteredFavorites.isEmpty()) {
-                        EmptyState(icon = Icons.Outlined.Search, text = stringResource(R.string.saved_meals_no_match))
+                        EmptyState(icon = AvenIcons.Outlined.Search, text = stringResource(R.string.saved_meals_no_match))
                     } else if (isSearching) {
                         // Drag-to-reorder is hidden during search since the
                         // filtered indices don't map back to the unfiltered
@@ -366,7 +351,7 @@ fun SavedMealsSheet(
                                         modifier = Modifier.size(36.dp),
                                     ) {
                                         Icon(
-                                            Icons.Outlined.Edit,
+                                            AvenIcons.Outlined.Edit,
                                             contentDescription = stringResource(R.string.cd_edit_favorite),
                                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                             modifier = Modifier.size(18.dp),
@@ -399,14 +384,14 @@ fun SavedMealsSheet(
                     ) {
                         androidx.compose.material3.IconButton(onClick = { showMealieImport = true }) {
                             Icon(
-                                Icons.Outlined.Download,
+                                AvenIcons.Outlined.Download,
                                 contentDescription = stringResource(R.string.cd_import_mealie),
                                 tint = MaterialTheme.colorScheme.primary
                             )
                         }
                         androidx.compose.material3.IconButton(onClick = onCreateRecipe) {
                             Icon(
-                                Icons.Filled.AddCircle,
+                                AvenIcons.Filled.AddCircle,
                                 contentDescription = stringResource(R.string.cd_new_recipe),
                                 tint = MaterialTheme.colorScheme.primary
                             )
@@ -415,7 +400,7 @@ fun SavedMealsSheet(
                     if (filteredRecipes.isEmpty()) {
                         val msg = if (isSearching) stringResource(R.string.saved_meals_no_match)
                                   else stringResource(R.string.saved_meals_no_recipes)
-                        EmptyState(icon = if (isSearching) Icons.Outlined.Search else Icons.Filled.Restaurant, text = msg)
+                        EmptyState(icon = if (isSearching) AvenIcons.Outlined.Search else AvenIcons.Filled.Restaurant, text = msg)
                     } else {
                         SavedList(items = filteredRecipes) { recipe ->
                             SwipeActionRow(
@@ -579,7 +564,7 @@ private fun FavoritesReorderableList(
                                 modifier = Modifier.size(36.dp),
                             ) {
                                 Icon(
-                                    Icons.Outlined.Edit,
+                                    AvenIcons.Outlined.Edit,
                                     contentDescription = stringResource(R.string.cd_edit_favorite),
                                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                     modifier = Modifier.size(18.dp),
@@ -686,7 +671,7 @@ private fun MoveButtons(
             contentAlignment = Alignment.Center
         ) {
             Icon(
-                Icons.Filled.KeyboardArrowUp,
+                AvenIcons.Filled.KeyboardArrowUp,
                 contentDescription = stringResource(R.string.cd_move_up),
                 tint = MaterialTheme.colorScheme.onSurface.copy(alpha = if (canMoveUp) 0.75f else 0.18f),
                 modifier = Modifier.size(20.dp)
@@ -706,7 +691,7 @@ private fun MoveButtons(
             contentAlignment = Alignment.Center
         ) {
             Icon(
-                Icons.Filled.KeyboardArrowDown,
+                AvenIcons.Filled.KeyboardArrowDown,
                 contentDescription = stringResource(R.string.cd_move_down),
                 tint = MaterialTheme.colorScheme.onSurface.copy(alpha = if (canMoveDown) 0.75f else 0.18f),
                 modifier = Modifier.size(20.dp)
@@ -726,7 +711,7 @@ private fun BoxScope.FavoriteUnfavoriteBackground(offsetPx: Float) {
     SwipeRevealBackground(
         offsetPx = offsetPx,
         color = MaterialTheme.colorScheme.primary,
-        icon = Icons.Outlined.Favorite,
+        icon = AvenIcons.Outlined.Favorite,
         contentDescription = stringResource(R.string.cd_unfavorite),
     )
 }
@@ -737,7 +722,7 @@ private fun BoxScope.RecipeDeleteBackground(offsetPx: Float) {
     SwipeRevealBackground(
         offsetPx = offsetPx,
         color = MaterialTheme.colorScheme.error,
-        icon = Icons.Outlined.Delete,
+        icon = AvenIcons.Outlined.Delete,
         contentDescription = stringResource(R.string.recipe_delete),
     )
 }
@@ -835,7 +820,7 @@ private fun SavedMealRow(
                 )
                 if (isFavorite) {
                     Icon(
-                        Icons.Filled.Favorite,
+                        AvenIcons.Filled.Favorite,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(11.dp)
@@ -878,7 +863,7 @@ private fun SavedMealRow(
                 modifier = Modifier.minimumInteractiveComponentSize(),
             ) {
                 Icon(
-                    Icons.Filled.AddCircle,
+                    AvenIcons.Filled.AddCircle,
                     contentDescription = stringResource(R.string.cd_log),
                     tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.size(22.dp),
@@ -886,7 +871,7 @@ private fun SavedMealRow(
             }
         } else {
             Icon(
-                Icons.Filled.AddCircle,
+                AvenIcons.Filled.AddCircle,
                 contentDescription = stringResource(R.string.cd_log),
                 tint = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.size(22.dp)
@@ -961,7 +946,7 @@ private fun RecipeRow(
         Box {
             androidx.compose.material3.IconButton(onClick = { menuOpen = true }) {
                 Icon(
-                    Icons.Outlined.MoreVert,
+                    AvenIcons.Outlined.MoreVert,
                     contentDescription = stringResource(R.string.recipe_more_actions),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.size(22.dp)
@@ -970,17 +955,17 @@ private fun RecipeRow(
             SheetGlassDropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
                 SheetGlassDropdownMenuItem(
                     label = stringResource(R.string.cd_edit_recipe),
-                    leadingIcon = Icons.Outlined.Edit,
+                    leadingIcon = AvenIcons.Outlined.Edit,
                     onClick = { menuOpen = false; onEdit() },
                 )
                 SheetGlassDropdownMenuItem(
                     label = stringResource(R.string.recipe_duplicate),
-                    leadingIcon = Icons.Outlined.ContentCopy,
+                    leadingIcon = AvenIcons.Outlined.ContentCopy,
                     onClick = { menuOpen = false; onDuplicate() },
                 )
                 SheetGlassDropdownMenuItem(
                     label = stringResource(R.string.recipe_delete),
-                    leadingIcon = Icons.Outlined.Delete,
+                    leadingIcon = AvenIcons.Outlined.Delete,
                     destructive = true,
                     onClick = { menuOpen = false; onDelete() },
                 )
@@ -989,7 +974,7 @@ private fun RecipeRow(
 
         androidx.compose.material3.IconButton(onClick = onLog) {
             Icon(
-                Icons.Filled.AddCircle,
+                AvenIcons.Filled.AddCircle,
                 contentDescription = stringResource(R.string.cd_log),
                 tint = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.size(22.dp)
@@ -1024,7 +1009,7 @@ private fun Thumbnail(emoji: String?, imageFilename: String?, imageStore: FoodIm
             )
             emoji != null -> Text(emoji, fontSize = 28.sp)
             else -> Icon(
-                Icons.Filled.Restaurant,
+                AvenIcons.Filled.Restaurant,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.size(22.dp)

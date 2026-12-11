@@ -1,5 +1,6 @@
 package app.chompass.ui.settings
 
+import app.chompass.ui.icons.AvenIcons
 import androidx.navigation.NavHostController
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -18,9 +19,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Remove
-import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -655,8 +653,8 @@ private fun StepGoalRow(goal: Int, onDecrement: () -> Unit, onIncrement: () -> U
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(stringResource(R.string.home_display_step_goal), style = AvenType.bodyLg, modifier = Modifier.weight(1f))
-        IconButton(onClick = onDecrement) { Icon(Icons.Filled.Remove, contentDescription = stringResource(R.string.cd_decrease)) }
+        IconButton(onClick = onDecrement) { Icon(AvenIcons.Filled.Remove, contentDescription = stringResource(R.string.cd_decrease)) }
         Text(goal.toString(), fontWeight = FontWeight.SemiBold, style = AvenType.bodyLg)
-        IconButton(onClick = onIncrement) { Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.cd_increase)) }
+        IconButton(onClick = onIncrement) { Icon(AvenIcons.Filled.Add, contentDescription = stringResource(R.string.cd_increase)) }
     }
 }

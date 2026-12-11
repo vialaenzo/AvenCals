@@ -1,5 +1,6 @@
 package app.chompass.ui.home
 
+import app.chompass.ui.icons.AvenIcons
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.LocalIndication
@@ -29,12 +30,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.filled.FavoriteBorder
-import androidx.compose.material.icons.filled.Restaurant
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.minimumInteractiveComponentSize
@@ -512,13 +507,13 @@ private fun BoxScope.SwipeBackground(
     val (bg, icon, label) = if (offsetPx < 0f) {
         Triple(
             colors.errorContainer,
-            Icons.Filled.Delete,
+            AvenIcons.Filled.Delete,
             stringResource(R.string.home_swipe_delete)
         )
     } else {
         Triple(
             colors.primaryContainer,
-            if (isFavorite) Icons.Filled.FavoriteBorder else Icons.Filled.Favorite,
+            if (isFavorite) AvenIcons.Filled.FavoriteBorder else AvenIcons.Filled.Favorite,
             if (isFavorite) stringResource(R.string.home_swipe_unfavorite) else stringResource(R.string.home_swipe_favorite)
         )
     }
@@ -611,7 +606,7 @@ internal fun FoodRow(
                 )
                 entry.emoji != null -> Text(entry.emoji ?: "", fontSize = if (compact) 26.sp else 36.sp)
                 else -> Icon(
-                    Icons.Filled.Restaurant,
+                    AvenIcons.Filled.Restaurant,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.size(if (compact) 22.dp else 28.dp)
@@ -643,7 +638,7 @@ internal fun FoodRow(
                     )
                     if (isFavorite) {
                         Icon(
-                            Icons.Filled.Favorite,
+                            AvenIcons.Filled.Favorite,
                             contentDescription = stringResource(R.string.cd_favorited),
                             tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(12.dp)
@@ -664,7 +659,7 @@ internal fun FoodRow(
                     )
                     if (planningMode && entry.planned && onLogNow != null) {
                         Icon(
-                            Icons.Filled.Check,
+                            AvenIcons.Filled.Check,
                             contentDescription = stringResource(R.string.entry_log_now),
                             tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier

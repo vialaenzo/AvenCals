@@ -1,5 +1,6 @@
 package app.chompass.ui.progress
 
+import app.chompass.ui.icons.AvenIcons
 import app.chompass.ui.theme.AvenTheme
 import android.Manifest
 import android.content.Intent
@@ -13,8 +14,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Bluetooth
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -79,7 +78,7 @@ fun ScaleSyncSheet(
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(
-                    Icons.Filled.Bluetooth,
+                    AvenIcons.Filled.Bluetooth,
                     contentDescription = null,
                     tint = AvenTheme.colors.primary,
                 )

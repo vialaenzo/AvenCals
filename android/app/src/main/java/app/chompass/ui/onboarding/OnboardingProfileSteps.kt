@@ -1,5 +1,6 @@
 package app.chompass.ui.onboarding
 
+import app.chompass.ui.icons.AvenIcons
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -14,15 +15,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Accessibility
-import androidx.compose.material.icons.outlined.Cancel
-import androidx.compose.material.icons.outlined.CheckCircle
-import androidx.compose.material.icons.outlined.Man
-import androidx.compose.material.icons.outlined.MonitorHeart
-import androidx.compose.material.icons.outlined.PhotoCamera
-import androidx.compose.material.icons.outlined.Widgets
-import androidx.compose.material.icons.outlined.Woman
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -95,9 +87,9 @@ internal fun WelcomeStep() {
         Spacer(Modifier.height(24.dp))
         // Quick feature tour — everything is free and already unlocked (iOS parity).
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            WelcomeFeatureRow(Icons.Outlined.PhotoCamera, stringResource(R.string.onboarding_feature_snap))
-            WelcomeFeatureRow(Icons.Outlined.MonitorHeart, stringResource(R.string.onboarding_feature_library))
-            WelcomeFeatureRow(Icons.Outlined.Widgets, stringResource(R.string.onboarding_feature_widgets))
+            WelcomeFeatureRow(AvenIcons.Outlined.PhotoCamera, stringResource(R.string.onboarding_feature_snap))
+            WelcomeFeatureRow(AvenIcons.Outlined.MonitorHeart, stringResource(R.string.onboarding_feature_library))
+            WelcomeFeatureRow(AvenIcons.Outlined.Widgets, stringResource(R.string.onboarding_feature_widgets))
         }
     }
 }
@@ -131,9 +123,9 @@ internal fun GenderStep(selected: Gender, onSelect: (Gender) -> Unit) {
         for (g in Gender.values()) {
             SelectionCard(
                 icon = when (g) {
-                    Gender.MALE -> Icons.Outlined.Man
-                    Gender.FEMALE -> Icons.Outlined.Woman
-                    Gender.OTHER -> Icons.Outlined.Accessibility
+                    Gender.MALE -> AvenIcons.Outlined.Man
+                    Gender.FEMALE -> AvenIcons.Outlined.Woman
+                    Gender.OTHER -> AvenIcons.Outlined.Accessibility
                 },
                 title = stringResource(g.displayNameRes),
                 selected = g == selected
@@ -223,14 +215,14 @@ internal fun BodyFatStep(
             subtitle = stringResource(R.string.onboarding_body_fat_subtitle)
         )
         SelectionCard(
-            icon = Icons.Outlined.CheckCircle,
+            icon = AvenIcons.Outlined.CheckCircle,
             title = stringResource(R.string.onboarding_yes),
             selected = knows,
             onClick = { if (!knows) onChange(0.20) }
         )
         Spacer(Modifier.height(12.dp))
         SelectionCard(
-            icon = Icons.Outlined.Cancel,
+            icon = AvenIcons.Outlined.Cancel,
             title = stringResource(R.string.onboarding_no),
             selected = !knows,
             onClick = { if (knows) onChange(null) }

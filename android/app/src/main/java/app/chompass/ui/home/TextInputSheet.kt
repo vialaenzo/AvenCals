@@ -1,5 +1,6 @@
 package app.chompass.ui.home
 
+import app.chompass.ui.icons.AvenIcons
 import app.chompass.ui.components.ChompassBottomSheet
 import app.chompass.ui.components.blockSheetDragAtScrollEdges
 import app.chompass.ui.components.rememberChompassSheetState
@@ -23,8 +24,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.History
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -164,7 +163,7 @@ fun TextInputSheet(
                         contentPadding = PaddingValues(horizontal = 4.dp),
                     ) {
                         Icon(
-                            Icons.Filled.History,
+                            AvenIcons.Filled.History,
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.size(16.dp),

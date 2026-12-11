@@ -1,5 +1,6 @@
 package app.chompass.ui.settings
 
+import app.chompass.ui.icons.AvenIcons
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -7,25 +8,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.BugReport
-import androidx.compose.material.icons.outlined.Equalizer
-import androidx.compose.material.icons.outlined.Favorite
-import androidx.compose.material.icons.filled.UnfoldMore
-import androidx.compose.material.icons.outlined.FolderOpen
-import androidx.compose.material.icons.outlined.Height
-import androidx.compose.material.icons.outlined.Info
-import androidx.compose.material.icons.outlined.Key
-import androidx.compose.material.icons.outlined.LocalFireDepartment
-import androidx.compose.material.icons.outlined.Lock
-import androidx.compose.material.icons.outlined.Mic
-import androidx.compose.material.icons.outlined.MonitorWeight
-import androidx.compose.material.icons.outlined.Person
-import androidx.compose.material.icons.outlined.Restaurant
-import androidx.compose.material.icons.outlined.Settings
-import androidx.compose.material.icons.outlined.SmartToy
-import androidx.compose.material.icons.outlined.TrackChanges
-import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -64,7 +46,7 @@ internal fun SettingRowStressPreviewContent() {
                 SettingRow(
                     label = stringResource(R.string.settings_food_log_sort),
                     value = stringResource(R.string.sort_standard),
-                    icon = Icons.Filled.UnfoldMore,
+                    icon = AvenIcons.Filled.UnfoldMore,
                 ) {}
                 HorizontalDivider()
                 SettingRow(
@@ -100,32 +82,32 @@ internal fun SettingRowAlignmentPreviewContent() {
                 SettingRow(
                     label = stringResource(R.string.settings_gender),
                     value = "Männlich",
-                    icon = Icons.Outlined.Person,
+                    icon = AvenIcons.Outlined.Person,
                     inlineMenu = true,
                 ) {}
                 HorizontalDivider()
                 SettingRow(
                     label = stringResource(R.string.settings_height),
                     value = "194 cm",
-                    icon = Icons.Outlined.Height,
+                    icon = AvenIcons.Outlined.Height,
                 ) {}
                 HorizontalDivider()
                 SettingRow(
                     label = stringResource(R.string.settings_weight),
                     value = "93.4 kg",
-                    icon = Icons.Outlined.MonitorWeight,
+                    icon = AvenIcons.Outlined.MonitorWeight,
                 ) {}
                 HorizontalDivider()
                 SettingRow(
                     label = stringResource(R.string.settings_ai_model),
                     value = "gemini-3.6-flash",
-                    icon = Icons.Outlined.Tune,
+                    icon = AvenIcons.Outlined.Tune,
                 ) {}
                 HorizontalDivider()
                 SettingRow(
                     label = stringResource(R.string.settings_api_key),
                     value = "••••••••••••",
-                    icon = Icons.Outlined.Key,
+                    icon = AvenIcons.Outlined.Key,
                 ) {}
             }
         }
@@ -165,70 +147,70 @@ internal fun SettingsScreenPreviewContent(
                     SettingsHubRow(
                         label = stringResource(R.string.settings_section_personal),
                         summary = stringResource(R.string.settings_group_personal_summary),
-                        icon = Icons.Outlined.Person,
+                        icon = AvenIcons.Outlined.Person,
                         onClick = {},
                     )
                     HorizontalDivider()
                     SettingsHubRow(
                         label = stringResource(R.string.settings_section_goals),
                         summary = stringResource(R.string.settings_group_goals_summary),
-                        icon = Icons.Outlined.Equalizer,
+                        icon = AvenIcons.Outlined.Equalizer,
                         onClick = {},
                     )
                     HorizontalDivider()
                     SettingsHubRow(
                         label = stringResource(R.string.settings_section_nutrition_targets),
                         summary = stringResource(R.string.settings_section_nutrition_targets_summary),
-                        icon = Icons.Outlined.LocalFireDepartment,
+                        icon = AvenIcons.Outlined.LocalFireDepartment,
                         onClick = {},
                     )
                     HorizontalDivider()
                     SettingsHubRow(
                         label = stringResource(R.string.settings_group_food),
                         summary = stringResource(R.string.settings_group_food_summary),
-                        icon = Icons.Outlined.Restaurant,
+                        icon = AvenIcons.Outlined.Restaurant,
                         onClick = {},
                     )
                     HorizontalDivider()
                     SettingsHubRow(
                         label = stringResource(R.string.settings_group_app_display),
                         summary = stringResource(R.string.settings_group_app_summary),
-                        icon = Icons.Outlined.Settings,
+                        icon = AvenIcons.Outlined.Settings,
                         onClick = {},
                     )
                     HorizontalDivider()
                     SettingsHubRow(
                         label = stringResource(R.string.settings_group_trackers),
                         summary = stringResource(R.string.settings_group_trackers_summary),
-                        icon = Icons.Outlined.TrackChanges,
+                        icon = AvenIcons.Outlined.TrackChanges,
                         onClick = {},
                     )
                     HorizontalDivider()
                     SettingsHubRow(
                         label = stringResource(R.string.settings_group_ai),
                         summary = stringResource(R.string.settings_section_ai_summary),
-                        icon = Icons.Outlined.SmartToy,
+                        icon = AvenIcons.Outlined.SmartToy,
                         onClick = {},
                     )
                     HorizontalDivider()
                     SettingsHubRow(
                         label = stringResource(R.string.settings_section_speech),
                         summary = stringResource(R.string.settings_section_speech_summary),
-                        icon = Icons.Outlined.Mic,
+                        icon = AvenIcons.Outlined.Mic,
                         onClick = {},
                     )
                     HorizontalDivider()
                     SettingsHubRow(
                         label = stringResource(R.string.settings_section_health),
                         summary = stringResource(R.string.settings_section_health_summary),
-                        icon = Icons.Outlined.Favorite,
+                        icon = AvenIcons.Outlined.Favorite,
                         onClick = {},
                     )
                     HorizontalDivider()
                     SettingsHubRow(
                         label = stringResource(R.string.settings_group_data),
                         summary = stringResource(R.string.settings_group_data_summary),
-                        icon = Icons.Outlined.FolderOpen,
+                        icon = AvenIcons.Outlined.FolderOpen,
                         onClick = {},
                     )
                 }
@@ -243,21 +225,21 @@ internal fun SettingsScreenPreviewContent(
                     SettingsHubRow(
                         label = stringResource(R.string.nav_about),
                         summary = stringResource(R.string.settings_about_summary),
-                        icon = Icons.Outlined.Info,
+                        icon = AvenIcons.Outlined.Info,
                         onClick = {},
                     )
                     HorizontalDivider()
                     SettingsHubRow(
                         label = stringResource(R.string.settings_group_support),
                         summary = stringResource(R.string.settings_group_support_summary),
-                        icon = Icons.Outlined.BugReport,
+                        icon = AvenIcons.Outlined.BugReport,
                         onClick = {},
                     )
                     HorizontalDivider()
                     SettingsHubRow(
                         label = stringResource(R.string.settings_group_legal),
                         summary = stringResource(R.string.settings_group_legal_summary),
-                        icon = Icons.Outlined.Lock,
+                        icon = AvenIcons.Outlined.Lock,
                         onClick = {},
                     )
                 }

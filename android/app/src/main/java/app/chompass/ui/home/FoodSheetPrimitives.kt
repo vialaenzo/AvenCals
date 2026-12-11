@@ -1,5 +1,6 @@
 package app.chompass.ui.home
 
+import app.chompass.ui.icons.AvenIcons
 import androidx.compose.foundation.LocalOverscrollFactory
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
@@ -78,16 +79,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.KeyboardArrowDown
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.Bedtime
-import androidx.compose.material.icons.filled.LocalCafe
-import androidx.compose.material.icons.filled.Restaurant
-import androidx.compose.material.icons.filled.WbSunny
-import androidx.compose.material.icons.filled.WbTwilight
 import app.chompass.ChompassApp
 import app.chompass.R
 import app.chompass.models.CurrentMealCatalog
@@ -711,7 +702,7 @@ internal fun ServingQuantityCard(
             }
             if (expanded && canCustomizeServing && !editingServing) {
                 Icon(
-                    Icons.Filled.Edit,
+                    AvenIcons.Filled.Edit,
                     contentDescription = stringResource(R.string.cd_edit_serving),
                     tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier
@@ -726,7 +717,7 @@ internal fun ServingQuantityCard(
                 Spacer(Modifier.width(8.dp))
             }
             Icon(
-                Icons.Filled.KeyboardArrowDown,
+                AvenIcons.Filled.KeyboardArrowDown,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f),
                 modifier = Modifier.graphicsLayer { rotationZ = rotation },
@@ -855,7 +846,7 @@ internal fun ServingQuantityCard(
                             )
                             Spacer(Modifier.width(10.dp))
                             Icon(
-                                Icons.Filled.Check,
+                                AvenIcons.Filled.Check,
                                 contentDescription = stringResource(R.string.cd_apply_serving_edit),
                                 tint = MaterialTheme.colorScheme.primary,
                                 modifier = Modifier
@@ -870,7 +861,7 @@ internal fun ServingQuantityCard(
                             if (!selectedOption.isGramUnit) {
                                 Spacer(Modifier.width(10.dp))
                                 Icon(
-                                    Icons.Filled.Delete,
+                                    AvenIcons.Filled.Delete,
                                     contentDescription = stringResource(R.string.cd_remove_serving_unit),
                                     tint = MaterialTheme.colorScheme.primary,
                                     modifier = Modifier
@@ -1039,7 +1030,7 @@ internal fun SheetGlassDropdownMenuItem(
                 Box(Modifier.size(AvenSize.iconSm), contentAlignment = Alignment.Center) {
                     if (selected) {
                         Icon(
-                            Icons.Filled.Check,
+                            AvenIcons.Filled.Check,
                             contentDescription = null,
                             tint = colors.primary,
                             modifier = Modifier.size(AvenSize.iconSm)
@@ -1063,7 +1054,7 @@ internal fun SheetGlassDropdownMenuItem(
         if (selected && leadingIcon != null) {
             Spacer(Modifier.width(AvenSpace.s8))
             Icon(
-                Icons.Filled.Check,
+                AvenIcons.Filled.Check,
                 contentDescription = null,
                 tint = colors.primary,
                 modifier = Modifier.size(AvenSize.iconSm)
@@ -1138,9 +1129,9 @@ internal fun pickerMealIds(includeOther: Boolean = false): List<String> {
 }
 
 internal fun sheetMealIcon(meal: MealType): ImageVector = when (meal) {
-    MealType.BREAKFAST -> Icons.Filled.WbTwilight
-    MealType.LUNCH -> Icons.Filled.WbSunny
-    MealType.DINNER -> Icons.Filled.Bedtime
-    MealType.SNACK -> Icons.Filled.LocalCafe
-    MealType.OTHER -> Icons.Filled.Restaurant
+    MealType.BREAKFAST -> AvenIcons.Filled.WbTwilight
+    MealType.LUNCH -> AvenIcons.Filled.WbSunny
+    MealType.DINNER -> AvenIcons.Filled.Bedtime
+    MealType.SNACK -> AvenIcons.Filled.LocalCafe
+    MealType.OTHER -> AvenIcons.Filled.Restaurant
 }

@@ -1,5 +1,6 @@
 package app.chompass.ui.progress
 
+import app.chompass.ui.icons.AvenIcons
 import app.chompass.ui.theme.AvenTheme
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
@@ -20,9 +21,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.MonitorWeight
-import androidx.compose.material.icons.filled.Percent
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -198,7 +196,7 @@ internal fun CalorieSection(
                         if (overlayWeights.isNotEmpty()) {
                             OverlayPickChip(
                                 label = stringResource(R.string.progress_metric_weight),
-                                icon = Icons.Filled.MonitorWeight,
+                                icon = AvenIcons.Filled.MonitorWeight,
                                 selected = effectiveKey == OVERLAY_KEY_WEIGHT,
                                 onClick = { onOverlayKeyChange(OVERLAY_KEY_WEIGHT) },
                             )
@@ -206,7 +204,7 @@ internal fun CalorieSection(
                         if (overlayBodyFats.isNotEmpty()) {
                             OverlayPickChip(
                                 label = stringResource(R.string.progress_metric_body_fat),
-                                icon = Icons.Filled.Percent,
+                                icon = AvenIcons.Filled.Percent,
                                 selected = effectiveKey == OVERLAY_KEY_BODY_FAT,
                                 onClick = { onOverlayKeyChange(OVERLAY_KEY_BODY_FAT) },
                             )

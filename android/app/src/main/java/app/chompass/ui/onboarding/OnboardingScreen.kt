@@ -1,5 +1,6 @@
 package app.chompass.ui.onboarding
 
+import app.chompass.ui.icons.AvenIcons
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -14,8 +15,6 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -80,7 +79,7 @@ fun OnboardingScreen(container: AppContainer, onComplete: () -> Unit) {
             ) {
                 if (ui.step != OnboardingStep.DISCLAIMERS) {
                     Icon(
-                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                        imageVector = AvenIcons.AutoMirrored.Filled.ArrowBack,
                         contentDescription = stringResource(R.string.onboarding_back),
                         tint = MaterialTheme.colorScheme.onBackground,
                         modifier = Modifier

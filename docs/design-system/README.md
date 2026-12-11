@@ -211,6 +211,8 @@ Les pages de Réglages et l'onboarding lisent les rôles réels pour leurs ligne
 
 **Design v3, fondations** (maquette « AvenCals prototype mobile ») : Manrope (E1), cartes à 20 (7.10), en-tête commun de fiche (E7), snackbar web (E8), fond ambiant web (E9, deux halos de l'accent qui dérivent, figés en mouvement réduit), barre de navigation en pastille flottante sur les deux plateformes (icônes seules sur un indicateur 64 × 44 `nav-indicator`, le libellé reste le nom accessible ; le rail du bureau garde ses libellés).
 
+**Design v3, icônes Android** : Material Symbols Rounded comme le web et la maquette (R5). `ui/icons/AvenIcons.kt` est généré par `scripts/android_icons/` depuis google/material-design-icons et garde la forme des Material Icons : `AvenIcons.Filled` (symbole plein, état actif), `AvenIcons.Outlined` (contour, au repos), `AvenIcons.AutoMirrored.*` (retournés en droite-à-gauche) ; les noms qui étaient des contours (`FavoriteBorder`, `CheckCircleOutline`…) restent des contours. `material-icons-extended` n'est plus une dépendance. Une icône nouvelle : l'écrire `AvenIcons.<jeu>.<Nom>`, puis relancer `fetch_symbols.py` et `generate.py`.
+
 **En attente de décision** (rien n'est implémenté, le comportement actuel reste) :
 
 | Id | Sujet | État actuel |
@@ -223,7 +225,6 @@ Les pages de Réglages et l'onboarding lisent les rôles réels pour leurs ligne
 **Reste à faire** :
 
 - Passe de captures visuelles des étapes 8, 9 et 10 (reportée : aucune capture n'a été faite pour ces étapes).
-- Icônes Android en Material Symbols Rounded (R5) : `material-icons-extended` n'offre le style « Rounded » qu'en plein ; il faut importer les Material Symbols en vecteurs (ou la police variable) et migrer environ 700 appels `Icons.Filled` / `Icons.Outlined`, à faire avec un compilateur.
 - Web : barre du bas (icônes pleines, l'état actif plein / repos en contour de R5), icônes de repas et outils d'ajout dessinés pour l'app, allures de l'onboarding et micro de la fiche vocale gardent leurs SVG (épinglés).
 - Notification permanente (R20) : pas encore alignée sur les rôles.
 - Android : la projection `MaterialTheme.colorScheme` reste ; les plafonds de `ui/settings/`, `ui/onboarding/` et des fiches d'aliment doivent continuer de baisser.

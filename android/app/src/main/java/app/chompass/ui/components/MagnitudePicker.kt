@@ -1,5 +1,6 @@
 package app.chompass.ui.components
 
+import app.chompass.ui.icons.AvenIcons
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -16,9 +17,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Dialpad
-import androidx.compose.material.icons.outlined.SwapVert
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.minimumInteractiveComponentSize
@@ -100,7 +98,7 @@ internal fun MagnitudeHintIcon(typedMode: Boolean, modifier: Modifier = Modifier
         if (typedMode) R.string.picker_use_wheel else R.string.picker_type_value
     )
     Icon(
-        imageVector = if (typedMode) Icons.Outlined.SwapVert else Icons.Outlined.Dialpad,
+        imageVector = if (typedMode) AvenIcons.Outlined.SwapVert else AvenIcons.Outlined.Dialpad,
         contentDescription = cd,
         tint = AvenTheme.colors.onSurface.copy(alpha = 0.45f),
         modifier = modifier.size(18.dp),

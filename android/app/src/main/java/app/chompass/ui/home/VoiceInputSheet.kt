@@ -1,5 +1,6 @@
 package app.chompass.ui.home
 
+import app.chompass.ui.icons.AvenIcons
 import app.chompass.ui.components.ChompassPrimaryButton
 import android.Manifest
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -24,11 +25,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.material.icons.filled.GraphicEq
-import androidx.compose.material.icons.filled.Mic
-import androidx.compose.material.icons.filled.MicNone
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -264,7 +261,7 @@ fun VoiceInputSheet(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Icon(
-                    Icons.Filled.GraphicEq,
+                    AvenIcons.Filled.GraphicEq,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.size(13.dp)
@@ -465,7 +462,7 @@ private fun MicButton(phase: VoicePhase, onToggle: () -> Unit) {
         contentAlignment = Alignment.Center
     ) {
         Icon(
-            imageVector = if (recording) Icons.Filled.Mic else Icons.Filled.MicNone,
+            imageVector = if (recording) AvenIcons.Filled.Mic else AvenIcons.Filled.MicNone,
             contentDescription = if (recording) stringResource(R.string.voice_stop) else stringResource(R.string.voice_record),
             tint = iconTint,
             modifier = Modifier.size(32.dp)

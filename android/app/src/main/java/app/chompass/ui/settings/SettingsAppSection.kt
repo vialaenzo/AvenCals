@@ -1,21 +1,11 @@
 package app.chompass.ui.settings
 
+import app.chompass.ui.icons.AvenIcons
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ShowChart
-import androidx.compose.material.icons.outlined.AutoAwesome
-import androidx.compose.material.icons.outlined.BlurOn
-import androidx.compose.material.icons.outlined.Brightness6
-import androidx.compose.material.icons.outlined.Dashboard
-import androidx.compose.material.icons.outlined.Language
-import androidx.compose.material.icons.outlined.Palette
-import androidx.compose.material.icons.outlined.Star
-import androidx.compose.material.icons.outlined.Schedule
-import androidx.compose.material.icons.outlined.ScreenRotation
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -55,7 +45,7 @@ internal fun SettingsAppSection(
                 SettingRow(
                     stringResource(R.string.settings_home_display),
                     "",
-                    icon = Icons.Outlined.Dashboard
+                    icon = AvenIcons.Outlined.Dashboard
                 ) { nav.navigate(ChompassRoutes.HOME_DISPLAY) }
                 HorizontalDivider()
                 SettingRow(
@@ -66,13 +56,13 @@ internal fun SettingsAppSection(
                         "oled" -> stringResource(R.string.settings_appearance_oled)
                         else -> stringResource(R.string.settings_appearance_system)
                     },
-                    icon = Icons.Outlined.Brightness6
+                    icon = AvenIcons.Outlined.Brightness6
                 ) { onOpenSheet(SettingsSheet.APPEARANCE) }
                 HorizontalDivider()
                 BusyToggleRow(
                     label = stringResource(R.string.settings_glass_blur),
                     checked = ui.glassBlurEnabled,
-                    icon = Icons.Outlined.BlurOn,
+                    icon = AvenIcons.Outlined.BlurOn,
                     subtitle = stringResource(R.string.settings_glass_blur_subtitle),
                 ) { vm.setGlassBlurEnabled(it) }
                 if (ui.glassBlurEnabled) {
@@ -88,7 +78,7 @@ internal fun SettingsAppSection(
                 BusyToggleRow(
                     label = stringResource(R.string.settings_ambient_motion),
                     checked = ui.ambientMotionEnabled,
-                    icon = Icons.Outlined.AutoAwesome,
+                    icon = AvenIcons.Outlined.AutoAwesome,
                     subtitle = stringResource(R.string.settings_ambient_motion_subtitle),
                 ) { vm.setAmbientMotionEnabled(it) }
                 if (ui.ambientMotionEnabled) {
@@ -133,7 +123,7 @@ internal fun SettingsAppSection(
                     BusyToggleRow(
                         label = stringResource(R.string.settings_ambient_tilt),
                         checked = ui.ambientTiltEnabled,
-                        icon = Icons.Outlined.ScreenRotation,
+                        icon = AvenIcons.Outlined.ScreenRotation,
                         subtitle = stringResource(R.string.settings_ambient_tilt_subtitle),
                     ) { vm.setAmbientTiltEnabled(it) }
                 }
@@ -144,13 +134,13 @@ internal fun SettingsAppSection(
                         "" -> stringResource(R.string.settings_language_system)
                         else -> ui.appLanguage
                     },
-                    icon = Icons.Outlined.Language
+                    icon = AvenIcons.Outlined.Language
                 ) { onOpenSheet(SettingsSheet.LANGUAGE) }
                 HorizontalDivider()
                 SettingRow(
                     stringResource(R.string.settings_theme_color),
                     stringResource(ui.appThemeColor.displayNameRes),
-                    icon = Icons.Outlined.Palette,
+                    icon = AvenIcons.Outlined.Palette,
                 ) { onOpenSheet(SettingsSheet.THEME_COLOR) }
                 HorizontalDivider()
                 // Codeberg #158: the bottom bar stays a floating pill or returns to the
@@ -171,14 +161,14 @@ internal fun SettingsAppSection(
                 BusyToggleRow(
                     label = stringResource(R.string.settings_fixed_launcher_icon),
                     checked = ui.fixedLauncherIcon,
-                    icon = Icons.Outlined.Star,
+                    icon = AvenIcons.Outlined.Star,
                     subtitle = stringResource(R.string.settings_fixed_launcher_icon_subtitle),
                 ) { vm.setFixedLauncherIcon(it) }
                 HorizontalDivider()
                 BusyToggleRow(
                     label = stringResource(R.string.settings_system_date_time_pickers),
                     checked = ui.useSystemDateTimePickers,
-                    icon = Icons.Outlined.Schedule,
+                    icon = AvenIcons.Outlined.Schedule,
                     subtitle = stringResource(R.string.settings_system_date_time_pickers_subtitle),
                 ) { vm.setUseSystemDateTimePickers(it) }
                 HorizontalDivider()
@@ -193,7 +183,7 @@ internal fun SettingsAppSection(
                             ui.progressMeasurementSites.size
                         )
                     ),
-                    icon = Icons.AutoMirrored.Outlined.ShowChart
+                    icon = AvenIcons.AutoMirrored.Outlined.ShowChart
                 ) { nav.navigate(ChompassRoutes.CUSTOMIZE_PROGRESS) }
     }
 }

@@ -1,5 +1,6 @@
 package app.chompass.ui.settings
 
+import app.chompass.ui.icons.AvenIcons
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -7,9 +8,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.MoreVert
-import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -120,7 +118,7 @@ fun SavedFoodsScreen(container: AppContainer, onBack: () -> Unit) {
             placeholder = { Text(stringResource(R.string.saved_meals_search_placeholder)) },
             singleLine = true,
             modifier = Modifier.fillMaxWidth(),
-            leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null) },
+            leadingIcon = { Icon(AvenIcons.Outlined.Search, contentDescription = null) },
             colors = avenTextFieldColors(),
         )
 
@@ -470,7 +468,7 @@ private fun LibraryRow(
         Box {
             IconButton(onClick = onMenuToggle) {
                 Icon(
-                    Icons.Outlined.MoreVert,
+                    AvenIcons.Outlined.MoreVert,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

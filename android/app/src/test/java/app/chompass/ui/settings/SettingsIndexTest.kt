@@ -1,8 +1,7 @@
 package app.chompass.ui.settings
 
+import app.chompass.ui.icons.AvenIcons
 import android.app.Application
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -24,7 +23,7 @@ class SettingsIndexTest {
             labelRes = R.string.settings_water_goal,
             keywordsRes = keywordsRes,
             route = "settings/goals",
-            icon = Icons.Filled.Check,
+            icon = AvenIcons.Filled.Check,
         )
 
     private fun folded(

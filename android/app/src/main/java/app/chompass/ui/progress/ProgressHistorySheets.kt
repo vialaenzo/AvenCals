@@ -1,5 +1,6 @@
 package app.chompass.ui.progress
 
+import app.chompass.ui.icons.AvenIcons
 import app.chompass.ui.theme.AvenTheme
 import app.chompass.ui.components.rememberChompassSheetState
 import app.chompass.ui.components.ChompassBottomSheet
@@ -15,8 +16,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -82,7 +81,7 @@ internal fun AllWeightHistorySheet(
                             }
                             IconButton(onClick = { onDelete(entry.id) }) {
                                 Icon(
-                                    Icons.Filled.Delete,
+                                    AvenIcons.Filled.Delete,
                                     contentDescription = stringResource(R.string.action_delete),
                                     tint = AvenTheme.colors.outlineVariant,
                                     modifier = Modifier.size(18.dp)
@@ -143,7 +142,7 @@ internal fun AllBodyFatHistorySheet(
                             }
                             IconButton(onClick = { onDelete(entry.id) }) {
                                 Icon(
-                                    Icons.Filled.Delete,
+                                    AvenIcons.Filled.Delete,
                                     contentDescription = stringResource(R.string.action_delete),
                                     tint = AvenTheme.colors.outlineVariant,
                                     modifier = Modifier.size(18.dp)

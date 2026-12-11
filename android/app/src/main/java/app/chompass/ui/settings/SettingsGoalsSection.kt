@@ -1,5 +1,6 @@
 package app.chompass.ui.settings
 
+import app.chompass.ui.icons.AvenIcons
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -9,16 +10,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.CalendarToday
-import androidx.compose.material.icons.outlined.Equalizer
-import androidx.compose.material.icons.outlined.Info
-import androidx.compose.material.icons.outlined.Refresh
-import androidx.compose.material.icons.outlined.Restaurant
-import androidx.compose.material.icons.outlined.Speed
-import androidx.compose.material.icons.outlined.TrackChanges
-import androidx.compose.material.icons.outlined.Tune
-import androidx.compose.material.icons.automirrored.outlined.TrendingUp
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -55,15 +46,15 @@ internal fun SettingsGoalsSection(
 ) {
     SectionCard(title = stringResource(R.string.settings_section_goals)) {
                 profile?.let { p ->
-                    SettingRow(stringResource(R.string.settings_weight_goal), stringResource(p.goal.displayNameRes), icon = Icons.Outlined.Equalizer, inlineMenu = true) { onOpenSheet(SettingsSheet.GOAL) }
+                    SettingRow(stringResource(R.string.settings_weight_goal), stringResource(p.goal.displayNameRes), icon = AvenIcons.Outlined.Equalizer, inlineMenu = true) { onOpenSheet(SettingsSheet.GOAL) }
                     HorizontalDivider()
-                    SettingRow(stringResource(R.string.settings_diet_mode), stringResource(p.dietMode.displayNameRes), icon = Icons.Outlined.Restaurant) { onOpenSheet(SettingsSheet.DIET_MODE) }
+                    SettingRow(stringResource(R.string.settings_diet_mode), stringResource(p.dietMode.displayNameRes), icon = AvenIcons.Outlined.Restaurant) { onOpenSheet(SettingsSheet.DIET_MODE) }
                     if (p.dietMode == DietMode.KETO) {
                         HorizontalDivider()
                         SettingRow(
                             stringResource(R.string.settings_keto_carb_mode),
                             stringResource(p.ketoCarbMode.displayNameRes),
-                            icon = Icons.Outlined.Tune
+                            icon = AvenIcons.Outlined.Tune
                         ) { onOpenSheet(SettingsSheet.DIET_CARB_MODE) }
                         HorizontalDivider()
                         val carbValue = if (p.ketoCarbMode == KetoCarbMode.MANUAL) {
@@ -72,7 +63,7 @@ internal fun SettingsGoalsSection(
                         SettingRow(
                             stringResource(R.string.settings_keto_net_carbs),
                             stringResource(R.string.keto_carb_grams_format, carbValue),
-                            icon = Icons.Outlined.Restaurant
+                            icon = AvenIcons.Outlined.Restaurant
                         ) { onOpenSheet(SettingsSheet.DIET_CARB_TARGET) }
                     }
                     HorizontalDivider()
@@ -85,7 +76,7 @@ internal fun SettingsGoalsSection(
                                 if (ui.weightMetric) stringResource(R.string.kg_per_week_format, it)
                                 else stringResource(R.string.lbs_per_week_format, UnitFormat.kgToLbs(it))
                             } ?: stringResource(R.string.settings_weekly_default),
-                            icon = Icons.Outlined.Speed
+                            icon = AvenIcons.Outlined.Speed
                         ) { onOpenSheet(SettingsSheet.GOAL_SPEED) }
                         HorizontalDivider()
                         SettingRow(
@@ -94,14 +85,14 @@ internal fun SettingsGoalsSection(
                                 if (ui.weightMetric) stringResource(R.string.kg_value_format, it)
                                 else stringResource(R.string.lbs_value_format, UnitFormat.kgToLbs(it))
                             } ?: stringResource(R.string.settings_not_set),
-                            icon = Icons.AutoMirrored.Outlined.TrendingUp
+                            icon = AvenIcons.AutoMirrored.Outlined.TrendingUp
                         ) { onOpenSheet(SettingsSheet.GOAL_WEIGHT) }
                     }
                     HorizontalDivider()
                     BusyToggleRow(
                         label = stringResource(R.string.settings_adaptive_goals),
                         checked = ui.adaptiveGoalsEnabled,
-                        icon = Icons.Outlined.TrackChanges,
+                        icon = AvenIcons.Outlined.TrackChanges,
                         busy = ui.applyingAdaptiveGoals,
                         onInfo = onShowAdaptiveGoalsInfo,
                         onChange = vm::setAdaptiveGoalsEnabled
@@ -114,7 +105,7 @@ internal fun SettingsGoalsSection(
                         SettingRow(
                             stringResource(R.string.settings_day_types_title),
                             dayTypesRowSummary(p),
-                            icon = Icons.Outlined.CalendarToday
+                            icon = AvenIcons.Outlined.CalendarToday
                         ) { nav.navigate(ChompassRoutes.SETTINGS_DAY_TYPES) }
                     }
                     HorizontalDivider()
@@ -125,7 +116,7 @@ internal fun SettingsGoalsSection(
                             .padding(horizontal = 16.dp, vertical = 14.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        SettingsIconBubble(icon = Icons.Outlined.Refresh)
+                        SettingsIconBubble(icon = AvenIcons.Outlined.Refresh)
                         Spacer(Modifier.width(SettingsIconGap))
                         Text(
                             stringResource(R.string.settings_recalculate_goals),
@@ -158,7 +149,7 @@ internal fun SettingsGoalsSection(
                         SettingRow(
                             stringResource(R.string.settings_recalc_details),
                             recalcDetailsSubtitle(lastSheet),
-                            icon = Icons.Outlined.Info
+                            icon = AvenIcons.Outlined.Info
                         ) { vm.openRecalcSheet() }
                     }
                 }

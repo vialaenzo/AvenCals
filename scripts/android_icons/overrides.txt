@@ -1,0 +1,12 @@
+# Compose Material Icons name -> Material Symbols name
+AddAPhoto add_a_photo
+AddCircleOutline add_circle
+BatteryStd battery_full
+CheckCircleOutline check_circle
+FavoriteBorder favorite
+HelpOutline help
+MicNone mic
+Place location_on
+RemoveCircleOutline do_not_disturb_on
+SentimentSatisfiedAlt sentiment_satisfied
+WarningAmber warning
