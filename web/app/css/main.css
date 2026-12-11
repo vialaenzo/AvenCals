@@ -808,9 +808,29 @@ main.view {
 .calorie-hero__burn {
   display: block;
   margin-top: 0.4rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
   font-size: 0.72rem;
   font-weight: 600;
   color: var(--protein);
+  text-align: inherit;
+  cursor: pointer;
+}
+
+/* AvenCals: the burn caption opens the day's activity list. */
+.calorie-ring__burn-label[data-open-active] {
+  cursor: pointer;
+}
+
+.manual-active-deleted {
+  margin: 0 0 0.75rem;
+  padding: 0.6rem 0.85rem;
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--protein) 14%, transparent);
+  font-size: 0.85rem;
+  font-weight: 600;
 }
 
 .calorie-bar__tail {
