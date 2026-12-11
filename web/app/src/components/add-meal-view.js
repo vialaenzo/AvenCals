@@ -25,7 +25,7 @@ export class AddMealView extends HTMLElement {
       this.innerHTML = `
         ${subpageBar(t("add_meal.title"), { backHref: "#/home" })}
         <div class="card">
-          <p style="color:var(--muted);margin:0;">${t("add_meal.invalid_link")}</p>
+          <p style="color:var(--on-surface-variant);margin:0;">${t("add_meal.invalid_link")}</p>
         </div>`;
       bindSubpageBack(this, "#/home");
       return;
@@ -34,7 +34,7 @@ export class AddMealView extends HTMLElement {
     this.innerHTML = `
       ${subpageBar(t("add_meal.title"), { backHref: "#/home" })}
       <div class="card">
-        <p style="color:var(--muted);margin:0 0 0.8rem;">${t("add_meal.intro")}</p>
+        <p style="color:var(--on-surface-variant);margin:0 0 0.8rem;">${t("add_meal.intro")}</p>
         <div class="recents-list">
           ${this.meals
             .map(

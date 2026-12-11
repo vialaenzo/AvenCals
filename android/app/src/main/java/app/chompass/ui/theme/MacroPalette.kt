@@ -87,77 +87,20 @@ data class MacroPalette(
 }
 
 /**
- * Per-theme macro colors — distinct but harmonious with each accent.
+ * Per-accent macro colors for surfaces outside Compose (widgets, snapshots): the light
+ * tones of the design-system accent table ([AvenTokens.accents]). Compose reads the
+ * theme-aware [AppColors] getters instead, which switch to the dark tones in dark/OLED.
  *
- * Semantic conventions (aligned with common nutrition-app UX, e.g. Cronometer / Lose It):
- * - **Protein** — cool blue / indigo (muscle, amino acids)
- * - **Carbs** — warm amber / gold (grains, quick energy)
- * - **Fat** — coral / rose-red (oils, lipids)
- * - **Fiber** — leaf green (plants; always greenish, never teal/cyan so it
- *   stays distinct from teal/blue theme accents)
- *
- * Each palette keeps similar chroma so the four macros read as one family while
- * the hues stay recognizable across all eight theme accents.
+ * Hues per macro: protein indigo, carbs amber, fat burnt orange, fiber leaf green; each
+ * accent nudges them away from its primary (design system, section 2.3).
  */
-internal val ThemeMacroPalettes: Map<AppThemeColor, MacroPalette> = mapOf(
-    AppThemeColor.PLUM to MacroPalette(
-        protein = Color(0xFF5A6BD8),
-        carbs = Color(0xFFD9A014),
-        fat = Color(0xFFC25E86),
-        fiber = Color(0xFF4F9E63),
-    ),
-    AppThemeColor.PEACH to MacroPalette(
-        protein = Color(0xFF6370E0),
-        carbs = Color(0xFFE0A22A),
-        fat = Color(0xFFB0526B),
-        fiber = Color(0xFF4C9F5A),
-    ),
-    AppThemeColor.TEAL to MacroPalette(
-        protein = Color(0xFF5B6AD6),
-        carbs = Color(0xFFD9A014),
-        fat = Color(0xFFE06B58),
-        fiber = Color(0xFF3D9B56),
-    ),
-    AppThemeColor.BLUE to MacroPalette(
-        protein = Color(0xFF6370E0),
-        carbs = Color(0xFFEDAE2E),
-        fat = Color(0xFFEB7070),
-        fiber = Color(0xFF48A84A),
-    ),
-    AppThemeColor.GREEN to MacroPalette(
-        protein = Color(0xFF7A5FD8),
-        carbs = Color(0xFFCF9B1F),
-        fat = Color(0xFFD25A42),
-        fiber = Color(0xFF5CB85C),
-    ),
-    AppThemeColor.PURPLE to MacroPalette(
-        protein = Color(0xFF5068D6),
-        carbs = Color(0xFFEDB42F),
-        fat = Color(0xFFEE7A62),
-        fiber = Color(0xFF6BB04A),
-    ),
-    AppThemeColor.PINK to MacroPalette(
-        protein = Color(0xFF6F6AD8),
-        carbs = Color(0xFFEAB02E),
-        fat = Color(0xFFE45A82),
-        fiber = Color(0xFF4FAF62),
-    ),
-    AppThemeColor.ORANGE to MacroPalette(
-        protein = Color(0xFF6878D8),
-        carbs = Color(0xFFF5A623),
-        fat = Color(0xFFE04E30),
-        fiber = Color(0xFF699E42),
-    ),
-    AppThemeColor.INDIGO to MacroPalette(
-        protein = Color(0xFF5A7AE8),
-        carbs = Color(0xFFF0B830),
-        fat = Color(0xFFF06860),
-        fiber = Color(0xFF58AD50),
-    ),
-    AppThemeColor.NEUTRAL to MacroPalette(
-        protein = Color(0xFF6285D0),
-        carbs = Color(0xFFC49A28),
-        fat = Color(0xFFC87068),
-        fiber = Color(0xFF63966A),
-    ),
-)
+internal val ThemeMacroPalettes: Map<AppThemeColor, MacroPalette> =
+    AppThemeColor.entries.filterNot { it.usesSystemPalette }.associateWith { theme ->
+        val tones = avenAccent(theme).light
+        MacroPalette(
+            protein = tones.macroProtein,
+            carbs = tones.macroCarbs,
+            fat = tones.macroFat,
+            fiber = tones.macroFiber,
+        )
+    }

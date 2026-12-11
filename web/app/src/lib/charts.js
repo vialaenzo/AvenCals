@@ -46,8 +46,8 @@ export function lineChartSvg(points, opts = {}) {
   const width = opts.width ?? 320;
   const height = opts.height ?? 120;
   const padding = 24;
-  const color = opts.color ?? "var(--teal)";
-  const trendColor = opts.trendColor ?? "var(--protein)";
+  const color = opts.color ?? "var(--primary)";
+  const trendColor = opts.trendColor ?? "var(--macro-protein)";
   const unit = opts.unit ?? "";
   // null already skips both the scale entry and the goal line (#190).
   const goal = opts.showGoalLine === false ? null : opts.goal;
@@ -149,7 +149,7 @@ export function lineChartSvg(points, opts = {}) {
       ${gridLines}
       ${
         goalY != null
-          ? `<line x1="${padding}" y1="${goalY.toFixed(1)}" x2="${width - padding}" y2="${goalY.toFixed(1)}" stroke="var(--teal)" stroke-width="1.5" stroke-dasharray="4 4" opacity="0.7" />`
+          ? `<line x1="${padding}" y1="${goalY.toFixed(1)}" x2="${width - padding}" y2="${goalY.toFixed(1)}" stroke="var(--primary)" stroke-width="1.5" stroke-dasharray="4 4" opacity="0.7" />`
           : ""
       }
       ${
@@ -202,7 +202,7 @@ export function barChartSvg(points, opts = {}) {
       const x = padding + i * ((width - padding * 2) / series.length);
       const y = height - padding - h;
       const over = target != null && p.value > target;
-      const color = over ? "var(--over)" : "var(--teal)";
+      const color = over ? "var(--error)" : "var(--primary)";
       const tip = `${p.label}: ${tipValue(p.value)}`;
       return `<rect class="chart-hit" data-tip="${escapeAttr(tip)}" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${Math.max(0, h).toFixed(1)}" fill="${color}" rx="2" opacity="${p.value ? 0.9 : 0.25}">${interactive ? `<title>${escapeHtml(tip)}</title>` : ""}</rect>`;
     })
@@ -212,7 +212,7 @@ export function barChartSvg(points, opts = {}) {
     <svg viewBox="0 0 ${width} ${height}" class="chart-svg chart-svg--interactive" preserveAspectRatio="none">
       ${
         targetY != null
-          ? `<line x1="${padding}" y1="${targetY.toFixed(1)}" x2="${width - padding}" y2="${targetY.toFixed(1)}" stroke="var(--muted)" stroke-width="1" stroke-dasharray="3 3" />`
+          ? `<line x1="${padding}" y1="${targetY.toFixed(1)}" x2="${width - padding}" y2="${targetY.toFixed(1)}" stroke="var(--on-surface-variant)" stroke-width="1" stroke-dasharray="3 3" />`
           : ""
       }
       ${bars}

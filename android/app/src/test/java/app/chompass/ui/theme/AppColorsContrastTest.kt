@@ -90,21 +90,19 @@ class AppColorsContrastTest {
     }
 
     @Test
-    fun everyFixedAccent_filledSurfaceMeetsWcagAaLargeText() {
-        // The dark scheme renders an accent at a mid tone, which caps the best possible
-        // label contrast near 4.4:1 (indigo is the tightest). Reaching full AA there needs a
-        // lighter dark primary tone — a deliberate design change, not part of this recolour.
-        // 3:1 (AA large text) is the floor this refresh must never break.
+    fun everyFixedAccent_filledSurfaceMeetsWcagAa() {
+        // Design system C6: the token accents use a light dark-scheme tone with a deep
+        // onPrimary, so every accent now clears full AA (the mid-tone lerp capped at 4.4:1).
         AppThemeColor.entries.filterNot { it.usesSystemPalette }.forEach { accent ->
             val light = lightColors(accent)
             assertTrue(
                 "${accent.key} light onPrimary ${light.onPrimary} on ${light.primary}",
-                contrastRatio(light.onPrimary, light.primary) >= 3.0,
+                contrastRatio(light.onPrimary, light.primary) >= 4.5,
             )
             val dark = darkColors(accent)
             assertTrue(
                 "${accent.key} dark onPrimary ${dark.onPrimary} on ${dark.primary}",
-                contrastRatio(dark.onPrimary, dark.primary) >= 3.0,
+                contrastRatio(dark.onPrimary, dark.primary) >= 4.5,
             )
         }
     }

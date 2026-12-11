@@ -411,7 +411,7 @@ export class OnboardingView extends HTMLElement {
     }
     if (id === "age") {
       return `
-        <p style="color:var(--muted);margin:0 0 0.75rem;">${t("onboarding.age.hint")}</p>
+        <p style="color:var(--on-surface-variant);margin:0 0 0.75rem;">${t("onboarding.age.hint")}</p>
         <div class="field"><label for="birthday">${t("onboarding.age.birthday")}</label>
           <input id="birthday" type="date" max="${todayIso()}" value="${d.birthday ?? ""}" /></div>
         <div class="field"><label for="age">${t("onboarding.age.years")}</label>
@@ -434,7 +434,7 @@ export class OnboardingView extends HTMLElement {
         d.goalBodyFatPercentage != null
           ? Math.round(d.goalBodyFatPercentage * 1000) / 10
           : "";
-      return `<p style="color:var(--muted);margin:0;">${t("onboarding.body_fat.hint")}</p>
+      return `<p style="color:var(--on-surface-variant);margin:0;">${t("onboarding.body_fat.hint")}</p>
         <div class="field"><label for="bodyFatPercentage">${t("onboarding.body_fat.pct")}</label>
           <input id="bodyFatPercentage" type="number" step="0.1" min="2" max="65" value="${bfPct}" placeholder="${escapeAttr(t("onboarding.body_fat.placeholder"))}" /></div>
         <div class="field"><label for="goalBodyFatPercentage">${t("onboarding.body_fat.goal_pct")}</label>
@@ -466,7 +466,7 @@ export class OnboardingView extends HTMLElement {
     }
     if (id === "goalDetails") {
       if (d.goal === "maintain") {
-        return `<p style="color:var(--muted);margin:0;">${t("onboarding.pace.maintain_hint")}</p>`;
+        return `<p style="color:var(--on-surface-variant);margin:0;">${t("onboarding.pace.maintain_hint")}</p>`;
       }
       return `${this.paceSelectorHtml()}
       <div class="field" style="margin-top:1.1rem;">
@@ -500,7 +500,7 @@ export class OnboardingView extends HTMLElement {
         </details>`
           : "";
       return `
-        <p style="color:var(--muted);margin:0;">${t("onboarding.ai.hint")}</p>
+        <p style="color:var(--on-surface-variant);margin:0;">${t("onboarding.ai.hint")}</p>
         <button type="button" class="onboarding-ai-recommend" data-recommend-ai-studio>
           <span class="onboarding-ai-recommend__star" aria-hidden="true">★</span>
           <span class="onboarding-ai-recommend__copy">
@@ -542,7 +542,7 @@ export class OnboardingView extends HTMLElement {
         <div class="onboarding-building">
           <div class="onboarding-building__pct">${Math.round(this.buildPct)}%</div>
           <div class="onboarding-building__bar"><span class="onboarding-building__fill" style="width:${this.buildPct}%"></span></div>
-          <p style="color:var(--muted);margin:0;">${t("onboarding.building.calculating")}</p>
+          <p style="color:var(--on-surface-variant);margin:0;">${t("onboarding.building.calculating")}</p>
           <ul class="onboarding-checklist">
             ${BUILD_ITEM_KEYS.map(
               (key, i) =>
@@ -708,7 +708,7 @@ export class OnboardingView extends HTMLElement {
       root.innerHTML = `
         <div class="onboarding-building__pct">${Math.round(this.buildPct)}%</div>
         <div class="onboarding-building__bar"><span class="onboarding-building__fill" style="width:${this.buildPct}%"></span></div>
-        <p style="color:var(--muted);margin:0;">${t("onboarding.building.calculating")}</p>
+        <p style="color:var(--on-surface-variant);margin:0;">${t("onboarding.building.calculating")}</p>
         <ul class="onboarding-checklist">
           ${BUILD_ITEM_KEYS.map(
             (key, i) =>
@@ -848,7 +848,7 @@ function choiceGrid(field, options, selected) {
 function planSafetyNote(draft, targets, unit = "kcal") {
   const note = clampNoteText(draft, targets, unit);
   return note
-    ? `<p style="color:var(--warning, #b45309);margin:0.6rem 0 0;font-size:0.85rem;">${note}</p>`
+    ? `<p style="color:var(--warning);margin:0.6rem 0 0;font-size:0.85rem;">${note}</p>`
     : "";
 }
 

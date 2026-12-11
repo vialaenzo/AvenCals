@@ -130,7 +130,7 @@ export class AnalyzeView extends HTMLElement {
       this.innerHTML = `
         ${subpageBar(title, { backHref: "#/home" })}
         <div class="card">
-          <p style="color:var(--muted);margin:0 0 0.8rem;">${t("analyze.no_provider_body")}</p>
+          <p style="color:var(--on-surface-variant);margin:0 0 0.8rem;">${t("analyze.no_provider_body")}</p>
           <a class="btn btn--primary" href="#/settings?section=ai">${t("action.go_to_settings")}</a>
         </div>`;
       bindSubpageBack(this, "#/home");
@@ -188,7 +188,7 @@ export class AnalyzeView extends HTMLElement {
               : ""
           }
         </div>
-        <p id="analyze-status" role="status" aria-live="polite" style="color:var(--muted);font-size:0.85rem;margin:0;">
+        <p id="analyze-status" role="status" aria-live="polite" style="color:var(--on-surface-variant);font-size:0.85rem;margin:0;">
           ${
             this.error
               ? escapeHtml(this.error)

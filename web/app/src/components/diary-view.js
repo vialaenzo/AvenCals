@@ -337,7 +337,7 @@ function ringSvg(eaten, target, baseGoal = null, burn = null, unit = "kcal") {
       `<line class="calorie-ring__boundary" x1="${nxIn}" y1="${nyIn}" x2="${nxOut}" y2="${nyOut}" />`;
     tailMarkup = `
       <path class="calorie-ring__tail" d="${arc}" fill="none"
-        stroke="var(--protein)" stroke-width="${stroke}" stroke-linecap="round"
+        stroke="var(--macro-protein)" stroke-width="${stroke}" stroke-linecap="round"
         stroke-dasharray="${gap.toFixed(1)} 0"
         data-dash="${gap.toFixed(1)} ${tailLen.toFixed(1)}" />${boundary}`;
   }
@@ -360,7 +360,7 @@ function ringSvg(eaten, target, baseGoal = null, burn = null, unit = "kcal") {
           <stop offset="1" class="calorie-ring__ramp-end" />
         </linearGradient>
       </defs>
-      <path d="${arc}" fill="none" stroke="var(--surface)" stroke-width="${stroke}" stroke-linecap="round" />
+      <path d="${arc}" fill="none" stroke="var(--surface-container-high)" stroke-width="${stroke}" stroke-linecap="round" />
       ${tailMarkup}
       <path class="calorie-ring__progress" d="${arc}" fill="none"
         stroke="url(#calorie-ring-ramp)" stroke-width="${stroke}" stroke-linecap="round"
@@ -1306,21 +1306,21 @@ export class DiaryView extends HTMLElement {
               const typ = stats.byProfileId[p.id];
               const typLine =
                 typ && typ.sampleCount >= 3
-                  ? `<span style="display:block;font-size:0.78rem;color:var(--muted);">${escapeHtml(
+                  ? `<span style="display:block;font-size:0.78rem;color:var(--on-surface-variant);">${escapeHtml(
                       t("day_types.active_typical", { kcal: formatNumber(energyQuantity(typ.averageKcal, unit)), unit: energyUnitLabel(unit) }),
                     )}</span>`
                   : "";
               return `
             <button type="button" data-type-id="${escapeAttr(p.id)}" aria-pressed="${active.profileId === p.id}">
               ${escapeHtml(p.name)} · ${formatEnergy(p.calories, unit)}
-              <span style="display:block;font-size:0.8rem;color:var(--muted);">${p.proteinG}P / ${p.carbsG}C / ${p.fatG}F</span>
+              <span style="display:block;font-size:0.8rem;color:var(--on-surface-variant);">${p.proteinG}P / ${p.carbsG}C / ${p.fatG}F</span>
               ${typLine}
             </button>`;
             })
             .join("")}
           ${hasOverride ? `<button type="button" data-type-clear>${escapeHtml(t("day_types.follow_schedule"))}</button>` : ""}
         </div>
-        <p style="margin:0.6rem 0 0;font-size:0.82rem;color:var(--muted);">${escapeHtml(tomorrowLabel)}</p>
+        <p style="margin:0.6rem 0 0;font-size:0.82rem;color:var(--on-surface-variant);">${escapeHtml(tomorrowLabel)}</p>
         <div class="btn-row" style="margin-top:0.6rem;">
           <button type="button" class="btn btn--ghost" data-type-edit>${escapeHtml(t("day_types.edit"))}</button>
         </div>`,

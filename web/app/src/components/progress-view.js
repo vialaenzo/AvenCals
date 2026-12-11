@@ -397,7 +397,7 @@ export class ProgressView extends HTMLElement {
               <div class="stat-badge"><strong>${fmt(shownNet, true)} ${unit}</strong>${t("progress.stat_net_change")}</div>
             </div>
             ${lineChartSvg(points, {
-              color: "var(--teal)",
+              color: "var(--primary)",
               unit,
               rangeLabel: yearSpanLabel(points),
             })}`;
@@ -471,12 +471,12 @@ export class ProgressView extends HTMLElement {
       ${lineChartSvg(
         weightPoints.map(({ label, value, day }) => ({ label, value, day })),
         {
-          color: "var(--teal)",
+          color: "var(--primary)",
           unit: weightUnit,
           goal: goalWeight,
           showGoalLine: appPrefs.progressShowGoalRule !== false,
           trend: hasTrend ? trendPoints.map(({ label, value, day }) => ({ label, value, day })) : null,
-          trendColor: "var(--protein)",
+          trendColor: "var(--macro-protein)",
           rangeLabel: yearSpanLabel(weightPoints),
           grid: true,
         }
@@ -519,7 +519,7 @@ export class ProgressView extends HTMLElement {
       </div>
       ${lineChartSvg(
         bfPoints.map(({ label, value }) => ({ label, value })),
-        { color: "var(--fat)", unit: "%", rangeLabel: yearSpanLabel(bfPoints) }
+        { color: "var(--macro-fat)", unit: "%", rangeLabel: yearSpanLabel(bfPoints) }
       )}
       ${
         this.showBodyFatHistory
@@ -672,7 +672,7 @@ export class ProgressView extends HTMLElement {
                 Predicted ${forecast.predictedWeeklyChangeKg >= 0 ? "+" : ""}${forecast.predictedWeeklyChangeKg.toFixed(2)} kg/wk
                 ${forecast.observedWeeklyChangeKg != null ? ` · observed ${forecast.observedWeeklyChangeKg >= 0 ? "+" : ""}${forecast.observedWeeklyChangeKg.toFixed(2)} kg/wk` : ""}
               </p>
-              <p style="margin:0;color:var(--muted);font-size:0.82rem;">
+              <p style="margin:0;color:var(--on-surface-variant);font-size:0.82rem;">
                 30d ≈ ${toDisplay(forecast.predictedWeight30dKg).toFixed(1)} ${weightUnit}
                 ${forecast.daysToGoal != null ? ` · ~${forecast.daysToGoal} days to goal` : ""}
                 ${forecast.trendsDisagree ? " · trends disagree" : ""}

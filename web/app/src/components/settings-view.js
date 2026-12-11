@@ -520,10 +520,10 @@ export class SettingsView extends HTMLElement {
             <input id="customCalories" name="customCalories" type="number" min="0" max="${CALORIE_PARSER_CEILING_KCAL}" value="${p.customCalories ?? ""}" placeholder="${targets.calories}" />
           </div>
         </div>
-        <p style="color:var(--muted);font-size:0.82rem;margin:0 0 0.5rem;">${t("settings.goals.formula_targets", { kcal: formatNumber(energyQuantity(targets.calories, energyUnit)), unit: energyUnitLabel(energyUnit), protein: Math.round(targets.proteinG), carbs: Math.round(targets.carbsG), fat: Math.round(targets.fatG) })}</p>
+        <p style="color:var(--on-surface-variant);font-size:0.82rem;margin:0 0 0.5rem;">${t("settings.goals.formula_targets", { kcal: formatNumber(energyQuantity(targets.calories, energyUnit)), unit: energyUnitLabel(energyUnit), protein: Math.round(targets.proteinG), carbs: Math.round(targets.carbsG), fat: Math.round(targets.fatG) })}</p>
         ${(() => {
           const note = clampNoteText(p, targets, energyUnit);
-          return note ? `<p style="color:var(--warning, #b45309);font-size:0.82rem;margin:0 0 0.5rem;">${note}</p>` : "";
+          return note ? `<p style="color:var(--warning);font-size:0.82rem;margin:0 0 0.5rem;">${note}</p>` : "";
         })()}
         <div class="field-row">
           <div class="field">
@@ -543,7 +543,7 @@ export class SettingsView extends HTMLElement {
             <input id="customProtein" name="customProtein" type="number" min="0" value="${p.customProtein ?? ""}" placeholder="${Math.round(targets.proteinG)}" />
           </div>
         </div>
-        <p style="color:var(--muted);font-size:0.82rem;margin:0 0 0.5rem;">${t("settings.goals.g_per_kg_hint")}</p>
+        <p style="color:var(--on-surface-variant);font-size:0.82rem;margin:0 0 0.5rem;">${t("settings.goals.g_per_kg_hint")}</p>
         <div class="field-row">
           <div class="field">
             <label for="customCarbs">${t("settings.goals.custom_carbs")}</label>
@@ -575,19 +575,19 @@ export class SettingsView extends HTMLElement {
       </form>
       <div class="card">
         <h2 class="chart-title">${t("settings.goals.calculated")}</h2>
-        <p style="color:var(--muted);margin:0 0 0.6rem;font-size:0.85rem;">
+        <p style="color:var(--on-surface-variant);margin:0 0 0.6rem;font-size:0.85rem;">
           ${t("settings.goals.bmr_tdee", { bmr: formatNumber(energyQuantity(Math.round(bmr(p)), energyUnit)), tdee: formatNumber(energyQuantity(Math.round(tdee(p)), energyUnit)), unit: energyUnitLabel(energyUnit) })}
         </p>
         <div class="stat-badges">
           <div class="stat-badge"><strong>${targets.calories}</strong>${t("diary.calories")}</div>
-          <div class="stat-badge" style="color:var(--protein)"><strong>${Math.round(targets.proteinG)} g</strong>${t("onboarding.plan.protein")}</div>
-          <div class="stat-badge" style="color:var(--carbs)"><strong>${Math.round(targets.carbsG)} g</strong>${t("onboarding.plan.carbs")}</div>
-          <div class="stat-badge" style="color:var(--fat)"><strong>${Math.round(targets.fatG)} g</strong>${t("onboarding.plan.fat")}</div>
+          <div class="stat-badge" style="color:var(--macro-protein)"><strong>${Math.round(targets.proteinG)} g</strong>${t("onboarding.plan.protein")}</div>
+          <div class="stat-badge" style="color:var(--macro-carbs)"><strong>${Math.round(targets.carbsG)} g</strong>${t("onboarding.plan.carbs")}</div>
+          <div class="stat-badge" style="color:var(--macro-fat)"><strong>${Math.round(targets.fatG)} g</strong>${t("onboarding.plan.fat")}</div>
         </div>
         <div class="btn-row" style="margin-top:0.9rem;">
           <button type="button" class="btn btn--primary" id="recalculate-goals">${t("settings.goals.recalculate")}</button>
         </div>
-        <p id="recalc-status" role="status" aria-live="polite" style="color:var(--muted);font-size:0.85rem;margin:0.55rem 0 0;" hidden></p>
+        <p id="recalc-status" role="status" aria-live="polite" style="color:var(--on-surface-variant);font-size:0.85rem;margin:0.55rem 0 0;" hidden></p>
       </div>
       <nav class="settings-nav" aria-label="${t("settings.nav_related")}">
         <a href="#/settings?section=nutrients">${t("settings.nutrients.title")} <span>${t("settings.goals.nutrients_hint")}</span></a>
@@ -831,7 +831,7 @@ export class SettingsView extends HTMLElement {
 
     this.innerHTML = `
       ${subpageBar(t("day_types.title"), { backHref: SETTINGS_PARENT.daytypes })}
-      ${p.ketoMode ? `<div class="card"><p style="margin:0;color:var(--muted);font-size:0.88rem;">${escapeHtml(t("day_types.keto_paused"))}</p></div>` : ""}
+      ${p.ketoMode ? `<div class="card"><p style="margin:0;color:var(--on-surface-variant);font-size:0.88rem;">${escapeHtml(t("day_types.keto_paused"))}</p></div>` : ""}
       <div class="card">
         <div class="field" style="display:flex;align-items:center;gap:0.6rem;">
           <label for="dt-enabled" style="margin:0;">${escapeHtml(t("day_types.master_toggle"))}</label>
@@ -845,7 +845,7 @@ export class SettingsView extends HTMLElement {
 
       <div class="card">
         <h2 class="chart-title">${escapeHtml(t("day_types.profiles"))}</h2>
-        ${profiles.length === 0 ? `<p style="color:var(--muted);font-size:0.85rem;margin:0;">${escapeHtml(t("day_types.no_profiles"))}</p>` : ""}
+        ${profiles.length === 0 ? `<p style="color:var(--on-surface-variant);font-size:0.85rem;margin:0;">${escapeHtml(t("day_types.no_profiles"))}</p>` : ""}
         ${profiles
           .map(
             (x, i) => `
@@ -1150,11 +1150,11 @@ export class SettingsView extends HTMLElement {
       ${subpageBar(t("goal_phases.title"), { backHref: SETTINGS_PARENT.phases })}
       ${p.ketoMode ? `
       <div class="card">
-        <p style="margin:0;color:var(--muted);font-size:0.88rem;">${escapeHtml(t("day_types.keto_paused"))}</p>
+        <p style="margin:0;color:var(--on-surface-variant);font-size:0.88rem;">${escapeHtml(t("day_types.keto_paused"))}</p>
       </div>` : `
       <div class="card">
-        <p style="margin:0 0 0.6rem;color:var(--muted);font-size:0.88rem;">${escapeHtml(t("goal_phases.intro"))}</p>
-        ${phases.length === 0 ? `<p style="color:var(--muted);font-size:0.85rem;margin:0;">${escapeHtml(t("goal_phases.none"))}</p>` : ""}
+        <p style="margin:0 0 0.6rem;color:var(--on-surface-variant);font-size:0.88rem;">${escapeHtml(t("goal_phases.intro"))}</p>
+        ${phases.length === 0 ? `<p style="color:var(--on-surface-variant);font-size:0.85rem;margin:0;">${escapeHtml(t("goal_phases.none"))}</p>` : ""}
         ${phases
           .map(
             (x) => `
@@ -1199,7 +1199,7 @@ export class SettingsView extends HTMLElement {
           <div class="field"><label for="gp-fat">${escapeHtml(t("day_types.fat_g"))}</label><input id="gp-fat" name="fatG" type="number" min="0" max="400" value="${editing?.fatG ?? base.fatG}" required /></div>
         </div>
         <p class="field-hint">${escapeHtml(t("day_types.floor_hint", { floor: formatNumber(energyQuantity(floor, energyUnit)), unit: energyUnitLabel(energyUnit) }))}</p>
-        <p id="gp-error" role="alert" style="color:var(--danger,#b3261e);font-size:0.85rem;margin:0;" hidden></p>
+        <p id="gp-error" role="alert" style="color:var(--error);font-size:0.85rem;margin:0;" hidden></p>
         <div class="btn-row">
           <button type="submit" class="btn btn--primary">${escapeHtml(t("action.save"))}</button>
           <button type="button" class="btn btn--ghost" id="gp-cancel">${escapeHtml(t("action.cancel"))}</button>
@@ -1477,7 +1477,7 @@ export class SettingsView extends HTMLElement {
     this.innerHTML = `
       ${subpageBar(t("settings.speech.language"), { backHref: SETTINGS_PARENT.speech })}
       <form class="entry-form card" id="speech-form">
-        <p style="color:var(--muted);margin:0 0 0.75rem;font-size:0.88rem;">
+        <p style="color:var(--on-surface-variant);margin:0 0 0.75rem;font-size:0.88rem;">
           ${t("settings.speech.intro")}
         </p>
         <div class="field">
@@ -1650,7 +1650,7 @@ export class SettingsView extends HTMLElement {
               .join("")}
           </div>
         </fieldset>
-        <p style="color:var(--muted);font-size:0.8rem;margin:0;">${t("settings.home.android_note")}</p>
+        <p style="color:var(--on-surface-variant);font-size:0.8rem;margin:0;">${t("settings.home.android_note")}</p>
         <button type="submit" class="btn btn--primary">${t("action.save")}</button>
       </form>`;
     this.querySelector("#home-form")?.addEventListener("submit", async (ev) => {
@@ -1708,7 +1708,7 @@ export class SettingsView extends HTMLElement {
     this.innerHTML = `
       ${subpageBar(t("settings.nutrients.title"), { backHref: SETTINGS_PARENT.nutrients })}
       <form class="entry-form card" id="nutrients-form">
-        <p style="color:var(--muted);font-size:0.85rem;margin:0;">${t("settings.nutrients.intro")}</p>
+        <p style="color:var(--on-surface-variant);font-size:0.85rem;margin:0;">${t("settings.nutrients.intro")}</p>
         <div class="field-row field-row--2">
           ${OPTIONAL_GOAL_FIELDS.map(
             ([k, label]) => `
@@ -1743,7 +1743,7 @@ export class SettingsView extends HTMLElement {
     this.innerHTML = `
       ${subpageBar(t("settings.hub.data"), { backHref: SETTINGS_PARENT.data })}
       <div class="card">
-        <p style="color:var(--muted);margin:0 0 0.6rem;font-size:0.85rem;">
+        <p style="color:var(--on-surface-variant);margin:0 0 0.6rem;font-size:0.85rem;">
           ${t("settings.data.intro")}
         </p>
         <div class="field-row field-row--2">
@@ -1784,7 +1784,7 @@ export class SettingsView extends HTMLElement {
             <input type="file" accept="application/json" id="import-body" style="display:none;" />
           </label>
         </div>
-        <p id="import-status" role="status" aria-live="polite" style="color:var(--muted);font-size:0.85rem;margin-top:0.5rem;"></p>
+        <p id="import-status" role="status" aria-live="polite" style="color:var(--on-surface-variant);font-size:0.85rem;margin-top:0.5rem;"></p>
         <button class="btn btn--danger" id="clear-all" style="margin-top:0.8rem;" type="button">${t("settings.data.clear_all")}</button>
       </div>
       <nav class="settings-nav" aria-label="${t("settings.sync.title")}">
@@ -1813,7 +1813,7 @@ export class SettingsView extends HTMLElement {
     this.innerHTML = `
       ${subpageBar(t("settings.sync.title"), { backHref: SETTINGS_PARENT.sync })}
       <div class="card">
-        <p style="color:var(--muted);margin:0 0 0.6rem;font-size:0.85rem;">
+        <p style="color:var(--on-surface-variant);margin:0 0 0.6rem;font-size:0.85rem;">
           ${t("settings.sync.intro")}
         </p>
         <div class="btn-row">
@@ -1839,14 +1839,14 @@ export class SettingsView extends HTMLElement {
           </div>
           <label class="field" style="display:flex;align-items:center;gap:0.6rem;margin-top:0.75rem;">
             <input id="webdav-auto" name="autoSync" type="checkbox" ${cfg.autoSync ? "checked" : ""} />
-            <span>${t("settings.sync.auto_sync")} <span style="color:var(--muted);font-size:0.85rem;">${t("settings.sync.auto_sync_hint")}</span></span>
+            <span>${t("settings.sync.auto_sync")} <span style="color:var(--on-surface-variant);font-size:0.85rem;">${t("settings.sync.auto_sync_hint")}</span></span>
           </label>
           <div class="btn-row">
             <button class="btn" id="save-webdav" type="submit">${t("settings.sync.save")}</button>
             <button class="btn btn--ghost" id="sync-now" type="button">${t("settings.sync.now")}</button>
           </div>
         </form>
-        <p id="sync-status" role="status" aria-live="polite" style="color:var(--muted);font-size:0.85rem;margin-top:0.5rem;">
+        <p id="sync-status" role="status" aria-live="polite" style="color:var(--on-surface-variant);font-size:0.85rem;margin-top:0.5rem;">
           ${cfg.lastSyncAt ? t("settings.sync.last", { time: cfg.lastSyncAt }) : t("settings.sync.never")}
         </p>
       </div>`;
@@ -1927,10 +1927,10 @@ export class SettingsView extends HTMLElement {
     this.innerHTML = `
       ${subpageBar(t("settings.hub.ai"), { backHref: SETTINGS_PARENT.ai })}
       <div class="card">
-        <p style="color:var(--muted);margin:0 0 0.6rem;font-size:0.85rem;">
+        <p style="color:var(--on-surface-variant);margin:0 0 0.6rem;font-size:0.85rem;">
           ${t("settings.ai.storage_note")}
         </p>
-        <p style="color:var(--muted);margin:0 0 0.6rem;font-size:0.85rem;">
+        <p style="color:var(--on-surface-variant);margin:0 0 0.6rem;font-size:0.85rem;">
           ${t("settings.ai.privacy_note")}
         </p>
         <form class="entry-form" id="ai-key-form">
@@ -2007,7 +2007,7 @@ export class SettingsView extends HTMLElement {
           </div>
           <p id="ai-key-feedback" class="ai-key-feedback" role="status" aria-live="polite"></p>
         </form>
-        <p style="color:var(--muted);font-size:0.85rem;margin-top:0.5rem;">
+        <p style="color:var(--on-surface-variant);font-size:0.85rem;margin-top:0.5rem;">
           ${t("settings.ai.providers_with_keys", { list: configuredList })}
         </p>
       </div>
@@ -2281,7 +2281,7 @@ export class SettingsView extends HTMLElement {
           <dt>US Navy BF%</dt><dd>${t("settings.about.methods_navy")}</dd>
           <dt>RFM BF%</dt><dd>${t("settings.about.methods_rfm")}</dd>
         </dl>
-        <p style="color:var(--muted);font-size:0.85rem;margin:0.8rem 0 0;">${t("settings.about.register_pre")}<code>docs/CALCULATION_METHODS.md</code>${t("settings.about.register_post")}</p>
+        <p style="color:var(--on-surface-variant);font-size:0.85rem;margin:0.8rem 0 0;">${t("settings.about.register_pre")}<code>docs/CALCULATION_METHODS.md</code>${t("settings.about.register_post")}</p>
       </div>`;
     bindSubpageBack(this, SETTINGS_PARENT.about);
   }

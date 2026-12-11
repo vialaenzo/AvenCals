@@ -1,44 +1,18 @@
-/* App chrome aligned with Android AppColors / plum macro palette.
-   Prefer Compose-like surfaces over marketing-site hero typography. */
+/* App chrome aligned with Android (Compose) via the design-system tokens.
+   Colors live in tokens.css, generated from docs/design-system/tokens/ by
+   scripts/design_tokens.py: use a role (`--surface-container`, `--primary`,
+   `--on-surface-variant`…), never a hex value. Prefer Compose-like surfaces over
+   marketing-site hero typography. */
 :root {
-  --teal: #d6a2be;
-  --teal-deep: #6e2f5c;
-  --teal-ink: #1c131a;
-  /* Accent roles, mirroring Android `AppThemeColor`:
-     --teal is the *fill* tone (pale on the plum ground); --accent-text is the
-     readable text/icon tone for the current ground; --accent-light is the
-     light-ground value of each fixed accent, used as --accent-text there. */
-  --accent: #8f4b78;
-  --accent-light: #8f4b78;
-  --accent-text: var(--teal);
-  --accent-ink: #fff6ec;
+  /* Brand mark on the plum ground: the study's Ripened *glow* variant. These
+     are logo values, pinned by scripts/check_brand_tokens.py, not UI roles. */
   --brand-peach: #ffb994;
   --wordmark-tail-keep: 93%;
-  --protein: #5a6bd8;
-  --carbs: #d9a014;
-  --fat: #c25e86;
-  --fiber: #4f9e63;
-  --kcal: #e891a8;
-  --water: #4a90d9;
-  --over: #e08585;
-  --success: #9cd67d;
-  --bg: #170e16;
-  --bg-elevated: #221621;
-  --surface: #2a1b28;
-  --text: #fbf0f4;
-  --muted: #b9a8b3;
-  --line: rgba(251, 240, 244, 0.12);
-  --focus: #ffb994;
-  --danger: #e08585;
-  /* Brand mark on the plum ground: the study's Ripened *glow* variant. */
   --mark-ring: url(#cp-mark-ripened-glow);
   --mark-needle-a: #fff6ec;
   --mark-needle-b: #ffc9a8;
-  --mark-hub: var(--bg);
+  --mark-hub: var(--surface);
   --mark-pin: #fff6ec;
-  --nav-pill: #3a2a38; /* warm active pill (dark) */
-  --nav-icon-active: #fbf0f4; /* blush on the active pill (dark) */
-  --nav-bar: #1c1119; /* warm surface container (dark) */
   --radius: 1rem;
   /* Corner-radius steps mirroring Android AppRadii (Tokens.kt) */
   --radius-section-card: 22px;
@@ -83,87 +57,53 @@
     var(--chrome-gutter),
     calc(var(--rail-w) + (100vw - var(--rail-w) - var(--content-max)) / 2 + var(--chrome-gutter))
   );
-  color-scheme: dark;
+
+  /* Deprecated aliases (design-system step 1): the pre-token names, kept for
+     inline styles in the views until the clean-up step removes them. The old
+     `--surface` meant a raised surface; it is `--surface-container-high` now
+     and the name `--surface` is the page ground. Do not use these in CSS. */
+  --teal: var(--primary);
+  --teal-deep: var(--primary-container);
+  --teal-ink: var(--on-primary);
+  --accent: var(--primary);
+  --accent-light: var(--primary);
+  --accent-text: var(--primary);
+  --accent-ink: var(--on-primary);
+  --bg: var(--surface);
+  --bg-elevated: var(--surface-container);
+  --text: var(--on-surface);
+  --muted: var(--on-surface-variant);
+  --line: var(--outline-variant);
+  --over: var(--error);
+  --protein: var(--macro-protein);
+  --carbs: var(--macro-carbs);
+  --fat: var(--macro-fat);
+  --fiber: var(--macro-fiber);
 }
 
 @media (prefers-color-scheme: light) {
   :root:not([data-theme="dark"]) {
-    --bg: #fff6ec;
-    --bg-elevated: #ffffff;
-    --surface: #fffaf6;
-    --text: #1c131a;
-    --muted: #6e5c63;
-    --line: rgba(110, 92, 99, 0.24);
-    --teal-ink: #1c131a;
-    --success: #386a20;
-    --accent-text: var(--accent-light);
     --brand-peach: #c44428;
     --wordmark-tail-keep: 96.5%;
-    --focus: #8f4b78; /* fig-500: 5.7:1 on cream; the peach glow would vanish here */
     /* Brand mark on cream: the study's Ripened light variant. */
     --mark-ring: url(#cp-mark-ripened-light);
     --mark-needle-a: #1c131a;
     --mark-needle-b: #4a3346;
-    --mark-hub: var(--bg);
+    --mark-hub: var(--surface);
     --mark-pin: #1c131a;
-    --nav-pill: #ffd9c2;
-    --nav-icon-active: #1c131a;
-    --nav-bar: #fffaf6;
-    color-scheme: light;
   }
 }
 
 :root[data-theme="light"] {
-  --bg: #fff6ec;
-  --bg-elevated: #ffffff;
-  --surface: #fffaf6;
-  --text: #1c131a;
-  --muted: #6e5c63;
-  --line: rgba(110, 92, 99, 0.24);
-  --teal-ink: #1c131a;
-  --success: #386a20;
-  --accent-text: var(--accent-light);
   --brand-peach: #c44428;
   --wordmark-tail-keep: 96.5%;
-  --focus: #8f4b78; /* fig-500: 5.7:1 on cream; the peach glow would vanish here */
   /* Brand mark on cream: the study's Ripened light variant. */
   --mark-ring: url(#cp-mark-ripened-light);
   --mark-needle-a: #1c131a;
   --mark-needle-b: #4a3346;
-  --mark-hub: var(--bg);
+  --mark-hub: var(--surface);
   --mark-pin: #1c131a;
-  --nav-pill: #ffd9c2;
-  --nav-icon-active: #1c131a;
-  --nav-bar: #fffaf6;
-  color-scheme: light;
 }
-
-:root[data-theme="dark"] {
-  --bg: #170e16;
-  --bg-elevated: #221621;
-  --surface: #2a1b28;
-  --text: #fbf0f4;
-  --muted: #b9a8b3;
-  --line: rgba(251, 240, 244, 0.12);
-  --teal-ink: #1c131a;
-  --nav-pill: #3a2a38;
-  --nav-icon-active: #fbf0f4;
-  --nav-bar: #1c1119;
-  color-scheme: dark;
-}
-
-/* `--accent-light` is each fixed accent's light-ground tone: the same values
-   Android uses as `primary` before `darkPrimary()` lightens it for plum. */
-:root[data-accent="plum"] { --accent: #8f4b78; --accent-light: #8f4b78; --teal: #d6a2be; --teal-deep: #6e2f5c; }
-:root[data-accent="peach"] { --accent: #c24327; --accent-light: #c24327; --teal: #ff9a6c; --teal-deep: #c24327; }
-:root[data-accent="teal"] { --accent: #006b5e; --accent-light: #006b5e; --teal: #5cc48f; --teal-deep: #006b5e; --teal-ink: #003731; }
-:root[data-accent="blue"] { --accent: #0061a4; --accent-light: #0061a4; --teal: #4da3ff; --teal-deep: #0061a4; }
-:root[data-accent="green"] { --accent: #386a20; --accent-light: #386a20; --teal: #6bc45a; --teal-deep: #386a20; }
-:root[data-accent="purple"] { --accent: #6750a4; --accent-light: #6750a4; --teal: #b39ddb; --teal-deep: #6750a4; }
-:root[data-accent="pink"] { --accent: #984061; --accent-light: #984061; --teal: #ff8fab; --teal-deep: #984061; }
-:root[data-accent="orange"] { --accent: #8b5000; --accent-light: #8b5000; --teal: #ffb77c; --teal-deep: #8b5000; }
-:root[data-accent="indigo"] { --accent: #4f378b; --accent-light: #4f378b; --teal: #9a82db; --teal-deep: #4f378b; }
-:root[data-accent="neutral"] { --accent: #5e5e62; --accent-light: #5e5e62; --teal: #9e9ea3; --teal-deep: #5e5e62; }
 
 *, *::before, *::after { box-sizing: border-box; }
 
@@ -176,8 +116,8 @@ body { min-height: 100%; }
 body {
   margin: 0;
   font-family: var(--font-body);
-  color: var(--text);
-  background: var(--bg);
+  color: var(--on-surface);
+  background: var(--surface);
   padding-top: env(safe-area-inset-top);
   padding-bottom: calc(var(--nav-h) + env(safe-area-inset-bottom));
   -webkit-font-smoothing: antialiased;
@@ -190,7 +130,7 @@ body.hide-nav {
 }
 body.hide-nav .bottom-nav { display: none; }
 
-a { color: var(--accent-text); }
+a { color: var(--primary); }
 
 button, input, select, textarea {
   font-family: inherit;
@@ -217,25 +157,25 @@ main.view {
 }
 
 .card {
-  background: var(--bg-elevated);
-  border: 1px solid var(--line);
+  background: var(--surface-container);
+  border: 1px solid var(--outline-variant);
   border-radius: var(--radius);
   padding: 1rem 1.1rem;
   margin-bottom: 0.9rem;
 }
 
 .card--glass {
-  background: color-mix(in srgb, var(--bg-elevated) 72%, transparent);
+  background: color-mix(in srgb, var(--surface-container) 72%, transparent);
   backdrop-filter: blur(18px) saturate(1.2);
   -webkit-backdrop-filter: blur(18px) saturate(1.2);
-  border: 1px solid color-mix(in srgb, var(--line) 80%, transparent);
-  box-shadow: 0 1px 0 color-mix(in srgb, #fff 6%, transparent) inset;
+  border: 1px solid color-mix(in srgb, var(--outline-variant) 80%, transparent);
+  box-shadow: var(--shadow-highlight);
 }
 
 .section-label {
   font-size: 0.8rem;
   font-weight: 650;
-  color: var(--muted);
+  color: var(--on-surface-variant);
   margin: 0 0 0.55rem;
 }
 
@@ -277,8 +217,8 @@ main.view {
   padding: 0;
   border: none;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--surface) 80%, transparent);
-  color: var(--text);
+  background: color-mix(in srgb, var(--surface-container-high) 80%, transparent);
+  color: var(--on-surface);
   line-height: 0;
   cursor: pointer;
   flex-shrink: 0;
@@ -291,8 +231,8 @@ main.view {
 }
 
 .day-nav-btn:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--teal) 16%, var(--surface));
-  color: var(--accent-text);
+  background: color-mix(in srgb, var(--primary) 16%, var(--surface-container-high));
+  color: var(--primary);
 }
 
 .day-nav-btn:disabled {
@@ -328,7 +268,7 @@ main.view {
 .week-day__dow {
   font-size: 0.72rem;
   font-weight: 600;
-  color: color-mix(in srgb, var(--text) 36%, transparent);
+  color: color-mix(in srgb, var(--on-surface) 36%, transparent);
 }
 
 .week-day__num {
@@ -340,26 +280,27 @@ main.view {
   font-weight: 700;
   font-size: 1.02rem;
   line-height: 1;
-  color: var(--text);
+  color: var(--on-surface);
   transition: background 160ms ease-out, color 160ms ease-out,
     border-color 160ms ease-out, box-shadow 160ms ease-out;
 }
 
 .week-day.is-selected .week-day__dow {
-  color: var(--accent-text);
+  color: var(--primary);
 }
 
 .week-day.is-selected .week-day__num {
-  /* Deep accent + cream: the pale `--teal` end would leave white at 2.15:1. */
-  background: var(--teal-deep);
-  color: var(--accent-ink);
-  box-shadow: 0 4px 12px color-mix(in srgb, var(--teal) 35%, transparent);
+  /* Selection: the container pair, readable in both themes (design system:
+     selected = primary-container / on-primary-container). */
+  background: var(--primary-container);
+  color: var(--on-primary-container);
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--primary) 35%, transparent);
 }
 
 /* Today when not selected: hollow teal ring (Android strokeBorder). */
 .week-day.is-today:not(.is-selected) .week-day__num {
-  border: 1.5px solid color-mix(in srgb, var(--teal) 35%, transparent);
-  color: var(--accent-text);
+  border: 1.5px solid color-mix(in srgb, var(--primary) 35%, transparent);
+  color: var(--primary);
 }
 
 .week-day:disabled {
@@ -407,7 +348,7 @@ main.view {
   padding: 0;
   border: 0;
   background: transparent;
-  color: var(--muted);
+  color: var(--on-surface-variant);
   cursor: pointer;
 }
 
@@ -430,7 +371,7 @@ main.view {
 }
 
 .gauge-info-btn:hover {
-  color: var(--accent-text);
+  color: var(--primary);
 }
 
 .calorie-hero {
@@ -475,7 +416,7 @@ main.view {
 .calorie-ring__caption {
   font-size: 0.68rem;
   font-weight: 650;
-  fill: var(--muted);
+  fill: var(--on-surface-variant);
   text-transform: uppercase;
   letter-spacing: 0.06em;
 }
@@ -483,19 +424,19 @@ main.view {
 .calorie-ring__label {
   font-size: 2rem;
   font-weight: 700;
-  fill: var(--accent-text);
+  fill: var(--primary);
 }
 
 .calorie-ring__sub {
   font-size: 0.78rem;
   font-weight: 550;
-  fill: var(--muted);
+  fill: var(--on-surface-variant);
 }
 
 .calorie-ring__left {
   font-size: 0.78rem;
   font-weight: 650;
-  fill: var(--accent-text);
+  fill: var(--primary);
 }
 
 .calorie-ring__progress {
@@ -506,9 +447,9 @@ main.view {
    legible accent tone at the base, 20% toward white at the tip. `--accent-text`
    is the per-ground accent role, so the light theme's arc is the deep accent
    instead of the pale fill tone. */
-.calorie-ring__ramp-start { stop-color: var(--accent-text); }
+.calorie-ring__ramp-start { stop-color: var(--primary); }
 .calorie-ring__ramp-end {
-  stop-color: color-mix(in srgb, var(--accent-text) 80%, white);
+  stop-color: color-mix(in srgb, var(--primary) 80%, white);
 }
 
 .calorie-ring__tail {
@@ -517,7 +458,7 @@ main.view {
 }
 
 .calorie-ring__boundary {
-  stroke: var(--muted);
+  stroke: var(--on-surface-variant);
   stroke-width: 2;
   opacity: 0.55;
 }
@@ -525,7 +466,7 @@ main.view {
 .calorie-ring__burn-label {
   font-size: 0.72rem;
   font-weight: 600;
-  fill: var(--protein);
+  fill: var(--macro-protein);
 }
 
 .macro-tubes {
@@ -553,7 +494,7 @@ main.view {
   font-size: 1.15rem;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
-  color: var(--tube-color, var(--teal));
+  color: var(--tube-color, var(--primary));
   line-height: 1;
 }
 
@@ -563,7 +504,7 @@ main.view {
   width: 1rem;
   height: 4.6rem;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--tube-color, var(--teal)) 16%, var(--surface));
+  background: color-mix(in srgb, var(--tube-color, var(--primary)) 16%, var(--surface-container-high));
   overflow: hidden;
   display: flex;
   align-items: flex-end;
@@ -575,7 +516,7 @@ main.view {
   height: 0;
   min-height: 0;
   border-radius: inherit;
-  background: var(--tube-color, var(--teal));
+  background: var(--tube-color, var(--primary));
   transition: height 280ms ease-out;
 }
 
@@ -590,7 +531,7 @@ main.view {
 
 .macro-tube__status {
   font-size: 0.68rem;
-  color: var(--muted);
+  color: var(--on-surface-variant);
   line-height: 1.15;
   font-variant-numeric: tabular-nums;
   max-width: 100%;
@@ -598,7 +539,7 @@ main.view {
 
 .macro-tube.is-over .macro-tube__status,
 .macro-row.is-over .macro-row__status {
-  color: var(--danger);
+  color: var(--error);
   font-weight: 650;
 }
 
@@ -608,7 +549,7 @@ main.view {
   padding: 0.2rem 0.5rem;
   border: none;
   background: transparent;
-  color: var(--accent-text);
+  color: var(--primary);
   font: inherit;
   font-size: 0.78rem;
   font-weight: 650;
@@ -656,7 +597,7 @@ main.view {
 
 .day-type-row__sub {
   font-size: 0.8rem;
-  color: var(--muted);
+  color: var(--on-surface-variant);
 }
 
 .day-type-row__actions {
@@ -674,21 +615,21 @@ main.view {
   margin-top: 0.4rem;
 }
 
-.macro-tube--protein { --tube-color: var(--protein); }
-.macro-tube--carbs { --tube-color: var(--carbs); }
-.macro-tube--fat { --tube-color: var(--fat); }
-.macro-tube--fiber { --tube-color: var(--fiber); }
+.macro-tube--protein { --tube-color: var(--macro-protein); }
+.macro-tube--carbs { --tube-color: var(--macro-carbs); }
+.macro-tube--fat { --tube-color: var(--macro-fat); }
+.macro-tube--fiber { --tube-color: var(--macro-fiber); }
 .macro-tube--sugar,
-.macro-tube--added-sugar { --tube-color: #c47a3a; }
+.macro-tube--added-sugar { --tube-color: var(--sugar); }
 .macro-tube--sat-fat,
 .macro-tube--trans-fat,
-.macro-tube--cholesterol { --tube-color: var(--fat); }
+.macro-tube--cholesterol { --tube-color: var(--macro-fat); }
 .macro-tube--sodium,
 .macro-tube--potassium { --tube-color: var(--water); }
 .macro-tube--calcium,
 .macro-tube--iron,
 .macro-tube--magnesium,
-.macro-tube--zinc { --tube-color: #8a7a5a; }
+.macro-tube--zinc { --tube-color: var(--on-surface-variant); }
 .macro-tube--vit-a,
 .macro-tube--vit-c,
 .macro-tube--vit-d,
@@ -696,8 +637,8 @@ main.view {
 .macro-tube--vit-e,
 .macro-tube--vit-k,
 .macro-tube--folate,
-.macro-tube--omega { --tube-color: #5a8a6a; }
-.macro-tube--caffeine { --tube-color: #8a5a3a; }
+.macro-tube--omega { --tube-color: var(--on-surface-variant); }
+.macro-tube--caffeine { --tube-color: var(--caffeine); }
 
 /* Desktop horizontal calorie + macro rows (default hidden; shown ≥900px) */
 /* Desktop horizontal calorie + macro rows (default hidden; shown ≥900px) */
@@ -749,7 +690,7 @@ main.view {
   width: 100%;
   font-size: 0.68rem;
   font-weight: 650;
-  color: var(--muted);
+  color: var(--on-surface-variant);
   text-transform: uppercase;
   letter-spacing: 0.06em;
 }
@@ -758,35 +699,35 @@ main.view {
   font-size: 1.85rem;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
-  color: var(--accent-text);
+  color: var(--primary);
   line-height: 1;
 }
 
 .calorie-hero__sub {
   font-size: 0.85rem;
   font-weight: 550;
-  color: var(--muted);
+  color: var(--on-surface-variant);
 }
 
 .calorie-hero__left {
   flex-shrink: 0;
   font-size: 0.82rem;
   font-weight: 650;
-  color: var(--accent-text);
+  color: var(--primary);
   font-variant-numeric: tabular-nums;
   padding-bottom: 0.15rem;
 }
 
 .calorie-hero__left.is-over {
-  color: var(--over);
+  color: var(--error);
 }
 
 .calorie-bar {
   position: relative;
   height: 0.7rem;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--teal) 16%, var(--surface));
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--teal) 18%, transparent);
+  background: color-mix(in srgb, var(--primary) 16%, var(--surface-container-high));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--primary) 18%, transparent);
   overflow: hidden;
 }
 
@@ -799,8 +740,8 @@ main.view {
   border-radius: inherit;
   background: linear-gradient(
     90deg,
-    var(--teal-deep),
-    var(--teal)
+    var(--primary-container),
+    var(--primary)
   );
   transition: width 280ms ease-out;
 }
@@ -814,7 +755,7 @@ main.view {
   font: inherit;
   font-size: 0.72rem;
   font-weight: 600;
-  color: var(--protein);
+  color: var(--macro-protein);
   text-align: inherit;
   cursor: pointer;
 }
@@ -828,7 +769,7 @@ main.view {
   margin: 0 0 0.75rem;
   padding: 0.6rem 0.85rem;
   border-radius: var(--radius);
-  background: color-mix(in srgb, var(--protein) 14%, transparent);
+  background: color-mix(in srgb, var(--macro-protein) 14%, transparent);
   font-size: 0.85rem;
   font-weight: 600;
 }
@@ -840,7 +781,7 @@ main.view {
   width: 0;
   z-index: 0;
   border-radius: inherit;
-  background: color-mix(in srgb, var(--protein) 45%, transparent);
+  background: color-mix(in srgb, var(--macro-protein) 45%, transparent);
   transition: width 280ms ease-out;
 }
 
@@ -851,7 +792,7 @@ main.view {
   width: 2px;
   transform: translateX(-1px);
   z-index: 2;
-  background: var(--muted);
+  background: var(--on-surface-variant);
   opacity: 0.55;
 }
 
@@ -864,7 +805,7 @@ main.view {
   display: grid;
   gap: 0.28rem;
   min-width: 0;
-  --tube-color: var(--accent-text);
+  --tube-color: var(--primary);
 }
 
 .macro-row__meta {
@@ -893,7 +834,7 @@ main.view {
 
 .macro-row__status {
   font-size: 0.72rem;
-  color: var(--muted);
+  color: var(--on-surface-variant);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -901,7 +842,7 @@ main.view {
 .macro-row__track {
   height: 0.45rem;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--tube-color) 18%, var(--surface));
+  background: color-mix(in srgb, var(--tube-color) 18%, var(--surface-container-high));
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tube-color) 20%, transparent);
   overflow: hidden;
 }
@@ -914,26 +855,26 @@ main.view {
   background: linear-gradient(
     90deg,
     var(--tube-color),
-    color-mix(in srgb, var(--tube-color) 82%, #fff)
+    color-mix(in srgb, var(--tube-color) 82%, white)
   );
   transition: width 280ms ease-out;
 }
 
-.macro-row--protein { --tube-color: var(--protein); }
-.macro-row--carbs { --tube-color: var(--carbs); }
-.macro-row--fat { --tube-color: var(--fat); }
-.macro-row--fiber { --tube-color: var(--fiber); }
+.macro-row--protein { --tube-color: var(--macro-protein); }
+.macro-row--carbs { --tube-color: var(--macro-carbs); }
+.macro-row--fat { --tube-color: var(--macro-fat); }
+.macro-row--fiber { --tube-color: var(--macro-fiber); }
 .macro-row--sugar,
-.macro-row--added-sugar { --tube-color: #c47a3a; }
+.macro-row--added-sugar { --tube-color: var(--sugar); }
 .macro-row--sat-fat,
 .macro-row--trans-fat,
-.macro-row--cholesterol { --tube-color: var(--fat); }
+.macro-row--cholesterol { --tube-color: var(--macro-fat); }
 .macro-row--sodium,
 .macro-row--potassium { --tube-color: var(--water); }
 .macro-row--calcium,
 .macro-row--iron,
 .macro-row--magnesium,
-.macro-row--zinc { --tube-color: #8a7a5a; }
+.macro-row--zinc { --tube-color: var(--on-surface-variant); }
 .macro-row--vit-a,
 .macro-row--vit-c,
 .macro-row--vit-d,
@@ -941,8 +882,8 @@ main.view {
 .macro-row--vit-e,
 .macro-row--vit-k,
 .macro-row--folate,
-.macro-row--omega { --tube-color: #5a8a6a; }
-.macro-row--caffeine { --tube-color: #8a5a3a; }
+.macro-row--omega { --tube-color: var(--on-surface-variant); }
+.macro-row--caffeine { --tube-color: var(--caffeine); }
 
 .macro-chip {
   font-weight: 650;
@@ -961,27 +902,27 @@ main.view {
   color: var(--pill-color);
 }
 
-.macro-pill--protein { --pill-color: var(--protein); }
-.macro-pill--carbs { --pill-color: var(--carbs); }
-.macro-pill--fat { --pill-color: var(--fat); }
-.macro-pill--fiber { --pill-color: var(--fiber); }
-.macro-pill--sugar { --pill-color: #c47a3a; }
+.macro-pill--protein { --pill-color: var(--macro-protein); }
+.macro-pill--carbs { --pill-color: var(--macro-carbs); }
+.macro-pill--fat { --pill-color: var(--macro-fat); }
+.macro-pill--fiber { --pill-color: var(--macro-fiber); }
+.macro-pill--sugar { --pill-color: var(--sugar); }
 
-.macro-chip--protein { color: var(--protein); }
-.macro-chip--carbs { color: var(--carbs); }
-.macro-chip--fat { color: var(--fat); }
-.macro-chip--fiber { color: var(--fiber); }
-.macro-chip--sugar { color: #c47a3a; }
+.macro-chip--protein { color: var(--macro-protein); }
+.macro-chip--carbs { color: var(--macro-carbs); }
+.macro-chip--fat { color: var(--macro-fat); }
+.macro-chip--fiber { color: var(--macro-fiber); }
+.macro-chip--sugar { color: var(--sugar); }
 
 .food-item__meta-sep,
 .meal-card__summary-sep {
-  color: var(--muted);
+  color: var(--on-surface-variant);
 }
 
 .chip--ghost {
   background: transparent;
-  border: 1px solid color-mix(in srgb, var(--muted) 35%, transparent);
-  color: var(--muted);
+  border: 1px solid color-mix(in srgb, var(--on-surface-variant) 35%, transparent);
+  color: var(--on-surface-variant);
 }
 
 .nutrition-detail {
@@ -994,13 +935,13 @@ main.view {
   margin: 0.35rem 0 0;
   font-size: 0.8rem;
   font-weight: 650;
-  color: var(--muted);
+  color: var(--on-surface-variant);
 }
 
 .nutrition-detail__note {
   margin: -0.35rem 0 0;
   font-size: 0.75rem;
-  color: var(--muted);
+  color: var(--on-surface-variant);
 }
 
 .nutrition-detail__list {
@@ -1018,16 +959,16 @@ main.view {
   align-items: baseline;
   font-size: 0.9rem;
   padding: 0.35rem 0;
-  border-bottom: 1px solid color-mix(in srgb, var(--muted) 18%, transparent);
+  border-bottom: 1px solid color-mix(in srgb, var(--on-surface-variant) 18%, transparent);
 }
 
-.nutrition-detail__label { color: var(--text); }
+.nutrition-detail__label { color: var(--on-surface); }
 .nutrition-detail__value {
   font-variant-numeric: tabular-nums;
   font-weight: 600;
 }
 .nutrition-detail__goal {
-  color: var(--muted);
+  color: var(--on-surface-variant);
   font-variant-numeric: tabular-nums;
   min-width: 2.5rem;
   text-align: right;
@@ -1051,7 +992,7 @@ main.view {
 
 .nutrition-detail__micros summary {
   cursor: pointer;
-  color: var(--muted);
+  color: var(--on-surface-variant);
   font-weight: 600;
   padding: 0.2rem 0;
 }
@@ -1071,7 +1012,7 @@ main.view {
   gap: 0.55rem;
   margin: 0;
   padding: 0.75rem 0.85rem 0.85rem;
-  border: 1px solid var(--line);
+  border: 1px solid var(--outline-variant);
   border-radius: var(--radius-tile);
   min-width: 0;
 }
@@ -1079,13 +1020,13 @@ main.view {
 .nutrient-picker > legend {
   padding: 0 0.25rem;
   font-size: 0.82rem;
-  color: var(--muted);
+  color: var(--on-surface-variant);
 }
 
 .nutrient-picker__hint {
   margin: 0;
   font-size: 0.8rem;
-  color: var(--muted);
+  color: var(--on-surface-variant);
   line-height: 1.35;
 }
 
@@ -1110,7 +1051,7 @@ main.view {
   min-height: 2rem;
   padding: 0.15rem 0;
   font-size: 0.9rem;
-  color: var(--text);
+  color: var(--on-surface);
   cursor: pointer;
 }
 
@@ -1122,17 +1063,17 @@ main.view {
   margin: 0;
   flex: 0 0 1.15rem;
   box-sizing: border-box;
-  border: 1.5px solid color-mix(in srgb, var(--muted) 55%, transparent);
+  border: 1.5px solid color-mix(in srgb, var(--on-surface-variant) 55%, transparent);
   border-radius: 0.28rem;
   background: transparent;
   padding: 0;
-  accent-color: var(--accent);
+  accent-color: var(--primary);
   cursor: pointer;
 }
 
 .nutrient-picker__row input[type="checkbox"]:checked {
-  background: var(--accent);
-  border-color: var(--accent);
+  background: var(--primary);
+  border-color: var(--primary);
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23fff6ec' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 8.5 6.5 11.5 12.5 4.5'/%3E%3C/svg%3E");
   background-size: 0.85rem 0.85rem;
   background-position: center;
@@ -1162,14 +1103,14 @@ main.view {
 .water-row__meta strong { color: var(--water); }
 
 /* Fasting row: primary accent + remaining-time hint under the bar. */
-.fasting-row .water-row__meta strong { color: var(--primary, #6750a4); }
-.fasting-row .water-bar > span { background: var(--primary, #6750a4); }
-.water-row__meta-sub { color: var(--muted); font-size: 0.8rem; }
-.water-row__hint { color: var(--muted); font-size: 0.75rem; margin-top: 0.25rem; }
+.fasting-row .water-row__meta strong { color: var(--fasting); }
+.fasting-row .water-bar > span { background: var(--fasting); }
+.water-row__meta-sub { color: var(--on-surface-variant); font-size: 0.8rem; }
+.water-row__hint { color: var(--on-surface-variant); font-size: 0.75rem; margin-top: 0.25rem; }
 
 /* Fasting goal quick-pick chips in Settings. */
 .fasting-presets { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.4rem; }
-.fasting-presets .chip--active { background: var(--primary, #6750a4); color: #fff; }
+.fasting-presets .chip--active { background: var(--fasting); color: var(--surface); }
 .fasting-auto-tag {
   font-size: 0.7rem;
   font-weight: 600;
@@ -1177,18 +1118,18 @@ main.view {
   margin-left: 0.3rem;
   padding: 0.05rem 0.35rem;
   border-radius: 999px;
-  background: var(--primary, #6750a4);
-  color: #fff;
+  background: var(--fasting);
+  color: var(--surface);
 }
 
 /* Optional nicotine tracker row: same shape as water, amber accent. */
-.nicotine-row .water-row__meta strong { color: var(--nicotine, #b08040); }
-.nicotine-row .water-bar > span { background: var(--nicotine, #b08040); }
+.nicotine-row .water-row__meta strong { color: var(--nicotine); }
+.nicotine-row .water-bar > span { background: var(--nicotine); }
 
 .water-bar {
   height: 0.35rem;
   border-radius: 999px;
-  background: var(--surface);
+  background: var(--surface-container-high);
   overflow: hidden;
 }
 
@@ -1215,11 +1156,11 @@ main.view {
   width: 100%;
   box-sizing: border-box;
   resize: vertical;
-  border: 1px solid var(--border);
+  border: 1px solid var(--outline-variant);
   border-radius: 0.6rem;
   padding: 0.55rem 0.65rem;
   font: inherit;
-  background: var(--surface);
+  background: var(--surface-container-high);
   color: inherit;
 }
 
@@ -1241,7 +1182,7 @@ main.view {
   width: 100%;
   border: none;
   background: none;
-  color: var(--muted);
+  color: var(--on-surface-variant);
   font: inherit;
   font-size: 0.9rem;
   padding: 0.35rem 0.25rem;
@@ -1250,7 +1191,7 @@ main.view {
 }
 
 .note-row__empty:hover {
-  color: var(--text);
+  color: var(--on-surface);
 }
 
 .water-presets {
@@ -1260,9 +1201,9 @@ main.view {
 }
 
 .chip {
-  border: 1px solid var(--line);
-  background: var(--surface);
-  color: var(--text);
+  border: 1px solid var(--outline-variant);
+  background: var(--surface-container-high);
+  color: var(--on-surface);
   border-radius: 999px;
   padding: 0.35rem 0.7rem;
   font-size: 0.8rem;
@@ -1270,7 +1211,7 @@ main.view {
   cursor: pointer;
 }
 
-.chip:hover { border-color: color-mix(in srgb, var(--teal) 50%, var(--line)); }
+.chip:hover { border-color: color-mix(in srgb, var(--primary) 50%, var(--outline-variant)); }
 
 /* —— Meal cards —— */
 .meal-card {
@@ -1301,7 +1242,7 @@ main.view {
   flex-shrink: 0;
   margin-top: 0.1rem;
   background: transparent;
-  color: color-mix(in srgb, var(--text) 55%, transparent);
+  color: color-mix(in srgb, var(--on-surface) 55%, transparent);
 }
 
 .meal-card__icon svg { width: 1.05rem; height: 1.05rem; }
@@ -1321,7 +1262,7 @@ main.view {
 .meal-card__summary {
   margin: 0.15rem 0 0;
   font-size: 0.78rem;
-  color: var(--muted);
+  color: var(--on-surface-variant);
   font-variant-numeric: tabular-nums;
 }
 
@@ -1335,7 +1276,7 @@ main.view {
 .food-swipe {
   position: relative;
   overflow: hidden;
-  border-bottom: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
+  border-bottom: 1px solid color-mix(in srgb, var(--outline-variant) 70%, transparent);
   touch-action: pan-y;
 }
 
@@ -1355,21 +1296,21 @@ main.view {
 .food-swipe__behind--del {
   justify-content: flex-end;
   padding-right: 1rem;
-  background: color-mix(in srgb, var(--danger) 28%, var(--surface));
-  color: var(--danger);
+  background: color-mix(in srgb, var(--error) 28%, var(--surface-container-high));
+  color: var(--error);
 }
 
 .food-swipe__behind--dup {
   justify-content: flex-start;
   padding-left: 1rem;
-  background: color-mix(in srgb, var(--teal) 24%, var(--surface));
-  color: var(--accent-text);
+  background: color-mix(in srgb, var(--primary) 24%, var(--surface-container-high));
+  color: var(--primary);
 }
 
 .food-swipe__behind--fav {
   justify-content: flex-start;
   padding-left: 1rem;
-  background: color-mix(in srgb, var(--kcal) 28%, var(--surface));
+  background: color-mix(in srgb, var(--kcal) 28%, var(--surface-container-high));
   color: var(--kcal);
 }
 
@@ -1386,7 +1327,7 @@ main.view {
   gap: 0.35rem;
   padding: 0.55rem 0.25rem;
   cursor: pointer;
-  background: var(--bg-elevated);
+  background: var(--surface-container);
   border: none;
   width: 100%;
   text-align: left;
@@ -1429,7 +1370,7 @@ main.view {
 
 .food-item__meta-time {
   font-size: 0.72rem;
-  color: color-mix(in srgb, var(--text) var(--opacity-faint), transparent);
+  color: color-mix(in srgb, var(--on-surface) var(--opacity-faint), transparent);
   white-space: nowrap;
 }
 
@@ -1443,14 +1384,14 @@ main.view {
 .food-item__cals {
   font-weight: 650;
   white-space: nowrap;
-  color: var(--accent-text);
+  color: var(--primary);
   font-variant-numeric: tabular-nums;
   font-size: 0.88rem;
 }
 
 .food-item__serving {
   font-size: 0.75rem;
-  color: color-mix(in srgb, var(--text) var(--opacity-muted), transparent);
+  color: color-mix(in srgb, var(--on-surface) var(--opacity-muted), transparent);
   font-variant-numeric: tabular-nums;
 }
 
@@ -1466,14 +1407,14 @@ main.view {
   height: 2.2rem;
   border: none;
   background: transparent;
-  color: var(--muted);
+  color: var(--on-surface-variant);
   border-radius: 999px;
   cursor: pointer;
   font-size: 1.15rem;
   line-height: 1;
 }
 
-.food-item__menu:hover { color: var(--text); background: color-mix(in srgb, var(--surface) 80%, transparent); }
+.food-item__menu:hover { color: var(--on-surface); background: color-mix(in srgb, var(--surface-container-high) 80%, transparent); }
 
 .sheet-actions {
   display: grid;
@@ -1486,21 +1427,21 @@ main.view {
   text-align: left;
   padding: 0.9rem 0.35rem;
   border: none;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--outline-variant);
   background: transparent;
-  color: var(--text);
+  color: var(--on-surface);
   font: inherit;
   font-weight: 600;
   cursor: pointer;
 }
 
 .sheet-actions button:last-child { border-bottom: none; }
-.sheet-actions button.is-danger { color: var(--danger); }
-.sheet-actions button[aria-selected="true"] { color: var(--accent-text); }
+.sheet-actions button.is-danger { color: var(--error); }
+.sheet-actions button[aria-selected="true"] { color: var(--primary); }
 
 .sheet-recents .recents-meta,
 .recents-meta {
-  color: var(--muted);
+  color: var(--on-surface-variant);
   font-size: 0.82rem;
 }
 
@@ -1511,17 +1452,17 @@ main.view {
   gap: 0.45rem;
   width: 100%;
   font-size: 0.8rem;
-  color: var(--muted);
+  color: var(--on-surface-variant);
   margin-top: 0.25rem;
 }
 
-.add-food-water-slider input[type="range"] { width: 100%; accent-color: var(--water, var(--teal)); }
+.add-food-water-slider input[type="range"] { width: 100%; accent-color: var(--water, var(--primary)); }
 
 .analyze-mode--note .analyze-photo-field { opacity: 0.72; }
 .analyze-mode--photo .analyze-note-field label::after { content: none; }
 
 .empty-state {
-  color: var(--muted);
+  color: var(--on-surface-variant);
   text-align: center;
   padding: 2rem 1rem;
   font-size: 0.95rem;
@@ -1537,8 +1478,8 @@ main.view {
   height: 3.4rem;
   border-radius: 999px;
   border: none;
-  background: var(--teal);
-  color: var(--teal-ink);
+  background: var(--primary);
+  color: var(--on-primary);
   font-size: 1.6rem;
   font-weight: 700;
   box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
@@ -1565,8 +1506,8 @@ diary-view {
   margin-left: calc(var(--rail-w) / 2);
   bottom: calc(var(--chrome-bottom) + 5.5rem);
   z-index: 40;
-  background: var(--surface);
-  border: 1px solid var(--line);
+  background: var(--surface-container-high);
+  border: 1px solid var(--outline-variant);
   border-radius: 999px;
   padding: 0.55rem 1rem;
   font-size: 0.85rem;
@@ -1578,7 +1519,7 @@ diary-view {
   margin-left: 0.6rem;
   background: none;
   border: none;
-  color: var(--accent-text);
+  color: var(--primary);
   font-weight: 700;
   cursor: pointer;
 }
@@ -1588,8 +1529,8 @@ diary-view {
   aspect-ratio: 3/4;
   border-radius: var(--radius);
   overflow: hidden;
-  background: #000;
-  border: 1px solid var(--line);
+  background: black;
+  border: 1px solid var(--outline-variant);
 }
 
 .scanner-frame--desktop {
@@ -1631,7 +1572,7 @@ diary-view {
   padding: 0.35rem 0.75rem;
   font-size: 0.8rem;
   background: rgba(0, 0, 0, 0.55);
-  color: #fff;
+  color: white;
   cursor: pointer;
 }
 
@@ -1642,13 +1583,13 @@ diary-view {
   left: 10%;
   right: 10%;
   height: 2px;
-  background: color-mix(in srgb, var(--kcal) 80%, #fff);
+  background: color-mix(in srgb, var(--kcal) 80%, white);
   top: 50%;
   opacity: 0.9;
 }
 
 .scanner-status {
-  color: var(--muted);
+  color: var(--on-surface-variant);
   font-size: 0.85rem;
   margin-top: 0.6rem;
   text-align: center;
@@ -1754,8 +1695,8 @@ diary-view {
   width: 18px;
   height: 18px;
   border-radius: 50%;
-  background: #34c759;
-  color: #fff;
+  background: var(--success);
+  color: var(--surface);
   font-size: 11px;
   line-height: 18px;
   text-align: center;
@@ -1821,7 +1762,7 @@ diary-view {
   padding: 0.3rem 0.9rem;
   border-radius: 999px;
   background: rgba(0, 0, 0, 0.55);
-  color: #fff;
+  color: white;
   font-size: 0.8rem;
   white-space: nowrap;
 }
@@ -1945,7 +1886,7 @@ diary-view {
   border-radius: 999px;
   background: rgba(0, 0, 0, 0.45);
   border: 1px solid rgba(255, 255, 255, 0.18);
-  color: #fff;
+  color: white;
   font-size: 0.75rem;
   letter-spacing: 0.02em;
   white-space: nowrap;
@@ -1955,7 +1896,7 @@ diary-view {
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: #4cd964;
+  background: var(--success);
   animation: cam-dot-pulse 1.8s ease-in-out infinite;
 }
 
@@ -1972,7 +1913,7 @@ diary-view {
 .chart-title {
   font-size: 0.8rem;
   font-weight: 650;
-  color: var(--muted);
+  color: var(--on-surface-variant);
   margin: 0 0 0.5rem;
 }
 
@@ -1984,13 +1925,13 @@ diary-view {
 
 .chart-label {
   font-size: 8px;
-  fill: var(--muted);
+  fill: var(--on-surface-variant);
   font-family: var(--font-body);
 }
 
 .chart-empty {
   font-size: 11px;
-  fill: var(--muted);
+  fill: var(--on-surface-variant);
 }
 
 .stat-badges {
@@ -2005,14 +1946,14 @@ diary-view {
   min-width: 0;
   text-align: center;
   font-size: 0.69rem;
-  color: color-mix(in srgb, var(--text) var(--opacity-muted), transparent);
+  color: color-mix(in srgb, var(--on-surface) var(--opacity-muted), transparent);
 }
 
 .stat-badge strong {
   display: block;
   font-size: 0.94rem;
   font-weight: 600;
-  color: var(--text);
+  color: var(--on-surface);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -2030,18 +1971,18 @@ diary-view {
   min-width: 0;
   text-align: center;
   background: transparent;
-  border: 1px solid var(--line);
+  border: 1px solid var(--outline-variant);
   border-radius: var(--radius-chip);
   padding: 0.4rem 0.25rem;
   font-size: 0.8rem;
   font-weight: 500;
-  color: var(--text);
+  color: var(--on-surface);
 }
 
 .range-chips .chip.is-active {
-  background: var(--nav-pill);
+  background: var(--nav-indicator);
   border-color: transparent;
-  color: var(--nav-icon-active);
+  color: var(--on-surface);
 }
 
 .chart-tip {
@@ -2050,8 +1991,8 @@ diary-view {
   max-width: 12rem;
   padding: 0.35rem 0.55rem;
   border-radius: var(--radius-chip);
-  background: var(--bg-elevated);
-  border: 1px solid var(--line);
+  background: var(--surface-container);
+  border: 1px solid var(--outline-variant);
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18);
   font-size: 0.8rem;
   font-weight: 600;
@@ -2066,9 +2007,9 @@ diary-view {
   margin: 0.85rem 0 0;
   padding: 0.65rem 0.75rem;
   border-radius: var(--radius-tile);
-  background: color-mix(in srgb, var(--surface) 85%, transparent);
-  border: 1px solid var(--line);
-  color: var(--muted);
+  background: color-mix(in srgb, var(--surface-container-high) 85%, transparent);
+  border: 1px solid var(--outline-variant);
+  color: var(--on-surface-variant);
   font-size: 0.82rem;
 }
 
@@ -2090,13 +2031,13 @@ diary-view {
 .progress-subtitle {
   margin: 0.2rem 0 0.75rem;
   font-size: 0.78rem;
-  color: color-mix(in srgb, var(--text) var(--opacity-muted), transparent);
+  color: color-mix(in srgb, var(--on-surface) var(--opacity-muted), transparent);
 }
 
 .progress-avg {
   font-size: 0.94rem;
   font-weight: 500;
-  color: color-mix(in srgb, var(--text) var(--opacity-muted), transparent);
+  color: color-mix(in srgb, var(--on-surface) var(--opacity-muted), transparent);
 }
 
 .progress-log-btn {
@@ -2106,7 +2047,7 @@ diary-view {
   padding: 0;
   border: 0;
   background: none;
-  color: var(--accent-text);
+  color: var(--primary);
   font-size: 0.94rem;
   font-weight: 500;
   cursor: pointer;
@@ -2122,7 +2063,7 @@ diary-view {
   padding: 1.5rem 0;
   text-align: center;
   font-size: 0.94rem;
-  color: color-mix(in srgb, var(--text) 55%, transparent);
+  color: color-mix(in srgb, var(--on-surface) 55%, transparent);
 }
 
 /* Android WeightChartLegend: dot + dashed swatches */
@@ -2132,7 +2073,7 @@ diary-view {
   gap: 1rem;
   margin-bottom: 0.5rem;
   font-size: 0.75rem;
-  color: color-mix(in srgb, var(--text) 65%, transparent);
+  color: color-mix(in srgb, var(--on-surface) 65%, transparent);
 }
 
 .legend-swatch {
@@ -2145,24 +2086,24 @@ diary-view {
   width: 0.5rem;
   height: 0.5rem;
   border-radius: 50%;
-  background: var(--accent-text);
+  background: var(--primary);
 }
 
 .swatch-line {
   width: 1.125rem;
   height: 3px;
   border-radius: 2px;
-  background: repeating-linear-gradient(90deg, var(--protein) 0 4px, transparent 4px 7px);
+  background: repeating-linear-gradient(90deg, var(--macro-protein) 0 4px, transparent 4px 7px);
 }
 
 .legend-hint {
   margin: 0 0 0.5rem;
   font-size: 0.75rem;
-  color: color-mix(in srgb, var(--text) 55%, transparent);
+  color: color-mix(in srgb, var(--on-surface) 55%, transparent);
 }
 
 .chart-grid {
-  stroke: var(--text);
+  stroke: var(--on-surface);
   stroke-width: 1;
   opacity: 0.07;
 }
@@ -2175,9 +2116,9 @@ diary-view {
   width: 100%;
   margin-bottom: 0.9rem;
   padding: 0.875rem;
-  border: 1px solid var(--line);
+  border: 1px solid var(--outline-variant);
   border-radius: var(--radius);
-  background: var(--bg-elevated);
+  background: var(--surface-container);
   color: inherit;
   font: inherit;
   text-align: left;
@@ -2196,7 +2137,7 @@ diary-view {
 .history-link__icon svg {
   width: 1rem;
   height: 1rem;
-  color: var(--accent-text);
+  color: var(--primary);
 }
 
 .history-link__text {
@@ -2213,7 +2154,7 @@ diary-view {
 
 .history-link__text span {
   font-size: 0.81rem;
-  color: color-mix(in srgb, var(--text) var(--opacity-muted), transparent);
+  color: color-mix(in srgb, var(--on-surface) var(--opacity-muted), transparent);
 }
 
 .history-link__chevron {
@@ -2224,7 +2165,7 @@ diary-view {
 .history-link__chevron svg {
   width: 1.125rem;
   height: 1.125rem;
-  color: color-mix(in srgb, var(--text) var(--opacity-disabled), transparent);
+  color: color-mix(in srgb, var(--on-surface) var(--opacity-disabled), transparent);
 }
 
 /* Android MacroProgressRow: colored label + value + 8dp track/fill */
@@ -2247,14 +2188,14 @@ diary-view {
 }
 
 .macro-progress__head span:last-child {
-  color: color-mix(in srgb, var(--text) var(--opacity-muted), transparent);
+  color: color-mix(in srgb, var(--on-surface) var(--opacity-muted), transparent);
   font-weight: 400;
 }
 
 .macro-progress__track {
   height: 0.5rem;
   border-radius: 0.25rem;
-  background: color-mix(in srgb, var(--teal) 16%, transparent);
+  background: color-mix(in srgb, var(--primary) 16%, transparent);
   overflow: hidden;
 }
 
@@ -2271,8 +2212,8 @@ diary-view {
   margin-bottom: 0.85rem;
   padding: 3px;
   border-radius: var(--radius-container);
-  border: 1px solid var(--line);
-  background: color-mix(in srgb, var(--surface) 55%, transparent);
+  border: 1px solid var(--outline-variant);
+  background: color-mix(in srgb, var(--surface-container-high) 55%, transparent);
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
 }
 
@@ -2282,15 +2223,15 @@ diary-view {
   border-radius: 0.9375rem;
   padding: 0.5rem 0;
   background: transparent;
-  color: color-mix(in srgb, var(--text) var(--opacity-secondary), transparent);
+  color: color-mix(in srgb, var(--on-surface) var(--opacity-secondary), transparent);
   font-size: 0.875rem;
   font-weight: 500;
   cursor: pointer;
 }
 
 .metric-toggle__segment.is-active {
-  background: var(--teal-deep);
-  color: var(--accent-ink);
+  background: var(--primary-container);
+  color: var(--on-primary-container);
   font-weight: 600;
 }
 
@@ -2306,14 +2247,14 @@ diary-view {
   align-items: center;
   gap: 0.5rem;
   padding: 0.45rem 0;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--outline-variant);
   font-size: 0.9rem;
 }
 
 .history-item button {
   background: none;
   border: none;
-  color: var(--danger);
+  color: var(--error);
   cursor: pointer;
   font-size: 0.8rem;
 }
@@ -2337,7 +2278,7 @@ diary-view {
   align-items: center;
   justify-content: center;
   gap: 0.2rem;
-  color: var(--muted);
+  color: var(--on-surface-variant);
   text-decoration: none;
   font-size: 0.72rem;
   font-weight: 500;
@@ -2355,15 +2296,15 @@ diary-view {
 }
 
 .bottom-nav a[aria-current="page"] {
-  color: var(--text);
+  color: var(--on-surface);
 }
 
 .bottom-nav a[aria-current="page"] .nav-pill {
-  background: var(--nav-pill);
+  background: var(--nav-indicator);
 }
 
 .bottom-nav a[aria-current="page"] .nav-icon {
-  color: var(--nav-icon-active);
+  color: var(--on-surface);
 }
 
 .nav-icon {
@@ -2385,20 +2326,20 @@ form.entry-form {
 
 .field label {
   font-size: 0.82rem;
-  color: var(--muted);
+  color: var(--on-surface-variant);
 }
 
 .field-hint {
   margin: 0.15rem 0 0;
   font-size: 0.78rem;
-  color: var(--muted);
+  color: var(--on-surface-variant);
   line-height: 1.35;
 }
 
 .field-hint-details {
   margin: 0.35rem 0 0.15rem;
   font-size: 0.78rem;
-  color: var(--muted);
+  color: var(--on-surface-variant);
 }
 
 .field-hint-details summary {
@@ -2425,7 +2366,7 @@ form.entry-form {
   align-items: flex-start;
   gap: 0.55rem;
   font-weight: 500;
-  color: var(--text);
+  color: var(--on-surface);
 }
 
 .checkbox-row input {
@@ -2438,8 +2379,8 @@ form.entry-form {
   width: 100%;
   max-width: 100%;
   box-sizing: border-box;
-  background: var(--surface);
-  border: 1px solid var(--line);
+  background: var(--surface-container-high);
+  border: 1px solid var(--outline-variant);
   border-radius: 0.6rem;
   padding: 0.6rem 0.7rem;
   font-size: 1rem;
@@ -2484,9 +2425,9 @@ form.entry-form > button.btn--primary,
   width: 100%;
 }
 
-.btn--primary { background: var(--teal); color: var(--teal-ink); }
-.btn--ghost { background: transparent; border: 1px solid var(--line); color: var(--text); }
-.btn--danger { background: transparent; border: 1px solid var(--danger); color: var(--danger); }
+.btn--primary { background: var(--primary); color: var(--on-primary); }
+.btn--ghost { background: transparent; border: 1px solid var(--outline-variant); color: var(--on-surface); }
+.btn--danger { background: transparent; border: 1px solid var(--error); color: var(--error); }
 
 .btn-row {
   display: flex;
@@ -2507,16 +2448,16 @@ form.entry-form > button.btn--primary,
   justify-content: space-between;
   align-items: center;
   padding: 0.85rem 1rem;
-  background: var(--bg-elevated);
-  border: 1px solid var(--line);
+  background: var(--surface-container);
+  border: 1px solid var(--outline-variant);
   border-radius: var(--radius);
-  color: var(--text);
+  color: var(--on-surface);
   text-decoration: none;
   font-weight: 600;
 }
 
 .settings-nav a span,
-.settings-link span { color: var(--muted); font-weight: 500; font-size: 0.85rem; }
+.settings-link span { color: var(--on-surface-variant); font-weight: 500; font-size: 0.85rem; }
 
 /* Android Settings hub: one glass card, hub rows + dividers (SettingsScreen) */
 .settings-hub {
@@ -2524,8 +2465,8 @@ form.entry-form > button.btn--primary,
   margin-bottom: 0.9rem;
   padding: 0.25rem 0;
   border-radius: var(--radius-container);
-  border: 1px solid var(--line);
-  background: var(--bg-elevated);
+  border: 1px solid var(--outline-variant);
+  background: var(--surface-container);
 }
 
 .settings-hub__row {
@@ -2533,12 +2474,12 @@ form.entry-form > button.btn--primary,
   align-items: center;
   gap: 0.875rem;
   padding: 0.875rem 1rem;
-  color: var(--text);
+  color: var(--on-surface);
   text-decoration: none;
 }
 
 .settings-hub__row + .settings-hub__row {
-  border-top: 1px solid var(--line);
+  border-top: 1px solid var(--outline-variant);
 }
 
 .settings-hub__icon {
@@ -2553,7 +2494,7 @@ form.entry-form > button.btn--primary,
 .settings-hub__icon svg {
   width: 1rem;
   height: 1rem;
-  color: var(--accent-text);
+  color: var(--primary);
 }
 
 .settings-hub__text {
@@ -2570,7 +2511,7 @@ form.entry-form > button.btn--primary,
 
 .settings-hub__text span {
   font-size: 0.78rem;
-  color: color-mix(in srgb, var(--text) 55%, transparent);
+  color: color-mix(in srgb, var(--on-surface) 55%, transparent);
 }
 
 .settings-hub__chevron {
@@ -2581,7 +2522,7 @@ form.entry-form > button.btn--primary,
 .settings-hub__chevron svg {
   width: 1.125rem;
   height: 1.125rem;
-  color: color-mix(in srgb, var(--text) var(--opacity-disabled), transparent);
+  color: color-mix(in srgb, var(--on-surface) var(--opacity-disabled), transparent);
 }
 
 .recents-list {
@@ -2592,8 +2533,8 @@ form.entry-form > button.btn--primary,
 
 .recents-list button {
   text-align: left;
-  background: var(--bg-elevated);
-  border: 1px solid var(--line);
+  background: var(--surface-container);
+  border: 1px solid var(--outline-variant);
   border-radius: var(--radius-tile);
   padding: 0.65rem 0.8rem;
   cursor: pointer;
@@ -2613,17 +2554,17 @@ form.entry-form > button.btn--primary,
 
 .saved-row__edit {
   flex: 0 0 auto;
-  color: var(--muted);
+  color: var(--on-surface-variant);
   padding: 0 0.9rem;
 }
 
 .saved-row__edit:hover {
-  color: var(--text);
+  color: var(--on-surface);
 }
 
 /* Rename-collision error on the saved-food editor (Android parity). */
 .entry-form__error {
-  color: #b3261e;
+  color: var(--error);
   margin: 0.2rem 0 0;
   font-size: 0.85rem;
 }
@@ -2634,7 +2575,7 @@ form.entry-form > button.btn--primary,
   object-fit: cover;
   border-radius: var(--radius);
   margin-bottom: 0.8rem;
-  border: 1px solid var(--line);
+  border: 1px solid var(--outline-variant);
 }
 
 /* Full-bleed AI analysis wait overlay (Android EntryAnalysisOverlay parity). */
@@ -2648,7 +2589,7 @@ form.entry-form > button.btn--primary,
   justify-content: center;
   gap: 1.25rem;
   padding: 2rem 2rem calc(2rem + env(safe-area-inset-bottom));
-  background: var(--bg);
+  background: var(--surface);
   text-align: center;
 }
 
@@ -2657,7 +2598,7 @@ form.entry-form > button.btn--primary,
   height: min(14rem, 70vw);
   object-fit: cover;
   border-radius: var(--radius-card);
-  border: 1px solid var(--line);
+  border: 1px solid var(--outline-variant);
 }
 
 .analyze-overlay__thumbs {
@@ -2673,7 +2614,7 @@ form.entry-form > button.btn--primary,
   height: 4.5rem;
   object-fit: cover;
   border-radius: 0.65rem;
-  border: 1px solid var(--line);
+  border: 1px solid var(--outline-variant);
   flex-shrink: 0;
 }
 
@@ -2699,7 +2640,7 @@ form.entry-form > button.btn--primary,
   width: 1.75rem;
   height: 1.75rem;
   border-radius: 50%;
-  background: color-mix(in srgb, var(--text) 8%, transparent);
+  background: color-mix(in srgb, var(--on-surface) 8%, transparent);
   display: grid;
   place-items: center;
   flex-shrink: 0;
@@ -2711,7 +2652,7 @@ form.entry-form > button.btn--primary,
 
 .analyze-step--done {
   background: color-mix(in srgb, var(--kcal) 85%, transparent);
-  color: #fff;
+  color: var(--on-primary);
 }
 
 .analyze-step__check {
@@ -2739,7 +2680,7 @@ form.entry-form > button.btn--primary,
 .analyze-step__rail {
   width: 0.75rem;
   height: 2px;
-  background: color-mix(in srgb, var(--text) 12%, transparent);
+  background: color-mix(in srgb, var(--on-surface) 12%, transparent);
   flex-shrink: 0;
 }
 
@@ -2758,7 +2699,7 @@ form.entry-form > button.btn--primary,
 .analyze-overlay__hint {
   margin: 0;
   font-size: 0.9rem;
-  color: var(--muted);
+  color: var(--on-surface-variant);
   text-align: center;
 }
 
@@ -2797,7 +2738,7 @@ form.entry-form > button.btn--primary,
 .analyze-partial__hint {
   margin-top: 0.45rem;
   font-size: 0.8rem;
-  color: var(--muted);
+  color: var(--on-surface-variant);
 }
 
 .chip-row {
@@ -2826,7 +2767,7 @@ form.entry-form > button.btn--primary,
 .field-hint {
   margin: 0.15rem 0 0.5rem;
   font-size: 0.85rem;
-  color: var(--muted);
+  color: var(--on-surface-variant);
 }
 
 .field-label {
@@ -2848,11 +2789,11 @@ form.entry-form > button.btn--primary,
 
 .entry-correct-status {
   margin: 0.75rem 0 0;
-  color: var(--muted);
+  color: var(--on-surface-variant);
 }
 
 .entry-correct-error {
-  color: var(--danger, #c62828);
+  color: var(--error);
   font-size: 0.9rem;
 }
 
@@ -2869,7 +2810,7 @@ form.entry-form > button.btn--primary,
 .entry-correct-diff__hint {
   margin: 0;
   font-size: 0.8rem;
-  color: var(--muted);
+  color: var(--on-surface-variant);
 }
 
 .analyze-error-actions {
@@ -2912,8 +2853,8 @@ form.entry-form > button.btn--primary,
   right: var(--chrome-inset-right);
   bottom: calc(var(--chrome-bottom) + 0.75rem);
   z-index: 35;
-  background: var(--bg-elevated);
-  border: 1px solid color-mix(in srgb, var(--teal) 40%, var(--line));
+  background: var(--surface-container);
+  border: 1px solid color-mix(in srgb, var(--primary) 40%, var(--outline-variant));
   border-radius: var(--radius);
   padding: 0.8rem 0.9rem;
   font-size: 0.88rem;
@@ -2931,7 +2872,7 @@ form.entry-form > button.btn--primary,
 }
 
 .install-banner__how {
-  color: var(--accent-text);
+  color: var(--primary);
   font-weight: 600;
   text-decoration: none;
   width: fit-content;
@@ -2957,7 +2898,7 @@ form.entry-form > button.btn--primary,
 .install-banner__dismiss {
   background: none;
   border: none;
-  color: var(--muted);
+  color: var(--on-surface-variant);
   font-size: 1rem;
   cursor: pointer;
   padding: 0.25rem;
@@ -2971,8 +2912,8 @@ form.entry-form > button.btn--primary,
   right: var(--chrome-inset-right);
   bottom: calc(var(--chrome-bottom) + 0.75rem);
   z-index: 34;
-  background: var(--bg-elevated);
-  border: 1px solid color-mix(in srgb, var(--teal) 40%, var(--line));
+  background: var(--surface-container);
+  border: 1px solid color-mix(in srgb, var(--primary) 40%, var(--outline-variant));
   border-radius: var(--radius);
   padding: 0.8rem 0.9rem;
   font-size: 0.88rem;
@@ -2999,7 +2940,7 @@ form.entry-form > button.btn--primary,
 .fill-gaps-banner__dismiss {
   background: none;
   border: none;
-  color: var(--muted);
+  color: var(--on-surface-variant);
   font-size: 1rem;
   cursor: pointer;
   padding: 0.25rem;
@@ -3011,7 +2952,7 @@ form.entry-form > button.btn--primary,
   align-items: flex-start;
   justify-content: space-between;
   gap: 0.6rem;
-  border: 1px solid var(--line);
+  border: 1px solid var(--outline-variant);
   border-radius: var(--radius);
   padding: 0.6rem 0.7rem;
 }
@@ -3024,13 +2965,13 @@ form.entry-form > button.btn--primary,
 }
 
 .fill-gaps-row__diff {
-  color: var(--muted);
+  color: var(--on-surface-variant);
   font-size: 0.82rem;
 }
 
 .fill-gaps-row__details summary {
   cursor: pointer;
-  color: var(--muted);
+  color: var(--on-surface-variant);
   font-size: 0.82rem;
 }
 
@@ -3047,8 +2988,8 @@ form.entry-form > button.btn--primary,
   right: var(--chrome-inset-right);
   bottom: calc(var(--chrome-bottom) + 0.75rem + var(--banner-space, 0rem));
   z-index: 45;
-  background: var(--bg-elevated);
-  border: 1px solid color-mix(in srgb, var(--teal) 40%, var(--line));
+  background: var(--surface-container);
+  border: 1px solid color-mix(in srgb, var(--primary) 40%, var(--outline-variant));
   border-radius: var(--radius);
   padding: 0.8rem 0.9rem;
   font-size: 0.88rem;
@@ -3066,7 +3007,7 @@ form.entry-form > button.btn--primary,
 
 .update-toast__version {
   margin-left: 0.4rem;
-  color: var(--muted);
+  color: var(--on-surface-variant);
   font-size: 0.82rem;
   font-variant-numeric: tabular-nums;
 }
@@ -3087,7 +3028,7 @@ form.entry-form > button.btn--primary,
 .update-toast__dismiss {
   background: none;
   border: none;
-  color: var(--muted);
+  color: var(--on-surface-variant);
   font-size: 1rem;
   cursor: pointer;
   padding: 0.25rem;
@@ -3103,7 +3044,7 @@ form.entry-form > button.btn--primary,
 
 .install-note {
   margin: 0.65rem 0 0;
-  color: var(--muted);
+  color: var(--on-surface-variant);
   font-size: 0.85rem;
 }
 
@@ -3148,8 +3089,8 @@ form.entry-form > button.btn--primary,
   height: 2.2rem;
   border: 0;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--surface) 80%, transparent);
-  color: var(--text);
+  background: color-mix(in srgb, var(--surface-container-high) 80%, transparent);
+  color: var(--on-surface);
   cursor: pointer;
   flex-shrink: 0;
 }
@@ -3163,7 +3104,7 @@ form.entry-form > button.btn--primary,
   flex: 1;
   height: 0.35rem;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--muted) 22%, transparent);
+  background: color-mix(in srgb, var(--on-surface-variant) 22%, transparent);
   overflow: hidden;
 }
 
@@ -3171,7 +3112,7 @@ form.entry-form > button.btn--primary,
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: linear-gradient(90deg, var(--teal), var(--teal-deep));
+  background: linear-gradient(90deg, var(--primary), var(--primary-container));
   transition: width 280ms ease-out;
 }
 
@@ -3198,12 +3139,12 @@ form.entry-form > button.btn--primary,
   display: block;
   /* The study's welcome: the highlighted line is the accent, solid. The old
      pale→white gradient was the least readable element on the screen. */
-  color: var(--accent-text);
+  color: var(--primary);
 }
 
 .onboarding-welcome__sub {
   margin: 0;
-  color: var(--muted);
+  color: var(--on-surface-variant);
   font-size: 0.95rem;
   line-height: 1.45;
   max-width: 22rem;
@@ -3225,8 +3166,8 @@ form.entry-form > button.btn--primary,
   align-items: flex-start;
   padding: 0.75rem 0.85rem;
   border-radius: 0.9rem;
-  background: color-mix(in srgb, var(--surface) 88%, transparent);
-  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--surface-container-high) 88%, transparent);
+  border: 1px solid var(--outline-variant);
 }
 
 .onboarding-features__icon {
@@ -3235,8 +3176,8 @@ form.entry-form > button.btn--primary,
   width: 2rem;
   height: 2rem;
   border-radius: 0.65rem;
-  background: color-mix(in srgb, var(--teal) 18%, var(--surface));
-  color: var(--accent-text);
+  background: color-mix(in srgb, var(--primary) 18%, var(--surface-container-high));
+  color: var(--primary);
   flex-shrink: 0;
   font-weight: 700;
   font-size: 0.85rem;
@@ -3248,7 +3189,7 @@ form.entry-form > button.btn--primary,
 }
 
 .onboarding-features span {
-  color: var(--muted);
+  color: var(--on-surface-variant);
   font-size: 0.8rem;
   line-height: 1.35;
 }
@@ -3266,8 +3207,8 @@ form.entry-form > button.btn--primary,
   width: 100%;
   padding: 0.9rem 1rem;
   border-radius: 0.95rem;
-  border: 1.5px solid var(--line);
-  background: color-mix(in srgb, var(--surface) 90%, transparent);
+  border: 1.5px solid var(--outline-variant);
+  background: color-mix(in srgb, var(--surface-container-high) 90%, transparent);
   color: inherit;
   font: inherit;
   text-align: left;
@@ -3275,9 +3216,9 @@ form.entry-form > button.btn--primary,
 }
 
 .onboarding-choice.is-selected {
-  border-color: color-mix(in srgb, var(--teal) 70%, transparent);
-  background: color-mix(in srgb, var(--teal) 14%, var(--surface));
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--teal) 35%, transparent);
+  border-color: color-mix(in srgb, var(--primary) 70%, transparent);
+  background: color-mix(in srgb, var(--primary) 14%, var(--surface-container-high));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--primary) 35%, transparent);
 }
 
 .onboarding-choice__label {
@@ -3288,7 +3229,7 @@ form.entry-form > button.btn--primary,
 .onboarding-choice__sub {
   display: block;
   margin-top: 0.15rem;
-  color: var(--muted);
+  color: var(--on-surface-variant);
   font-size: 0.78rem;
   font-weight: 500;
 }
@@ -3297,14 +3238,14 @@ form.entry-form > button.btn--primary,
   width: 1.25rem;
   height: 1.25rem;
   border-radius: 999px;
-  border: 1.5px solid color-mix(in srgb, var(--muted) 45%, transparent);
+  border: 1.5px solid color-mix(in srgb, var(--on-surface-variant) 45%, transparent);
   flex-shrink: 0;
 }
 
 .onboarding-choice.is-selected .onboarding-choice__check {
-  border-color: var(--accent-text);
-  background: var(--accent-text);
-  box-shadow: inset 0 0 0 3px var(--bg-elevated);
+  border-color: var(--primary);
+  background: var(--primary);
+  box-shadow: inset 0 0 0 3px var(--surface-container);
 }
 
 .onboarding-building {
@@ -3318,7 +3259,7 @@ form.entry-form > button.btn--primary,
 .onboarding-building__pct {
   font-size: 2.4rem;
   font-weight: 800;
-  color: var(--accent-text);
+  color: var(--primary);
   font-variant-numeric: tabular-nums;
   line-height: 1;
 }
@@ -3327,7 +3268,7 @@ form.entry-form > button.btn--primary,
   width: min(100%, 16rem);
   height: 0.45rem;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--muted) 22%, transparent);
+  background: color-mix(in srgb, var(--on-surface-variant) 22%, transparent);
   overflow: hidden;
 }
 
@@ -3335,7 +3276,7 @@ form.entry-form > button.btn--primary,
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: linear-gradient(90deg, var(--teal), var(--teal-deep));
+  background: linear-gradient(90deg, var(--primary), var(--primary-container));
   transition: width 200ms linear;
 }
 
@@ -3353,27 +3294,27 @@ form.entry-form > button.btn--primary,
   display: flex;
   align-items: center;
   gap: 0.55rem;
-  color: var(--muted);
+  color: var(--on-surface-variant);
   font-size: 0.88rem;
   padding: 0.35rem 0.15rem;
 }
 
 .onboarding-checklist li.is-done {
-  color: var(--text);
+  color: var(--on-surface);
 }
 
 .onboarding-checklist__mark {
   width: 1.15rem;
   height: 1.15rem;
   border-radius: 999px;
-  border: 1.5px solid color-mix(in srgb, var(--muted) 40%, transparent);
+  border: 1.5px solid color-mix(in srgb, var(--on-surface-variant) 40%, transparent);
   flex-shrink: 0;
 }
 
 .onboarding-checklist li.is-done .onboarding-checklist__mark {
-  border-color: var(--accent-text);
-  background: var(--accent-text);
-  box-shadow: inset 0 0 0 3px var(--bg-elevated);
+  border-color: var(--primary);
+  background: var(--primary);
+  box-shadow: inset 0 0 0 3px var(--surface-container);
 }
 
 .onboarding-plan-ready {
@@ -3394,8 +3335,8 @@ form.entry-form > button.btn--primary,
 .onboarding-disclaimer {
   padding: 0.85rem 1rem;
   border-radius: 0.9rem;
-  border: 1px solid var(--line);
-  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  border: 1px solid var(--outline-variant);
+  background: color-mix(in srgb, var(--surface-container-high) 88%, transparent);
 }
 
 .onboarding-disclaimer strong {
@@ -3407,19 +3348,19 @@ form.entry-form > button.btn--primary,
 
 .onboarding-disclaimer p {
   margin: 0;
-  color: var(--muted);
+  color: var(--on-surface-variant);
   font-size: 0.8rem;
   line-height: 1.45;
 }
 
 .onboarding-disclaimer--health {
-  border-color: color-mix(in srgb, #c47a2c 35%, var(--line));
-  background: color-mix(in srgb, #c47a2c 10%, var(--surface));
+  border-color: color-mix(in srgb, var(--warning) 35%, var(--outline-variant));
+  background: color-mix(in srgb, var(--warning) 10%, var(--surface-container-high));
 }
 
 .onboarding-disclaimer--accuracy {
-  border-color: color-mix(in srgb, var(--teal) 30%, var(--line));
-  background: color-mix(in srgb, var(--teal) 8%, var(--surface));
+  border-color: color-mix(in srgb, var(--primary) 30%, var(--outline-variant));
+  background: color-mix(in srgb, var(--primary) 8%, var(--surface-container-high));
 }
 
 .onboarding-plan-ready__cals {
@@ -3427,13 +3368,13 @@ form.entry-form > button.btn--primary,
   font-weight: 800;
   line-height: 1;
   letter-spacing: -0.03em;
-  color: var(--accent-text);
+  color: var(--primary);
   font-variant-numeric: tabular-nums;
 }
 
 .onboarding-plan-ready__unit {
   margin: -0.35rem 0 0;
-  color: var(--muted);
+  color: var(--on-surface-variant);
   font-size: 0.9rem;
   font-weight: 600;
 }
@@ -3456,8 +3397,8 @@ form.entry-form > button.btn--primary,
 .onboarding-plan-macro {
   padding: 0.75rem 0.5rem;
   border-radius: 0.9rem;
-  background: color-mix(in srgb, var(--surface) 92%, transparent);
-  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--surface-container-high) 92%, transparent);
+  border: 1px solid var(--outline-variant);
   cursor: pointer;
   color: inherit;
   font: inherit;
@@ -3471,14 +3412,14 @@ form.entry-form > button.btn--primary,
 }
 
 .onboarding-plan-macro__label {
-  color: var(--muted);
+  color: var(--on-surface-variant);
   font-size: 0.72rem;
   font-weight: 600;
 }
 
-.onboarding-plan-macro--protein .onboarding-plan-macro__value { color: var(--protein); }
-.onboarding-plan-macro--carbs .onboarding-plan-macro__value { color: var(--carbs); }
-.onboarding-plan-macro--fat .onboarding-plan-macro__value { color: var(--fat); }
+.onboarding-plan-macro--protein .onboarding-plan-macro__value { color: var(--macro-protein); }
+.onboarding-plan-macro--carbs .onboarding-plan-macro__value { color: var(--macro-carbs); }
+.onboarding-plan-macro--fat .onboarding-plan-macro__value { color: var(--macro-fat); }
 
 .onboarding-pace {
   display: grid;
@@ -3502,7 +3443,7 @@ form.entry-form > button.btn--primary,
 }
 
 .onboarding-pace__unit {
-  color: var(--muted);
+  color: var(--on-surface-variant);
   font-size: 0.95rem;
   font-weight: 600;
 }
@@ -3517,7 +3458,7 @@ form.entry-form > button.btn--primary,
   display: grid;
   justify-items: center;
   gap: 0.3rem;
-  color: color-mix(in srgb, var(--muted) 80%, transparent);
+  color: color-mix(in srgb, var(--on-surface-variant) 80%, transparent);
 }
 
 .onboarding-pace__icon svg {
@@ -3531,20 +3472,20 @@ form.entry-form > button.btn--primary,
 }
 
 .onboarding-pace__icon.is-selected {
-  color: var(--accent-text);
+  color: var(--primary);
 }
 
 .onboarding-pace__slider {
   width: 100%;
-  accent-color: var(--accent-text);
+  accent-color: var(--primary);
 }
 
 .onboarding-pace__card {
   width: 100%;
   padding: 0.85rem 1rem;
   border-radius: 0.9rem;
-  background: color-mix(in srgb, var(--surface) 90%, transparent);
-  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--surface-container-high) 90%, transparent);
+  border: 1px solid var(--outline-variant);
   text-align: left;
 }
 
@@ -3555,12 +3496,12 @@ form.entry-form > button.btn--primary,
 }
 
 .onboarding-pace__eta strong {
-  color: var(--accent-text);
+  color: var(--primary);
 }
 
 .onboarding-pace__caption {
   margin: 0.2rem 0 0;
-  color: var(--muted);
+  color: var(--on-surface-variant);
   font-size: 0.8rem;
   line-height: 1.35;
 }
@@ -3568,7 +3509,7 @@ form.entry-form > button.btn--primary,
 .onboarding-skip {
   background: none;
   border: 0;
-  color: var(--muted);
+  color: var(--on-surface-variant);
   font: inherit;
   font-size: 0.85rem;
   cursor: pointer;
@@ -3580,10 +3521,10 @@ form.entry-form > button.btn--primary,
 .btn--gradient {
   /* The study's filled CTA: one solid accent, cream label (never a pale→deep
      gradient under white text, which bottomed out at 2.15:1). */
-  background: var(--teal-deep);
-  color: var(--accent-ink);
+  background: var(--primary);
+  color: var(--on-primary);
   border: 0;
-  box-shadow: 0 8px 20px color-mix(in srgb, var(--teal) 32%, transparent);
+  box-shadow: 0 8px 20px color-mix(in srgb, var(--primary) 32%, transparent);
 }
 
 .btn--gradient:hover {
@@ -3600,16 +3541,16 @@ form.entry-form > button.btn--primary,
   gap: 0.35rem;
   margin: -1rem -1rem 1rem;
   padding: 0.65rem 0.75rem;
-  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--outline-variant);
 }
 
 /* Keep Back tappable above the fixed analyze overlay (abort on leave). */
 .subpage-bar--above-overlay {
   z-index: 45;
-  background: var(--bg);
+  background: var(--surface);
 }
 
 .subpage-bar__back {
@@ -3620,7 +3561,7 @@ form.entry-form > button.btn--primary,
   border: none;
   border-radius: 999px;
   background: transparent;
-  color: var(--text);
+  color: var(--on-surface);
   cursor: pointer;
 }
 
@@ -3638,7 +3579,7 @@ form.entry-form > button.btn--primary,
   z-index: 12;
   margin-top: 1rem;
   padding: 0.75rem 0 calc(0.25rem + env(safe-area-inset-bottom));
-  background: linear-gradient(to top, var(--bg) 70%, transparent);
+  background: linear-gradient(to top, var(--surface) 70%, transparent);
 }
 
 body.hide-nav .subpage-cta {
@@ -3686,10 +3627,10 @@ body.dialog-open {
   touch-action: none;
   padding: 0.4rem 1.15rem calc(1.35rem + env(safe-area-inset-bottom));
   border-radius: 1.25rem 1.25rem 0 0;
-  background: color-mix(in srgb, var(--bg-elevated) 82%, transparent);
+  background: color-mix(in srgb, var(--surface-container) 82%, transparent);
   backdrop-filter: blur(22px) saturate(1.25);
   -webkit-backdrop-filter: blur(22px) saturate(1.25);
-  border: 1px solid var(--line);
+  border: 1px solid var(--outline-variant);
   border-bottom: none;
   box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.35);
   transform: translateY(110%);
@@ -3703,7 +3644,7 @@ body.dialog-open {
   width: 2.4rem;
   height: 0.28rem;
   border-radius: 999px;
-  background: var(--muted);
+  background: var(--on-surface-variant);
   opacity: var(--opacity-faint);
   margin: 0.35rem auto 0.85rem;
   padding: 0.55rem 0;
@@ -3758,10 +3699,10 @@ body.dialog-open {
   width: min(100%, 22rem);
   padding: 1.15rem 1.15rem 1rem;
   border-radius: 1.15rem;
-  background: color-mix(in srgb, var(--bg-elevated) 88%, transparent);
+  background: color-mix(in srgb, var(--surface-container) 88%, transparent);
   backdrop-filter: blur(20px) saturate(1.2);
   -webkit-backdrop-filter: blur(20px) saturate(1.2);
-  border: 1px solid var(--line);
+  border: 1px solid var(--outline-variant);
   box-shadow: 0 16px 40px rgba(0, 0, 0, 0.4);
   transform: scale(0.94) translateY(0.5rem);
   opacity: 0;
@@ -3786,7 +3727,7 @@ body.dialog-open {
 
 .dialog__message {
   margin: 0;
-  color: var(--muted);
+  color: var(--on-surface-variant);
   font-size: 0.92rem;
   line-height: 1.4;
 }
@@ -3795,7 +3736,7 @@ body.dialog-open {
 
 .dialog__label {
   font-size: 0.82rem;
-  color: var(--muted);
+  color: var(--on-surface-variant);
 }
 
 /* Number wheels (PWA port of Android NumericWheelPicker) */
@@ -3819,8 +3760,8 @@ body.dialog-open {
   overscroll-behavior: contain;
   scrollbar-width: none;
   -webkit-overflow-scrolling: touch;
-  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 25%, #000 75%, transparent);
-  mask-image: linear-gradient(to bottom, transparent, #000 25%, #000 75%, transparent);
+  -webkit-mask-image: linear-gradient(to bottom, transparent, black 25%, black 75%, transparent);
+  mask-image: linear-gradient(to bottom, transparent, black 25%, black 75%, transparent);
 }
 .wheel__list::-webkit-scrollbar {
   display: none;
@@ -3836,10 +3777,10 @@ body.dialog-open {
   font-size: 1.05rem;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
-  color: var(--muted);
+  color: var(--on-surface-variant);
 }
 .wheel__item.is-active {
-  color: var(--text);
+  color: var(--on-surface);
 }
 .wheel__unit {
   font-size: 0.75rem;
@@ -3853,7 +3794,7 @@ body.dialog-open {
   top: calc((var(--wheel-rows, 5) - 1) * var(--wheel-row-h, 44px) / 2);
   height: var(--wheel-row-h, 44px);
   border-radius: 10px;
-  background: color-mix(in srgb, var(--teal) 14%, transparent);
+  background: color-mix(in srgb, var(--primary) 14%, transparent);
   pointer-events: none;
 }
 
@@ -3861,8 +3802,8 @@ body.dialog-open {
   display: flex;
   align-items: center;
   gap: 0.45rem;
-  background: var(--surface);
-  border: 1px solid var(--line);
+  background: var(--surface-container-high);
+  border: 1px solid var(--outline-variant);
   border-radius: 0.7rem;
   padding: 0.15rem 0.75rem;
 }
@@ -3879,7 +3820,7 @@ body.dialog-open {
 .dialog__input:focus-visible { outline: none; }
 
 .dialog__unit {
-  color: var(--muted);
+  color: var(--on-surface-variant);
   font-weight: 600;
   font-size: 0.9rem;
 }
@@ -3902,7 +3843,7 @@ body.dialog-open {
 .add-food-hint {
   margin: 0.15rem 0 0.45rem;
   font-size: 0.78rem;
-  color: var(--muted);
+  color: var(--on-surface-variant);
   line-height: 1.35;
 }
 
@@ -3933,7 +3874,7 @@ body.dialog-open {
   gap: 0.5rem;
   padding: 0.65rem 0.75rem;
   border-radius: var(--radius-field);
-  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  background: color-mix(in srgb, var(--surface-container-high) 88%, transparent);
 }
 
 .progressive-meal-row__text {
@@ -3953,7 +3894,7 @@ body.dialog-open {
 
 .progressive-meal-row__text span {
   font-size: 0.82rem;
-  color: var(--teal-deep, var(--accent));
+  color: var(--primary);
 }
 
 .progressive-meal-totals {
@@ -3987,9 +3928,9 @@ body.dialog-open {
   max-width: 11.5rem;
   padding: 0.45rem 0.65rem;
   border-radius: var(--radius-pill);
-  border: 1px solid var(--line);
-  background: color-mix(in srgb, var(--surface) 78%, transparent);
-  color: var(--text);
+  border: 1px solid var(--outline-variant);
+  background: color-mix(in srgb, var(--surface-container-high) 78%, transparent);
+  color: var(--on-surface);
   cursor: pointer;
   text-align: left;
 }
@@ -4015,11 +3956,11 @@ body.dialog-open {
 
 .add-food-relog-chip__kcal {
   font-size: 0.72rem;
-  color: var(--accent-text);
+  color: var(--primary);
 }
 
 .add-food-relog-chip__add {
-  color: var(--accent-text);
+  color: var(--primary);
   font-weight: 600;
   font-size: 1rem;
   line-height: 1;
@@ -4036,8 +3977,8 @@ body.dialog-open {
   padding: 0.625rem 0.25rem;
   border: 0;
   border-radius: var(--radius-tile);
-  background: var(--surface);
-  color: var(--text);
+  background: var(--surface-container-high);
+  color: var(--on-surface);
   cursor: pointer;
   text-align: center;
   animation: tile-pop 280ms ease-out both;
@@ -4052,8 +3993,8 @@ body.dialog-open {
   width: 1.25rem;
   height: 1.25rem;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--teal) 18%, var(--surface));
-  color: var(--accent-text);
+  background: color-mix(in srgb, var(--primary) 18%, var(--surface-container-high));
+  color: var(--primary);
 }
 
 .add-food-tile__icon svg {
@@ -4098,7 +4039,7 @@ body.dialog-open {
 
 .add-food-tile__sub {
   font-size: 0.72rem;
-  color: var(--muted);
+  color: var(--on-surface-variant);
   line-height: 1.25;
   display: -webkit-box;
   -webkit-box-orient: vertical;
@@ -4138,7 +4079,7 @@ body.dialog-open {
 .add-food-section {
   font-size: 0.75rem;
   font-weight: 650;
-  color: var(--muted);
+  color: var(--on-surface-variant);
   margin: 0.2rem 0 0;
 }
 
@@ -4155,7 +4096,7 @@ button.add-food-section--action {
   background: none;
   cursor: pointer;
   font: inherit;
-  color: var(--text);
+  color: var(--on-surface);
   text-align: left;
 }
 
@@ -4163,7 +4104,7 @@ button.add-food-section--action svg {
   width: 1.25rem;
   height: 1.25rem;
   flex-shrink: 0;
-  color: var(--accent, var(--text));
+  color: var(--primary, var(--on-surface));
 }
 
 .add-food-section__text {
@@ -4180,7 +4121,7 @@ button.add-food-section--action svg {
 .add-food-section__sub {
   font-size: 0.75rem;
   font-weight: 500;
-  color: var(--muted);
+  color: var(--on-surface-variant);
 }
 
 
@@ -4216,7 +4157,7 @@ button.add-food-section--action svg {
 
 .settings-nav a span::after {
   content: " ›";
-  color: var(--muted);
+  color: var(--on-surface-variant);
   font-weight: 400;
 }
 
@@ -4229,9 +4170,9 @@ button.add-food-section--action svg {
 }
 
 .saved-tabs button {
-  border: 1px solid var(--line);
-  background: var(--surface);
-  color: var(--fg);
+  border: 1px solid var(--outline-variant);
+  background: var(--surface-container-high);
+  color: var(--on-surface);
   border-radius: 999px;
   padding: 0.35rem 0.75rem;
   font-size: 0.82rem;
@@ -4240,8 +4181,8 @@ button.add-food-section--action svg {
 }
 
 .saved-tabs button[aria-selected="true"] {
-  background: var(--teal);
-  color: var(--teal-ink);
+  background: var(--primary);
+  color: var(--on-primary);
   border-color: transparent;
 }
 
@@ -4250,10 +4191,10 @@ button.add-food-section--action svg {
   box-sizing: border-box;
   margin: 0 0 0.5rem;
   padding: 0.55rem 0.75rem;
-  border: 1px solid var(--line);
+  border: 1px solid var(--outline-variant);
   border-radius: var(--radius-tile);
-  background: var(--surface);
-  color: var(--fg);
+  background: var(--surface-container-high);
+  color: var(--on-surface);
   font: inherit;
 }
 
@@ -4265,9 +4206,9 @@ button.add-food-section--action svg {
 
 .saved-sort button {
   flex: 1;
-  border: 1px solid var(--line);
-  background: var(--surface);
-  color: var(--fg);
+  border: 1px solid var(--outline-variant);
+  background: var(--surface-container-high);
+  color: var(--on-surface);
   border-radius: 999px;
   padding: 0.35rem 0.75rem;
   font-size: 0.82rem;
@@ -4276,8 +4217,8 @@ button.add-food-section--action svg {
 }
 
 .saved-sort button[aria-pressed="true"] {
-  background: var(--teal);
-  color: var(--teal-ink);
+  background: var(--primary);
+  color: var(--on-primary);
   border-color: transparent;
 }
 
@@ -4293,9 +4234,9 @@ button.add-food-section--action svg {
   gap: 0.65rem;
   align-items: start;
   padding: 0.55rem 0.65rem;
-  border: 1px solid var(--line);
+  border: 1px solid var(--outline-variant);
   border-radius: var(--radius-tile);
-  background: var(--surface);
+  background: var(--surface-container-high);
 }
 
 .recipe-row {
@@ -4306,16 +4247,16 @@ button.add-food-section--action svg {
 }
 
 .micros-details {
-  border: 1px solid var(--line);
+  border: 1px solid var(--outline-variant);
   border-radius: var(--radius-tile);
   padding: 0.55rem 0.75rem;
-  background: var(--surface);
+  background: var(--surface-container-high);
 }
 
 .micros-details summary {
   cursor: pointer;
   font-weight: 600;
-  color: var(--muted);
+  color: var(--on-surface-variant);
   font-size: 0.9rem;
 }
 
@@ -4328,28 +4269,28 @@ button.add-food-section--action svg {
 
 .ai-key-status {
   font-size: 0.8rem;
-  color: var(--muted);
+  color: var(--on-surface-variant);
   font-weight: 600;
   white-space: nowrap;
 }
 
 .ai-key-status--ok {
-  color: var(--ok, #1a7f4b);
+  color: var(--success);
 }
 
 .ai-key-feedback {
   margin: 0.55rem 0 0;
   font-size: 0.85rem;
-  color: var(--muted);
+  color: var(--on-surface-variant);
   min-height: 1.2em;
 }
 
 .ai-key-feedback--ok {
-  color: var(--ok, #1a7f4b);
+  color: var(--success);
 }
 
 .ai-key-feedback--err {
-  color: var(--danger, #b42318);
+  color: var(--error);
 }
 
 .onboarding-ai-howto {
@@ -4364,16 +4305,16 @@ button.add-food-section--action svg {
   margin: 0.85rem 0 0.5rem;
   padding: 0.85rem 1rem;
   text-align: left;
-  border: 1px solid color-mix(in srgb, var(--accent, #e85d75) 35%, transparent);
+  border: 1px solid color-mix(in srgb, var(--primary) 35%, transparent);
   border-radius: var(--radius-field);
-  background: var(--surface, #fff);
+  background: var(--surface-container);
   color: inherit;
   cursor: pointer;
   font: inherit;
 }
 
 .onboarding-ai-recommend__star {
-  color: var(--accent, #e85d75);
+  color: var(--primary);
   font-size: 1.1rem;
   line-height: 1.4;
 }
@@ -4390,13 +4331,13 @@ button.add-food-section--action svg {
 }
 
 .onboarding-ai-recommend__copy span {
-  color: var(--muted);
+  color: var(--on-surface-variant);
   font-size: 0.85rem;
 }
 
 .onboarding-ai-footer {
   margin: 0.75rem 0 0;
-  color: var(--muted);
+  color: var(--on-surface-variant);
   font-size: 0.85rem;
   text-align: center;
 }
@@ -4404,9 +4345,9 @@ button.add-food-section--action svg {
 .onboarding-ai-privacy {
   margin: 0.75rem 0 0;
   padding: 0.6rem 0.75rem;
-  border: 1px solid color-mix(in srgb, var(--muted, #666) 30%, transparent);
+  border: 1px solid color-mix(in srgb, var(--on-surface-variant) 30%, transparent);
   border-radius: var(--radius-track);
-  color: var(--muted);
+  color: var(--on-surface-variant);
   font-size: 0.85rem;
 }
 
@@ -4429,7 +4370,7 @@ button.add-food-section--action svg {
 .onboarding-ai-howto ol {
   margin: 0.5rem 0 0;
   padding-left: 1.2rem;
-  color: var(--muted);
+  color: var(--on-surface-variant);
   font-size: 0.9rem;
 }
 
@@ -4448,15 +4389,15 @@ button.add-food-section--action svg {
 
 .onboarding-ai-test-status {
   font-size: 0.85rem;
-  color: var(--muted);
+  color: var(--on-surface-variant);
 }
 
 .onboarding-ai-test-status--ok {
-  color: var(--ok, #1a7f4b);
+  color: var(--success);
 }
 
 .onboarding-ai-test-status--err {
-  color: var(--danger, #b42318);
+  color: var(--error);
 }
 
 .field-row--micros {
@@ -4486,13 +4427,13 @@ button.add-food-section--action svg {
 
 .methods-list dt {
   font-weight: 700;
-  color: var(--accent-text);
+  color: var(--primary);
   font-size: 0.85rem;
 }
 
 .methods-list dd {
   margin: 0.15rem 0 0;
-  color: var(--muted);
+  color: var(--on-surface-variant);
   font-size: 0.88rem;
 }
 
@@ -4507,8 +4448,8 @@ body.camera-open {
   z-index: 80;
   display: flex;
   flex-direction: column;
-  background: #000;
-  color: #fff;
+  background: black;
+  color: white;
 }
 
 .camera-capture__stage {
@@ -4527,7 +4468,7 @@ body.camera-open {
   object-fit: cover;
   border-radius: 0.35rem;
   border: 1.5px solid rgba(255, 255, 255, 0.85);
-  background: #111;
+  background: black;
 }
 
 .camera-capture--desktop .camera-capture__video {
@@ -4564,7 +4505,7 @@ body.camera-open {
   border-radius: 999px;
   border: none;
   background: rgba(0, 0, 0, 0.45);
-  color: #fff;
+  color: white;
   font-size: 0.95rem;
   cursor: pointer;
 }
@@ -4583,7 +4524,7 @@ body.camera-open {
 }
 
 .camera-capture__btn--flash.is-on {
-  background: color-mix(in srgb, var(--kcal) 75%, #000);
+  background: color-mix(in srgb, var(--kcal) 75%, black);
 }
 
 .camera-capture__btn--switch {
@@ -4619,8 +4560,8 @@ body.camera-open {
   width: 4.25rem;
   height: 4.25rem;
   border-radius: 999px;
-  border: 4px solid color-mix(in srgb, var(--kcal) 80%, #fff);
-  background: #fff;
+  border: 4px solid color-mix(in srgb, var(--kcal) 80%, white);
+  background: white;
   cursor: pointer;
   justify-self: center;
 }
@@ -4650,7 +4591,7 @@ body.camera-open {
 
 .multi-photo-review__count {
   margin: 0 0 0.5rem;
-  color: var(--muted);
+  color: var(--on-surface-variant);
   font-size: 0.85rem;
 }
 
@@ -4669,7 +4610,7 @@ body.camera-open {
   height: 8.1rem;
   border-radius: 0.85rem;
   overflow: hidden;
-  border: 1px solid var(--line);
+  border: 1px solid var(--outline-variant);
 }
 
 .multi-photo-review__thumb img {
@@ -4687,7 +4628,7 @@ body.camera-open {
   border-radius: 999px;
   border: none;
   background: rgba(0, 0, 0, 0.65);
-  color: #fff;
+  color: white;
   font-size: 0.75rem;
   cursor: pointer;
 }
@@ -4697,9 +4638,9 @@ body.camera-open {
   width: 5rem;
   height: 8.1rem;
   border-radius: 0.85rem;
-  border: 1px dashed var(--line);
-  background: color-mix(in srgb, var(--surface) 80%, transparent);
-  color: var(--accent-text);
+  border: 1px dashed var(--outline-variant);
+  background: color-mix(in srgb, var(--surface-container-high) 80%, transparent);
+  color: var(--primary);
   font-size: 1.75rem;
   cursor: pointer;
 }
@@ -4737,13 +4678,13 @@ body.camera-open {
   margin: 0 0 1rem;
   padding: 0.85rem 1rem;
   border-radius: 0.85rem;
-  border: 1px solid var(--line);
-  background: color-mix(in srgb, var(--surface) 80%, transparent);
+  border: 1px solid var(--outline-variant);
+  background: color-mix(in srgb, var(--surface-container-high) 80%, transparent);
   text-align: left;
 }
 
 .voice-capture__placeholder {
-  color: var(--muted);
+  color: var(--on-surface-variant);
 }
 
 .voice-capture__actions {
@@ -4757,16 +4698,16 @@ body.camera-open {
   height: 4rem;
   border-radius: 999px;
   border: none;
-  background: color-mix(in srgb, var(--teal) 22%, var(--surface));
-  color: var(--accent-text);
+  background: color-mix(in srgb, var(--primary) 22%, var(--surface-container-high));
+  color: var(--primary);
   cursor: pointer;
   display: grid;
   place-items: center;
 }
 
 .voice-capture__mic.is-listening {
-  background: color-mix(in srgb, var(--kcal) 85%, #000);
-  color: #fff;
+  background: var(--primary);
+  color: var(--on-primary);
   box-shadow: 0 0 0 0 color-mix(in srgb, var(--kcal) 50%, transparent);
   animation: voice-pulse 1.2s ease-out infinite;
 }
@@ -4779,7 +4720,7 @@ body.camera-open {
 
 .voice-capture__hint {
   margin: 0.85rem 0 0;
-  color: var(--muted);
+  color: var(--on-surface-variant);
   font-size: 0.82rem;
 }
 
@@ -4791,7 +4732,7 @@ body.camera-open {
   margin: 0 0 0.55rem;
   font-size: 0.78rem;
   font-weight: 650;
-  color: var(--muted);
+  color: var(--on-surface-variant);
 }
 
 .entry-section__head {
@@ -4815,9 +4756,9 @@ body.camera-open {
 }
 
 .serving-quantity-card {
-  border: 1px solid var(--line);
+  border: 1px solid var(--outline-variant);
   border-radius: 0.9rem;
-  background: color-mix(in srgb, var(--surface) 92%, var(--teal) 8%);
+  background: color-mix(in srgb, var(--surface-container-high) 92%, var(--primary) 8%);
   overflow: hidden;
 }
 
@@ -4849,7 +4790,7 @@ body.camera-open {
   padding: 0.35rem 0.45rem;
   border: 1px solid transparent;
   border-radius: var(--radius-chip);
-  background: color-mix(in srgb, var(--bg) 70%, transparent);
+  background: color-mix(in srgb, var(--surface) 70%, transparent);
 }
 
 .serving-quantity-card__qty:focus {
@@ -4861,7 +4802,7 @@ body.camera-open {
   max-width: 6.5rem;
   font-size: 1rem;
   font-weight: 600;
-  color: var(--teal-deep);
+  color: var(--primary);
   border: none;
   background: transparent;
   padding: 0.25rem 0.1rem;
@@ -4873,8 +4814,8 @@ body.camera-open {
   justify-content: space-between;
   gap: 0.75rem;
   padding: 0.7rem 1rem;
-  border-top: 1px solid var(--line);
-  color: var(--muted);
+  border-top: 1px solid var(--outline-variant);
+  color: var(--on-surface-variant);
   font-size: 0.95rem;
 }
 
@@ -4883,17 +4824,17 @@ body.camera-open {
   align-items: center;
   gap: 0.4rem;
   padding: 0.55rem 1rem;
-  border-top: 1px solid var(--line);
+  border-top: 1px solid var(--outline-variant);
 }
 
 .serving-quantity-card__op {
   min-width: 2rem;
   height: 1.9rem;
   padding: 0 0.5rem;
-  border: 1px solid var(--line);
+  border: 1px solid var(--outline-variant);
   border-radius: var(--radius-chip);
-  background: color-mix(in srgb, var(--surface) 94%, var(--teal) 6%);
-  color: var(--teal-deep);
+  background: color-mix(in srgb, var(--surface-container-high) 94%, var(--primary) 6%);
+  color: var(--primary);
   font-size: 0.95rem;
   font-weight: 600;
   line-height: 1;
@@ -4901,12 +4842,12 @@ body.camera-open {
 }
 
 .serving-quantity-card__op:hover {
-  border-color: var(--accent-text);
+  border-color: var(--primary);
 }
 
 .serving-quantity-card__result {
   margin-left: auto;
-  color: var(--teal-deep);
+  color: var(--primary);
   font-size: 0.95rem;
   font-weight: 600;
 }
@@ -4919,7 +4860,7 @@ body.camera-open {
   padding: 0.35rem 0;
   border: none;
   background: transparent;
-  color: var(--text);
+  color: var(--on-surface);
   font-size: 0.95rem;
   font-weight: 600;
   cursor: pointer;
@@ -4927,13 +4868,13 @@ body.camera-open {
 }
 
 .entry-constituents__chevron {
-  color: var(--muted);
+  color: var(--on-surface-variant);
   width: 1rem;
 }
 
 .entry-constituents__stale {
   margin: 0;
-  color: var(--muted);
+  color: var(--on-surface-variant);
   font-size: 0.85rem;
 }
 
@@ -4945,9 +4886,9 @@ body.camera-open {
 }
 
 .entry-constituent-card {
-  border: 1px solid var(--line);
+  border: 1px solid var(--outline-variant);
   border-radius: 0.9rem;
-  background: color-mix(in srgb, var(--surface) 94%, var(--teal) 6%);
+  background: color-mix(in srgb, var(--surface-container-high) 94%, var(--primary) 6%);
   padding: 0.75rem 0.85rem;
 }
 
@@ -4975,7 +4916,7 @@ body.camera-open {
 
 .entry-constituent-card__macros {
   margin: 0.55rem 0 0;
-  color: var(--muted);
+  color: var(--on-surface-variant);
   font-size: 0.85rem;
 }
 
@@ -4986,7 +4927,7 @@ body.camera-open {
 
 .entry-constituent-card__micros summary {
   cursor: pointer;
-  color: var(--muted);
+  color: var(--on-surface-variant);
   font-weight: 600;
   padding: 0.2rem 0;
 }
@@ -5004,16 +4945,16 @@ body.camera-open {
   grid-template-columns: 1fr auto auto;
   gap: 0.5rem;
   align-items: baseline;
-  color: var(--text);
+  color: var(--on-surface);
 }
 
 .entry-constituent-card__micros .entry-constituent-card__micro-goal {
-  color: var(--muted);
+  color: var(--on-surface-variant);
   font-variant-numeric: tabular-nums;
 }
 
 .serving-quantity-card--nested {
-  background: color-mix(in srgb, var(--bg) 55%, transparent);
+  background: color-mix(in srgb, var(--surface) 55%, transparent);
 }
 
 .visually-hidden {
@@ -5032,8 +4973,8 @@ body.camera-open {
   margin: 0.35rem 0 0;
   padding: 0.55rem 0.7rem;
   border-radius: 0.65rem;
-  background: color-mix(in srgb, var(--teal) 10%, var(--surface));
-  color: var(--muted);
+  background: color-mix(in srgb, var(--primary) 10%, var(--surface-container-high));
+  color: var(--on-surface-variant);
   font-size: 0.88rem;
 }
 
@@ -5043,7 +4984,7 @@ body.camera-open {
   width: 100%;
   height: 160px;
   object-fit: contain;
-  background: color-mix(in srgb, var(--text) 6%, transparent);
+  background: color-mix(in srgb, var(--on-surface) 6%, transparent);
   border-radius: 0.65rem;
   margin: 0.55rem 0 0;
 }
@@ -5063,7 +5004,7 @@ body.camera-open {
 }
 
 .entry-off-row > span {
-  color: var(--muted);
+  color: var(--on-surface-variant);
 }
 
 .entry-off-row > strong {
@@ -5081,14 +5022,14 @@ body.camera-open {
 .entry-off-ingredients > p {
   margin: 0;
   font-size: 0.82rem;
-  color: var(--muted);
+  color: var(--on-surface-variant);
 }
 
 .entry-off-attribution {
   display: block;
   margin-top: 0.35rem;
   font-size: 0.75rem;
-  color: var(--accent-text);
+  color: var(--primary);
   text-decoration: none;
 }
 
@@ -5130,7 +5071,7 @@ body.camera-open {
     gap: 0.35rem;
     padding: calc(0.85rem + env(safe-area-inset-top)) 0.4rem calc(0.85rem + env(safe-area-inset-bottom));
     border-top: none;
-    border-right: 1px solid var(--line);
+    border-right: 1px solid var(--outline-variant);
     background: var(--nav-bar);
     overflow-x: hidden;
   }
@@ -5158,7 +5099,7 @@ body.camera-open {
     max-width: min(32rem, calc(100% - 2rem));
     margin-bottom: 1rem;
     border-radius: var(--radius-pill);
-    border-bottom: 1px solid var(--line);
+    border-bottom: 1px solid var(--outline-variant);
     padding-bottom: 1.35rem;
     transform: translateX(-50%) translateY(110%);
   }
@@ -5190,13 +5131,13 @@ body.camera-open {
   .home-hero {
     display: grid;
     gap: 0.85rem;
-    background: color-mix(in srgb, var(--bg-elevated) 72%, transparent);
+    background: color-mix(in srgb, var(--surface-container) 72%, transparent);
     backdrop-filter: blur(18px) saturate(1.2);
     -webkit-backdrop-filter: blur(18px) saturate(1.2);
-    border: 1px solid color-mix(in srgb, var(--line) 80%, transparent);
+    border: 1px solid color-mix(in srgb, var(--outline-variant) 80%, transparent);
     border-radius: var(--radius);
     padding: 1rem 1.1rem;
-    box-shadow: 0 1px 0 color-mix(in srgb, #fff 6%, transparent) inset;
+    box-shadow: var(--shadow-highlight);
   }
 
   .home-hero--mobile {
@@ -5327,13 +5268,13 @@ body.camera-open {
   font-size: 0.85rem;
   font-style: italic;
   letter-spacing: 0.005em;
-  color: var(--muted);
+  color: var(--on-surface-variant);
 }
 
 .brand-lockup__version {
   margin: 0;
   font-size: 0.78rem;
-  color: var(--muted);
+  color: var(--on-surface-variant);
   font-variant-numeric: tabular-nums;
 }
 
@@ -5410,7 +5351,7 @@ body.install-banner-open.update-toast-open {
   justify-content: space-between;
   gap: 0.4rem;
   padding: 0.45rem 0;
-  border-bottom: 1px solid color-mix(in srgb, var(--muted) 20%, transparent);
+  border-bottom: 1px solid color-mix(in srgb, var(--on-surface-variant) 20%, transparent);
 }
 
 .recipe-ing__text {
@@ -5455,7 +5396,7 @@ body.install-banner-open.update-toast-open {
 }
 
 .recipe-actions__danger {
-  color: var(--danger);
+  color: var(--error);
 }
 
 .recipe-update {
@@ -5469,7 +5410,7 @@ body.install-banner-open.update-toast-open {
   margin: 0.75rem 0 0.25rem;
   font-size: 0.8rem;
   font-weight: 600;
-  color: var(--muted);
+  color: var(--on-surface-variant);
   text-transform: uppercase;
   letter-spacing: 0.04em;
 }

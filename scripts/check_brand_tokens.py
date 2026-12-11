@@ -21,6 +21,7 @@ ROOT = Path(__file__).resolve().parent.parent
 PALETTE = ROOT / "android/app/src/main/java/app/chompass/ui/theme/BrandPalette.kt"
 WORDMARK = ROOT / "android/app/src/main/java/app/chompass/ui/components/ChompassMark.kt"
 PWA_CSS = ROOT / "web/app/css/main.css"
+PWA_TOKENS = ROOT / "web/app/css/tokens.css"
 PWA_INDEX = ROOT / "web/app/index.html"
 SITE_CSS = ROOT / "website/assets/css/main.css"
 SITE_MARK = ROOT / "website/layouts/partials/mark.html"
@@ -150,6 +151,7 @@ def main() -> int:
     palette_src = read(PALETTE)
     wordmark_src = read(WORDMARK)
     pwa_css = read(PWA_CSS)
+    pwa_tokens = read(PWA_TOKENS)
     pwa_index = read(PWA_INDEX)
     site_css = read(SITE_CSS)
     site_mark = read(SITE_MARK)
@@ -201,32 +203,26 @@ def main() -> int:
     if ripened_glow is None:
         failures.append("BrandPalette.RipenedGlow: could not parse stops")
 
-    # --- PWA accent roles ---------------------------------------------------
+    # --- PWA accent roles (generated tokens.css) ----------------------------
+    # The color roles come from docs/design-system/tokens/ through
+    # scripts/design_tokens.py; the brand accents must still land on the ramps.
     if palette:
+        light_roles = css_blocks(pwa_tokens, ':root[data-theme="light"]')
+        expect("PWA --primary (plum, dark)", css_root_value(pwa_tokens, ":root", "primary"), palette["Fig300"])
         expect(
-            "PWA --teal (plum fill)",
-            css_accent_value(pwa_css, "plum", "teal"),
-            palette["Fig300"],
-        )
-        expect(
-            "PWA --teal-deep (plum)",
-            css_accent_value(pwa_css, "plum", "teal-deep"),
-            palette["Fig600"],
-        )
-        expect(
-            "PWA --accent-light (plum)",
-            css_accent_value(pwa_css, "plum", "accent-light"),
+            "PWA --primary (plum, light)",
+            css_value(light_roles[0], "primary") if light_roles else None,
             palette["Fig500"],
         )
         expect(
-            "PWA --accent-light (peach)",
-            css_accent_value(pwa_css, "peach", "accent-light"),
-            palette["PeachAccent"],
+            "PWA --primary (peach, dark)",
+            css_accent_value(pwa_tokens, "peach", "primary"),
+            palette["Peach400"],
         )
         expect(
-            "PWA --teal (peach fill)",
-            css_accent_value(pwa_css, "peach", "teal"),
-            palette["Peach400"],
+            "PWA --primary (peach, light)",
+            css_root_value(pwa_tokens, ':root[data-theme="light"][data-accent="peach"]', "primary"),
+            palette["PeachAccent"],
         )
         # The light theme is duplicated (media query + explicit attribute); pin both.
         light_blocks = css_blocks(pwa_css, ':root:not([data-theme="dark"])') + css_blocks(
@@ -240,16 +236,15 @@ def main() -> int:
                 css_value(body, "brand-peach"),
                 palette["Peach700"],
             )
-            expect(f"PWA light block {index} --focus", css_value(body, "focus"), palette["Fig500"])
             expect(f"PWA light block {index} --mark-needle-a", css_value(body, "mark-needle-a"), palette["Ink"])
-            expect_token(f"PWA light block {index} --mark-hub", css_value(body, "mark-hub"), "var(--bg)")
+            expect_token(f"PWA light block {index} --mark-hub", css_value(body, "mark-hub"), "var(--surface)")
             expect(f"PWA light block {index} --mark-pin", css_value(body, "mark-pin"), palette["Ink"])
 
     # --- PWA mark gradients + palette (root = plum ground) -----------------
     expect("PWA --mark-needle-a (dark)", css_root_value(pwa_css, ":root", "mark-needle-a"), palette["Cream"])
     expect("PWA --mark-needle-b (dark)", css_root_value(pwa_css, ":root", "mark-needle-b"), "FFC9A8")
     expect("PWA --mark-pin (dark)", css_root_value(pwa_css, ":root", "mark-pin"), palette["Cream"])
-    expect_token("PWA --mark-hub (dark)", css_root_value(pwa_css, ":root", "mark-hub"), "var(--bg)")
+    expect_token("PWA --mark-hub (dark)", css_root_value(pwa_css, ":root", "mark-hub"), "var(--surface)")
     if ripened:
         expect_gradient = gradient_stops(pwa_index, "cp-mark-ripened-light")
         if expect_gradient is None:

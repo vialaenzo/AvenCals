@@ -2,6 +2,7 @@ package app.chompass.ui.theme
 
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
@@ -34,102 +35,77 @@ internal fun onColorFor(fill: Color): Color {
     return if (blush >= ink) AppColors.OnDark else AppColors.OnLight
 }
 
-/** The accent as rendered in the dark scheme (lightened so it reads on plum). */
-private fun AppThemeColor.darkPrimary(): Color = lerp(primary, Color.White, 0.25f)
+/**
+ * Material scheme for a fixed accent, built from the design-system tokens ([avenColors]).
+ *
+ * Step 1 keeps the Material slot meanings the screens were written against: `surface` is
+ * the card, `background` the page, `outline` the divider and `secondary*` the neutral
+ * selection. Only the values move to the tokens (accent tones, error set, macro tertiary,
+ * OLED containers). The component step re-points each call site at [AvenTheme.colors].
+ */
+private fun fixedScheme(colors: AvenColors, dark: Boolean, divider: Color): ColorScheme {
+    val protein = colors.macroProtein
+    val base = if (dark) {
+        darkColorScheme(
+            tertiary = protein,
+            onTertiary = onColorFor(protein),
+            tertiaryContainer = lerp(protein, Color.Black, 0.6f),
+            onTertiaryContainer = lerp(protein, Color.White, 0.7f),
+        )
+    } else {
+        lightColorScheme(
+            tertiary = protein,
+            onTertiary = onColorFor(protein),
+            tertiaryContainer = lerp(protein, Color.White, 0.85f),
+            onTertiaryContainer = protein,
+        )
+    }
+    return base.copy(
+        primary = colors.primary,
+        onPrimary = colors.onPrimary,
+        primaryContainer = colors.primaryContainer,
+        onPrimaryContainer = colors.onPrimaryContainer,
+        secondary = colors.onSurfaceVariant,
+        onSecondary = colors.onSurface,
+        secondaryContainer = colors.surfaceContainerHigh,
+        onSecondaryContainer = colors.onSurface,
+        error = colors.error,
+        onError = colors.onError,
+        errorContainer = colors.errorContainer,
+        onErrorContainer = colors.onErrorContainer,
+        scrim = colors.scrim,
+    ).withNeutrals(colors, divider)
+}
 
-internal fun lightColors(themeColor: AppThemeColor) = lightColorScheme(
-    primary = themeColor.primary,
-    onPrimary = onColorFor(themeColor.primary),
-    primaryContainer = lerp(themeColor.primary, Color.White, 0.82f),
-    onPrimaryContainer = lerp(themeColor.primary, Color.Black, 0.35f),
-    secondary = AppColors.MutedLight,
-    onSecondary = AppColors.OnLight,
-    secondaryContainer = AppColors.SurfaceContainerHighLight,
-    onSecondaryContainer = AppColors.OnLight,
-    tertiary = AppColors.Protein,
-    onTertiary = Color.White,
-    tertiaryContainer = lerp(AppColors.Protein, Color.White, 0.85f),
-    onTertiaryContainer = AppColors.Protein,
-    background = AppColors.AppBackgroundLight,
-    onBackground = AppColors.OnLight,
-    surface = AppColors.AppCardLight,
-    onSurface = AppColors.OnLight,
-    surfaceVariant = AppColors.SurfaceContainerLowLight,
-    onSurfaceVariant = AppColors.MutedLight,
-    surfaceContainerLow = AppColors.SurfaceContainerLowLight,
-    surfaceContainer = AppColors.SurfaceContainerLowLight,
-    surfaceContainerHigh = AppColors.SurfaceContainerHighLight,
-    surfaceContainerHighest = AppColors.SurfaceContainerHighLight,
-    outline = AppColors.DividerLight,
-    outlineVariant = AppColors.HairlineBorderLight,
-    error = Color(0xFFB3261E),
-    onError = Color.White,
-    errorContainer = Color(0xFFF9DEDC),
-    onErrorContainer = Color(0xFF410E0B),
+/** Neutral slots of the compatibility projection (also the OLED override of dynamic color). */
+private fun ColorScheme.withNeutrals(colors: AvenColors, divider: Color): ColorScheme = copy(
+    background = colors.surface,
+    onBackground = colors.onSurface,
+    surface = colors.surfaceContainer,
+    onSurface = colors.onSurface,
+    surfaceVariant = colors.surfaceContainerLow,
+    onSurfaceVariant = colors.onSurfaceVariant,
+    surfaceContainerLow = colors.surfaceContainerLow,
+    surfaceContainer = colors.surfaceContainerLow,
+    surfaceContainerHigh = colors.surfaceContainerHigh,
+    surfaceContainerHighest = colors.surfaceContainerHigh,
+    outline = divider,
+    outlineVariant = colors.outlineVariant,
 )
 
-internal fun darkColors(themeColor: AppThemeColor) = darkColorScheme(
-    primary = themeColor.darkPrimary(),
-    onPrimary = onColorFor(themeColor.darkPrimary()),
-    primaryContainer = lerp(themeColor.primary, Color.Black, 0.55f),
-    onPrimaryContainer = lerp(themeColor.primary, Color.White, 0.75f),
-    secondary = AppColors.MutedDark,
-    onSecondary = AppColors.OnDark,
-    secondaryContainer = AppColors.SurfaceContainerHighDark,
-    onSecondaryContainer = AppColors.OnDark,
-    tertiary = lerp(AppColors.Protein, Color.White, 0.2f),
-    onTertiary = Color(0xFF1C1B1F),
-    tertiaryContainer = lerp(AppColors.Protein, Color.Black, 0.6f),
-    onTertiaryContainer = lerp(AppColors.Protein, Color.White, 0.7f),
-    background = AppColors.AppBackgroundDark,
-    onBackground = AppColors.OnDark,
-    surface = AppColors.AppCardDark,
-    onSurface = AppColors.OnDark,
-    surfaceVariant = AppColors.SurfaceContainerLowDark,
-    onSurfaceVariant = AppColors.MutedDark,
-    surfaceContainerLow = AppColors.SurfaceContainerLowDark,
-    surfaceContainer = AppColors.SurfaceContainerLowDark,
-    surfaceContainerHigh = AppColors.SurfaceContainerHighDark,
-    surfaceContainerHighest = AppColors.SurfaceContainerHighDark,
-    outline = AppColors.DividerDark,
-    outlineVariant = AppColors.HairlineBorderDark,
-    error = Color(0xFFF2B8B5),
-    onError = Color(0xFF601410),
-    errorContainer = Color(0xFF8C1D18),
-    onErrorContainer = Color(0xFFF9DEDC),
-)
+internal fun lightColors(themeColor: AppThemeColor): ColorScheme =
+    fixedScheme(avenColors(themeColor, dark = false), dark = false, divider = AppColors.DividerLight)
 
-/** OLED scheme: mirrors [darkColors] (same text/accents) but with true-black neutrals. */
-internal fun oledColors(themeColor: AppThemeColor) = darkColors(themeColor).copy(
-    background = AppColors.AppBackgroundOled,
-    onBackground = AppColors.OnOled,
-    surface = AppColors.AppCardOled,
-    onSurface = AppColors.OnOled,
-    surfaceVariant = AppColors.SurfaceContainerLowOled,
-    onSurfaceVariant = AppColors.MutedOled,
-    surfaceContainerLow = AppColors.SurfaceContainerLowOled,
-    surfaceContainer = AppColors.SurfaceContainerLowOled,
-    surfaceContainerHigh = AppColors.SurfaceContainerHighOled,
-    surfaceContainerHighest = AppColors.SurfaceContainerHighOled,
-    outline = AppColors.DividerOled,
-    outlineVariant = AppColors.HairlineBorderOled,
-)
+internal fun darkColors(themeColor: AppThemeColor): ColorScheme =
+    fixedScheme(avenColors(themeColor, dark = true), dark = true, divider = AppColors.DividerDark)
 
-/** Overrides a scheme's neutral surfaces with the OLED true-black set (dynamic paths). */
-private fun androidx.compose.material3.ColorScheme.withOledNeutrals() = copy(
-    background = AppColors.AppBackgroundOled,
-    onBackground = AppColors.OnOled,
-    surface = AppColors.AppCardOled,
-    onSurface = AppColors.OnOled,
-    surfaceVariant = AppColors.SurfaceContainerLowOled,
-    onSurfaceVariant = AppColors.MutedOled,
-    surfaceContainerLow = AppColors.SurfaceContainerLowOled,
-    surfaceContainer = AppColors.SurfaceContainerLowOled,
-    surfaceContainerHigh = AppColors.SurfaceContainerHighOled,
-    surfaceContainerHighest = AppColors.SurfaceContainerHighOled,
-    outline = AppColors.DividerOled,
-    outlineVariant = AppColors.HairlineBorderOled,
-)
+/** OLED scheme: the dark text and accents on the OLED surfaces. */
+internal fun oledColors(themeColor: AppThemeColor): ColorScheme =
+    fixedScheme(avenColors(themeColor, dark = true, oled = true), dark = true, divider = AppColors.DividerOled)
+
+/** Overrides a scheme's neutral surfaces with the OLED set (dynamic paths). */
+private fun ColorScheme.withOledNeutrals(): ColorScheme =
+    withNeutrals(AvenTokens.Oled, AppColors.DividerOled).copy(scrim = AvenTokens.Oled.scrim)
 
 /**
  * Root Compose theme.
@@ -186,9 +162,23 @@ fun ChompassTheme(
             }
         }
     }
+    // Design-system roles for this theme; under System the wallpaper primaries
+    // replace the accent's (the macro palette stays the default accent's).
+    val aven = avenColors(themeColor, dark = dark, oled = oledTheme).let { colors ->
+        if (usesSystemPalette) {
+            colors.withPrimary(
+                primary = colorScheme.primary,
+                onPrimary = colorScheme.onPrimary,
+                primaryContainer = colorScheme.primaryContainer,
+                onPrimaryContainer = colorScheme.onPrimaryContainer,
+            )
+        } else {
+            colors
+        }
+    }
     // Mirror the scheme primary into AppColors so Calorie accents equal
-    // colorScheme.primary in every mode (UI-audit 2.4).
-    AppColors.setThemeColor(themeColor, colorScheme.primary)
+    // colorScheme.primary in every mode (UI-audit 2.4); macros follow the theme.
+    AppColors.setThemeColor(themeColor, colorScheme.primary, aven)
     // Expressive-motion skip (recorded): material3 1.4.0 (BOM 2026.02.01) keeps
     // MaterialExpressiveTheme/MotionScheme internal, so the root stays on
     // MaterialTheme; custom surfaces carry the motion via AppMotion specs.
@@ -198,6 +188,7 @@ fun ChompassTheme(
         shapes = Shapes,
     ) {
         CompositionLocalProvider(
+            LocalAvenColors provides aven,
             LocalChompassTraits provides ChompassTraits(
                 glassBlur = glassBlur,
                 ambientMotion = ambientMotion,

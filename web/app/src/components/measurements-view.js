@@ -50,7 +50,7 @@ export class MeasurementsView extends HTMLElement {
 
     this.innerHTML = `
       <h1 class="screen-title">Body measurements</h1>
-      <p style="color:var(--muted);font-size:0.9rem;margin:0 0 1rem;">
+      <p style="color:var(--on-surface-variant);font-size:0.9rem;margin:0 0 1rem;">
         <a href="#/progress">← Progress</a>
       </p>
       <form class="entry-form card" id="m-form">
@@ -81,9 +81,9 @@ export class MeasurementsView extends HTMLElement {
                 ${wth != null ? `<div class="stat-badge"><strong>${wth.toFixed(2)}</strong>WTH</div>` : ""}
                 ${smmKg != null ? `<div class="stat-badge"><strong>${smmKg.toFixed(1)} kg</strong>${t("progress.estimated_smm")}</div>` : ""}
               </div>
-              ${smmKg != null ? `<p style="color:var(--muted);font-size:0.85rem;margin:0.6rem 0 0;">${t("progress.estimated_smm_note")}</p>` : ""}
+              ${smmKg != null ? `<p style="color:var(--on-surface-variant);font-size:0.85rem;margin:0.6rem 0 0;">${t("progress.estimated_smm_note")}</p>` : ""}
               ${navy != null || rfm != null
-                ? `<p style="color:var(--muted);font-size:0.85rem;margin:0.6rem 0 0;">${t("measurements.tape_caption")}</p>
+                ? `<p style="color:var(--on-surface-variant);font-size:0.85rem;margin:0.6rem 0 0;">${t("measurements.tape_caption")}</p>
                    ${navy != null && rfm != null
                      ? `<div class="field-row" style="margin-top:0.5rem;">
                           <label><input type="radio" name="tapeSrc" value="navy" checked /> ${t("measurements.source_navy")}</label>
