@@ -26,9 +26,9 @@ class AvenDimensTest {
         assertEquals(RoundedCornerShape(12.dp), Shapes.medium)
         assertEquals(RoundedCornerShape(16.dp), Shapes.large)
         assertEquals(RoundedCornerShape(28.dp), Shapes.extraLarge)
-        // Fields at 12 (R2); screen cards keep 16 until question 7.10 is decided.
+        // Fields at 12 (R2); screen cards at `radius-xl` (20, design v3, 7.10 decided).
         assertEquals(RoundedCornerShape(12.dp), AvenFieldShape)
-        assertEquals(16.dp, AvenCardRadius)
+        assertEquals(20.dp, AvenCardRadius)
     }
 
     @Test
