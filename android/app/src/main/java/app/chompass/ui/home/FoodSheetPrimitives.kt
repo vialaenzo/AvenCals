@@ -177,11 +177,15 @@ internal fun SheetReviewToolbar(
                 horizontalArrangement = Arrangement.spacedBy(itemGap),
             ) {
                 if (secondaryText != null && secondaryClick != null) {
+                    // Weighted (not filled): the Row measures the primary first,
+                    // so at large font scales the secondary ellipsizes and the
+                    // primary never collapses to 0 (OverflowGateTest).
                     AvenButton(
                         onClick = {
                             MagnitudeDrafts.commitAll()
                             secondaryClick()
                         },
+                        modifier = Modifier.weight(1f, fill = false),
                         variant = AvenButtonVariant.Text,
                         enabled = !primaryLoading,
                     ) {
@@ -367,7 +371,7 @@ internal fun SheetStickyPrimaryBar(
                     Text(
                         textActionLabel,
                         style = AvenType.label,
-                        maxLines = 2,
+                        maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         textAlign = TextAlign.Center,
                     )
@@ -386,7 +390,7 @@ internal fun SheetStickyPrimaryBar(
                 Text(
                     primaryLabel,
                     style = AvenType.label,
-                    maxLines = 2,
+                    maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     textAlign = TextAlign.Center,
                 )
