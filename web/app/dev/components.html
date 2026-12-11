@@ -9,6 +9,7 @@
        It loads the real tokens.css + main.css and shows every state of the
        shared components (docs/design-system/README.md). ?theme=light|dark and
        ?accent=<key> pick the theme. -->
+  <link rel="stylesheet" href="../fonts/fonts.css" />
   <link rel="stylesheet" href="../css/tokens.css" />
   <link rel="stylesheet" href="../css/main.css" />
   <style>
@@ -266,7 +267,7 @@
               <div class="sheet__scrim"></div>
               <div class="sheet__panel" role="dialog" aria-label="Copier depuis un jour">
                 <div class="sheet__handle" aria-hidden="true"></div>
-                <h2 class="sheet__title">Sélectionner les aliments</h2>
+                <div class="sheet__header"><div><button type="button" class="btn btn--text sheet__cancel">Annuler</button></div><h2 class="sheet__title">Sélectionner les aliments</h2><div></div></div>
                 <div class="sheet__body">
                   <label class="copy-select__row sheet-row"><input type="checkbox" checked /><span><strong>Porridge</strong><br /><span class="recents-meta">320 kcal · Petit-déjeuner</span></span></label>
                   <label class="copy-select__row sheet-row"><input type="checkbox" checked /><span><strong>Salade de lentilles</strong><br /><span class="recents-meta">540 kcal · Déjeuner</span></span></label>
@@ -287,7 +288,7 @@
               <div class="sheet__scrim"></div>
               <div class="sheet__panel is-scrolled" role="dialog" aria-label="Titre long">
                 <div class="sheet__handle" aria-hidden="true"></div>
-                <h2 class="sheet__title">Nährwertangaben vervollständigen und für alle ähnlichen Gerichte übernehmen</h2>
+                <div class="sheet__header"><div><button type="button" class="btn btn--text sheet__cancel">Abbrechen</button></div><h2 class="sheet__title">Nährwertangaben vervollständigen und für alle ähnlichen Gerichte übernehmen</h2><div></div></div>
                 <div class="sheet__body">
                   <div class="sheet-actions">
                     <button type="button" aria-selected="true">Déjeuner</button>
@@ -395,10 +396,10 @@
 
     <section class="card">
       <h2>Messages</h2>
-      <h3>Toast (E8 en attente : forme actuelle, jetons seulement)</h3>
+      <h3>Snackbar (E8)</h3>
       <div class="row">
-        <div class="toast" role="status">Aliment ajouté</div>
-        <div class="toast" role="status">Aliment supprimé <button type="button">Annuler</button></div>
+        <div class="toast" role="status"><span class="toast__text">Aliment ajouté</span></div>
+        <div class="toast" role="status"><span class="toast__text">Aliment supprimé</span><button type="button">Annuler</button></div>
       </div>
       <h3>Bandeaux</h3>
       <div class="stack">

@@ -1,5 +1,6 @@
 // @ts-check
 import { trapFocus } from "./focus-trap.js";
+import { t } from "../i18n/index.js";
 
 /**
  * @typedef {{
@@ -9,7 +10,13 @@ import { trapFocus } from "./focus-trap.js";
  *   className?: string,
  *   ariaLabel?: string,
  *   size?: "auto" | "tall",
+ *   cancel?: boolean,
  * }} SheetOptions
+ *
+ * A titled sheet opens on the common header (E7, mockup `.a-stb`, Android
+ * SheetReviewToolbar): Cancel as a text button on the left, the title centred,
+ * an empty end column keeping it centred. `cancel: false` drops the button for
+ * a body that already ends on its own Cancel (voice capture).
  *
  * `size`: "auto" (default) follows the content up to 92 % of the screen;
  * "tall" is the large sheet (92 %, a stable height while results come and go: the recipe editor). Sheets
@@ -137,12 +144,26 @@ export function openSheet(opts) {
   panel.appendChild(handle);
 
   if (opts.title) {
+    const header = document.createElement("div");
+    header.className = "sheet__header";
+    const start = document.createElement("div");
+    if (opts.cancel !== false) {
+      const cancel = document.createElement("button");
+      cancel.type = "button";
+      cancel.className = "btn btn--text sheet__cancel";
+      cancel.textContent = t("action.cancel");
+      cancel.addEventListener("click", () => dismiss());
+      start.appendChild(cancel);
+    }
     const heading = document.createElement("h2");
     heading.className = "sheet__title";
     heading.id = `sheet-title-${Math.random().toString(36).slice(2, 8)}`;
     heading.textContent = opts.title;
     panel.setAttribute("aria-labelledby", heading.id);
-    panel.appendChild(heading);
+    header.appendChild(start);
+    header.appendChild(heading);
+    header.appendChild(document.createElement("div"));
+    panel.appendChild(header);
   }
 
   const bodyWrap = document.createElement("div");

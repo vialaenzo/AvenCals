@@ -15,17 +15,17 @@
   --mark-pin: #fff6ec;
   /* Radii, spaces, sizes, state opacities, glass and motion come from
      tokens.css (--radius-*, --space-*, --size-*, --opacity-*, --glass-*,
-     --duration-*, --easing-*). Screen cards read --radius-card: the design
-     moves them to radius-xl (20), question 7.10 is still open, so they keep
-     radius-lg (16) until it is decided. Change it here only. */
-  --radius-card: var(--radius-lg);
+     --duration-*, --easing-*). Screen cards read --radius-card: radius-xl
+     (20) as in the mockup (question 7.10, decided). Change it here only. */
+  --radius-card: var(--radius-xl);
   /* Text emphasis on --on-surface (pre-token, not in the design scale): kept
      until the component step moves these texts to --on-surface-variant. */
   --opacity-muted: 60%;
   --opacity-faint: 45%;
   --opacity-strong: 85%;
-  --font-display: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
-  --font-body: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  /* Manrope (fonts/fonts.css, E1 decided); scripts it lacks use the system stack. */
+  --font-display: "Manrope", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --font-body: "Manrope", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
   --nav-h: 5rem;
   --content-max: 32rem;
   --rail-w: 0px;
@@ -82,6 +82,59 @@ body {
   padding-top: env(safe-area-inset-top);
   padding-bottom: calc(var(--nav-h) + env(safe-area-inset-bottom));
   -webkit-font-smoothing: antialiased;
+}
+
+/* Ambient background (E9, mockup `.amb-live`, Android AmbientBackground): two
+   blurred halos of the accent drifting slowly behind the content. Still under
+   reduced motion. */
+.ambient {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0.5;
+}
+
+.ambient i {
+  position: absolute;
+  border-radius: var(--radius-full);
+  filter: blur(48px);
+  animation: ambient-drift 18s ease-in-out infinite alternate;
+}
+
+.ambient i:first-child {
+  width: 15rem;
+  height: 15rem;
+  left: -4.375rem; /* layout: halo bleeds off the left edge */
+  top: 6.875rem; /* layout: halo position */
+  background: var(--primary);
+  opacity: 0.4;
+}
+
+.ambient i:last-child {
+  width: 12.5rem;
+  height: 12.5rem;
+  right: -3.75rem; /* layout: halo bleeds off the right edge */
+  top: 27.5rem; /* layout: halo position */
+  background: var(--secondary);
+  opacity: 0.28;
+  animation-duration: 23s;
+}
+
+@keyframes ambient-drift {
+  from {
+    transform: translate(0, 0);
+  }
+  to {
+    transform: translate(2.5rem, 3.75rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ambient i {
+    animation: none;
+  }
 }
 
 body.hide-nav {
@@ -1730,6 +1783,9 @@ diary-view {
   padding-bottom: 5.5rem; /* layout: FAB reserve */
 }
 
+/* Snackbar (E8, mockup `.a-snack`, Android ChompassSnackbarHost): 48 high at
+   least, surface-container-highest, radius-lg, the message growing and the
+   action as a primary text button on the right. */
 .toast {
   position: fixed;
   left: 50%;
@@ -1738,21 +1794,38 @@ diary-view {
   margin-left: calc(var(--rail-w) / 2);
   bottom: calc(var(--chrome-bottom) + 5.5rem);
   z-index: 40;
-  background: var(--surface-container-high);
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  box-sizing: border-box;
+  width: min(var(--content-max), calc(100vw - var(--rail-w) - 2rem));
+  min-height: 3rem;
+  padding: var(--space-4) var(--space-4) var(--space-4) var(--space-16);
+  background: var(--surface-container-highest);
+  color: var(--on-surface);
   border: 1px solid var(--outline-variant);
-  border-radius: var(--radius-full);
-  padding: var(--space-8) var(--space-16);
-  font-size: var(--t-body-size);
+  border-radius: var(--radius-lg);
+  font: var(--t-body);
+  letter-spacing: var(--t-body-tracking);
   box-shadow: var(--shadow-fab);
-  max-width: min(var(--content-max), calc(100vw - var(--rail-w) - 2rem));
+}
+
+.toast__text {
+  flex: 1;
+  min-width: 0;
+  padding: var(--space-8) 0;
 }
 
 .toast button {
-  margin-left: var(--space-8);
+  flex: none;
+  min-height: 2.5rem;
+  padding: 0 var(--space-12);
   background: none;
   border: none;
+  border-radius: var(--radius-full);
   color: var(--primary);
-  font-weight: 700;
+  font: var(--t-label);
+  letter-spacing: var(--t-label-tracking);
   cursor: pointer;
 }
 
@@ -2517,40 +2590,59 @@ diary-view {
   font-size: var(--t-caption-size);
 }
 
+/* Floating pill (mockup `.a-nav.float`, Android ChompassFloatingPillBar): 64
+   high, 16 from the sides and the bottom, icons only on a 64 x 44 indicator.
+   --nav-h (80) is that pill plus its 16 bottom gap, the reserve under content.
+   The labels stay in the DOM (.nav-label) for screen readers and the rail. */
 .bottom-nav {
   position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
+  left: var(--space-16); /* layout: pill inset */
+  right: var(--space-16); /* layout: pill inset */
+  bottom: calc(var(--space-16) + env(safe-area-inset-bottom)); /* layout: pill inset */
   z-index: 30;
-  display: grid;
-  grid-auto-flow: column;
-  height: var(--nav-h);
-  padding-bottom: env(safe-area-inset-bottom);
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  height: 4rem;
+  padding: 0 var(--space-8);
+  border: 1px solid var(--outline-variant);
+  border-radius: var(--radius-full);
   background: var(--nav-bar);
+  box-shadow: var(--shadow-highlight), var(--shadow-fab);
   backdrop-filter: var(--glass-filter);
   -webkit-backdrop-filter: var(--glass-filter);
 }
 
 .bottom-nav a {
+  flex: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: var(--space-4);
+  min-height: 2.75rem;
   color: var(--on-surface-variant);
   text-decoration: none;
   font-size: var(--t-label-sm-size);
   font-weight: 500;
 }
 
-/* M3 NavigationBarItem: secondaryContainer pill behind the icon when selected */
+.bottom-nav .nav-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+
+/* Indicator behind the selected tab's icon */
 .nav-pill {
   display: flex;
   align-items: center;
   justify-content: center;
   width: 4rem;
-  height: 2rem;
+  height: 2.75rem;
   border-radius: var(--radius-full);
   transition: background-color var(--duration-fast) var(--easing-standard);
 }
@@ -4529,12 +4621,29 @@ body.dialog-open {
   cursor: grab;
 }
 
-.sheet__title {
+/* Common sheet header (E7, mockup `.a-stb`): 56 high, Cancel | title | end,
+   the title centred whatever the width of Cancel. */
+.sheet__header {
   flex: none;
-  margin: 0 0 var(--space-12);
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: var(--space-8);
+  min-height: 3.5rem;
+  margin: calc(-1 * var(--space-8)) calc(-1 * var(--space-12)) var(--space-8); /* layout: header bleeds into the panel padding */
+}
+
+.sheet__header > :first-child {
+  justify-self: start;
+}
+
+.sheet__title {
+  min-width: 0;
+  margin: 0;
   font: var(--t-title-sheet);
   letter-spacing: var(--t-title-sheet-tracking);
   color: var(--on-surface);
+  text-align: center;
 }
 
 .sheet__body {
@@ -6025,6 +6134,10 @@ body.camera-open {
     bottom: 0;
     width: var(--rail-w);
     height: auto;
+    display: grid;
+    border-width: 0 1px 0 0;
+    border-radius: 0;
+    box-shadow: none;
     grid-auto-flow: row;
     /* Cap the column so long locale labels cannot widen past the rail */
     grid-template-columns: minmax(0, 1fr);
@@ -6035,6 +6148,20 @@ body.camera-open {
     border-right: 1px solid var(--outline-variant);
     background: var(--nav-bar);
     overflow-x: hidden;
+  }
+
+  /* The rail keeps its labels under the icon, on an M3 32-high indicator. */
+  .bottom-nav .nav-label {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip: auto;
+    white-space: normal;
+  }
+
+  .bottom-nav .nav-pill {
+    height: 2rem;
   }
 
   .bottom-nav a {

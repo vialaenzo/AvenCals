@@ -19,12 +19,11 @@ val Shapes = Shapes(
 )
 
 /**
- * Corner radius of screen cards (Home, Progress, Settings sections). The design
- * moves them to [AvenRadius.xl] (20); question 7.10 of the design system is
- * still open, so they keep [AvenRadius.lg] (16) until it is decided. Change it
+ * Corner radius of screen cards (Home, Progress, Settings sections):
+ * [AvenRadius.xl] (20) as in the mockup (question 7.10, decided). Change it
  * here only.
  */
-internal val AvenCardRadius = AvenRadius.lg
+internal val AvenCardRadius = AvenRadius.xl
 
 /** Shape of a screen card: see [AvenCardRadius]. */
 internal val AvenCardShape = RoundedCornerShape(AvenCardRadius)

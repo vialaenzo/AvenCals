@@ -9,7 +9,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.absoluteOffset
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -24,7 +23,6 @@ import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.CircleShape
 import app.chompass.ui.theme.CapsuleShape
@@ -58,12 +56,9 @@ import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.rememberTextMeasurer
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import app.chompass.R
@@ -71,6 +66,7 @@ import app.chompass.ui.components.LocalBottomBarHaze
 import app.chompass.ui.components.hazeGlassFill
 import app.chompass.ui.components.pressScale
 import app.chompass.ui.theme.AppMotion
+import app.chompass.ui.theme.AvenTheme
 import kotlin.math.roundToInt
 
 /*
@@ -102,6 +98,10 @@ class FloatingPillItem(
  * the edge of the screen. The glass fill comes from [LocalBottomBarHaze]'s sources; the
  * bar takes the navigation-bar inset itself, so content under it should not, and should
  * leave room for inset + 16 + 64 dp (see [BottomNavScrollPadding]).
+ *
+ * As in the mockup (`.a-nav.float`): the pill spans the width less 16 dp on each side,
+ * tabs share it evenly and show their icon only (the label stays the tab's accessible
+ * name and its tooltip), and the selected tab sits on a 64 x 44 dp indicator.
  */
 @Composable
 fun ChompassFloatingPillBar(items: List<FloatingPillItem>, modifier: Modifier = Modifier) {
@@ -120,11 +120,8 @@ fun ChompassFloatingPillBar(items: List<FloatingPillItem>, modifier: Modifier = 
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Surface(
-                // As wide as its actions need up to the room there is, so a few of them sit
-                // on a compact pill in the middle rather than spread across the whole screen
                 modifier = Modifier
-                    .weight(1f, fill = false)
-                    .widthIn(max = PillInset * 2 + PillSlotMaxWidth * items.size)
+                    .weight(1f)
                     .fillMaxWidth()
                     .height(FloatingPillHeight)
                     .hazeGlassFill(
@@ -140,8 +137,7 @@ fun ChompassFloatingPillBar(items: List<FloatingPillItem>, modifier: Modifier = 
                 shape = CapsuleShape,
                 color = Color.Transparent,
             ) {
-                BoxWithConstraints(modifier = Modifier.padding(horizontal = PillInset)) {
-                    val weights = pillLabelWeights(items.map { it.label }, maxWidth)
+                Box(modifier = Modifier.padding(horizontal = PillInset)) {
                     // Horizontal span of each slot from the pill's left edge, which the
                     // selection indicator travels between. Measured from the left on either
                     // layout direction, so the indicator is placed from that edge too rather
@@ -159,8 +155,6 @@ fun ChompassFloatingPillBar(items: List<FloatingPillItem>, modifier: Modifier = 
                         items.forEachIndexed { index, item ->
                             PillAction(
                                 item = item,
-                                weight = weights?.get(index) ?: 1f,
-                                showLabel = weights != null,
                                 modifier = Modifier.onPlaced { coordinates ->
                                     val left = coordinates.positionInParent().x.roundToInt()
                                     slots[index] = left until left + coordinates.size.width
@@ -175,52 +169,46 @@ fun ChompassFloatingPillBar(items: List<FloatingPillItem>, modifier: Modifier = 
 }
 
 /**
- * Fill behind the selected tab, sliding over to the next one and taking its width rather
- * than jumping there.
+ * Fill behind the selected tab: a [PillIndicatorWidth] x [PillIndicatorHeight] capsule
+ * centred on the tab's slot (narrower when the slot is), sliding over to the next tab
+ * rather than jumping there.
  */
 @Composable
 private fun SelectionIndicator(span: IntRange?, modifier: Modifier = Modifier) {
     span ?: return
-    val left by animateIntAsState(span.first, AppMotion.spatialSpring(), label = "pill_indicator_left")
-    val width by animateIntAsState(
-        span.last + 1 - span.first,
-        AppMotion.spatialSpring(),
-        label = "pill_indicator_width",
-    )
     val density = LocalDensity.current
+    val slotWidth = span.last + 1 - span.first
+    val indicatorWidth = minOf(slotWidth, with(density) { PillIndicatorWidth.roundToPx() })
+    val left by animateIntAsState(
+        span.first + (slotWidth - indicatorWidth) / 2,
+        AppMotion.spatialSpring(),
+        label = "pill_indicator_left",
+    )
 
     Box(
         modifier = modifier
             .absoluteOffset { IntOffset(left, 0) }
-            .width(with(density) { width.toDp() })
-            .height(PillActionHeight)
-            .background(MaterialTheme.colorScheme.secondaryContainer, CapsuleShape),
+            .width(with(density) { indicatorWidth.toDp() })
+            .height(PillIndicatorHeight)
+            .background(AvenTheme.colors.navIndicator, CapsuleShape),
     )
 }
 
 /**
- * One action of the pill: its icon over a short label, in a [weight] share of the pill.
- * The selected tab sits on the shared indicator. Without its label the action explains
- * itself through a tooltip.
+ * One action of the pill: its icon alone, in an equal share of the pill. The selected tab
+ * sits on the shared indicator; the label is the action's accessible name and its tooltip.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun RowScope.PillAction(
     item: FloatingPillItem,
-    weight: Float,
-    showLabel: Boolean,
     modifier: Modifier = Modifier,
 ) {
     val isSelected = item.selected == true
     val iconColor by animateColorAsState(
-        if (isSelected) MaterialTheme.colorScheme.onSecondaryContainer
-        else MaterialTheme.colorScheme.onSurfaceVariant,
+        if (isSelected) AvenTheme.colors.onSurface
+        else AvenTheme.colors.onSurfaceVariant,
         label = "pill_icon_color",
-    )
-    val labelColor by animateColorAsState(
-        if (isSelected) MaterialTheme.colorScheme.onSurface
-        else MaterialTheme.colorScheme.onSurfaceVariant,
-        label = "pill_label_color",
     )
     val interactionSource = remember { MutableInteractionSource() }
     val icon: @Composable () -> Unit = {
@@ -229,7 +217,7 @@ private fun RowScope.PillAction(
                 imageVector = item.icon,
                 contentDescription = null,
                 tint = iconColor,
-                modifier = Modifier.size(22.dp),
+                modifier = Modifier.size(24.dp),
             )
             // Filled settings cuts a 7.2/24 hub. On the glass pill the ambient
             // field shows through it as a pink speck (#149).
@@ -282,67 +270,24 @@ private fun RowScope.PillAction(
             } else {
                 icon()
             }
-            if (showLabel) {
-                Text(
-                    text = item.label,
-                    style = MaterialTheme.typography.labelMedium,
-                    color = labelColor,
-                    maxLines = 1,
-                    modifier = Modifier
-                        .padding(horizontal = PillLabelPadding)
-                        .clearAndSetSemantics {},
-                )
-            }
         }
     }
 
     // The weight must land on this Box so Row still sees it as the direct child; TooltipBox
     // applies its own modifier to an inner wrapper, which Row can't see
-    Box(modifier = modifier.weight(weight)) {
-        if (showLabel) {
+    Box(modifier = modifier.weight(1f)) {
+        TooltipBox(
+            positionProvider = TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.Above),
+            tooltip = { PlainTooltip { Text(item.label) } },
+            state = rememberTooltipState(),
+        ) {
             action()
-        } else {
-            TooltipBox(
-                positionProvider = TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.Above),
-                tooltip = { PlainTooltip { Text(item.label) } },
-                state = rememberTooltipState(),
-            ) {
-                action()
-            }
-        }
-    }
-}
-
-/**
- * Shares of the pill's [width] for actions labelled [labels]: equal while every label fits
- * its equal share, sized to the labels while they fit together, and null once they cannot
- * all fit, which leaves the actions to their icons rather than cutting any label short.
- */
-@Composable
-private fun pillLabelWeights(labels: List<String>, width: Dp): List<Float>? {
-    val measurer = rememberTextMeasurer()
-    val style = MaterialTheme.typography.labelMedium
-    val density = LocalDensity.current
-    val labelWidths = remember(labels, style, density) {
-        labels.map { label -> with(density) { measurer.measure(label, style).size.width.toDp() } }
-    }
-
-    return remember(labelWidths, width) {
-        if (labels.isEmpty()) return@remember null
-        val needed = labelWidths.map { it + PillLabelPadding * 2 }
-        val total = needed.fold(0.dp) { sum, labelWidth -> sum + labelWidth }
-        when {
-            needed.all { it <= width / labels.size } -> labels.map { 1f }
-            // Room left over is shared evenly, so a short label is not squeezed against a
-            // long one
-            total <= width -> needed.map { (it + (width - total) / labels.size).value }
-            else -> null
         }
     }
 }
 
 internal val FloatingPillHeight = 64.dp
 private val PillActionHeight = 52.dp
+private val PillIndicatorWidth = 64.dp
+private val PillIndicatorHeight = 44.dp
 private val PillInset = 6.dp
-private val PillSlotMaxWidth = 96.dp
-private val PillLabelPadding = 4.dp

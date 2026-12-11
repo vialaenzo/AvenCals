@@ -31,10 +31,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import app.chompass.R
-import androidx.compose.ui.text.style.TextOverflow
+import app.chompass.ui.home.SheetReviewToolbar
 
 /**
  * Shared selection bottom sheet for Settings and Onboarding.
@@ -54,9 +53,9 @@ fun <T> OptionPickerSheet(
     onCustomSubmit: ((String) -> Unit)? = null,
 ) {
     ChompassBottomSheet(onDismiss = onDismiss) {
+        // Common sheet header (E7, mockup `.a-stb`): Cancel, centred title.
+        SheetReviewToolbar(title = title, onCancel = onDismiss)
         Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp)) {
-            Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            Spacer(Modifier.height(12.dp))
             LazyColumn(
                 Modifier.fillMaxWidth().heightIn(max = 420.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),

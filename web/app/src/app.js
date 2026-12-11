@@ -43,7 +43,10 @@ function applyNavLabels() {
     } else if (icon) {
       a.appendChild(icon);
     }
-    a.appendChild(document.createTextNode(` ${label}`));
+    const text = document.createElement("span");
+    text.className = "nav-label";
+    text.textContent = label;
+    a.appendChild(text);
   });
   if (nav) nav.setAttribute("aria-label", t("a11y.primary_nav"));
 }
