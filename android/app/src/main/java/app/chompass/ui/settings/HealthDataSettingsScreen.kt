@@ -22,6 +22,7 @@ import app.chompass.R
 import app.chompass.ui.components.ChompassDialog
 import app.chompass.ui.components.ChompassDialogActions
 import app.chompass.ui.navigation.ChompassRoutes
+import androidx.compose.ui.text.style.TextOverflow
 
 /**
  * Health Connect connection screen: toggle, manage access, background sync and
@@ -179,7 +180,7 @@ fun HealthDataSettingsScreen(
                 healthAvailabilityActionIntent = null
             }
         ) {
-            Text(stringResource(R.string.settings_permission_title), style = AvenType.titleSheet, fontWeight = FontWeight.Bold)
+            Text(stringResource(R.string.settings_permission_title), style = AvenType.titleSheet, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
             Text(msg, color = MaterialTheme.colorScheme.onSurfaceVariant)
             if (actionLabel != null && actionIntent != null) {
                 ChompassDialogActions(

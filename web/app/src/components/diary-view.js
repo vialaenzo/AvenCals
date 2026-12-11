@@ -1715,7 +1715,7 @@ export class DiaryView extends HTMLElement {
         // their analyzed unit when resolvable, else today's grams text.
         const serving = servingEchoText(item.analysis);
         return `
-        <div class="progressive-meal-row" data-item-id="${escapeAttr(item.id)}">
+        <div class="progressive-meal-row sheet-row" data-item-id="${escapeAttr(item.id)}">
           <div class="progressive-meal-row__text">
             <span>${formatEnergy(Math.round(item.analysis.calories), unit)}${
           serving != null
@@ -2158,14 +2158,16 @@ export class DiaryView extends HTMLElement {
           ${dayEntries
             .map(
               (e) => `
-            <label class="copy-select__row">
+            <label class="copy-select__row sheet-row">
               <input type="checkbox" data-copy-id="${e.id}" checked />
               <span><strong>${escapeHtml(e.name)}</strong><br/><span class="recents-meta">${formatEnergy(Math.round(e.calories), unit)} · ${mealLabel(e.mealType)}</span></span>
             </label>`
             )
             .join("")}
         </div>
-        <button type="button" class="btn btn--primary" data-copy-confirm>${t("diary.copy_to_today")}</button>`,
+        <div class="sheet__bar">
+          <button type="button" class="btn btn--primary" data-copy-confirm>${t("diary.copy_to_today")}</button>
+        </div>`,
     });
     sheet.body.querySelector("[data-copy-confirm]")?.addEventListener("click", async () => {
       const ids = [...sheet.body.querySelectorAll("[data-copy-id]:checked")].map((el) => el.getAttribute("data-copy-id"));

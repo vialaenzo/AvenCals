@@ -23,7 +23,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.SnackbarDuration
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.runtime.Composable
@@ -65,6 +64,8 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import java.util.Locale
+import androidx.compose.ui.text.style.TextOverflow
+import app.chompass.ui.components.ChompassSnackbarHost
 
 internal data class PlanWeekDay(val date: LocalDate, val entries: List<FoodEntry>)
 
@@ -282,7 +283,7 @@ internal fun PlanWeekScreen(
     SettingsSubScreen(
         title = stringResource(R.string.plan_week_title),
         onBack = { nav.popBackStack() },
-        snackbarHost = { SnackbarHost(snackbarHostState) },
+        snackbarHost = { ChompassSnackbarHost(hostState = snackbarHostState) },
     ) {
         Row(
             Modifier.fillMaxWidth(),
@@ -487,6 +488,8 @@ private fun PlanWeekPickerDialog(
             stringResource(R.string.plan_week_add_meal) + " · " + day.format(dateFmt),
             style = AvenType.titleSheet,
             fontWeight = FontWeight.Bold,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
         )
         Spacer(Modifier.height(8.dp))
         SegmentedTabs(selected = tab, onSelect = onSelectTab)

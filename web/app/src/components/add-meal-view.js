@@ -39,7 +39,7 @@ export class AddMealView extends HTMLElement {
           ${this.meals
             .map(
               (m, i) => `
-            <label class="copy-select__row">
+            <label class="copy-select__row sheet-row">
               <input type="checkbox" data-idx="${i}" checked />
               <span class="recents-meta">${formatEnergy(Math.round(m.calories), unit)} · ${Math.round(m.proteinG)}P / ${Math.round(m.carbsG)}C / ${Math.round(m.fatG)}F · ${escapeHtml(mealLabel(m.mealType))}</span></span>
             </label>`

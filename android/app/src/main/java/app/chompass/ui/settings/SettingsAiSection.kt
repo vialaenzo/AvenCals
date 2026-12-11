@@ -17,9 +17,7 @@ import androidx.compose.material.icons.outlined.SmartToy
 import androidx.compose.material.icons.outlined.Speed
 import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material.icons.outlined.Warning
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
-import app.chompass.ui.components.glassDialogColor
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -38,6 +36,7 @@ import app.chompass.models.LocaleFormat
 import app.chompass.services.FillGapsFeature
 import app.chompass.services.ai.OpenAICompatibleClient
 import app.chompass.services.ondevice.OnDeviceDownloadState
+import app.chompass.ui.components.ChompassConfirmDialog
 
 private fun leftoverGb(bytes: Long): String =
     "${LocaleFormat.decimal(bytes / 1_073_741_824.0, 1)} GB"
@@ -304,22 +303,16 @@ internal fun SettingsAiSection(
                 }
     }
     if (confirmDeleteProfile) {
-        AlertDialog(
+        ChompassConfirmDialog(
+            title = stringResource(R.string.settings_profile_delete),
+            message = stringResource(R.string.settings_profile_delete_confirm),
+            confirmText = stringResource(R.string.action_delete),
+            onConfirm = {
+                confirmDeleteProfile = false
+                vm.deleteActiveProfile()
+            },
             onDismissRequest = { confirmDeleteProfile = false },
-            containerColor = glassDialogColor(MaterialTheme.colorScheme.surfaceContainerHigh),
-            title = { Text(stringResource(R.string.settings_profile_delete)) },
-            text = { Text(stringResource(R.string.settings_profile_delete_confirm)) },
-            confirmButton = {
-                TextButton(onClick = {
-                    confirmDeleteProfile = false
-                    vm.deleteActiveProfile()
-                }) { Text(stringResource(R.string.action_delete)) }
-            },
-            dismissButton = {
-                TextButton(onClick = { confirmDeleteProfile = false }) {
-                    Text(stringResource(R.string.action_cancel))
-                }
-            },
+            destructive = true,
         )
     }
 }

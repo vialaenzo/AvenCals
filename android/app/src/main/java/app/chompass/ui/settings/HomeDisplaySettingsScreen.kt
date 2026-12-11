@@ -64,6 +64,7 @@ import app.chompass.ui.home.HomeLookPreview
 import app.chompass.ui.home.HomeTopNutrientPickerDialog
 import app.chompass.ui.theme.AvenType
 import app.chompass.ui.theme.CapsuleShape
+import androidx.compose.ui.text.style.TextOverflow
 
 @Composable
 fun HomeDisplaySettingsScreen(
@@ -281,7 +282,7 @@ internal fun FoodLogLayoutPickerDialog(
     onDismiss: () -> Unit,
 ) {
     ChompassDialog(onDismissRequest = onDismiss) {
-        Text(stringResource(R.string.home_display_food_log_layout), style = AvenType.titleSheet, fontWeight = FontWeight.Bold)
+        Text(stringResource(R.string.home_display_food_log_layout), style = AvenType.titleSheet, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
         // Two options split the full width side by side, so each preview
         // stretches across half the dialog instead of a narrow leading slot.
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -411,7 +412,7 @@ internal fun NutrientCardLayoutPickerDialog(
     onDismiss: () -> Unit,
 ) {
     ChompassDialog(onDismissRequest = onDismiss) {
-        Text(stringResource(R.string.home_display_nutrient_card_layout), style = AvenType.titleSheet, fontWeight = FontWeight.Bold)
+        Text(stringResource(R.string.home_display_nutrient_card_layout), style = AvenType.titleSheet, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             (listOf<HomeMacroCardLayout?>(null) + HomeMacroCardLayout.entries).forEach { layout ->
                 SettingOptionRow(
@@ -456,7 +457,7 @@ internal fun CalorieLayoutPickerDialog(
     onDismiss: () -> Unit,
 ) {
     ChompassDialog(onDismissRequest = onDismiss, scrollable = true) {
-        Text(stringResource(R.string.home_display_calorie_layout), style = AvenType.titleSheet, fontWeight = FontWeight.Bold)
+        Text(stringResource(R.string.home_display_calorie_layout), style = AvenType.titleSheet, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             (listOf<HomeCalorieHeroLayout?>(null, HomeCalorieHeroLayout.SIDE_GAUGE, HomeCalorieHeroLayout.COMPACT_ARC, HomeCalorieHeroLayout.COMPACT_HORIZONTAL, HomeCalorieHeroLayout.HIDDEN)).forEach { layout ->
                 SettingOptionRow(

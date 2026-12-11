@@ -38,6 +38,7 @@ import app.chompass.ui.theme.AvenType
 import java.util.Locale
 import app.chompass.ui.theme.AvenCardRadius
 import app.chompass.ui.components.AvenSwitch
+import androidx.compose.ui.text.style.TextOverflow
 
 /**
  * Settings → App & Display → Customize progress. Groups everything that tunes the
@@ -247,6 +248,8 @@ fun CustomizeProgressScreen(
                 stringResource(R.string.settings_progress_nutrient_averages_warning_title),
                 style = AvenType.titleSheet,
                 fontWeight = FontWeight.Bold,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
             )
             Text(
                 stringResource(R.string.settings_progress_nutrient_averages_warning_body),

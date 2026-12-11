@@ -69,6 +69,7 @@ import app.chompass.ui.components.rememberChompassSheetState
 import app.chompass.ui.theme.AvenType
 import java.util.UUID
 import kotlinx.coroutines.launch
+import app.chompass.ui.theme.AvenTheme
 
 /**
  * AI fill-missing gaps sheet (Batch 2): the gapped favorites/diary rows of the
@@ -524,7 +525,7 @@ private fun GapRowSurface(
         Modifier
             .fillMaxWidth()
             .clip(MaterialTheme.shapes.large)
-            .background(MaterialTheme.colorScheme.surfaceContainerLow.copy(alpha = 0.92f))
+            .background(AvenTheme.colors.surfaceContainerHigh.copy(alpha = SheetPillFillAlpha))
             .border(
                 0.5.dp,
                 MaterialTheme.colorScheme.outlineVariant,

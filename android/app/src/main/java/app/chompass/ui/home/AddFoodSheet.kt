@@ -89,6 +89,8 @@ import app.chompass.ui.theme.caffeine
 import app.chompass.models.WaterQuickPresets
 import app.chompass.models.WaterAmountFormat
 import app.chompass.ui.components.avenSliderColors
+import androidx.compose.ui.text.style.TextOverflow
+import app.chompass.ui.components.ChompassSheetDefaults
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -394,6 +396,8 @@ internal fun AddFoodSheetContent(
             fontWeight = FontWeight.Bold,
             textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth(),
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
         )
         Spacer(Modifier.height(14.dp))
 
@@ -837,7 +841,7 @@ internal fun HomeAddFoodScreenshotContent(
                 .align(Alignment.BottomCenter)
                 .fillMaxWidth(),
             shape = MaterialTheme.shapes.extraLarge,
-            color = MaterialTheme.colorScheme.surfaceContainerLow,
+            color = ChompassSheetDefaults.containerColor,
         ) {
             AddFoodSheetContent(
                 savedRows = savedRows,

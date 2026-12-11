@@ -43,6 +43,7 @@ import app.chompass.ui.navigation.BottomNavScrollPadding
 import app.chompass.ui.theme.AvenType
 import app.chompass.ui.theme.macroAccentColor
 import app.chompass.ui.theme.AvenCardRadius
+import androidx.compose.ui.text.style.TextOverflow
 
 @Composable
 fun OptionalNutrientGoalsScreen(
@@ -180,7 +181,9 @@ fun OptionalNutrientGoalsScreen(
             Text(
                 stringResource(R.string.settings_optional_nutrient_estimate_failed_title),
                 style = AvenType.titleSheet,
-                fontWeight = FontWeight.Bold
+                fontWeight = FontWeight.Bold,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
             )
             Text(
                 message,

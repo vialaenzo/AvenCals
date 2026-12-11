@@ -21,6 +21,7 @@ import app.chompass.models.CalorieSafety
 import app.chompass.models.EnergyFormat
 import app.chompass.ui.navigation.LocalEnergyUnit
 import app.chompass.ui.theme.AppColors
+import androidx.compose.ui.text.style.TextOverflow
 
 /** The four plan values a user can hand-edit (onboarding Plan Ready step and
  *  the Recalculate confirm sheet). */
@@ -68,6 +69,8 @@ internal fun PlanEditDialog(
             stringResource(field.titleRes),
             style = MaterialTheme.typography.titleLarge,
             color = accent,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
         )
         NumericWheelPicker(
             value = EnergyFormat.quantity(picked, unit),

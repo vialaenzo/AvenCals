@@ -34,6 +34,7 @@ import app.chompass.models.CurrentMealCatalog
 import app.chompass.models.LocaleFormat
 import app.chompass.sync.SettingsExportFile
 import java.time.Instant
+import androidx.compose.ui.text.style.TextOverflow
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -285,7 +286,7 @@ fun DataSettingsScreen(
 
     if (showClearFoodDialog) {
         ChompassDialog(onDismissRequest = { showClearFoodDialog = false }) {
-            Text(stringResource(R.string.settings_clear_food_title), style = AvenType.titleSheet, fontWeight = FontWeight.Bold)
+            Text(stringResource(R.string.settings_clear_food_title), style = AvenType.titleSheet, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
             Text(
                 stringResource(R.string.settings_clear_food_message),
                 color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -306,7 +307,7 @@ fun DataSettingsScreen(
     if (showDeleteDialog) {
         val context = LocalContext.current
         ChompassDialog(onDismissRequest = { showDeleteDialog = false }) {
-            Text(stringResource(R.string.settings_delete_all_title), style = AvenType.titleSheet, fontWeight = FontWeight.Bold)
+            Text(stringResource(R.string.settings_delete_all_title), style = AvenType.titleSheet, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
             Text(
                 stringResource(R.string.settings_delete_all_message),
                 color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -328,7 +329,7 @@ fun DataSettingsScreen(
 
     importDiaryMessage?.let { msg ->
         ChompassDialog(onDismissRequest = { importDiaryMessage = null }) {
-            Text(stringResource(R.string.import_diary_title), style = AvenType.titleSheet, fontWeight = FontWeight.Bold)
+            Text(stringResource(R.string.import_diary_title), style = AvenType.titleSheet, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
             Text(msg, color = MaterialTheme.colorScheme.onSurfaceVariant)
             ChompassDialogActions(
                 primaryText = stringResource(R.string.action_ok),
@@ -339,7 +340,7 @@ fun DataSettingsScreen(
 
     importBodyMetricsMessage?.let { msg ->
         ChompassDialog(onDismissRequest = { importBodyMetricsMessage = null }) {
-            Text(stringResource(R.string.import_body_metrics_title), style = AvenType.titleSheet, fontWeight = FontWeight.Bold)
+            Text(stringResource(R.string.import_body_metrics_title), style = AvenType.titleSheet, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
             Text(msg, color = MaterialTheme.colorScheme.onSurfaceVariant)
             ChompassDialogActions(
                 primaryText = stringResource(R.string.action_ok),
@@ -350,7 +351,7 @@ fun DataSettingsScreen(
 
     settingsExportMessage?.let { msg ->
         ChompassDialog(onDismissRequest = { settingsExportMessage = null }) {
-            Text(stringResource(R.string.export_settings_row), style = AvenType.titleSheet, fontWeight = FontWeight.Bold)
+            Text(stringResource(R.string.export_settings_row), style = AvenType.titleSheet, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
             Text(msg, color = MaterialTheme.colorScheme.onSurfaceVariant)
             ChompassDialogActions(
                 primaryText = stringResource(R.string.action_ok),

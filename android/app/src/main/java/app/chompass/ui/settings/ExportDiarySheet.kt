@@ -53,6 +53,7 @@ import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
 import app.chompass.ui.components.AvenFilterChip
 import app.chompass.ui.components.AvenSwitch
+import androidx.compose.ui.text.style.TextOverflow
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
@@ -84,7 +85,7 @@ fun ExportDiarySheet(
             Modifier.fillMaxWidth().padding(horizontal = 24.dp).padding(bottom = 28.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            Text(stringResource(R.string.export_diary_title), style = AvenType.titleSheet, fontWeight = FontWeight.Bold)
+            Text(stringResource(R.string.export_diary_title), style = AvenType.titleSheet, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
 
             Text(stringResource(R.string.export_range), style = AvenType.body, fontWeight = FontWeight.SemiBold,
                 color = MaterialTheme.colorScheme.onSurfaceVariant)

@@ -16,6 +16,7 @@ export function showToast(message) {
   document.querySelector(".toast")?.remove();
   const toast = document.createElement("div");
   toast.className = "toast";
+  toast.setAttribute("role", "status");
   toast.textContent = message;
   document.body.appendChild(toast);
   setTimeout(() => toast.remove(), 3500);
@@ -30,6 +31,7 @@ export function showUndoToast(message, onUndo) {
   document.querySelector(".toast")?.remove();
   const toast = document.createElement("div");
   toast.className = "toast";
+  toast.setAttribute("role", "status");
   toast.innerHTML = `${escapeHtml(message)} <button type="button">${t("toast.undo")}</button>`;
   toast.querySelector("button")?.addEventListener("click", async () => {
     await onUndo();

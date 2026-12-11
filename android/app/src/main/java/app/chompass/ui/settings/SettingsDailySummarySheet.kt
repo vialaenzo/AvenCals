@@ -16,6 +16,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import app.chompass.ui.components.WheelPicker
 import app.chompass.ui.util.formatMinutesOfDay
+import androidx.compose.ui.text.style.TextOverflow
 
 @Composable
 internal fun DailySummaryTimeSheet(
@@ -35,6 +36,8 @@ internal fun DailySummaryTimeSheet(
         title,
         style = MaterialTheme.typography.titleLarge,
         fontWeight = FontWeight.Bold,
+        maxLines = 2,
+        overflow = TextOverflow.Ellipsis,
     )
     Spacer(Modifier.height(16.dp))
     WheelPicker(

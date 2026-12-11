@@ -35,6 +35,7 @@ import app.chompass.models.WeightEntry
 import app.chompass.ui.components.ChompassSurface
 import app.chompass.ui.theme.AvenType
 import app.chompass.ui.theme.AvenCardRadius
+import app.chompass.ui.components.ChompassSheetDefaults
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun AllWeightHistorySheet(
@@ -45,7 +46,7 @@ internal fun AllWeightHistorySheet(
 ) {
     val state = rememberChompassSheetState()
     val fmt = LocaleFormat.mediumDateZoned()
-    val sheetSurface = MaterialTheme.colorScheme.surfaceContainerLow
+    val sheetSurface = ChompassSheetDefaults.containerColor
     ChompassBottomSheet(
         onDismiss = onDismiss,
         sheetState = state,
@@ -106,7 +107,7 @@ internal fun AllBodyFatHistorySheet(
 ) {
     val state = rememberChompassSheetState()
     val fmt = LocaleFormat.mediumDateZoned()
-    val sheetSurface = MaterialTheme.colorScheme.surfaceContainerLow
+    val sheetSurface = ChompassSheetDefaults.containerColor
     ChompassBottomSheet(
         onDismiss = onDismiss,
         sheetState = state,

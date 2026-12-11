@@ -47,6 +47,7 @@ import app.chompass.ui.theme.nutrientAccentColor
 import androidx.compose.foundation.shape.CircleShape
 import app.chompass.models.MacroValueFormatter
 import app.chompass.ui.components.isDarkTheme
+import androidx.compose.ui.text.style.TextOverflow
 
 @Composable
 fun HomeTopNutrientPickerDialog(
@@ -132,7 +133,7 @@ fun FoodLogMacroChipPickerDialog(
     }
 
     ChompassDialog(onDismissRequest = onDismiss) {
-        Text(stringResource(R.string.home_display_food_log_chips), style = AvenType.titleSheet, fontWeight = FontWeight.Bold)
+        Text(stringResource(R.string.home_display_food_log_chips), style = AvenType.titleSheet, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
         LazyColumn(
             Modifier
                 .fillMaxWidth()

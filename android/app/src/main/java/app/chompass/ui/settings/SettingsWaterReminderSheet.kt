@@ -30,6 +30,7 @@ import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 import app.chompass.ui.theme.AvenCardRadius
+import androidx.compose.ui.text.style.TextOverflow
 
 private enum class WaterReminderField {
     START, END, CUP
@@ -64,6 +65,8 @@ internal fun WaterReminderPlanSheet(
             stringResource(R.string.settings_water_reminder_plan),
             style = MaterialTheme.typography.titleLarge,
             fontWeight = FontWeight.Bold,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
         )
         Spacer(Modifier.height(6.dp))
         Text(
@@ -163,6 +166,8 @@ internal fun WaterReminderPlanSheet(
                     stringResource(R.string.settings_water_cup_size),
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
                 )
                 Spacer(Modifier.height(16.dp))
                 NumericWheelPicker(
@@ -201,6 +206,8 @@ private fun TimeFieldEditor(
         title,
         style = MaterialTheme.typography.titleLarge,
         fontWeight = FontWeight.Bold,
+        maxLines = 2,
+        overflow = TextOverflow.Ellipsis,
     )
     Spacer(Modifier.height(16.dp))
     WheelPicker(
@@ -228,6 +235,8 @@ internal fun WaterManualTempSheet(current: Int, onSave: (Int) -> Unit) {
             stringResource(R.string.settings_water_manual_temp),
             style = MaterialTheme.typography.titleLarge,
             fontWeight = FontWeight.Bold,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
         )
         Spacer(Modifier.height(8.dp))
         Text(

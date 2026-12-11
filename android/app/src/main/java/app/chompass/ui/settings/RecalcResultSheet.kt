@@ -50,6 +50,7 @@ import app.chompass.ui.theme.AppColors
 import app.chompass.ui.theme.AvenType
 import app.chompass.ui.components.AvenButton
 import app.chompass.ui.components.AvenButtonVariant
+import androidx.compose.ui.text.style.TextOverflow
 
 /**
  * Transparency sheet shown after Recalculate Goals: the new targets, who
@@ -98,6 +99,8 @@ internal fun RecalcResultSheet(
                 },
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
             )
             // 1. New targets — tappable in confirm mode; fields locked on the
             // after-profile stay dim + locked and are NOT editable (applying

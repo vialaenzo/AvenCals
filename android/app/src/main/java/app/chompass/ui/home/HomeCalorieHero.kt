@@ -2235,6 +2235,8 @@ private fun BudgetExplanationDialog(
             stringResource(R.string.home_calorie_budget_sheet_title),
             style = AvenType.titleSheet,
             fontWeight = FontWeight.Bold,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
         )
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             val classLabel = budgetClassLabel(budgetClass)

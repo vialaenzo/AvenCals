@@ -32,6 +32,7 @@ import app.chompass.ui.components.ChompassDialog
 import app.chompass.ui.components.ChompassDialogActions
 import app.chompass.ui.navigation.ChompassRoutes
 import app.chompass.ui.theme.AvenType
+import androidx.compose.ui.text.style.TextOverflow
 
 /**
  * Notifications settings: master toggle (with system permission handling),
@@ -161,7 +162,7 @@ fun NotificationsSettingsScreen(
 
     permissionDeniedMessage?.let { msg ->
         ChompassDialog(onDismissRequest = { permissionDeniedMessage = null }) {
-            Text(stringResource(R.string.settings_permission_title), style = AvenType.titleSheet, fontWeight = FontWeight.Bold)
+            Text(stringResource(R.string.settings_permission_title), style = AvenType.titleSheet, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
             Text(msg, color = MaterialTheme.colorScheme.onSurfaceVariant)
             ChompassDialogActions(
                 primaryText = stringResource(R.string.action_ok),

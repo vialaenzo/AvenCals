@@ -97,6 +97,8 @@ import kotlinx.coroutines.withContext
 import kotlin.math.roundToInt
 import app.chompass.ui.components.AvenFilterChip
 import app.chompass.ui.components.avenTextFieldColors
+import app.chompass.ui.components.ChompassSheetDefaults
+import app.chompass.ui.theme.AvenTheme
 
 enum class SavedTab { RECENTS, FREQUENT, FAVORITES, RECIPES }
 
@@ -225,7 +227,7 @@ fun SavedMealsSheet(
             SavedTab.RECIPES -> Unit    // driven by `recipes` Flow above
         }
     }
-    val sheetSurface = MaterialTheme.colorScheme.surfaceContainerLow
+    val sheetSurface = ChompassSheetDefaults.containerColor
 
     ChompassBottomSheet(
         onDismiss = onDismiss,
@@ -791,7 +793,7 @@ private fun SavedMealRow(
     trailing: (@Composable () -> Unit)? = null
 ) {
     val isDark = isDarkTheme()
-    val rowFill = MaterialTheme.colorScheme.surfaceContainerLow.copy(alpha = 0.92f)
+    val rowFill = AvenTheme.colors.surfaceContainerHigh.copy(alpha = SheetPillFillAlpha)
     val rowBorder = MaterialTheme.colorScheme.outlineVariant
     val rowInteraction = remember { MutableInteractionSource() }
     val logLabel = stringResource(R.string.cd_log)
@@ -910,7 +912,7 @@ private fun RecipeRow(
 ) {
     var menuOpen by remember { mutableStateOf(false) }
     val isDark = isDarkTheme()
-    val rowFill = MaterialTheme.colorScheme.surfaceContainerLow.copy(alpha = 0.92f)
+    val rowFill = AvenTheme.colors.surfaceContainerHigh.copy(alpha = SheetPillFillAlpha)
     val rowBorder = MaterialTheme.colorScheme.outlineVariant
     val rowInteraction = remember { MutableInteractionSource() }
     val logLabel = stringResource(R.string.cd_log)
@@ -965,20 +967,21 @@ private fun RecipeRow(
                     modifier = Modifier.size(22.dp)
                 )
             }
-            androidx.compose.material3.DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
-                androidx.compose.material3.DropdownMenuItem(
-                    text = { Text(stringResource(R.string.cd_edit_recipe)) },
-                    leadingIcon = { Icon(Icons.Outlined.Edit, contentDescription = null) },
+            SheetGlassDropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                SheetGlassDropdownMenuItem(
+                    label = stringResource(R.string.cd_edit_recipe),
+                    leadingIcon = Icons.Outlined.Edit,
                     onClick = { menuOpen = false; onEdit() },
                 )
-                androidx.compose.material3.DropdownMenuItem(
-                    text = { Text(stringResource(R.string.recipe_duplicate)) },
-                    leadingIcon = { Icon(Icons.Outlined.ContentCopy, contentDescription = null) },
+                SheetGlassDropdownMenuItem(
+                    label = stringResource(R.string.recipe_duplicate),
+                    leadingIcon = Icons.Outlined.ContentCopy,
                     onClick = { menuOpen = false; onDuplicate() },
                 )
-                androidx.compose.material3.DropdownMenuItem(
-                    text = { Text(stringResource(R.string.recipe_delete), color = MaterialTheme.colorScheme.error) },
-                    leadingIcon = { Icon(Icons.Outlined.Delete, contentDescription = null, tint = MaterialTheme.colorScheme.error) },
+                SheetGlassDropdownMenuItem(
+                    label = stringResource(R.string.recipe_delete),
+                    leadingIcon = Icons.Outlined.Delete,
+                    destructive = true,
                     onClick = { menuOpen = false; onDelete() },
                 )
             }

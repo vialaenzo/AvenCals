@@ -91,6 +91,7 @@ import java.time.format.DateTimeFormatter
 import java.time.temporal.ChronoUnit
 import java.util.Locale
 import java.util.UUID
+import app.chompass.ui.theme.AvenTheme
 
 /** Queue vs history tab of the analysis-queue sheet (Codeberg #53). */
 enum class QueueTab { QUEUE, HISTORY }
@@ -280,6 +281,8 @@ fun AnalysisQueueSheet(
                 stringResource(R.string.queue_run_with),
                 style = AvenType.titleSheet,
                 fontWeight = FontWeight.Bold,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
             )
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 profiles.forEach { profile ->
@@ -559,7 +562,7 @@ private fun QueueRowSurface(content: @Composable androidx.compose.foundation.lay
         Modifier
             .fillMaxWidth()
             .clip(MaterialTheme.shapes.large)
-            .background(MaterialTheme.colorScheme.surfaceContainerLow.copy(alpha = 0.92f))
+            .background(AvenTheme.colors.surfaceContainerHigh.copy(alpha = SheetPillFillAlpha))
             .border(
                 0.5.dp,
                 MaterialTheme.colorScheme.outlineVariant,

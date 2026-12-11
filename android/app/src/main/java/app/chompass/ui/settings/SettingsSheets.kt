@@ -39,7 +39,6 @@ import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -85,13 +84,14 @@ import app.chompass.services.KetoCarbRecommendationService
 import app.chompass.ui.components.DecimalWheelPicker
 import app.chompass.ui.components.isDarkTheme
 import app.chompass.ui.components.NumericWheelPicker
-import app.chompass.ui.components.glassDialogColor
 import app.chompass.ui.home.FoodLogSortOrder
 import app.chompass.ui.theme.AppColors
 import app.chompass.ui.theme.AppThemeColor
 import app.chompass.ui.theme.AvenType
 import app.chompass.ui.theme.macroAccentColor
 import java.time.Instant
+import app.chompass.ui.components.ChompassConfirmDialog
+import androidx.compose.ui.text.style.TextOverflow
 
 @StringRes
 private fun providerSectionLabelRes(section: ProviderPickerSection): Int = when (section) {
@@ -203,28 +203,24 @@ internal fun SettingsSheets(
         }
     }
     if (confirmDiscardMeals) {
-        AlertDialog(
+        ChompassConfirmDialog(
+            title = stringResource(R.string.settings_meals_unsaved_title),
+            message = stringResource(R.string.settings_meals_unsaved_body),
+            confirmText = stringResource(R.string.action_discard),
+            onConfirm = {
+                confirmDiscardMeals = false
+                mealsDirty = false
+                onDismiss()
+            },
             onDismissRequest = { confirmDiscardMeals = false },
-            containerColor = glassDialogColor(MaterialTheme.colorScheme.surfaceContainerHigh),
-            title = { Text(stringResource(R.string.settings_meals_unsaved_title)) },
-            text = { Text(stringResource(R.string.settings_meals_unsaved_body)) },
-            confirmButton = {
-                TextButton(onClick = {
-                    confirmDiscardMeals = false
-                    mealsDirty = false
-                    onDismiss()
-                }) { Text(stringResource(R.string.action_discard)) }
+            dismissText = stringResource(R.string.action_keep_editing),
+            onCancel = {
+                confirmDiscardMeals = false
+                // Back to the meal list, not the editor the swipe
+                // started on (#195).
+                mealEditorId = null
             },
-            dismissButton = {
-                TextButton(onClick = {
-                    confirmDiscardMeals = false
-                    // Back to the meal list, not the editor the swipe
-                    // started on (#195).
-                    mealEditorId = null
-                }) {
-                    Text(stringResource(R.string.action_keep_editing))
-                }
-            },
+            destructive = true,
         )
     }
     ChompassBottomSheet(
@@ -297,23 +293,16 @@ internal fun SettingsSheets(
                         },
                     )
                     pendingProviderSwitch?.let { target ->
-                        AlertDialog(
+                        ChompassConfirmDialog(
+                            title = stringResource(R.string.settings_ai_switch_provider_title),
+                            message = stringResource(R.string.settings_ai_switch_provider_body),
+                            confirmText = stringResource(R.string.settings_ai_switch_provider_confirm),
+                            onConfirm = {
+                                pendingProviderSwitch = null
+                                vm.setProfileProvider(target)
+                                onDismiss()
+                            },
                             onDismissRequest = { pendingProviderSwitch = null },
-                            containerColor = glassDialogColor(MaterialTheme.colorScheme.surfaceContainerHigh),
-                            title = { Text(stringResource(R.string.settings_ai_switch_provider_title)) },
-                            text = { Text(stringResource(R.string.settings_ai_switch_provider_body)) },
-                            confirmButton = {
-                                TextButton(onClick = {
-                                    pendingProviderSwitch = null
-                                    vm.setProfileProvider(target)
-                                    onDismiss()
-                                }) { Text(stringResource(R.string.settings_ai_switch_provider_confirm)) }
-                            },
-                            dismissButton = {
-                                TextButton(onClick = { pendingProviderSwitch = null }) {
-                                    Text(stringResource(R.string.action_cancel))
-                                }
-                            },
                         )
                     }
                     if (!directory?.entries.isNullOrEmpty()) {
@@ -572,7 +561,7 @@ internal fun SettingsSheets(
                 )
                 SettingsSheet.AI_READ_TIMEOUT -> {
                     var value by remember(ui.aiReadTimeoutSeconds) { mutableIntStateOf(ui.aiReadTimeoutSeconds) }
-                    Text(stringResource(R.string.settings_ai_read_timeout), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.settings_ai_read_timeout), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     Spacer(Modifier.height(12.dp))
                     NumericWheelPicker(
                         value = value,
@@ -1246,7 +1235,9 @@ internal fun ServingUnitHeuristicsSheet(
     Text(
         stringResource(R.string.sheet_serving_unit_heuristics),
         style = MaterialTheme.typography.titleLarge,
-        fontWeight = FontWeight.Bold
+        fontWeight = FontWeight.Bold,
+        maxLines = 2,
+        overflow = TextOverflow.Ellipsis,
     )
     Spacer(Modifier.height(4.dp))
     Text(
@@ -1339,7 +1330,7 @@ internal fun OptionalNutrientGoalsSheet(
     }
 
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Text(stringResource(R.string.settings_other_nutrient_goals), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+        Text(stringResource(R.string.settings_other_nutrient_goals), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
         Spacer(Modifier.weight(1f))
         TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_done), color = MaterialTheme.colorScheme.primary) }
     }

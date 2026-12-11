@@ -50,6 +50,7 @@ import kotlinx.coroutines.withContext
 import java.time.LocalDate
 import java.time.ZoneId
 import app.chompass.ui.theme.AvenCardRadius
+import androidx.compose.ui.text.style.TextOverflow
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -258,7 +259,7 @@ internal fun CopyFromDaySheet(
         var pickedDate by remember(sourceDate) { mutableStateOf(sourceDate) }
         var typedDateDigits by remember { mutableStateOf<String?>(null) }
         ChompassDialog(onDismissRequest = { showDatePicker = false }) {
-            Text(stringResource(R.string.copy_from), style = AvenType.titleSheet, fontWeight = FontWeight.Bold)
+            Text(stringResource(R.string.copy_from), style = AvenType.titleSheet, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
             DateWheelPicker(
                 selected = pickedDate,
                 onSelect = { pickedDate = it },
@@ -284,7 +285,7 @@ internal fun CopyFromDaySheet(
         var pickedTarget by remember(targetDate) { mutableStateOf(targetDate) }
         var typedTargetDigits by remember { mutableStateOf<String?>(null) }
         ChompassDialog(onDismissRequest = { showTargetPicker = false }) {
-            Text(stringResource(R.string.copy_to), style = AvenType.titleSheet, fontWeight = FontWeight.Bold)
+            Text(stringResource(R.string.copy_to), style = AvenType.titleSheet, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
             DateWheelPicker(
                 selected = pickedTarget,
                 onSelect = { pickedTarget = it },

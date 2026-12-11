@@ -56,6 +56,7 @@ import app.chompass.ui.theme.DayTypePaletteKeys
 import app.chompass.ui.theme.dayTypeColor
 import androidx.compose.ui.semantics.Role
 import java.util.UUID
+import androidx.compose.ui.text.style.TextOverflow
 
 /**
  * Profile picker sheet for the Day types schedule (#60 phase 2): one row per
@@ -81,6 +82,8 @@ internal fun DayTypePickerSheet(
             style = MaterialTheme.typography.titleLarge,
             fontWeight = FontWeight.Bold,
             modifier = Modifier.padding(horizontal = 18.dp),
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
         )
         Spacer(Modifier.height(12.dp))
         Column(
@@ -212,6 +215,8 @@ internal fun DayTypeProfileEditorSheet(
             style = MaterialTheme.typography.titleLarge,
             fontWeight = FontWeight.Bold,
             modifier = Modifier.padding(horizontal = 18.dp),
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
         )
         Spacer(Modifier.height(12.dp))
         // Wheels scroll (4 of them exceed the sheet on small screens / large
@@ -388,6 +393,8 @@ internal fun DayTypeProfileEditorSheet(
                 stringResource(R.string.settings_day_types_delete_used_title, editing.name),
                 style = AvenType.titleSheet,
                 fontWeight = FontWeight.Bold,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
             )
             Text(
                 stringResource(R.string.settings_day_types_delete_used_message),

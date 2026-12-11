@@ -89,6 +89,7 @@ import kotlin.math.roundToInt
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import app.chompass.ui.components.avenTextFieldColors
+import app.chompass.ui.theme.AvenTheme
 
 /**
  * Bottom sheet for building/editing a [Recipe]: a name, a meal type, and an
@@ -435,7 +436,7 @@ internal fun IngredientRow(
 ) {
     var askWeight by remember { mutableStateOf(false) }
     val isDark = isDarkTheme()
-    val rowFill = MaterialTheme.colorScheme.surfaceContainerLow.copy(alpha = 0.92f)
+    val rowFill = AvenTheme.colors.surfaceContainerHigh.copy(alpha = SheetPillFillAlpha)
     Column(
         Modifier
             .fillMaxWidth()
@@ -557,7 +558,7 @@ private fun SetIngredientWeightDialog(
     var text by remember { mutableStateOf("") }
     val grams = parseDecimalValue(text)?.takeIf { it > 0.0 }
     ChompassDialog(onDismissRequest = onDismiss) {
-        Text(stringResource(R.string.recipe_set_weight), style = AvenType.titleSheet, fontWeight = FontWeight.Bold)
+        Text(stringResource(R.string.recipe_set_weight), style = AvenType.titleSheet, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
         OutlinedTextField(
             value = text,
             onValueChange = { text = it },
@@ -658,6 +659,8 @@ internal fun RecipeDeleteConfirmDialog(
             stringResource(R.string.recipe_delete_title, recipeName),
             style = AvenType.titleSheet,
             fontWeight = FontWeight.Bold,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
         )
         Text(
             stringResource(R.string.recipe_delete_message),

@@ -64,6 +64,8 @@ import app.chompass.ui.components.isDarkTheme
 import app.chompass.ui.theme.AvenType
 import app.chompass.ui.theme.MacroKind
 import app.chompass.ui.components.avenTextFieldColors
+import app.chompass.ui.theme.AvenTheme
+import app.chompass.ui.components.ChompassSheetDefaults
 
 /**
  * Review sheet for an in-progress weigh-as-you-go meal: list of reviewed
@@ -378,7 +380,7 @@ private fun ProgressiveIngredientRow(
     onRemove: () -> Unit,
 ) {
     val isDark = isDarkTheme()
-    val rowFill = MaterialTheme.colorScheme.surfaceContainerLow.copy(alpha = 0.92f)
+    val rowFill = AvenTheme.colors.surfaceContainerHigh.copy(alpha = SheetPillFillAlpha)
     val analysis = item.analysis
     Row(
         Modifier
@@ -491,7 +493,7 @@ internal fun HomeProgressiveMealScreenshotContent(ui: HomeUiState) {
                 .align(Alignment.BottomCenter)
                 .fillMaxWidth(),
             shape = MaterialTheme.shapes.extraLarge,
-            color = MaterialTheme.colorScheme.surfaceContainerLow,
+            color = ChompassSheetDefaults.containerColor,
         ) {
             ProgressiveMealSheetBody(draft = ScreenshotProgressiveDraft)
         }

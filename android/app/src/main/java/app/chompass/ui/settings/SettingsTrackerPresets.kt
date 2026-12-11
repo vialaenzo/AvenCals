@@ -17,7 +17,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -52,11 +51,11 @@ import app.chompass.ui.components.LocalPinnedToolbarHeight
 import app.chompass.ui.components.ChompassTextField
 import app.chompass.ui.components.NumericWheelPicker
 import app.chompass.ui.components.rememberChompassSheetState
-import app.chompass.ui.components.glassDialogColor
 import app.chompass.ui.home.SheetReviewToolbar
 import app.chompass.ui.home.formatMg
 import app.chompass.ui.home.CaffeineMilkSection
 import app.chompass.ui.theme.AvenType
+import app.chompass.ui.components.ChompassConfirmDialog
 
 /**
  * Tracker preset manager pieces (custom / renamed caffeine + nicotine
@@ -214,23 +213,15 @@ internal fun TrackerPresetDeleteDialog(
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    AlertDialog(
+    ChompassConfirmDialog(
+        title = stringResource(R.string.settings_tracker_preset_delete_title),
+        message = stringResource(R.string.settings_tracker_preset_delete_named, presetLabel(preset, domain)) + "\n\n" +
+            pluralStringResource(R.plurals.settings_tracker_preset_delete_entries, usageCount, usageCount) + " " +
+            stringResource(R.string.settings_tracker_preset_amounts_kept),
+        confirmText = stringResource(R.string.action_delete),
+        onConfirm = onConfirm,
         onDismissRequest = onDismiss,
-        containerColor = glassDialogColor(MaterialTheme.colorScheme.surfaceContainerHigh),
-        title = { Text(stringResource(R.string.settings_tracker_preset_delete_title)) },
-        text = {
-            Text(
-                stringResource(R.string.settings_tracker_preset_delete_named, presetLabel(preset, domain)) + "\n\n" +
-                    pluralStringResource(R.plurals.settings_tracker_preset_delete_entries, usageCount, usageCount) + " " +
-                    stringResource(R.string.settings_tracker_preset_amounts_kept)
-            )
-        },
-        confirmButton = {
-            TextButton(onClick = onConfirm) { Text(stringResource(R.string.action_delete)) }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
-        },
+        destructive = true,
     )
 }
 

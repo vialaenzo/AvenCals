@@ -20,6 +20,7 @@ import app.chompass.ui.components.ChompassDialog
 import app.chompass.ui.components.ChompassDialogActions
 import app.chompass.ui.navigation.ChompassRoutes
 import app.chompass.ui.theme.AvenType
+import androidx.compose.ui.text.style.TextOverflow
 
 /**
  * Calories + macro targets, split out of Goals so that screen stays about the
@@ -124,7 +125,7 @@ fun NutritionTargetsSettingsScreen(
 
     if (showThirdMacroLockAlert) {
         ChompassDialog(onDismissRequest = { showThirdMacroLockAlert = false }) {
-            Text(stringResource(R.string.settings_max_pinned_title), style = AvenType.titleSheet, fontWeight = FontWeight.Bold)
+            Text(stringResource(R.string.settings_max_pinned_title), style = AvenType.titleSheet, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
             Text(
                 stringResource(R.string.settings_max_pinned_message),
                 color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -138,7 +139,7 @@ fun NutritionTargetsSettingsScreen(
 
     if (showHealthEnergyGoalsInfo) {
         ChompassDialog(onDismissRequest = { showHealthEnergyGoalsInfo = false }) {
-            Text(stringResource(R.string.settings_energy_goals), style = AvenType.titleSheet, fontWeight = FontWeight.Bold)
+            Text(stringResource(R.string.settings_energy_goals), style = AvenType.titleSheet, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
             Text(
                 stringResource(R.string.settings_energy_goals_info),
                 color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -154,7 +155,7 @@ fun NutritionTargetsSettingsScreen(
     val energyAlertMessage = ui.healthEnergyGoalAlertMessage
     if (energyAlertTitle != null && energyAlertMessage != null) {
         ChompassDialog(onDismissRequest = { vm.dismissHealthEnergyGoalAlert() }) {
-            Text(energyAlertTitle, style = AvenType.titleSheet, fontWeight = FontWeight.Bold)
+            Text(energyAlertTitle, style = AvenType.titleSheet, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
             Text(
                 energyAlertMessage,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -176,7 +177,7 @@ fun NutritionTargetsSettingsScreen(
                 healthAvailabilityActionIntent = null
             }
         ) {
-            Text(stringResource(R.string.settings_permission_title), style = AvenType.titleSheet, fontWeight = FontWeight.Bold)
+            Text(stringResource(R.string.settings_permission_title), style = AvenType.titleSheet, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
             Text(msg, color = MaterialTheme.colorScheme.onSurfaceVariant)
             if (actionLabel != null && actionIntent != null) {
                 ChompassDialogActions(

@@ -103,6 +103,19 @@ import app.chompass.ui.components.SplitDecimalWheelPicker
 import app.chompass.ui.components.UnitWheelPicker
 import app.chompass.ui.components.WheelSelectionHighlight
 import app.chompass.ui.components.culinaryUnitLabels
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.layoutId
+import app.chompass.ui.components.AvenButton
+import app.chompass.ui.components.AvenButtonVariant
+import app.chompass.ui.components.avenFocusRing
+import app.chompass.ui.components.glassMenuColor
+import app.chompass.ui.theme.AvenRadius
+import app.chompass.ui.theme.AvenSize
+import app.chompass.ui.theme.AvenSpace
+import app.chompass.ui.theme.AvenTheme
 
 // Shared visual primitives for the food review/edit sheets. Names are
 // `Sheet*`-prefixed so they don't collide with the look-alike privates in
@@ -121,64 +134,123 @@ internal fun SheetReviewToolbar(
     secondaryLabel: String? = null,
     primaryEnabled: Boolean = true,
     onPrimary: (() -> Unit)? = null,
-    onSecondary: (() -> Unit)? = null
+    onSecondary: (() -> Unit)? = null,
+    /** Action in progress: 20 dp spinner in the action, the other actions stay. */
+    primaryLoading: Boolean = false,
 ) {
+    // SheetReviewToolbar (design system step 5): 56 high, Cancel as a text
+    // button on the left, the `title-sheet` title centred (two lines then an
+    // ellipsis, R15), the optional actions as text buttons on the right. The
+    // buttons keep their full label; the title gives way first.
     val compact = LocalConfiguration.current.screenWidthDp < 380
-    val outerPadding = if (compact) 8.dp else 14.dp
-    val itemGap = if (compact) 6.dp else 8.dp
+    val outerPadding = if (compact) AvenSpace.s4 else AvenSpace.s8
+    val itemGap = if (compact) AvenSpace.s4 else AvenSpace.s8
     val primaryText = primaryLabel
     val primaryClick = onPrimary
     val secondaryText = secondaryLabel
     val secondaryClick = onSecondary
-    val buttonPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 12.dp, vertical = 8.dp)
-    Row(
-        Modifier.fillMaxWidth().padding(horizontal = outerPadding, vertical = 6.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        TextButton(onClick = onCancel, contentPadding = buttonPadding) {
-            Text(
-                stringResource(R.string.action_cancel),
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
-        Text(
-            title,
-            style = AvenType.bodyLg,
-            fontWeight = FontWeight.SemiBold,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.weight(1f)
-        )
-        if (secondaryText != null && secondaryClick != null) {
-            Spacer(Modifier.width(itemGap))
-            TextButton(
-                onClick = {
-                    MagnitudeDrafts.commitAll()
-                    secondaryClick()
-                },
-                modifier = Modifier.weight(1f, fill = false),
-                contentPadding = buttonPadding,
-            ) {
-                Text(secondaryText, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    Layout(
+        content = {
+            Box(Modifier.layoutId(ToolbarStartId)) {
+                AvenButton(onClick = onCancel, variant = AvenButtonVariant.Text) {
+                    Text(
+                        stringResource(R.string.action_cancel),
+                        style = AvenType.label,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
             }
-        }
-        if (primaryText != null && primaryClick != null) {
-            Spacer(Modifier.width(itemGap))
-            Button(
-                onClick = {
-                    MagnitudeDrafts.commitAll()
-                    primaryClick()
-                },
-                enabled = primaryEnabled,
-                contentPadding = buttonPadding,
-            ) {
-                Text(primaryText, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Box(Modifier.layoutId(ToolbarTitleId), contentAlignment = Alignment.Center) {
+                Text(
+                    title,
+                    style = AvenType.titleSheet,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                    textAlign = TextAlign.Center,
+                )
             }
+            Row(
+                Modifier.layoutId(ToolbarEndId),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(itemGap),
+            ) {
+                if (secondaryText != null && secondaryClick != null) {
+                    AvenButton(
+                        onClick = {
+                            MagnitudeDrafts.commitAll()
+                            secondaryClick()
+                        },
+                        variant = AvenButtonVariant.Text,
+                        enabled = !primaryLoading,
+                    ) {
+                        Text(secondaryText, style = AvenType.label, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
+                }
+                if (primaryText != null && primaryClick != null) {
+                    AvenButton(
+                        onClick = {
+                            MagnitudeDrafts.commitAll()
+                            primaryClick()
+                        },
+                        variant = AvenButtonVariant.Text,
+                        enabled = primaryEnabled,
+                        loading = primaryLoading,
+                    ) {
+                        Text(
+                            primaryText,
+                            style = AvenType.label,
+                            fontWeight = FontWeight.Bold,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                }
+            }
+        },
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = SheetToolbarHeight)
+            .padding(horizontal = outerPadding),
+    ) { measurables, constraints ->
+        val width = constraints.maxWidth
+        val loose = constraints.copy(minWidth = 0, minHeight = 0)
+        val gap = itemGap.roundToPx()
+        val start = measurables.first { it.layoutId == ToolbarStartId }.measure(loose)
+        val end = measurables.first { it.layoutId == ToolbarEndId }
+            .measure(loose.copy(maxWidth = (width - start.width).coerceAtLeast(0)))
+        val side = maxOf(start.width, end.width)
+        // Centred title between equal side slots; when the actions are too
+        // wide for that, the title takes the space left between them.
+        val centred = width - 2 * side - 2 * gap
+        val titleWidth: Int
+        val titleX: Int
+        if (centred >= SheetToolbarMinTitleWidth.roundToPx()) {
+            titleWidth = centred
+            titleX = side + gap
+        } else {
+            titleWidth = (width - start.width - end.width - 2 * gap).coerceAtLeast(0)
+            titleX = start.width + gap
+        }
+        val titlePlaceable = measurables.first { it.layoutId == ToolbarTitleId }
+            .measure(loose.copy(minWidth = titleWidth, maxWidth = titleWidth))
+        val height = maxOf(constraints.minHeight, start.height, end.height, titlePlaceable.height)
+        layout(width, height) {
+            start.placeRelative(0, (height - start.height) / 2)
+            titlePlaceable.placeRelative(titleX, (height - titlePlaceable.height) / 2)
+            end.placeRelative(width - end.width, (height - end.height) / 2)
         }
     }
 }
+
+private const val ToolbarStartId = "start"
+private const val ToolbarTitleId = "title"
+private const val ToolbarEndId = "end"
+
+/** SheetReviewToolbar height (56) and the narrowest centred title before it shifts aside. */
+private val SheetToolbarHeight = 56.dp
+private val SheetToolbarMinTitleWidth = 96.dp
 
 /** Dim note in More Nutrition when meal-level micros no longer match the constituent mix. */
 @Composable
@@ -255,72 +327,76 @@ internal fun SheetStickyPrimaryBar(
     textActionLabel: String? = null,
     onTextAction: (() -> Unit)? = null,
     textActionEnabled: Boolean = true,
+    /** Action in progress: 20 dp spinner in the pill, label kept, clicks ignored. */
+    primaryLoading: Boolean = false,
 ) {
-    val isDark = isDarkTheme()
-    val hairline = MaterialTheme.colorScheme.outlineVariant
+    // SheetStickyPrimaryBar (design system step 5): `glass-sheet` ground, a
+    // hairline on top, 16 margins; the text action on the left and the
+    // primary pill taking the remaining width (at least 160 on a 360 dp phone).
+    val colors = AvenTheme.colors
     Column(
         Modifier
             .fillMaxWidth()
-            .background(MaterialTheme.colorScheme.surfaceContainerLow)
+            .background(glassSheetColor(colors.surfaceContainer))
             .navigationBarsPadding()
             .imePadding(),
-        horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Box(
             Modifier
                 .fillMaxWidth()
-                .height(0.5.dp)
-                .background(hairline),
+                .height(AvenSize.hairline)
+                .background(colors.outlineVariant),
         )
-        Column(
+        Row(
             Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 20.dp, vertical = 10.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
+                .padding(horizontal = AvenSpace.s16, vertical = AvenSpace.s12),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(AvenSpace.s8),
         ) {
             if (textActionLabel != null && onTextAction != null) {
-                TextButton(
+                AvenButton(
                     onClick = {
                         MagnitudeDrafts.commitAll()
                         onTextAction()
                     },
-                    enabled = textActionEnabled,
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.widthIn(max = StickyBarTextActionMaxWidth),
+                    variant = AvenButtonVariant.Text,
+                    enabled = textActionEnabled && !primaryLoading,
                 ) {
-                    Text(textActionLabel, fontWeight = FontWeight.Medium)
+                    Text(
+                        textActionLabel,
+                        style = AvenType.label,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                        textAlign = TextAlign.Center,
+                    )
                 }
             }
-            val shape = MaterialTheme.shapes.extraLarge
-            val primaryInteraction = remember { MutableInteractionSource() }
-            Box(
-                Modifier
-                    .fillMaxWidth()
-                    .clip(shape)
-                    .pressScale(primaryInteraction, enabled = primaryEnabled)
-                    .background(MaterialTheme.colorScheme.primary)
-                    .alpha(if (primaryEnabled) 1f else 0.45f)
-                    .clickable(
-                        interactionSource = primaryInteraction,
-                        indication = LocalIndication.current,
-                        enabled = primaryEnabled,
-                        onClick = {
-                            MagnitudeDrafts.commitAll()
-                            onPrimary()
-                        },
-                    )
-                    .padding(vertical = 14.dp),
-                contentAlignment = Alignment.Center,
+            AvenButton(
+                onClick = {
+                    MagnitudeDrafts.commitAll()
+                    onPrimary()
+                },
+                modifier = Modifier.weight(1f),
+                variant = AvenButtonVariant.Primary,
+                enabled = primaryEnabled,
+                loading = primaryLoading,
             ) {
                 Text(
                     primaryLabel,
-                    color = MaterialTheme.colorScheme.onPrimary,
-                    style = AvenType.bodyLg,
-                    fontWeight = FontWeight.SemiBold,
+                    style = AvenType.label,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                    textAlign = TextAlign.Center,
                 )
             }
         }
     }
 }
+
+/** Widest text action of [SheetStickyPrimaryBar]: leaves the pill 160 on a 360 dp phone. */
+private val StickyBarTextActionMaxWidth = 168.dp
 
 @Composable
 internal fun SheetToolbarPill(
@@ -347,7 +423,7 @@ internal fun SheetToolbarPill(
     } else {
         Modifier
             .clip(shape)
-            .background(MaterialTheme.colorScheme.surfaceContainerLow.copy(alpha = 0.92f))
+            .background(AvenTheme.colors.surfaceContainerHigh.copy(alpha = SheetPillFillAlpha))
             .border(0.5.dp, MaterialTheme.colorScheme.outlineVariant, shape)
     }).alpha(if (enabled) 1f else 0.45f)
     val pillInteraction = remember { MutableInteractionSource() }
@@ -392,16 +468,19 @@ internal fun SheetPillRow(
     stateDescription: String? = null,
     content: @Composable RowScope.() -> Unit
 ) {
-    val shape = CapsuleShape
-    val rowFill = MaterialTheme.colorScheme.surfaceContainerLow.copy(alpha = 0.92f)
-    val rowBorder = MaterialTheme.colorScheme.outlineVariant
+    // SheetPillRow (design system step 5): `radius-lg`, light glass
+    // (`surface-container-high` at 72 %), hairline, 56 tall, 16 margins.
+    val shape = MaterialTheme.shapes.large
+    val rowFill = AvenTheme.colors.surfaceContainerHigh.copy(alpha = SheetPillFillAlpha)
+    val rowBorder = AvenTheme.colors.outlineVariant
     val rowInteraction = remember { MutableInteractionSource() }
     var base = Modifier
         .fillMaxWidth()
+        .avenFocusRing(rowInteraction, cornerRadius = AvenRadius.lg)
         .pressScale(rowInteraction, enabled = onClick != null)
         .clip(shape)
         .background(rowFill)
-        .border(0.5.dp, rowBorder, shape)
+        .border(AvenSize.hairline, rowBorder, shape)
     if (stateDescription != null) {
         base = base.semantics { this.stateDescription = stateDescription }
     }
@@ -411,29 +490,38 @@ internal fun SheetPillRow(
         base
     }
     Row(
-        withClick.padding(horizontal = 18.dp, vertical = 15.dp),
+        withClick
+            .heightIn(min = SheetPillRowMinHeight)
+            .padding(horizontal = AvenSpace.s16, vertical = AvenSpace.s8),
         verticalAlignment = Alignment.CenterVertically,
         content = content
     )
 }
 
+/** Light glass of [SheetPillRow] / [SheetPillCard]: `surface-container-high` at 72 %. */
+internal const val SheetPillFillAlpha = 0.72f
+
+/** Minimum height of a [SheetPillRow] (56). */
+private val SheetPillRowMinHeight = 56.dp
+
 @Composable
 internal fun SheetPillCard(content: @Composable ColumnScope.() -> Unit) {
-    // Grouped-list card: fixed 16dp radius (M3 large slot, same mapping as the
-    // other Home surfaces). percent = 50 scales each corner with the card's
-    // smaller side, so multi-row cards (macros, micros, expanded serving or
-    // micro wheel) grew 100-180dp circular corners that clipped the kcal label
-    // and number on the top rows (6.0.0 beta device pass 2026-10-31).
+    // Grouped-list card: fixed `radius-lg` (16, M3 large slot); the rows
+    // inside have no radius of their own and are split by [SheetHairline].
+    // percent = 50 scaled each corner with the card's smaller side, so
+    // multi-row cards (macros, micros, expanded serving or micro wheel) grew
+    // 100-180dp circular corners that clipped the kcal label and number on the
+    // top rows (6.0.0 beta device pass 2026-10-31).
     val shape = MaterialTheme.shapes.large
-    val cardFill = MaterialTheme.colorScheme.surfaceContainerLow.copy(alpha = 0.92f)
-    val cardBorder = MaterialTheme.colorScheme.outlineVariant
+    val cardFill = AvenTheme.colors.surfaceContainerHigh.copy(alpha = SheetPillFillAlpha)
+    val cardBorder = AvenTheme.colors.outlineVariant
     Column(
         Modifier
             .fillMaxWidth()
             .clip(shape)
             .background(cardFill)
-            .border(0.5.dp, cardBorder, shape)
-            .padding(vertical = 4.dp),
+            .border(AvenSize.hairline, cardBorder, shape)
+            .padding(vertical = AvenSpace.s4),
         content = content
     )
 }
@@ -865,10 +953,10 @@ internal fun SheetNutritionRow(
 internal fun SheetHairline() {
     Box(
         Modifier
-            .padding(start = 18.dp)
+            .padding(start = AvenSpace.s16)
             .fillMaxWidth()
-            .height(0.5.dp)
-            .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f))
+            .height(AvenSize.hairline)
+            .background(AvenTheme.colors.outlineVariant)
     )
 }
 
@@ -882,26 +970,31 @@ internal fun SheetGlassDropdownMenu(
     offset: DpOffset = DpOffset(0.dp, 0.dp),
     content: @Composable ColumnScope.() -> Unit
 ) {
-    val shape = MaterialTheme.shapes.large
-    val sizedModifier = if (menuWidth != null) modifier.width(menuWidth) else modifier
-    val isDark = isDarkTheme()
-    val menuContainer = glassSheetColor(MaterialTheme.colorScheme.surfaceContainerLow)
-    val borderColor = MaterialTheme.colorScheme.outlineVariant
-
+    // SheetGlassDropdownMenu (design system step 5): `glass-menu`,
+    // `radius-md` (12), hairline, soft shadow, 180 to 280 wide.
+    val shape = MaterialTheme.shapes.medium
+    val sizedModifier = if (menuWidth != null) {
+        modifier.width(menuWidth)
+    } else {
+        modifier.widthIn(min = GlassMenuMinWidth, max = GlassMenuMaxWidth)
+    }
     DropdownMenu(
         expanded = expanded,
         onDismissRequest = onDismissRequest,
         offset = offset,
         shape = shape,
-        containerColor = menuContainer,
+        containerColor = glassMenuColor(),
         tonalElevation = 0.dp,
-        shadowElevation = 0.dp,
-        modifier = sizedModifier
-            .border(0.5.dp, borderColor, shape)
-            .padding(vertical = 5.dp),
+        shadowElevation = GlassMenuShadow,
+        border = BorderStroke(AvenSize.hairline, AvenTheme.colors.outlineVariant),
+        modifier = sizedModifier.padding(vertical = AvenSpace.s4),
         content = content
     )
 }
+
+private val GlassMenuMinWidth = 180.dp
+private val GlassMenuMaxWidth = 280.dp
+private val GlassMenuShadow = 3.dp
 
 @Composable
 internal fun SheetGlassDropdownMenuItem(
@@ -909,21 +1002,23 @@ internal fun SheetGlassDropdownMenuItem(
     selected: Boolean = false,
     leadingIcon: ImageVector? = null,
     reserveSelectionSlot: Boolean = false,
+    /** Destructive action ("Delete"): label and icon in `error`. */
+    destructive: Boolean = false,
     onClick: () -> Unit
 ) {
-    val isDark = isDarkTheme()
-    val checkTint = if (isDark) Color.White else MaterialTheme.colorScheme.primary
+    // Menu item: 48 high, 16 margins, optional 20 icon, `body` label (600 when
+    // selected), check in `primary`. Hover/press layers come from the ripple.
+    val colors = AvenTheme.colors
+    val contentColor = if (destructive) colors.error else colors.onSurface
+    val iconTint = if (destructive) colors.error else colors.primary
     val itemInteraction = remember { MutableInteractionSource() }
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 7.dp, vertical = 1.dp)
-            .clip(MaterialTheme.shapes.medium)
-            .pressScale(itemInteraction)
+            .heightIn(min = AvenSize.touch)
+            .avenFocusRing(itemInteraction, cornerRadius = AvenRadius.xs)
             .clickable(interactionSource = itemInteraction, indication = LocalIndication.current, onClick = onClick)
-            // ~48dp tap target per row (Material menu guidance), matching the
-            // roomier iOS add-menu rows instead of the old cramped ~36dp.
-            .padding(horizontal = 10.dp, vertical = 12.dp),
+            .padding(horizontal = AvenSpace.s16, vertical = AvenSpace.s8),
         verticalAlignment = Alignment.CenterVertically
     ) {
         when {
@@ -931,44 +1026,43 @@ internal fun SheetGlassDropdownMenuItem(
                 Icon(
                     leadingIcon,
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(19.dp)
+                    tint = iconTint,
+                    modifier = Modifier.size(AvenSize.iconSm)
                 )
-                Spacer(Modifier.width(10.dp))
+                Spacer(Modifier.width(AvenSpace.s12))
             }
             reserveSelectionSlot -> {
-                Box(Modifier.size(20.dp), contentAlignment = Alignment.Center) {
+                Box(Modifier.size(AvenSize.iconSm), contentAlignment = Alignment.Center) {
                     if (selected) {
                         Icon(
                             Icons.Filled.Check,
                             contentDescription = null,
-                            tint = checkTint,
-                            modifier = Modifier.size(17.dp)
+                            tint = colors.primary,
+                            modifier = Modifier.size(AvenSize.iconSm)
                         )
                     }
                 }
-                Spacer(Modifier.width(8.dp))
+                Spacer(Modifier.width(AvenSpace.s12))
             }
         }
 
         Text(
             label,
-            style = AvenType.bodyLg,
-            fontWeight = FontWeight.Medium,
-            color = MaterialTheme.colorScheme.onSurface,
-            lineHeight = 19.sp,
+            style = AvenType.body,
+            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+            color = contentColor,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f)
         )
 
         if (selected && leadingIcon != null) {
-            Spacer(Modifier.width(8.dp))
+            Spacer(Modifier.width(AvenSpace.s8))
             Icon(
                 Icons.Filled.Check,
                 contentDescription = null,
-                tint = checkTint,
-                modifier = Modifier.size(17.dp)
+                tint = colors.primary,
+                modifier = Modifier.size(AvenSize.iconSm)
             )
         }
     }

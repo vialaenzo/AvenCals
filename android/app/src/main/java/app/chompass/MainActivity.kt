@@ -21,13 +21,10 @@ import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import app.chompass.services.health.HealthConnectManager
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
-import app.chompass.ui.components.glassDialogColor
 import app.chompass.ui.components.rememberSystemMotionPaused
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -84,6 +81,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.time.LocalDate
 import java.time.ZoneId
+import app.chompass.ui.components.ChompassInfoDialog
 
 open class MainActivity : ComponentActivity() {
     // Shared-meal deep link (issue #107). Non-empty -> the confirm sheet is shown over the app.
@@ -585,16 +583,10 @@ open class MainActivity : ComponentActivity() {
                             )
                         }
                         if (pendingRestoredBackupNotice) {
-                            AlertDialog(
+                            ChompassInfoDialog(
+                                title = stringResource(R.string.restore_notice_title),
+                                message = stringResource(R.string.restore_notice_message),
                                 onDismissRequest = { dismissRestoredBackupNotice(container) },
-                                containerColor = glassDialogColor(MaterialTheme.colorScheme.surfaceContainerHigh),
-                                title = { Text(stringResource(R.string.restore_notice_title)) },
-                                text = { Text(stringResource(R.string.restore_notice_message)) },
-                                confirmButton = {
-                                    TextButton(onClick = { dismissRestoredBackupNotice(container) }) {
-                                        Text(stringResource(R.string.action_ok))
-                                    }
-                                },
                             )
                         }
                     }

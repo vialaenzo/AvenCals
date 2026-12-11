@@ -10,8 +10,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material.icons.outlined.Search
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -49,6 +47,8 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import app.chompass.ui.components.AvenFilterChip
 import app.chompass.ui.components.avenTextFieldColors
+import app.chompass.ui.home.SheetGlassDropdownMenu
+import app.chompass.ui.home.SheetGlassDropdownMenuItem
 
 /** Sort orders for the library browser. Local UI state, not persisted. */
 enum class LibrarySort { LAST_LOGGED, NAME, LOGS }
@@ -315,6 +315,8 @@ fun SavedFoodsScreen(container: AppContainer, onBack: () -> Unit) {
                 stringResource(R.string.library_delete_rows_title),
                 style = AvenType.titleSheet,
                 fontWeight = FontWeight.Bold,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
             )
             Text(
                 stringResource(
@@ -350,6 +352,8 @@ fun SavedFoodsScreen(container: AppContainer, onBack: () -> Unit) {
                 stringResource(R.string.library_merge_title),
                 style = AvenType.titleSheet,
                 fontWeight = FontWeight.Bold,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
             )
             Text(
                 stringResource(R.string.library_merge_intro),
@@ -471,25 +475,22 @@ private fun LibraryRow(
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            DropdownMenu(expanded = menuExpanded, onDismissRequest = onMenuDismiss) {
-                DropdownMenuItem(
-                    text = {
-                        Text(
-                            stringResource(
-                                if (isFavorite) R.string.home_swipe_unfavorite else R.string.home_swipe_favorite
-                            )
-                        )
-                    },
+            SheetGlassDropdownMenu(expanded = menuExpanded, onDismissRequest = onMenuDismiss) {
+                SheetGlassDropdownMenuItem(
+                    label = stringResource(
+                        if (isFavorite) R.string.home_swipe_unfavorite else R.string.home_swipe_favorite
+                    ),
                     onClick = onToggleFavorite,
                 )
                 if (!isHidden) {
-                    DropdownMenuItem(
-                        text = { Text(stringResource(R.string.action_hide_from_suggestions)) },
+                    SheetGlassDropdownMenuItem(
+                        label = stringResource(R.string.action_hide_from_suggestions),
                         onClick = onHide,
                     )
                 }
-                DropdownMenuItem(
-                    text = { Text(stringResource(R.string.action_delete)) },
+                SheetGlassDropdownMenuItem(
+                    label = stringResource(R.string.action_delete),
+                    destructive = true,
                     onClick = onDeleteRows,
                 )
             }

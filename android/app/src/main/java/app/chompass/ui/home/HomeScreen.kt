@@ -155,6 +155,11 @@ import app.chompass.ui.components.AvenButton
 import app.chompass.ui.components.AvenButtonVariant
 import app.chompass.ui.components.AvenFab
 import app.chompass.ui.theme.AvenTheme
+import app.chompass.ui.components.AvenBanner
+import app.chompass.ui.components.AvenBannerVariant
+import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.filled.History
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -1271,6 +1276,8 @@ fun HomeScreen(
                                 pluralStringResource(R.plurals.paste_n_entries, copied.size, copied.size),
                                 modifier = Modifier.weight(1f),
                                 style = MaterialTheme.typography.titleLarge,
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis,
                             )
                             IconButton(onClick = {
                                 vm.clearCopiedEntries()
@@ -1433,122 +1440,37 @@ fun HomeScreen(
                     } else {
                         stringResource(R.string.home_day_type_diverge_unnamed, dayTypePrompt.currentName)
                     }
-                    ChompassSurface(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable { showDayTypeSheet = true },
-                        cornerRadius = AvenCardRadius,
-                        padding = 0.dp,
-                    ) {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(start = 16.dp, end = 4.dp, top = 2.dp, bottom = 2.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Text(
-                                promptText,
-                                modifier = Modifier.weight(1f),
-                                color = MaterialTheme.colorScheme.onSurface,
-                                fontWeight = FontWeight.Medium,
-                                style = AvenType.body,
-                                maxLines = 2,
-                                overflow = TextOverflow.Ellipsis,
-                            )
-                            IconButton(
-                                onClick = vm::dismissDayTypePrompt,
-                                modifier = Modifier.size(44.dp),
-                            ) {
-                                Icon(
-                                    Icons.Filled.Close,
-                                    contentDescription = stringResource(R.string.cd_dismiss_day_type_prompt),
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    modifier = Modifier.size(18.dp),
-                                )
-                            }
-                        }
-                    }
+                    AvenBanner(
+                        text = promptText,
+                        variant = AvenBannerVariant.Highlight,
+                        icon = Icons.Outlined.Info,
+                        onClick = { showDayTypeSheet = true },
+                        onDismiss = vm::dismissDayTypePrompt,
+                        dismissContentDescription = stringResource(R.string.cd_dismiss_day_type_prompt),
+                    )
                 }
                 if (showFillGapsChip && fillGapsBanner != null) {
-                    ChompassSurface(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable {
-                                showFillGapsSheet = true
-                            },
-                        cornerRadius = AvenCardRadius,
-                        padding = 0.dp
-                    ) {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(start = 16.dp, end = 4.dp, top = 2.dp, bottom = 2.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.SpaceBetween
-                        ) {
-                            Text(
-                                pluralStringResource(R.plurals.home_fill_gaps_banner, fillGapsBanner.count, fillGapsBanner.count),
-                                modifier = Modifier.weight(1f, fill = false),
-                                color = MaterialTheme.colorScheme.onSurface,
-                                fontWeight = FontWeight.Medium,
-                                style = AvenType.body,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                            )
-                            IconButton(
-                                onClick = { vm.onFillGapsBannerDismissed() },
-                                modifier = Modifier.size(44.dp)
-                            ) {
-                                Icon(
-                                    Icons.Filled.Close,
-                                    contentDescription = stringResource(R.string.cd_dismiss_fill_gaps_banner),
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    modifier = Modifier.size(18.dp)
-                                )
-                            }
-                        }
-                    }
+                    AvenBanner(
+                        text = pluralStringResource(R.plurals.home_fill_gaps_banner, fillGapsBanner.count, fillGapsBanner.count),
+                        variant = AvenBannerVariant.Highlight,
+                        icon = Icons.Filled.AutoAwesome,
+                        onClick = { showFillGapsSheet = true },
+                        onDismiss = { vm.onFillGapsBannerDismissed() },
+                        dismissContentDescription = stringResource(R.string.cd_dismiss_fill_gaps_banner),
+                    )
                 }
                 if (showRecoveredChip && recoveredReview != null) {
-                    ChompassSurface(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable(onClick = vm::restoreRecoveredReview),
-                        cornerRadius = AvenCardRadius,
-                        padding = 0.dp
-                    ) {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(start = 16.dp, end = 4.dp, top = 2.dp, bottom = 2.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.SpaceBetween
-                        ) {
-                            Text(
-                                stringResource(
-                                    R.string.recovered_review_chip,
-                                    recoveredReview.analysis.name
-                                ),
-                                modifier = Modifier.weight(1f, fill = false),
-                                color = MaterialTheme.colorScheme.onSurface,
-                                fontWeight = FontWeight.Medium,
-                                style = AvenType.body,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                            )
-                            IconButton(
-                                onClick = vm::discardRecoveredReview,
-                                modifier = Modifier.size(44.dp)
-                            ) {
-                                Icon(
-                                    Icons.Filled.Close,
-                                    contentDescription = stringResource(R.string.cd_discard_recovered_review),
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    modifier = Modifier.size(18.dp)
-                                )
-                            }
-                        }
-                    }
+                    AvenBanner(
+                        text = stringResource(
+                            R.string.recovered_review_chip,
+                            recoveredReview.analysis.name
+                        ),
+                        variant = AvenBannerVariant.Highlight,
+                        icon = Icons.Filled.History,
+                        onClick = vm::restoreRecoveredReview,
+                        onDismiss = vm::discardRecoveredReview,
+                        dismissContentDescription = stringResource(R.string.cd_discard_recovered_review),
+                    )
                 }
             }
         }
@@ -2122,6 +2044,8 @@ fun HomeScreen(
                 stringResource(R.string.add_food_photo_source_title),
                 style = AvenType.titleSheet,
                 fontWeight = FontWeight.Bold,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
             )
             ChompassDialogActions(
                 primaryText = stringResource(R.string.add_food_photo_camera),
@@ -2392,7 +2316,7 @@ fun HomeScreen(
         val autoSavedToQueue = ui.pendingQueueEntryId != null
         val uriHandler = LocalUriHandler.current
         ChompassDialog(onDismissRequest = { vm.clearError() }) {
-            Text(stringResource(R.string.error_title), style = AvenType.titleSheet, fontWeight = FontWeight.Bold)
+            Text(stringResource(R.string.error_title), style = AvenType.titleSheet, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
             Text(err, color = MaterialTheme.colorScheme.onSurfaceVariant)
             ui.errorDetail?.let { detail ->
                 SelectionContainer {

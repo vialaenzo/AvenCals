@@ -48,6 +48,7 @@ import app.chompass.ui.navigation.BottomNavScrollPadding
 import app.chompass.ui.theme.dayTypeColor
 import androidx.compose.ui.graphics.Color
 import app.chompass.ui.theme.AvenCardShape
+import androidx.compose.ui.text.style.TextOverflow
 
 /**
  * Verbatim port of ios/calorietracker/ContentView.swift > struct ProgressTabView,
@@ -445,7 +446,7 @@ fun ProgressScreen(container: AppContainer, onOpenCustomize: (() -> Unit)? = nul
     }
     if (ui.goalReached) {
         ChompassDialog(onDismissRequest = { vm.dismissGoalReached() }) {
-            Text(stringResource(R.string.progress_goal_reached_title), style = AvenType.titleSheet, fontWeight = FontWeight.Bold)
+            Text(stringResource(R.string.progress_goal_reached_title), style = AvenType.titleSheet, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
             Text(
                 stringResource(R.string.progress_goal_reached_message),
                 color = MaterialTheme.colorScheme.onSurfaceVariant

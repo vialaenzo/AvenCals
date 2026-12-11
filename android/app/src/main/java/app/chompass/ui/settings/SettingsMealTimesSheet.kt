@@ -20,7 +20,6 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -54,11 +53,12 @@ import app.chompass.models.MealType
 import app.chompass.ui.components.ChompassSurface
 import app.chompass.ui.components.ChompassTextButton
 import app.chompass.ui.components.TimeWheelPicker
-import app.chompass.ui.components.glassDialogColor
 import app.chompass.ui.home.mealLabel
 import app.chompass.ui.theme.AvenType
 import app.chompass.ui.util.formatMinutesOfDay
 import app.chompass.ui.theme.AvenCardRadius
+import app.chompass.ui.components.ChompassConfirmDialog
+import androidx.compose.ui.text.style.TextOverflow
 
 @Composable
 internal fun MealTimesSheet(
@@ -91,6 +91,8 @@ internal fun MealTimesSheet(
             stringResource(R.string.settings_meals),
             style = MaterialTheme.typography.titleLarge,
             fontWeight = FontWeight.Bold,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
         )
         Spacer(Modifier.height(6.dp))
         Text(
@@ -179,6 +181,8 @@ internal fun MealTimesSheet(
             stringResource(R.string.settings_meal_time_edit_format, mealLabel(selectedId)),
             style = MaterialTheme.typography.titleLarge,
             fontWeight = FontWeight.Bold,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
         )
         Spacer(Modifier.height(16.dp))
         TimeWheelPicker(
@@ -203,26 +207,20 @@ internal fun MealTimesSheet(
 
     val remove = pendingRemove
     if (remove != null) {
-        AlertDialog(
-            onDismissRequest = { pendingRemove = null },
-            containerColor = glassDialogColor(MaterialTheme.colorScheme.surfaceContainerHigh),
-            title = { Text(stringResource(R.string.settings_meals_remove_title)) },
-            text = { Text(stringResource(R.string.settings_meals_remove_body)) },
-            confirmButton = {
-                TextButton(onClick = {
-                    catalog = if (remove.isBuiltin) {
-                        catalog.withEnabled(remove.id, false)
-                    } else {
-                        catalog.without(remove.id)
-                    }
-                    pendingRemove = null
-                }) { Text(stringResource(R.string.action_delete)) }
-            },
-            dismissButton = {
-                TextButton(onClick = { pendingRemove = null }) {
-                    Text(stringResource(R.string.action_cancel))
+        ChompassConfirmDialog(
+            title = stringResource(R.string.settings_meals_remove_title),
+            message = stringResource(R.string.settings_meals_remove_body),
+            confirmText = stringResource(R.string.action_delete),
+            onConfirm = {
+                catalog = if (remove.isBuiltin) {
+                    catalog.withEnabled(remove.id, false)
+                } else {
+                    catalog.without(remove.id)
                 }
+                pendingRemove = null
             },
+            onDismissRequest = { pendingRemove = null },
+            destructive = true,
         )
     }
 }

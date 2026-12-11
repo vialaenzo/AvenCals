@@ -79,6 +79,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlin.math.roundToInt
 import app.chompass.ui.components.avenTextFieldColors
+import app.chompass.ui.components.ChompassSheetDefaults
 
 /**
  * Edit page for a stored favorite (Codeberg #66) — favorites behave as a
@@ -213,7 +214,7 @@ fun EditFavoriteSheet(
     var showIconPicker by remember { mutableStateOf(false) }
     var iconPickError by remember { mutableStateOf<String?>(null) }
     val isDark = isDarkTheme()
-    val sheetSurface = MaterialTheme.colorScheme.surfaceContainerLow
+    val sheetSurface = ChompassSheetDefaults.containerColor
     val context = LocalContext.current
     val focusManager = LocalFocusManager.current
     val keyboardController = LocalSoftwareKeyboardController.current

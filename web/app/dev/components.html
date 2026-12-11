@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="robots" content="noindex" />
-  <title>AvenCals · composants (design system, étape 4)</title>
+  <title>AvenCals · composants (design system, étapes 4 et 5)</title>
   <!-- Developer page: not linked from the app, not in the service-worker shell.
        It loads the real tokens.css + main.css and shows every state of the
        shared components (docs/design-system/README.md). ?theme=light|dark and
@@ -28,13 +28,22 @@
     .demo .is-focus { outline: var(--size-focus) solid var(--focus); outline-offset: 2px; }
     .demo .input.is-focus { border-color: var(--primary); box-shadow: inset 0 0 0 1px var(--primary); }
     .demo label.inline { display: inline-flex; align-items: center; gap: var(--space-8); min-height: var(--size-touch-web); }
+    /* Step 5: a stage holds an open sheet or dialog in place (the transform
+       makes it the containing block of their fixed layers). */
+    .demo .stage { position: relative; height: 26rem; overflow: hidden; transform: translateZ(0);
+      border-radius: var(--radius-lg); background: var(--surface); }
+    .demo .stage--dialog { height: 27rem; }
+    .demo .grid-wide { display: grid; grid-template-columns: repeat(auto-fit, minmax(21rem, 1fr)); gap: var(--space-12); }
+    .demo .stack { display: grid; gap: var(--space-12); }
+    .demo .stage .sheet__panel { transition: none; }
+    .demo .toast { position: static; transform: none; margin: 0; }
   </style>
 </head>
 <body>
   <main class="demo">
     <header>
       <h1>Composants</h1>
-      <p class="note">Design system v2, étape 4. Thème :</p>
+      <p class="note">Design system v2, étapes 4 (contrôles) et 5 (fiches, dialogues, messages). Thème :</p>
       <div class="seg" role="tablist" aria-label="Thème" style="max-width: 20rem; margin-top: var(--space-8);">
         <button type="button" role="tab" data-theme-pick="dark">Sombre</button>
         <button type="button" role="tab" data-theme-pick="light">Clair</button>
@@ -245,6 +254,161 @@
       <label class="field"><span>Eau (couleur sémantique)</span><input type="range" min="50" max="1000" step="50" value="250" style="--slider-color: var(--water)" /></label>
       <label class="field"><span>Désactivé</span><input type="range" min="0" max="100" value="60" disabled /></label>
     </section>
+
+    <section class="card">
+      <h2>Fiches</h2>
+      <p class="note">Étape 5 : gabarit unique (voile, verre, poignée, titre sur deux lignes, corps qui défile, barre collante). Dès 900 px, la fiche devient une carte centrée de 32 rem.</p>
+      <div class="grid2">
+        <div>
+          <h3>Auto, barre collante</h3>
+          <div class="stage">
+            <div class="sheet is-open">
+              <div class="sheet__scrim"></div>
+              <div class="sheet__panel" role="dialog" aria-label="Copier depuis un jour">
+                <div class="sheet__handle" aria-hidden="true"></div>
+                <h2 class="sheet__title">Sélectionner les aliments</h2>
+                <div class="sheet__body">
+                  <label class="copy-select__row sheet-row"><input type="checkbox" checked /><span><strong>Porridge</strong><br /><span class="recents-meta">320 kcal · Petit-déjeuner</span></span></label>
+                  <label class="copy-select__row sheet-row"><input type="checkbox" checked /><span><strong>Salade de lentilles</strong><br /><span class="recents-meta">540 kcal · Déjeuner</span></span></label>
+                  <label class="copy-select__row sheet-row"><input type="checkbox" /><span><strong>Yaourt grec</strong><br /><span class="recents-meta">140 kcal · En-cas</span></span></label>
+                  <div class="sheet__bar">
+                    <button type="button" class="btn btn--text">Tout cocher</button>
+                    <button type="button" class="btn btn--primary">Copier vers aujourd'hui</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <h3>Contenu défilé, titre long (R15)</h3>
+          <div class="stage">
+            <div class="sheet is-open">
+              <div class="sheet__scrim"></div>
+              <div class="sheet__panel is-scrolled" role="dialog" aria-label="Titre long">
+                <div class="sheet__handle" aria-hidden="true"></div>
+                <h2 class="sheet__title">Nährwertangaben vervollständigen und für alle ähnlichen Gerichte übernehmen</h2>
+                <div class="sheet__body">
+                  <div class="sheet-actions">
+                    <button type="button" aria-selected="true">Déjeuner</button>
+                    <button type="button">Dîner</button>
+                    <button type="button">Dupliquer</button>
+                    <button type="button" class="is-danger">Supprimer</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Dialogues</h2>
+      <p class="note">ChompassDialog : 280 à 400 px, rayon 28, marge 24. Annuler en bouton texte, l'action en pilule (destructive en <code>error</code>).</p>
+      <div class="grid-wide">
+        <div>
+          <h3>Confirmation destructive</h3>
+          <div class="stage stage--dialog">
+            <div class="dialog is-open">
+              <div class="dialog__scrim"></div>
+              <div class="dialog__panel" role="alertdialog" aria-label="Supprimer">
+                <h2 class="dialog__title">Supprimer « Course à pied » ?</h2>
+                <div class="dialog__body"><p class="dialog__message">Cette dépense active sera retirée du budget du jour.</p></div>
+                <div class="dialog__actions">
+                  <button type="button" class="btn btn--text">Annuler</button>
+                  <button type="button" class="btn btn--danger">Supprimer</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <h3>Saisie, erreur</h3>
+          <div class="stage stage--dialog">
+            <div class="dialog is-open">
+              <div class="dialog__scrim"></div>
+              <div class="dialog__panel" role="dialog" aria-label="Poids">
+                <h2 class="dialog__title">Poids de l'ingrédient</h2>
+                <div class="dialog__body">
+                  <label class="dialog__field">
+                    <span class="dialog__label">Poids cru</span>
+                    <span class="dialog__input-wrap"><input class="dialog__input" value="0" aria-invalid="true" /><span class="dialog__unit">g</span></span>
+                  </label>
+                  <p class="dialog__error">Indiquez un poids supérieur à 0.</p>
+                </div>
+                <div class="dialog__actions">
+                  <button type="button" class="btn btn--text">Annuler</button>
+                  <button type="button" class="btn btn--primary" disabled>Enregistrer</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <h3>Roues</h3>
+          <div class="stage stage--dialog">
+            <div class="dialog is-open">
+              <div class="dialog__scrim"></div>
+              <div class="dialog__panel" role="dialog" aria-label="Enregistrer le poids">
+                <h2 class="dialog__title">Enregistrer le poids</h2>
+                <div class="dialog__body">
+                  <div class="wheel">
+                    <div class="wheel__viewport">
+                      <div class="wheel__band" aria-hidden="true"></div>
+                      <div class="wheel__list" data-demo-wheel-2>
+                        <div class="wheel__pad"></div>
+                        <div class="wheel__item">76,4 <span class="wheel__unit">kg</span></div>
+                        <div class="wheel__item is-active">76,5 <span class="wheel__unit">kg</span></div>
+                        <div class="wheel__item">76,6 <span class="wheel__unit">kg</span></div>
+                        <div class="wheel__pad"></div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="dialog__actions">
+                  <button type="button" class="btn btn--text">Annuler</button>
+                  <button type="button" class="btn btn--primary">Enregistrer</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <h3>Information ; actions longues (allemand)</h3>
+          <div class="stage stage--dialog">
+            <div class="dialog is-open">
+              <div class="dialog__scrim"></div>
+              <div class="dialog__panel" role="dialog" aria-label="Info">
+                <h2 class="dialog__title">Ohne Schlüssel fortfahren?</h2>
+                <div class="dialog__body"><p class="dialog__message">Die Analyse per Foto braucht einen API-Schlüssel.</p></div>
+                <div class="dialog__actions">
+                  <button type="button" class="btn btn--text">Weiter bearbeiten</button>
+                  <button type="button" class="btn btn--primary">Trotzdem ohne Schlüssel fortfahren</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Messages</h2>
+      <h3>Toast (E8 en attente : forme actuelle, jetons seulement)</h3>
+      <div class="row">
+        <div class="toast" role="status">Aliment ajouté</div>
+        <div class="toast" role="status">Aliment supprimé <button type="button">Annuler</button></div>
+      </div>
+      <h3>Bandeaux</h3>
+      <div class="stack">
+        <div class="banner" role="status"><svg class="banner__icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M11 7h2v2h-2zm0 4h2v6h-2zm1-9a10 10 0 1 0 0 20 10 10 0 0 0 0-20z"/></svg><span class="banner__text">Astuce : photographiez l'assiette de haut.</span></div>
+        <div class="banner banner--highlight" role="status"><span class="banner__text">3 valeurs manquantes à compléter</span><div class="banner__actions"><button type="button" class="banner__close" aria-label="Fermer">✕</button></div></div>
+        <div class="banner banner--highlight" role="status"><span class="banner__text">Une mise à jour est prête</span><div class="banner__actions"><button type="button" class="btn btn--text btn--sm">Recharger</button><button type="button" class="banner__close is-focus" aria-label="Fermer">✕</button></div></div>
+        <div class="banner banner--warning" role="status"><svg class="banner__icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M1 21h22L12 2zm12-3h-2v-2h2zm0-4h-2v-4h2z"/></svg><span class="banner__text">Tous les ingrédients ont été retirés</span></div>
+        <div class="banner banner--error" role="status"><svg class="banner__icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 15h-2v-2h2zm0-4h-2V7h2z"/></svg><span class="banner__text">Open Food Facts est injoignable</span><div class="banner__actions"><button type="button" class="btn btn--text btn--sm">Réessayer</button></div></div>
+      </div>
+    </section>
   </main>
   <script>
     (() => {
@@ -265,6 +429,9 @@
       const wheel = document.querySelector("[data-demo-wheel]");
       const row = wheel?.querySelector(".wheel__item");
       if (wheel && row) wheel.scrollTop = 2 * row.getBoundingClientRect().height;
+      const wheel2 = document.querySelector("[data-demo-wheel-2]");
+      const row2 = wheel2?.querySelector(".wheel__item");
+      if (wheel2 && row2) wheel2.scrollTop = row2.getBoundingClientRect().height;
     })();
   </script>
 </body>

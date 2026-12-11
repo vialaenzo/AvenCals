@@ -11,15 +11,18 @@ import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
+import app.chompass.ui.theme.AvenSize
+import app.chompass.ui.theme.AvenTheme
 
 /**
- * Themed, swipe-dismissable [SnackbarHost]: surface background instead of the inverse default,
- * and left/right swipe dismisses like a timeout (`SnackbarResult.Dismissed`).
+ * Themed, swipe-dismissable [SnackbarHost] (Snackbar, design system step 5):
+ * opaque `surface-container-highest` (never glass, to stay readable over
+ * anything), `radius-lg`, hairline `outline-variant`, `body` text and a
+ * `primary` text action; left/right swipe dismisses like a timeout
+ * (`SnackbarResult.Dismissed`).
  *
  * Solid by design — it composes inside the `bottomBarHazeSource` Box in
- * ChompassNavHost, so a haze effect here would blur itself. Chrome still joins
- * the frosted family: 16dp corner (`shapes.large`) + hairline border.
+ * ChompassNavHost, so a haze effect here would blur itself.
  */
 @Composable
 fun ChompassSnackbarHost(hostState: SnackbarHostState, modifier: Modifier = Modifier) {
@@ -39,15 +42,16 @@ fun ChompassSnackbarHost(hostState: SnackbarHostState, modifier: Modifier = Modi
                 state = dismissState,
                 backgroundContent = {},
             ) {
+                val colors = AvenTheme.colors
                 Snackbar(
                     snackbarData = data,
-                    modifier = Modifier.border(0.5.dp, MaterialTheme.colorScheme.outlineVariant, MaterialTheme.shapes.large),
+                    modifier = Modifier.border(AvenSize.hairline, colors.outlineVariant, MaterialTheme.shapes.large),
                     shape = MaterialTheme.shapes.large,
-                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                    contentColor = MaterialTheme.colorScheme.onSurface,
-                    actionColor = MaterialTheme.colorScheme.primary,
-                    actionContentColor = MaterialTheme.colorScheme.primary,
-                    dismissActionContentColor = MaterialTheme.colorScheme.onSurface,
+                    containerColor = colors.surfaceContainerHighest,
+                    contentColor = colors.onSurface,
+                    actionColor = colors.primary,
+                    actionContentColor = colors.primary,
+                    dismissActionContentColor = colors.onSurfaceVariant,
                 )
             }
         }

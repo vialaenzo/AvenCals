@@ -1513,29 +1513,6 @@ main.view {
 
 .food-item__menu:hover { color: var(--on-surface); background: color-mix(in srgb, var(--surface-container-high) 80%, transparent); }
 
-.sheet-actions {
-  display: grid;
-  gap: 0;
-}
-
-.sheet-actions button {
-  display: block;
-  width: 100%;
-  text-align: left;
-  padding: var(--space-16) var(--space-4);
-  border: none;
-  border-bottom: 1px solid var(--outline-variant);
-  background: transparent;
-  color: var(--on-surface);
-  font: inherit;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.sheet-actions button:last-child { border-bottom: none; }
-.sheet-actions button.is-danger { color: var(--error); }
-.sheet-actions button[aria-selected="true"] { color: var(--primary); }
-
 .sheet-recents .recents-meta,
 .recents-meta {
   color: var(--on-surface-variant);
@@ -1624,7 +1601,7 @@ diary-view {
   border-radius: var(--radius-full);
   padding: var(--space-8) var(--space-16);
   font-size: var(--t-body-size);
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+  box-shadow: var(--shadow-fab);
   max-width: min(var(--content-max), calc(100vw - var(--rail-w) - 2rem));
 }
 
@@ -3401,112 +3378,120 @@ form.entry-form > button.btn--primary,
   }
 }
 
+/* —— Banner (design system step 5): one shared component for the strips
+   above the + (install, fill-missing, update) and the notices inside a
+   sheet. `radius-lg`, 20 px icon, `body` text, optional text action, ✕ with
+   a 48 px target. Variants: info (default), --highlight, --warning, --error.
+   A banner never covers content: fixed ones reserve their room on <body>. */
+.banner {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  box-sizing: border-box;
+  min-height: var(--size-touch);
+  padding: var(--space-4) var(--space-4) var(--space-4) var(--space-16);
+  border: 1px solid var(--outline-variant);
+  border-radius: var(--radius-lg);
+  background: var(--surface-container-high);
+  color: var(--on-surface);
+  font: var(--t-body);
+  letter-spacing: var(--t-body-tracking);
+}
+
+.banner--highlight {
+  border-color: transparent;
+  background: var(--secondary-container);
+  color: var(--on-secondary-container);
+}
+
+.banner--warning {
+  border-left: 3px solid var(--warning);
+}
+
+.banner--error {
+  border-color: transparent;
+  background: var(--error-container);
+  color: var(--on-error-container);
+}
+
+.banner__icon {
+  flex: none;
+  width: var(--size-icon-sm);
+  height: var(--size-icon-sm);
+  color: var(--primary);
+}
+
+.banner--highlight .banner__icon { color: inherit; }
+.banner--warning .banner__icon { color: var(--warning); }
+.banner--error .banner__icon { color: var(--error); }
+
+.banner__text {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.banner__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  flex: none;
+}
+
+.banner__close {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: var(--size-touch);
+  height: var(--size-touch);
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--on-surface-variant);
+  font-size: 1rem; /* glyph: dismiss glyph */
+  line-height: 1;
+  cursor: pointer;
+}
+
+.banner--highlight .banner__close,
+.banner--error .banner__close {
+  color: inherit;
+}
+
+.banner__close:hover {
+  background-color: color-mix(in srgb, currentColor var(--opacity-state-hover), transparent);
+}
+
+/* Fixed banners above the + (positions only; the look is .banner). */
 .install-banner {
   position: fixed;
   left: var(--chrome-inset-left);
   right: var(--chrome-inset-right);
   bottom: calc(var(--chrome-bottom) + 0.75rem);
   z-index: 35;
-  background: var(--surface-container);
-  border: 1px solid color-mix(in srgb, var(--primary) 40%, var(--outline-variant));
-  border-radius: var(--radius-lg);
-  padding: var(--space-12) var(--space-16);
-  font-size: var(--t-body-size);
-  display: flex;
-  align-items: center;
-  gap: var(--space-12);
-  justify-content: space-between;
 }
 
 .install-banner__text {
   display: grid;
   gap: var(--space-4);
-  min-width: 0;
-  flex: 1;
 }
 
 .install-banner__how {
-  color: var(--primary);
+  color: inherit;
   font-weight: 600;
-  text-decoration: none;
+  text-decoration: underline;
   width: fit-content;
 }
 
-.install-banner__how:hover {
-  text-decoration: underline;
-}
-
-.install-banner__actions {
-  display: flex;
-  align-items: center;
-  gap: var(--space-8);
-  flex-shrink: 0;
-}
-
-.install-banner__install {
-  padding: var(--space-8) var(--space-12);
-  font-size: var(--t-caption-size);
-  border-radius: var(--radius-full);
-}
-
-.install-banner__dismiss {
-  display: inline-grid;
-  place-items: center;
-  min-width: var(--size-touch-web);
-  min-height: var(--size-touch-web);
-  background: none;
-  border: none;
-  color: var(--on-surface-variant);
-  font-size: 1rem; /* glyph: dismiss glyph */
-  cursor: pointer;
-  padding: var(--space-4);
-  line-height: 1;
-}
-
-/* AI fill-missing: Home banner chip + gaps-view rows (install-banner shell). */
+/* AI fill-missing: Home banner + gaps-view rows. */
 .fill-gaps-banner {
   position: fixed;
   left: var(--chrome-inset-left);
   right: var(--chrome-inset-right);
   bottom: calc(var(--chrome-bottom) + 0.75rem);
   z-index: 34;
-  background: var(--surface-container);
-  border: 1px solid color-mix(in srgb, var(--primary) 40%, var(--outline-variant));
-  border-radius: var(--radius-lg);
-  padding: var(--space-12) var(--space-16);
-  font-size: var(--t-body-size);
-  display: flex;
-  align-items: center;
-  gap: var(--space-12);
-  justify-content: space-between;
   cursor: pointer;
-}
-
-.fill-gaps-banner__text {
-  min-width: 0;
-  flex: 1;
-  font-weight: 600;
-}
-
-.fill-gaps-banner__actions {
-  display: flex;
-  align-items: center;
-  gap: var(--space-8);
-  flex-shrink: 0;
-}
-
-.fill-gaps-banner__dismiss {
-  display: inline-grid;
-  place-items: center;
-  min-width: var(--size-touch-web);
-  min-height: var(--size-touch-web);
-  background: none;
-  border: none;
-  color: var(--on-surface-variant);
-  font-size: 1rem; /* glyph: dismiss glyph */
-  cursor: pointer;
-  padding: var(--space-4);
-  line-height: 1;
 }
 
 .fill-gaps-row {
@@ -3514,9 +3499,6 @@ form.entry-form > button.btn--primary,
   align-items: flex-start;
   justify-content: space-between;
   gap: var(--space-8);
-  border: 1px solid var(--outline-variant);
-  border-radius: var(--radius-lg);
-  padding: var(--space-8) var(--space-12);
 }
 
 .fill-gaps-row__info {
@@ -3550,55 +3532,14 @@ form.entry-form > button.btn--primary,
   right: var(--chrome-inset-right);
   bottom: calc(var(--chrome-bottom) + 0.75rem + var(--banner-space, 0rem));
   z-index: 45;
-  background: var(--surface-container);
-  border: 1px solid color-mix(in srgb, var(--primary) 40%, var(--outline-variant));
-  border-radius: var(--radius-lg);
-  padding: var(--space-12) var(--space-16);
-  font-size: var(--t-body-size);
-  display: flex;
-  align-items: center;
-  gap: var(--space-12);
-  justify-content: space-between;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
-}
-
-.update-toast__text {
-  min-width: 0;
-  flex: 1;
+  box-shadow: var(--shadow-fab);
 }
 
 .update-toast__version {
   margin-left: var(--space-8);
-  color: var(--on-surface-variant);
+  opacity: 0.8;
   font-size: var(--t-caption-size);
   font-variant-numeric: tabular-nums;
-}
-
-.update-toast__actions {
-  display: flex;
-  align-items: center;
-  gap: var(--space-8);
-  flex-shrink: 0;
-}
-
-.update-toast__reload {
-  padding: var(--space-8) var(--space-12);
-  font-size: var(--t-caption-size);
-  border-radius: var(--radius-full);
-}
-
-.update-toast__dismiss {
-  display: inline-grid;
-  place-items: center;
-  min-width: var(--size-touch-web);
-  min-height: var(--size-touch-web);
-  background: none;
-  border: none;
-  color: var(--on-surface-variant);
-  font-size: 1rem; /* glyph: dismiss glyph */
-  cursor: pointer;
-  padding: var(--space-4);
-  line-height: 1;
 }
 
 .install-steps {
@@ -4112,7 +4053,16 @@ body.hide-nav .subpage-cta {
   bottom: calc(0.5rem + env(safe-area-inset-bottom));
 }
 
-/* —— Sheets —— */
+/* ═══ Sheets and dialogs (design system step 5) ════════════════════════════
+   One template per container, built by src/lib/ui/sheet.js and dialog.js:
+   scrim (`--scrim`) → panel (`--glass-sheet` / `--glass-dialog` + blur,
+   `radius-2xl`, hairline, `shadow-sheet` or `shadow-fab` + highlight) →
+   handle (32 × 4, on-surface-variant at 40 %) → title (`title-sheet`, two
+   lines then an ellipsis, R15) → scrolling body → optional `.sheet__bar`
+   (SheetStickyPrimaryBar). Sheet sizes: auto (content height, at most 92 %)
+   and `.sheet--tall` (92 %, a stable height: the recipe editor). From 900 px the
+   sheet is a centred 32 rem card with four rounded corners. No sheet or
+   dialog sets its own container style: content classes only. */
 body.sheet-open,
 body.dialog-open {
   overflow: hidden;
@@ -4130,9 +4080,9 @@ body.dialog-open {
 .sheet__scrim {
   position: absolute;
   inset: 0;
-  background: rgba(0, 0, 0, 0.45);
+  background: var(--scrim);
   opacity: 0;
-  transition: opacity var(--duration-sheet) var(--easing-standard);
+  transition: opacity var(--duration-base) var(--easing-standard);
 }
 
 .sheet.is-open .sheet__scrim { opacity: 1; }
@@ -4143,7 +4093,8 @@ body.dialog-open {
   left: 0;
   right: 0;
   bottom: 0;
-  max-height: min(88vh, 40rem);
+  max-height: 92vh;
+  max-height: 92dvh;
   display: flex;
   flex-direction: column;
   /* The panel itself never scrolls: it is the drag-to-dismiss surface, so
@@ -4163,15 +4114,21 @@ body.dialog-open {
   transition: transform var(--duration-sheet) var(--easing-exit);
 }
 
+.sheet--tall .sheet__panel {
+  height: 92vh;
+  height: 92dvh;
+}
+
 .sheet.is-open .sheet__panel { transform: translateY(0); }
 .sheet.is-leaving .sheet__panel { transform: translateY(110%); }
 
 .sheet__handle {
-  width: 2.4rem;
-  height: 0.28rem;
+  flex: none;
+  width: 2rem;
+  height: 0.25rem;
   border-radius: var(--radius-full);
   background: var(--on-surface-variant);
-  opacity: var(--opacity-faint);
+  opacity: 0.4;
   margin: var(--space-4) auto var(--space-12);
   padding: var(--space-8) 0;
   background-clip: content-box;
@@ -4181,29 +4138,108 @@ body.dialog-open {
 }
 
 .sheet__title {
-  margin: 0 0 var(--space-16);
-  font-size: var(--t-title-sheet-size);
-  font-weight: 700;
+  flex: none;
+  margin: 0 0 var(--space-12);
+  font: var(--t-title-sheet);
+  letter-spacing: var(--t-title-sheet-tracking);
+  color: var(--on-surface);
 }
 
 .sheet__body {
   display: grid;
+  align-content: start;
   gap: var(--space-16);
   flex: 1 1 auto;
   min-height: 0;
+  padding-top: var(--space-4);
   overflow-y: auto;
   overscroll-behavior: contain;
   touch-action: pan-y;
+  /* The rule under the title appears once the body scrolls (BottomSheet). */
+  border-top: 1px solid transparent;
+  transition: border-color var(--duration-instant) var(--easing-standard);
 }
 
-/* —— Dialogs —— */
+.sheet__panel.is-scrolled .sheet__body {
+  border-top-color: var(--outline-variant);
+}
+
+/* SheetStickyPrimaryBar: the sheet's main action stays at the bottom of the
+   scrolling body on glass, with a hairline on top. The text action sits on
+   the left, the primary pill takes the remaining width (at least 10 rem). */
+.sheet__bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-8);
+  margin-top: var(--space-4);
+  padding: var(--space-12) 0 var(--space-4);
+  border-top: 1px solid var(--outline-variant);
+  background: var(--glass-sheet);
+  backdrop-filter: var(--glass-filter);
+  -webkit-backdrop-filter: var(--glass-filter);
+}
+
+.sheet__bar > .btn--primary {
+  order: 1;
+  flex: 1 1 10rem;
+}
+
+/* SheetPillRow: one row of a sheet (time, meal, portion, an item of a list):
+   56 high, 16 margins, light glass (`surface-container-high` at 72 %),
+   hairline, `radius-lg`. Layout inside comes from the row's own class. */
+.sheet-row {
+  box-sizing: border-box;
+  min-height: 3.5rem;
+  padding: var(--space-8) var(--space-16);
+  border: 1px solid var(--outline-variant);
+  border-radius: var(--radius-lg);
+  background: color-mix(in srgb, var(--surface-container-high) 72%, transparent);
+}
+
+/* Row menus of a sheet (GlassDropdownMenu items): 48 high, `body` label,
+   hover layer, destructive in `error`, the selected entry in `primary`. */
+.sheet-actions {
+  display: grid;
+  gap: 0;
+}
+
+.sheet-actions button {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: var(--size-touch);
+  text-align: left;
+  padding: var(--space-8) var(--space-16);
+  border: none;
+  border-bottom: 1px solid var(--outline-variant);
+  border-radius: 0;
+  background: transparent;
+  color: var(--on-surface);
+  font: var(--t-body);
+  letter-spacing: var(--t-body-tracking);
+  cursor: pointer;
+}
+
+.sheet-actions button:hover {
+  background-color: color-mix(in srgb, var(--on-surface) var(--opacity-state-hover), transparent);
+}
+
+.sheet-actions button:last-child { border-bottom: none; }
+.sheet-actions button.is-danger { color: var(--error); }
+.sheet-actions button[aria-selected="true"] { color: var(--primary); font-weight: 600; }
+
+/* —— Dialogs (ChompassDialog): confirmation, input, wheels, information —— */
 .dialog {
   position: fixed;
   inset: 0;
   z-index: 70;
   display: grid;
   place-items: center;
-  padding: var(--space-20);
+  padding: var(--space-24);
   pointer-events: none;
 }
 
@@ -4212,7 +4248,7 @@ body.dialog-open {
 .dialog__scrim {
   position: absolute;
   inset: 0;
-  background: rgba(0, 0, 0, 0.5);
+  background: var(--scrim);
   opacity: 0;
   transition: opacity var(--duration-base) var(--easing-standard);
 }
@@ -4222,33 +4258,46 @@ body.dialog-open {
 
 .dialog__panel {
   position: relative;
-  width: min(100%, 22rem);
-  padding: var(--space-20) var(--space-20) var(--space-16);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+  box-sizing: border-box;
+  width: min(100%, 25rem);
+  min-width: min(100%, 17.5rem);
+  max-height: 100%;
+  overflow-y: auto;
+  padding: var(--space-24);
   border-radius: var(--radius-2xl);
   background: var(--glass-dialog);
   backdrop-filter: var(--glass-filter);
   -webkit-backdrop-filter: var(--glass-filter);
   border: 1px solid var(--outline-variant);
   box-shadow: var(--shadow-fab), var(--shadow-highlight);
-  transform: scale(0.94) translateY(0.5rem);
+  transform: scale(0.95);
   opacity: 0;
-  transition: transform var(--duration-base) var(--easing-exit), opacity var(--duration-base) var(--easing-standard);
+  transition: transform var(--duration-base) var(--easing-exit), opacity var(--duration-base) var(--easing-exit);
 }
 
 .dialog.is-open .dialog__panel {
-  transform: scale(1) translateY(0);
+  transform: scale(1);
   opacity: 1;
 }
 
 .dialog.is-leaving .dialog__panel {
-  transform: scale(0.96) translateY(0.35rem);
+  transform: scale(0.95);
   opacity: 0;
+  transition-duration: var(--duration-fast);
+}
+
+.dialog__panel > * {
+  flex-shrink: 0;
 }
 
 .dialog__title {
-  margin: 0 0 var(--space-8);
-  font-size: var(--t-title-sheet-size);
-  font-weight: 700;
+  margin: 0;
+  font: var(--t-title-sheet);
+  letter-spacing: var(--t-title-sheet-tracking);
+  color: var(--on-surface);
 }
 
 /* Length rule (R15): a sheet, dialog or sub-page title wraps to two lines at
@@ -4264,11 +4313,23 @@ body.dialog-open {
   overflow-wrap: anywhere;
 }
 
+.dialog__body {
+  display: grid;
+  gap: var(--space-12);
+}
+
 .dialog__message {
   margin: 0;
   color: var(--on-surface-variant);
-  font-size: var(--t-body-size);
-  line-height: 1.4;
+  font: var(--t-body);
+  letter-spacing: var(--t-body-tracking);
+}
+
+.dialog__error {
+  margin: 0;
+  color: var(--error);
+  font: var(--t-caption);
+  letter-spacing: var(--t-caption-tracking);
 }
 
 .dialog__field { display: grid; gap: var(--space-4); }
@@ -4369,12 +4430,15 @@ body.dialog-open {
   font-size: var(--t-label-size);
 }
 
+/* Actions on the right, 8 apart: Cancel as a text button, the action as a
+   pill (`.btn--primary`, `.btn--danger` when destructive). When the pair
+   does not fit (German), they stack on the right with the action on top. */
 .dialog__actions {
   display: flex;
   justify-content: flex-end;
+  align-items: center;
   gap: var(--space-8);
-  margin-top: var(--space-16);
-  flex-wrap: wrap;
+  flex-wrap: wrap-reverse;
 }
 
 /* —— Add Food sheet tiles —— */
@@ -4412,9 +4476,6 @@ body.dialog-open {
   display: flex;
   align-items: center;
   gap: var(--space-8);
-  padding: var(--space-12) var(--space-12);
-  border-radius: var(--radius-md);
-  background: color-mix(in srgb, var(--surface-container-high) 88%, transparent);
 }
 
 .progressive-meal-row__text {
@@ -4723,10 +4784,6 @@ button.add-food-section--action svg {
   grid-template-columns: auto 1fr;
   gap: var(--space-12);
   align-items: start;
-  padding: var(--space-8) var(--space-12);
-  border: 1px solid var(--outline-variant);
-  border-radius: var(--radius-md);
-  background: var(--surface-container-high);
 }
 
 .recipe-row {
@@ -5060,11 +5117,7 @@ body.camera-open {
   opacity: 0.55;
 }
 
-/* —— Multi-photo review sheet —— */
-.sheet--multi-photo .sheet__panel {
-  max-height: min(92vh, 40rem);
-}
-
+/* —— Multi-photo review sheet (a `.sheet--tall` sheet) —— */
 .multi-photo-review__toolbar {
   display: grid;
   grid-template-columns: auto 1fr auto;
@@ -5583,16 +5636,23 @@ body.camera-open {
     background: transparent;
   }
 
+  /* BottomSheet, desktop: a centred 32 rem card, four rounded corners, the
+     rail and the content visible behind the scrim. */
   .sheet__panel {
     left: 50%;
     right: auto;
     width: min(32rem, calc(100% - 2rem));
     max-width: min(32rem, calc(100% - 2rem));
+    max-height: min(92dvh, 44rem);
     margin-bottom: var(--space-16);
     border-radius: var(--radius-2xl);
     border-bottom: 1px solid var(--outline-variant);
     padding-bottom: var(--space-20);
     transform: translateX(-50%) translateY(110%);
+  }
+
+  .sheet--tall .sheet__panel {
+    height: min(92dvh, 44rem);
   }
 
   .sheet.is-open .sheet__panel {
@@ -5643,8 +5703,35 @@ body.camera-open {
 
 @media (min-width: 900px) and (pointer: fine) {
   .sheet__handle {
-    opacity: 0.22;
+    opacity: 0.2;
     cursor: default;
+  }
+}
+
+/* Reduced motion: sheets and dialogs fade (`duration-fast`), no slide or scale. */
+@media (prefers-reduced-motion: reduce) {
+  .sheet__panel,
+  .sheet.is-open .sheet__panel,
+  .sheet.is-leaving .sheet__panel,
+  .dialog__panel,
+  .dialog.is-open .dialog__panel,
+  .dialog.is-leaving .dialog__panel {
+    transform: none;
+  }
+
+  .sheet__panel {
+    opacity: 0;
+    transition: opacity var(--duration-fast) var(--easing-standard);
+  }
+
+  .sheet.is-open .sheet__panel { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) and (min-width: 900px) {
+  .sheet__panel,
+  .sheet.is-open .sheet__panel,
+  .sheet.is-leaving .sheet__panel {
+    transform: translateX(-50%);
   }
 }
 

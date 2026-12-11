@@ -39,6 +39,7 @@ import app.chompass.ui.components.energyUnitLabel
 import app.chompass.ui.navigation.LocalEnergyUnit
 import app.chompass.ui.theme.AvenType
 import java.time.LocalDate
+import androidx.compose.ui.text.style.TextOverflow
 
 /**
  * Day-type quick-switch sheet (#60 phase 1), opened from the hero chip: pick
@@ -73,6 +74,8 @@ fun DayTypeSwitchSheet(
             style = MaterialTheme.typography.titleLarge,
             fontWeight = FontWeight.Bold,
             modifier = Modifier.padding(horizontal = 18.dp),
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
         )
         Spacer(Modifier.height(2.dp))
         Text(

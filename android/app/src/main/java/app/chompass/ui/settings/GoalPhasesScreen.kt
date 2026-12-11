@@ -69,6 +69,7 @@ import java.time.LocalDate
 import java.time.ZoneId
 import java.util.UUID
 import app.chompass.ui.components.AvenFilterChip
+import androidx.compose.ui.text.style.TextOverflow
 
 /**
  * Settings → Goals → Goal phases (Progress v2): list of dated cut/maintain/
@@ -306,6 +307,8 @@ internal fun GoalPhaseEditSheet(
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier.padding(horizontal = 18.dp),
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
             )
         },
         body = {
@@ -480,6 +483,8 @@ internal fun GoalPhaseEditSheet(
                 stringResource(R.string.settings_goal_phases_delete_title, editing.name),
                 style = AvenType.titleSheet,
                 fontWeight = FontWeight.Bold,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
             )
             Text(
                 stringResource(R.string.settings_goal_phases_delete_message),

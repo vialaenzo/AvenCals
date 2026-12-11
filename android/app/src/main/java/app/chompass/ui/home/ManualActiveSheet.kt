@@ -58,6 +58,8 @@ import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import java.util.Locale
 import kotlinx.coroutines.delay
+import androidx.compose.ui.text.style.TextOverflow
+import app.chompass.ui.components.AvenInlineSnackbar
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -99,6 +101,8 @@ fun ManualActiveSheet(
                 stringResource(if (editing) R.string.manual_active_edit_title else R.string.manual_active_title),
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
             )
             Spacer(Modifier.height(6.dp))
             Text(
@@ -184,6 +188,8 @@ fun ManualActiveSheet(
                 stringResource(R.string.manual_active_delete_title, entry.name),
                 style = AvenType.titleSheet,
                 fontWeight = FontWeight.Bold,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
             )
             Text(
                 stringResource(R.string.manual_active_delete_message),
@@ -211,30 +217,11 @@ private const val DELETED_NOTE_MS = 3_000L
 /** "“Walk” deleted" note shown in the sheet for a few seconds after a delete. */
 @Composable
 private fun DeletedNote(name: String) {
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .padding(top = 16.dp)
-            .clip(MaterialTheme.shapes.medium)
-            .background(MaterialTheme.colorScheme.secondaryContainer)
-            .padding(horizontal = 14.dp, vertical = 10.dp)
-            .semantics { liveRegion = LiveRegionMode.Polite },
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Icon(
-            Icons.Filled.CheckCircle,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSecondaryContainer,
-            modifier = Modifier.size(18.dp),
-        )
-        Text(
-            stringResource(R.string.manual_active_deleted, name),
-            modifier = Modifier.padding(start = 10.dp),
-            color = MaterialTheme.colorScheme.onSecondaryContainer,
-            style = AvenType.body,
-            fontWeight = FontWeight.Medium,
-        )
-    }
+    AvenInlineSnackbar(
+        message = stringResource(R.string.manual_active_deleted, name),
+        modifier = Modifier.padding(top = 16.dp),
+        icon = Icons.Filled.CheckCircle,
+    )
 }
 
 @Composable

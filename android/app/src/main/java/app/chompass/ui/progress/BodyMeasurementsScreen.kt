@@ -61,6 +61,7 @@ import java.time.format.DateTimeFormatter
 import java.util.Locale
 import app.chompass.models.UnitFormat
 import app.chompass.ui.theme.AvenCardRadius
+import app.chompass.ui.components.ChompassSheetDefaults
 
 private val measurementHistoryFmt: DateTimeFormatter =
     LocaleFormat.mediumDateZoned()
@@ -122,7 +123,7 @@ private fun BodyMeasurementsHistorySheet(
     onDismiss: () -> Unit
 ) {
     val state = rememberChompassSheetState()
-    val sheetSurface = MaterialTheme.colorScheme.surfaceContainerLow
+    val sheetSurface = ChompassSheetDefaults.containerColor
     ChompassBottomSheet(
         onDismiss = onDismiss,
         sheetState = state,

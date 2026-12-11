@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Guard the design-system tokens (docs/design-system/, steps 1 to 3).
+"""Guard the design-system tokens (docs/design-system/, steps 1 to 5).
 
 1. The generated files (web/app/css/tokens.css, AvenTokens.kt) match
    docs/design-system/tokens/ (runs `design_tokens.py --check`).
@@ -31,6 +31,22 @@
    `FloatingActionButton` outside ui/components/AvenControls.kt (use AvenSwitch,
    AvenFilterChip, AvenButton, AvenFab), and every `OutlinedTextField` passes
    `colors =` (avenTextFieldColors(): `outline` border, C15).
+7. Sheets, dialogs and messages (step 5): on the web, only the shared
+   template (src/lib/ui/sheet.js, dialog.js) styles a sheet or dialog
+   container: a selector reaching `.sheet__panel`, `.sheet__body`,
+   `.sheet__scrim`, `.sheet__handle`, `.dialog__panel` or `.dialog__scrim`
+   uses the template's own classes and states only (no `.my-sheet
+   .sheet__panel`), `--glass-sheet`, `--glass-dialog`, `--scrim` and
+   `--shadow-sheet` are read by template rules only, and `.banner` has one
+   base rule. On Android no raw `ModalBottomSheet`, `AlertDialog`,
+   `BasicAlertDialog`, `Dialog`, `DatePickerDialog`, `TimePickerDialog`,
+   `SnackbarHost`, `Snackbar` or `DropdownMenu` call outside the template
+   files (ChompassSheet, ChompassDialog, ChompassSnackbar,
+   SheetGlassDropdownMenu); the containers that cannot go through the
+   template (full-screen camera, system date and time pickers) are pinned per
+   file. Sheet and dialog titles (`AvenType.titleSheet`,
+   `typography.titleLarge`) pass `maxLines` (R15: two lines, then an
+   ellipsis), with a per-file baseline for the non-title uses of those styles.
 
 Run from anywhere; stdlib only.
 """
@@ -345,6 +361,125 @@ def check_kotlin_components() -> None:
                 )
 
 
+# Step 5: sheets, dialogs and messages.
+WEB_CONTAINER_CLASSES = {"sheet__panel", "sheet__body", "sheet__scrim", "sheet__handle", "dialog__panel", "dialog__scrim"}
+# Classes and states a template selector may combine (sheet.js / dialog.js).
+WEB_TEMPLATE_CLASSES = WEB_CONTAINER_CLASSES | {
+    "sheet", "sheet--tall", "sheet__title", "sheet__bar", "dialog", "dialog__title",
+    "is-open", "is-leaving", "is-scrolled",
+}
+WEB_TEMPLATE_VARS = re.compile(r"var\(--(glass-sheet|glass-dialog|scrim|shadow-sheet)\)")
+CSS_RULE_BODY = re.compile(r"([^{}]+)\{([^{}]*)\}")
+CSS_CLASS = re.compile(r"\.([a-zA-Z0-9_-]+)")
+TEMPLATE_BASES = (".banner",)
+
+# Android: the one template per container, and the files that hold it.
+KT_RAW_CONTAINER = re.compile(
+    r"(?<![\w.])(?:androidx\.compose\.material3\.|androidx\.compose\.ui\.window\.|android\.app\.)?"
+    r"(ModalBottomSheet|AlertDialog|BasicAlertDialog|Dialog|DatePickerDialog|TimePickerDialog|SnackbarHost|Snackbar|DropdownMenu)\("
+)
+KOTLIN_CONTAINER_TEMPLATES = {
+    "app/chompass/ui/components/ChompassSheet.kt": {"ModalBottomSheet": 1},
+    "app/chompass/ui/components/ChompassPrimitives.kt": {"BasicAlertDialog": 1},
+    "app/chompass/ui/components/ChompassSnackbar.kt": {"SnackbarHost": 1, "Snackbar": 1},
+    "app/chompass/ui/home/FoodSheetPrimitives.kt": {"DropdownMenu": 1},
+}
+# Containers that cannot go through the template, pinned at step 5.
+KOTLIN_CONTAINER_BASELINE = {
+    "app/chompass/ui/components/InAppCameraCaptureDialog.kt": {"Dialog": 1},  # full-screen camera
+    "app/chompass/ui/home/BarcodeScannerContent.kt": {"Dialog": 1},  # full-screen scanner
+    "app/chompass/ui/home/EditFoodEntrySheet.kt": {"DatePickerDialog": 1, "TimePickerDialog": 1},  # system pickers (setting)
+    "app/chompass/ui/settings/ExportDiarySheet.kt": {"DatePickerDialog": 1},  # Material range calendar
+}
+KT_TEXT_CALL = re.compile(r"(?<![\w.])Text\(")
+KT_TITLE_STYLE = re.compile(r"style\s*=\s*(?:AvenType\.titleSheet|MaterialTheme\.typography\.titleLarge)\b")
+# titleSheet / titleLarge texts that are not sheet or dialog titles (wheel
+# rows, numbers, food names in a list), pinned at step 5.
+KOTLIN_TITLE_BASELINE = {
+    "app/chompass/ui/components/WheelPicker.kt": 1,  # wheel separator
+    "app/chompass/ui/home/AddFoodSearchSection.kt": 1,
+    "app/chompass/ui/home/HighlightScreenshotContent.kt": 1,
+    "app/chompass/ui/home/HomeFoodLog.kt": 1,
+    "app/chompass/ui/home/RecipeLogSheet.kt": 1,  # energy figure
+    "app/chompass/ui/onboarding/OnboardingAiSteps.kt": 2,
+    "app/chompass/ui/onboarding/OnboardingGoalSteps.kt": 1,
+}
+# Sheets read their ground from ChompassSheetDefaults, not surfaceContainerLow.
+KOTLIN_SHEET_LOW_BASELINE = {
+    "app/chompass/ui/home/DailyNoteSheet.kt": 1,  # Home row preview, not the sheet ground
+}
+
+
+def check_web_sheets() -> None:
+    css = strip_css_comments(MAIN_CSS.read_text())
+    selectors = [" ".join(m.group(1).split()) for m in CSS_RULE.finditer(css)]
+    for base in TEMPLATE_BASES:
+        count = selectors.count(base)
+        if count != 1:
+            failures.append(f"main.css: {count} base rule(s) `{base} {{` (one shared component rule expected)")
+    for match in CSS_RULE_BODY.finditer(css):
+        selector = " ".join(match.group(1).split())
+        if selector.startswith("@"):
+            continue
+        line = css.count("\n", 0, match.start(2)) + 1
+        parts = [p.strip() for p in selector.split(",")]
+        template_rule = True
+        for part in parts:
+            classes = set(CSS_CLASS.findall(part))
+            if not classes or not classes <= WEB_TEMPLATE_CLASSES:
+                template_rule = False
+            if classes & WEB_CONTAINER_CLASSES and not classes <= WEB_TEMPLATE_CLASSES:
+                failures.append(
+                    f"main.css:{line}: `{part}` styles a sheet or dialog container outside the template "
+                    "(use the shared .sheet / .dialog rules and a content class)"
+                )
+        if not template_rule:
+            for name in WEB_TEMPLATE_VARS.findall(match.group(2)):
+                failures.append(
+                    f"main.css:{line}: var(--{name}) outside the sheet / dialog template (`{selector}`)"
+                )
+
+
+def check_kotlin_sheets() -> None:
+    for path in sorted(KOTLIN_SRC.rglob("*.kt")):
+        relative = path.relative_to(KOTLIN_SRC).as_posix()
+        if not relative.startswith("app/chompass/") or relative.startswith("app/chompass/ui/theme/"):
+            continue
+        text = path.read_text()
+        counts: dict[str, int] = {}
+        for match in KT_RAW_CONTAINER.finditer(text):
+            if text[max(0, match.start() - 4):match.start()] == "fun ":
+                continue
+            counts[match.group(1)] = counts.get(match.group(1), 0) + 1
+        allowed = {**KOTLIN_CONTAINER_BASELINE.get(relative, {}), **KOTLIN_CONTAINER_TEMPLATES.get(relative, {})}
+        for name, count in sorted(counts.items()):
+            if count > allowed.get(name, 0):
+                failures.append(
+                    f"{relative}: {count} raw {name}(, {allowed.get(name, 0)} allowed "
+                    "(use ChompassBottomSheet, ChompassDialog / ChompassConfirmDialog / ChompassInfoDialog, "
+                    "ChompassSnackbarHost or SheetGlassDropdownMenu)"
+                )
+        titles = 0
+        for match in KT_TEXT_CALL.finditer(text):
+            call = kotlin_call_text(text, match.end() - 1)
+            if KT_TITLE_STYLE.search(call) and not re.search(r"(?<![\w.])maxLines\s*=", call):
+                titles += 1
+        allowed_titles = KOTLIN_TITLE_BASELINE.get(relative, 0)
+        if titles > allowed_titles:
+            failures.append(
+                f"{relative}: {titles} sheet/dialog title(s) without maxLines, {allowed_titles} allowed "
+                "(R15: maxLines = 2, overflow = TextOverflow.Ellipsis)"
+            )
+        if path.name.endswith("Sheet.kt"):
+            low = text.count("surfaceContainerLow")
+            allowed_low = KOTLIN_SHEET_LOW_BASELINE.get(relative, 0)
+            if low > allowed_low:
+                failures.append(
+                    f"{relative}: {low} surfaceContainerLow, {allowed_low} allowed "
+                    "(a sheet reads ChompassSheetDefaults.containerColor; rows use SheetPillRow)"
+                )
+
+
 def main() -> int:
     check_generated()
     check_web_literals()
@@ -356,6 +491,8 @@ def main() -> int:
     check_kotlin_radii()
     check_web_components()
     check_kotlin_components()
+    check_web_sheets()
+    check_kotlin_sheets()
     if failures:
         print("Design tokens check failed:")
         for failure in dict.fromkeys(failures):
@@ -363,7 +500,8 @@ def main() -> int:
         return 1
     print(
         "Design tokens OK (generated files; web literals, variables, type sizes, radii, spacing, glass, "
-        "focus ring and shared components; Kotlin literals, font sizes, radii and wrapped controls)"
+        "focus ring, shared components and the sheet / dialog template; Kotlin literals, font sizes, radii, "
+        "wrapped controls, sheet / dialog containers and R15 titles)"
     )
     return 0
 

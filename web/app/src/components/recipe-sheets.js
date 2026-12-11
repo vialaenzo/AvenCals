@@ -190,6 +190,7 @@ export function openRecipeEditor(opts) {
   const sheet = openSheet({
     title: opts.isNew ? t("recipe.new") : t("recipe.edit"),
     className: "recipe-sheet",
+    size: "tall",
     body: `
       <div class="recipe-editor">
         <div class="field">
@@ -384,7 +385,7 @@ export function openRecipeReview(opts) {
         <label class="recipe-update" data-update-wrap hidden>
           <input type="checkbox" data-update /> ${t("recipe.update_recipe")}
         </label>
-        <div class="recipe-actions">
+        <div class="recipe-actions sheet__bar">
           <button type="button" class="btn btn--primary" data-log>${t("recipe.log_add")}</button>
         </div>
       </div>`,

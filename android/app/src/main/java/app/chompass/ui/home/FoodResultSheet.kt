@@ -119,6 +119,7 @@ import app.chompass.ui.components.ChompassTextField
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import app.chompass.ui.components.ChompassSheetDefaults
 
 private val EmptyFoodAnalysisPlaceholder = FoodAnalysis(
     name = "",
@@ -442,7 +443,7 @@ fun FoodResultSheet(
         }
     }
 
-    val sheetSurface = MaterialTheme.colorScheme.surfaceContainerLow
+    val sheetSurface = ChompassSheetDefaults.containerColor
     val focusManager = LocalFocusManager.current
     val keyboardController = LocalSoftwareKeyboardController.current
     val dismissKeyboard = {
@@ -634,7 +635,7 @@ fun FoodResultSheet(
                         // One reading plane for the review body: bare section
                         // headers and the emoji composite over the Home arc
                         // otherwise. The toolbar above stays on the glass lip.
-                        .background(MaterialTheme.colorScheme.surfaceContainerLow.copy(alpha = 0.96f))
+                        .background(ChompassSheetDefaults.containerColor.copy(alpha = 0.96f))
                         .padding(horizontal = 20.dp)
                         .onFocusChanged { inputFocused = it.isFocused },
                     // Codeberg #14: block bottom-edge overscroll vs sheet
@@ -1649,7 +1650,9 @@ internal fun WhatIfMealImpactDialog(
         Text(
             stringResource(R.string.what_if_title),
             style = MaterialTheme.typography.titleLarge,
-            fontWeight = FontWeight.Bold
+            fontWeight = FontWeight.Bold,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
         )
         Column(
                 // Codeberg #17: cap the content height so the dialog fits small

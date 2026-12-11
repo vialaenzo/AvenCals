@@ -354,6 +354,8 @@ fun MultiPhotoCaptureSheet(
             Text(
                 stringResource(R.string.meal_photos_confirm_title),
                 style = MaterialTheme.typography.titleLarge,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
             )
             Text(confirmMessage, style = MaterialTheme.typography.bodyMedium)
             ChompassDialogActions(

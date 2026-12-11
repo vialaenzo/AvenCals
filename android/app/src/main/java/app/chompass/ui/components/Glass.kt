@@ -16,6 +16,7 @@ import dev.chrisbanes.haze.HazeStyle
 import dev.chrisbanes.haze.HazeTint
 import dev.chrisbanes.haze.hazeEffect
 import dev.chrisbanes.haze.hazeSource
+import app.chompass.ui.theme.AvenTheme
 import app.chompass.ui.theme.ChompassTraitsDefaults
 import app.chompass.ui.theme.GlassStrength
 
@@ -98,3 +99,12 @@ fun glassDialogColor(base: Color): Color =
     if (ChompassTraitsDefaults.glassBlur()) {
         base.copy(alpha = ChompassTraitsDefaults.glassStrength().dialogAlpha)
     } else base
+
+/** Dropdown menus (`SheetGlassDropdownMenu`): `glass-menu`; opaque `surface-container-high` with glass off. */
+@Composable
+internal fun glassMenuColor(): Color =
+    if (ChompassTraitsDefaults.glassBlur()) {
+        AvenTheme.colors.glassMenu
+    } else {
+        AvenTheme.colors.surfaceContainerHigh
+    }

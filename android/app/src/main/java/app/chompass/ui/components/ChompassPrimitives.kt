@@ -55,6 +55,13 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.chompass.R
+import app.chompass.ui.theme.AvenTheme
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.material3.LocalTextStyle
+import androidx.compose.foundation.BorderStroke
 import app.chompass.ui.theme.AppMotion
 import app.chompass.ui.theme.AvenCardRadius
 import app.chompass.ui.theme.AvenFieldShape
@@ -189,6 +196,25 @@ fun ChompassTextField(
     )
 }
 
+/** Dialog width range (Dialog component: 280 to 400). */
+internal val ChompassDialogMinWidth = 280.dp
+internal val ChompassDialogMaxWidth = 400.dp
+
+/**
+ * The single dialog template (`ChompassDialog`, design system step 5): scrim,
+ * a `glass-dialog` card at `radius-2xl` (28) with a hairline and a 24 margin,
+ * 280 to 400 wide, scale 0.95 → 1 + fade in 220 ms `easing-exit`.
+ *
+ * Content is a [ColumnScope] with 16 between rows, in this order:
+ * [ChompassDialogTitle] (`title-sheet`, two lines then an ellipsis, R15),
+ * optional [ChompassDialogMessage] (`body`, `on-surface-variant`), optional
+ * content (a field, wheels, a list), then [ChompassDialogActions]. Unstyled
+ * text inside reads `body`. The four variants of the design:
+ * - confirmation: [ChompassConfirmDialog] (`destructive` puts the action in `error`);
+ * - input: title + [ChompassTextField] + actions with `primaryEnabled` = valid;
+ * - wheels: title + wheel pickers (unit on the right) + actions;
+ * - information: [ChompassInfoDialog] (a single OK).
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ChompassDialog(
@@ -213,30 +239,30 @@ fun ChompassDialog(
             decorFitsSystemWindows = decorFitsSystemWindows,
         ),
     ) {
-        // Enter-only scale+fade on first composition (Morphe dialog spec).
-        // Exit keeps the platform window fade — window exits cannot be
-        // intercepted composable-side.
+        // Enter-only scale+fade on first composition (Dialog: 0.95 → 1,
+        // `duration-base`, `easing-exit`). Exit keeps the platform window
+        // fade — window exits cannot be intercepted composable-side.
         var shown by remember { mutableStateOf(false) }
         LaunchedEffect(Unit) { shown = true }
         AnimatedVisibility(
             visible = shown,
             enter = scaleIn(
-                tween(AppMotion.TweenDefaultMs, easing = AppMotion.EasingStandard),
+                tween(AppMotion.TweenDefaultMs, easing = AppMotion.EasingDecelerate),
                 initialScale = 0.95f,
-            ) + fadeIn(tween(AppMotion.TweenDefaultMs, easing = AppMotion.EasingStandard)),
+            ) + fadeIn(tween(AppMotion.TweenDefaultMs, easing = AppMotion.EasingDecelerate)),
         ) {
-        // M3 AlertDialog recipe (AlertDialogContent in material3 1.4.0):
-        // extraLarge shape, surfaceContainerHigh ground, zero tonal
-        // elevation, 560dp dialog max width. The free-form content stays a
-        // ColumnScope so call sites keep composing title/body rows directly.
+        val colors = AvenTheme.colors
         Surface(
             modifier = Modifier
-                .fillMaxWidth()
-                .widthIn(max = 560.dp)
-                .padding(horizontal = AvenSpace.s24),
+                .padding(horizontal = AvenSpace.s24)
+                .widthIn(min = ChompassDialogMinWidth, max = ChompassDialogMaxWidth)
+                .fillMaxWidth(),
             shape = MaterialTheme.shapes.extraLarge,
-            color = glassDialogColor(MaterialTheme.colorScheme.surfaceContainerHigh),
+            color = glassDialogColor(colors.surfaceContainerHigh),
+            contentColor = colors.onSurface,
+            border = BorderStroke(AvenSize.hairline, colors.outlineVariant),
         ) {
+            CompositionLocalProvider(LocalTextStyle provides AvenType.body) {
             BoxWithConstraints(Modifier.fillMaxWidth()) {
                 Column(
                     modifier = Modifier
@@ -254,8 +280,84 @@ fun ChompassDialog(
                     content = content,
                 )
             }
+            }
         }
         }
+    }
+}
+
+/** Title of a dialog (and of a sheet without a toolbar): `title-sheet`, two lines then an ellipsis (R15). */
+@Composable
+fun ChompassDialogTitle(
+    text: String,
+    modifier: Modifier = Modifier,
+    color: Color = Color.Unspecified,
+) {
+    Text(
+        text,
+        modifier = modifier,
+        style = AvenType.titleSheet,
+        fontWeight = FontWeight.Bold,
+        color = color,
+        maxLines = 2,
+        overflow = TextOverflow.Ellipsis,
+    )
+}
+
+/** Supporting text of a dialog: `body` in `on-surface-variant`. */
+@Composable
+fun ChompassDialogMessage(text: String, modifier: Modifier = Modifier) {
+    Text(
+        text,
+        modifier = modifier,
+        style = AvenType.body,
+        color = AvenTheme.colors.onSurfaceVariant,
+    )
+}
+
+/**
+ * Confirmation variant of [ChompassDialog]: title, optional message, "Cancel"
+ * as a text button and the action as a pill ([destructive] = `error`). The
+ * Cancel button calls [onCancel] (defaults to [onDismissRequest]).
+ */
+@Composable
+fun ChompassConfirmDialog(
+    title: String,
+    confirmText: String,
+    onConfirm: () -> Unit,
+    onDismissRequest: () -> Unit,
+    message: String? = null,
+    dismissText: String = stringResource(R.string.action_cancel),
+    onCancel: () -> Unit = onDismissRequest,
+    destructive: Boolean = false,
+    confirmEnabled: Boolean = true,
+) {
+    ChompassDialog(onDismissRequest = onDismissRequest) {
+        ChompassDialogTitle(title)
+        if (message != null) ChompassDialogMessage(message)
+        ChompassDialogActions(
+            primaryText = confirmText,
+            onPrimary = onConfirm,
+            dismissText = dismissText,
+            onDismiss = onCancel,
+            destructive = destructive,
+            primaryEnabled = confirmEnabled,
+        )
+    }
+}
+
+/** Information variant of [ChompassDialog]: title, message and a single OK. */
+@Composable
+fun ChompassInfoDialog(
+    title: String,
+    message: String,
+    onDismissRequest: () -> Unit,
+    confirmText: String = stringResource(R.string.action_ok),
+) {
+    ChompassDialog(onDismissRequest = onDismissRequest) {
+        ChompassDialogTitle(title)
+        ChompassDialogMessage(message)
+        ChompassDialogActions(primaryText = confirmText, onPrimary = onDismissRequest)
     }
 }
 
@@ -322,6 +424,12 @@ fun ChompassTextButton(
     }
 }
 
+/**
+ * Action row of [ChompassDialog]: right-aligned, 8 apart. The dismiss action
+ * is a text button, the main action a pill (`primary`, or `error` when
+ * [destructive]). Long labels wrap to two lines; when the pair does not fit on
+ * one line the main action moves to its own line (Codeberg #164).
+ */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun ChompassDialogActions(
@@ -332,6 +440,8 @@ fun ChompassDialogActions(
     onDismiss: (() -> Unit)? = null,
     destructive: Boolean = false,
     primaryEnabled: Boolean = true,
+    /** Action in progress: spinner in the main button, the other action disabled. */
+    primaryLoading: Boolean = false,
 ) {
     // Typed wheel/numpad drafts must flush before the host's onPrimary reads
     // state — same sink as SheetStickyPrimaryBar / SheetReviewToolbar.
@@ -339,35 +449,40 @@ fun ChompassDialogActions(
         MagnitudeDrafts.commitAll()
         onPrimary()
     }
-    // FlowRow instead of Row: long-locale pairs (e.g. "Продолжить редактирование"
-    // + "Всё равно анализировать") used to clip the primary button off the right
-    // edge; now the primary wraps onto a second line (Codeberg #164). Single-row
-    // rendering is unchanged: end-aligned with the same 6 dp gap.
     FlowRow(
         modifier = modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.End),
-        verticalArrangement = Arrangement.spacedBy(4.dp),
+        horizontalArrangement = Arrangement.spacedBy(AvenSpace.s8, Alignment.End),
+        verticalArrangement = Arrangement.spacedBy(AvenSpace.s4),
         itemVerticalAlignment = Alignment.CenterVertically,
     ) {
         if (dismissText != null && onDismiss != null) {
-            TextButton(onClick = onDismiss) {
-                Text(dismissText, maxLines = 2, softWrap = true, overflow = TextOverflow.Ellipsis)
+            AvenButton(
+                onClick = onDismiss,
+                variant = AvenButtonVariant.Text,
+                enabled = !primaryLoading,
+            ) {
+                DialogActionLabel(dismissText)
             }
         }
-        if (destructive) {
-            TextButton(
-                onClick = commitPrimary,
-                enabled = primaryEnabled,
-                colors = ButtonDefaults.textButtonColors(
-                    contentColor = MaterialTheme.colorScheme.error,
-                ),
-            ) {
-                Text(primaryText, maxLines = 2, softWrap = true, overflow = TextOverflow.Ellipsis)
-            }
-        } else {
-            TextButton(onClick = commitPrimary, enabled = primaryEnabled) {
-                Text(primaryText, maxLines = 2, softWrap = true, overflow = TextOverflow.Ellipsis)
-            }
+        AvenButton(
+            onClick = commitPrimary,
+            variant = if (destructive) AvenButtonVariant.Danger else AvenButtonVariant.Primary,
+            enabled = primaryEnabled,
+            loading = primaryLoading,
+        ) {
+            DialogActionLabel(primaryText)
         }
     }
+}
+
+@Composable
+private fun DialogActionLabel(text: String) {
+    Text(
+        text,
+        style = AvenType.label,
+        maxLines = 2,
+        softWrap = true,
+        overflow = TextOverflow.Ellipsis,
+        textAlign = TextAlign.Center,
+    )
 }

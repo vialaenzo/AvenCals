@@ -121,6 +121,8 @@ import androidx.compose.foundation.layout.WindowInsets
 import app.chompass.ui.components.energyUnitLabel
 import app.chompass.ui.navigation.LocalEnergyUnit
 import app.chompass.ui.components.avenTextFieldColors
+import androidx.compose.ui.text.style.TextOverflow
+import app.chompass.ui.components.ChompassSheetDefaults
 
 /** 0-based flat index of the ServingQuantityCard item in the edit sheet list (see #159 scroll). */
 private const val SERVING_QUANTITY_ITEM_INDEX = 8
@@ -338,7 +340,7 @@ fun EditFoodEntrySheet(
     var showIconPicker by remember { mutableStateOf(false) }
     var iconPickError by remember { mutableStateOf<String?>(null) }
     val isDark = isDarkTheme()
-    val sheetSurface = MaterialTheme.colorScheme.surfaceContainerLow
+    val sheetSurface = ChompassSheetDefaults.containerColor
     val context = LocalContext.current
     val dateFormatter = remember { LocaleFormat.mediumDate() }
     val timeFormatter = remember(context) { DateTimeFormatter.ofPattern(clockTimePattern(context), Locale.getDefault()) }
@@ -1385,7 +1387,7 @@ fun EditFoodEntrySheet(
             var pickedDate by remember(loggedDate) { mutableStateOf(loggedDate) }
             var typedDateDigits by remember { mutableStateOf<String?>(null) }
             ChompassDialog(onDismissRequest = { showDatePicker = false }) {
-                Text(stringResource(R.string.label_date), style = AvenType.titleSheet, fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.label_date), style = AvenType.titleSheet, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 DateWheelPicker(
                     selected = pickedDate,
                     onSelect = { pickedDate = it },
@@ -1512,7 +1514,7 @@ private fun EditFoodTimeDialog(
     var picked by remember(initialTime) { mutableStateOf(initialTime) }
     var typedDigits by remember { mutableStateOf<String?>(null) }
     ChompassDialog(onDismissRequest = onDismiss) {
-        Text(stringResource(R.string.label_time), style = AvenType.titleSheet, fontWeight = FontWeight.Bold)
+        Text(stringResource(R.string.label_time), style = AvenType.titleSheet, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
         ClockTimeWheelPicker(
             time = picked,
             onChange = { picked = it },
@@ -1649,7 +1651,7 @@ internal fun EditFoodIconDialog(
     onDismiss: () -> Unit,
 ) {
     ChompassDialog(onDismissRequest = onDismiss) {
-        Text(stringResource(R.string.edit_icon_picker_title), style = AvenType.titleSheet, fontWeight = FontWeight.Bold)
+        Text(stringResource(R.string.edit_icon_picker_title), style = AvenType.titleSheet, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
         Spacer(Modifier.height(2.dp))
         Column(
             Modifier

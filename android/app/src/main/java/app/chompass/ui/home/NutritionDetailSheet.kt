@@ -63,6 +63,7 @@ import app.chompass.ui.theme.AvenType
 import java.util.Locale
 import kotlin.math.roundToInt
 import app.chompass.ui.theme.AvenRadius
+import app.chompass.ui.components.ChompassSheetDefaults
 
 /**
  * Nutrition totals for the entries passed in (day or one meal slot).
@@ -121,7 +122,7 @@ fun NutritionDetailSheet(
     val omega3 = entries.sumOf { it.omega3 ?: 0.0 }
     val caffeine = entries.sumOf { it.caffeine ?: 0.0 } + trackerCaffeineMg
     val isDark = isDarkTheme()
-    val sheetSurface = MaterialTheme.colorScheme.surfaceContainerLow
+    val sheetSurface = ChompassSheetDefaults.containerColor
 
     fun fmt(v: Double): String = if (v == 0.0) "—" else String.format("%.1f", v)
 

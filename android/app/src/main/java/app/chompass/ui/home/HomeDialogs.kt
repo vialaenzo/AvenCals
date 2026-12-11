@@ -83,6 +83,7 @@ import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 import app.chompass.ui.theme.AvenRadius
+import androidx.compose.ui.text.style.TextOverflow
 
 // ── Dialogs (unchanged styling polish) ──────────────────────────────
 
@@ -280,6 +281,8 @@ internal fun ProgressiveAnalysisCard(
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.graphicsLayer { alpha = nameAlpha },
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
             )
             ProgressiveNutritionRow(
                 label = stringResource(R.string.nutrition_label_calories),
@@ -510,7 +513,9 @@ internal fun CameraPairTransitionOverlay() {
                     stringResource(R.string.home_first_photo_saved),
                     style = AvenType.titleSheet,
                     fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurface
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
                 )
                 Text(
                     stringResource(R.string.home_take_second_shot),
