@@ -173,6 +173,11 @@ export const en = Object.freeze({
   "manual_active.kcal_hint": "Calories burned",
   "manual_active.save": "Add to budget",
   "manual_active.delete": "Delete",
+  "manual_active.delete_title": "Delete “{name}”?",
+  "manual_active.delete_message": "This active burn is removed from the day and from its budget.",
+  "manual_active.deleted": "“{name}” deleted",
+  "manual_active.history_empty": "No active burn logged for this day yet.",
+  "manual_active.open": "Show the active burn logged for this day",
 
   // Progress
   "progress.title": "Progress",

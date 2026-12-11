@@ -537,6 +537,11 @@ export const fr = Object.freeze({
   "measurements.source_rfm": 'RFM',
   "entry.saved_meal_review_hint": "Journal ajoute ce repas. Le crayon modifie l'aliment enregistré.",
   "manual_active.delete": "Supprimer",
+  "manual_active.delete_title": "Supprimer « {name} » ?",
+  "manual_active.delete_message": "Cette dépense active sera retirée du jour et de son budget.",
+  "manual_active.deleted": "« {name} » supprimée",
+  "manual_active.history_empty": "Aucune dépense active enregistrée pour ce jour.",
+  "manual_active.open": "Voir la dépense active enregistrée ce jour",
 
   // goal_phases.* (mirror of Android res/values-fr)
   "goal_phases.title": "Phases d'objectif",

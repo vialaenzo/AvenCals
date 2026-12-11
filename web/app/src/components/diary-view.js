@@ -347,7 +347,7 @@ function ringSvg(eaten, target, baseGoal = null, burn = null, unit = "kcal") {
   if (showActive) {
     const burnCaption = burnCaptionText(active, burn);
     burnMarkup = `
-      <text x="50%" y="148" text-anchor="middle" class="calorie-ring__burn-label">🔥 ${burnCaption}</text>`;
+      <text x="50%" y="148" text-anchor="middle" class="calorie-ring__burn-label" data-open-active>🔥 ${burnCaption}</text>`;
     ariaBurn = `, ${t("diary.aria_active_burn", { caption: burnCaption })}`;
   }
 
@@ -383,7 +383,7 @@ function calorieBar(eaten, target, baseGoal = null, burn = null, unit = "kcal") 
   const showActive = baseFrac < 1;
   const active = baseGoal && baseGoal < target ? Math.round(target - baseGoal) : 0;
   const burnMarkup = showActive
-    ? `<span class="calorie-hero__burn">🔥 ${burnCaptionText(active, burn)}</span>`
+    ? `<button type="button" class="calorie-hero__burn" data-open-active aria-label="${escapeHtml(t("manual_active.open"))}">🔥 ${burnCaptionText(active, burn)}</button>`
     : "";
   let tailMarkup = "";
   if (showActive) {
@@ -987,6 +987,10 @@ export class DiaryView extends HTMLElement {
       el.addEventListener("click", () => this.addWater(Number(el.getAttribute("data-water"))));
     });
     this.querySelector("[data-day-type]")?.addEventListener("click", () => this.openDayTypeSheet());
+    // AvenCals: the active burn caption opens the day's activity list.
+    this.querySelectorAll("[data-open-active]").forEach((el) =>
+      el.addEventListener("click", () => this.openManualActiveSheet()),
+    );
     this.querySelector("[data-untracked]")?.addEventListener("click", () => this.openUntrackedSheet());
     this.querySelector("[data-water-custom]")?.addEventListener("click", () => this.customWater());
     this.querySelector("[data-water-undo]")?.addEventListener("click", () => this.undoLastWater(waterLogs));
@@ -1606,7 +1610,11 @@ export class DiaryView extends HTMLElement {
     });
   }
 
-  async openManualActiveSheet() {
+  /**
+   * @param {{ deletedName?: string }} [opts] deletedName: the activity just
+   *   deleted, shown as a note at the top (a toast would sit under the sheet).
+   */
+  async openManualActiveSheet(opts = {}) {
     const unit = energyUnitFromPrefs(await prefs.load());
     const all = await loadManualActiveEntries();
     const today = all.filter((e) => e.date === this.date);
@@ -1624,6 +1632,7 @@ export class DiaryView extends HTMLElement {
     const sheet = openSheet({
       title: t("manual_active.title"),
       body: `
+        ${opts.deletedName ? `<p class="manual-active-deleted" role="status">${escapeHtml(t("manual_active.deleted", { name: opts.deletedName }))}</p>` : ""}
         <p class="add-food-hint">${escapeHtml(t("manual_active.subtitle"))}</p>
         <form class="entry-form" id="manual-active-form">
           <div class="field">
@@ -1638,7 +1647,9 @@ export class DiaryView extends HTMLElement {
             <button type="submit" class="btn btn--primary">${escapeHtml(t("manual_active.save"))}</button>
           </div>
         </form>
-        ${today.length ? `<div class="manual-active-list">${rows}</div>` : ""}
+        ${today.length
+          ? `<div class="manual-active-list">${rows}</div>`
+          : `<p class="add-food-hint">${escapeHtml(t("manual_active.history_empty"))}</p>`}
       `,
     });
     let editingId = null;
@@ -1653,12 +1664,26 @@ export class DiaryView extends HTMLElement {
       sheet.close();
       this.render();
     });
+    const note = sheet.body.querySelector(".manual-active-deleted");
+    if (note) setTimeout(() => note.remove(), 3000);
     sheet.body.querySelectorAll("[data-del]").forEach((btn) => {
       btn.addEventListener("click", async () => {
-        await deleteManualActiveEntry(btn.getAttribute("data-del"));
+        const entry = today.find((e) => e.id === btn.getAttribute("data-del"));
+        if (!entry) return;
         sheet.close();
+        const ok = await openConfirm({
+          title: t("manual_active.delete_title", { name: entry.name }),
+          message: t("manual_active.delete_message"),
+          confirmLabel: t("action.delete"),
+          danger: true,
+        });
+        if (!ok) {
+          this.openManualActiveSheet();
+          return;
+        }
+        await deleteManualActiveEntry(entry.id);
         this.render();
-        this.openManualActiveSheet();
+        this.openManualActiveSheet({ deletedName: entry.name });
       });
     });
     sheet.body.querySelectorAll("[data-edit]").forEach((btn) => {
