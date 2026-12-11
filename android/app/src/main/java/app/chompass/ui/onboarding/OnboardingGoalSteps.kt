@@ -54,6 +54,7 @@ import app.chompass.ui.components.energyUnitLabel
 import app.chompass.ui.navigation.LocalEnergyUnit
 import app.chompass.models.UnitFormat
 import app.chompass.ui.theme.AvenType
+import app.chompass.ui.components.avenSliderColors
 
 @Composable
 internal fun ActivityStep(selected: ActivityLevel, onSelect: (ActivityLevel) -> Unit) {
@@ -321,12 +322,8 @@ internal fun GoalSpeedStep(
                 },
                 valueRange = 0f..2f,
                 steps = 1,
-                colors = androidx.compose.material3.SliderDefaults.colors(
-                    thumbColor = MaterialTheme.colorScheme.primary,
-                    activeTrackColor = MaterialTheme.colorScheme.primary,
-                    inactiveTrackColor = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.15f)
-                ),
-                modifier = Modifier.padding(horizontal = 16.dp)
+                modifier = Modifier.padding(horizontal = 16.dp),
+                colors = avenSliderColors(),
             )
             Spacer(Modifier.height(16.dp))
             // Estimated days card

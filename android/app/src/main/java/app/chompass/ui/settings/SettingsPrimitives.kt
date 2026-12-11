@@ -41,7 +41,6 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -82,6 +81,7 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import app.chompass.models.UnitFormat
 import app.chompass.ui.theme.AvenCardRadius
+import app.chompass.ui.components.AvenSwitch
 
 internal enum class SettingsSheet {
     AI_PROFILE, ADD_PROFILE_NAME, PROFILE_RENAME, FALLBACK_PROFILE,
@@ -449,7 +449,7 @@ internal fun ToggleRow(
                 )
             }
         }
-        Switch(checked = checked, onCheckedChange = onChange, enabled = enabled)
+        AvenSwitch(checked = checked, onCheckedChange = onChange, enabled = enabled)
     }
 }
 
@@ -484,7 +484,7 @@ internal fun ToggleRowWithInfo(
                 modifier = Modifier.size(18.dp)
             )
         }
-        Switch(checked = checked, onCheckedChange = onChange, enabled = enabled)
+        AvenSwitch(checked = checked, onCheckedChange = onChange, enabled = enabled)
     }
 }
 
@@ -549,7 +549,7 @@ internal fun BusyToggleRow(
                 )
             }
         }
-        Switch(checked = checked, onCheckedChange = onChange, enabled = !busy)
+        AvenSwitch(checked = checked, onCheckedChange = onChange, enabled = !busy)
     }
 }
 

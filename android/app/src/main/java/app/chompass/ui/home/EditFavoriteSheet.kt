@@ -78,6 +78,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlin.math.roundToInt
+import app.chompass.ui.components.avenTextFieldColors
 
 /**
  * Edit page for a stored favorite (Codeberg #66) — favorites behave as a
@@ -1022,7 +1023,8 @@ fun EditFavoriteSheet(
                                 },
                                 // Fixed radius: percent=50 corners scale with the box and clip once the note grows (FoodSheetPrimitives SheetPillCard precedent).
                                 shape = MaterialTheme.shapes.large,
-                                modifier = Modifier.fillMaxWidth().heightIn(min = 90.dp)
+                                modifier = Modifier.fillMaxWidth().heightIn(min = 90.dp),
+                                colors = avenTextFieldColors(),
                             )
                         }
                     }

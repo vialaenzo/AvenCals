@@ -63,6 +63,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
+import app.chompass.ui.components.avenTextFieldColors
 
 /** Most result rows shown inline in the builder (it lives inside the sheet's list). */
 private const val MAX_INLINE_RESULTS = 8
@@ -214,6 +215,7 @@ internal fun IngredientSearchPanel(
             },
             shape = MaterialTheme.shapes.medium,
             modifier = Modifier.fillMaxWidth(),
+            colors = avenTextFieldColors(),
         )
 
         if (searching || resolvingKey == BARCODE_KEY) {

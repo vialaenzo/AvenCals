@@ -29,6 +29,7 @@ import app.chompass.R
 import app.chompass.ui.components.ChompassIconBubble
 import app.chompass.models.LocaleFormat
 import java.time.Instant
+import app.chompass.ui.components.avenTextFieldColors
 
 @Composable
 internal fun SettingsSyncSection(
@@ -67,6 +68,7 @@ internal fun SettingsSyncSection(
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
                 modifier = Modifier.fillMaxWidth(),
+                colors = avenTextFieldColors(),
             )
             OutlinedTextField(
                 value = webDavUsername,
@@ -76,6 +78,7 @@ internal fun SettingsSyncSection(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(top = 8.dp),
+                colors = avenTextFieldColors(),
             )
             OutlinedTextField(
                 value = webDavPassword,
@@ -87,6 +90,7 @@ internal fun SettingsSyncSection(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(top = 8.dp),
+                colors = avenTextFieldColors(),
             )
             Row(
                 Modifier

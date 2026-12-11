@@ -204,7 +204,7 @@ export function openRecipeEditor(opts) {
         <p class="add-food-section">${t("recipe.ingredients")}</p>
         <div data-rows></div>
         <p class="add-food-section">${t("recipe.add_ingredient")}</p>
-        <input type="search" class="saved-meals-search" data-search placeholder="${escapeAttr(t("recipe.search_placeholder"))}" autocomplete="off" />
+        <input type="search" class="saved-meals-search search-field" data-search placeholder="${escapeAttr(t("recipe.search_placeholder"))}" autocomplete="off" />
         <div class="recents-list sheet-recents" data-results></div>
         <div class="recipe-barcode">
           <input type="text" inputmode="numeric" data-barcode placeholder="${escapeAttr(t("recipe.barcode_placeholder"))}" />

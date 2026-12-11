@@ -12,7 +12,9 @@ import androidx.compose.ui.graphics.Color
  * Step 1 of the migration: new code reads roles from [AvenTheme.colors]. The
  * Material [androidx.compose.material3.ColorScheme] built in Theme.kt stays a
  * compatibility projection of these roles (its `surface` is still the card, its
- * `background` the page) until the component step moves each call site over.
+ * `background` the page, its `outline` the divider). The base components of
+ * step 4 (ui/components/AvenControls.kt) read the real roles here; the screens
+ * move over step by step (see Theme.kt).
  */
 internal typealias AvenColors = AvenPalette
 

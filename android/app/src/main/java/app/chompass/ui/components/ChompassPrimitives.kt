@@ -26,7 +26,6 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.scaleIn
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.material3.BasicAlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -35,13 +34,11 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -61,8 +58,9 @@ import app.chompass.R
 import app.chompass.ui.theme.AppMotion
 import app.chompass.ui.theme.AvenCardRadius
 import app.chompass.ui.theme.AvenFieldShape
+import app.chompass.ui.theme.AvenSize
 import app.chompass.ui.theme.AvenSpace
-import app.chompass.ui.theme.CapsuleShape
+import app.chompass.ui.theme.AvenType
 
 /** Scrim alpha of the remove-photo X badge shown over image thumbnails. */
 const val PhotoRemoveBadgeScrimAlpha = 0.62f
@@ -156,6 +154,10 @@ fun ChompassTextField(
     /** Optional field affordances (search glyph, clear button) — see AddFoodQueryRow. */
     leadingIcon: (@Composable () -> Unit)? = null,
     trailingIcon: (@Composable () -> Unit)? = null,
+    /** Error state (TextField): 2 dp `error` border; [supportingText] then reads in `error`. */
+    isError: Boolean = false,
+    /** Help line under the field (`caption`), or the error message when [isError]. */
+    supportingText: String? = null,
 ) {
     val fieldAccent = accentColor ?: MaterialTheme.colorScheme.primary
     OutlinedTextField(
@@ -177,10 +179,13 @@ fun ChompassTextField(
         visualTransformation = visualTransformation,
         textStyle = textStyle,
         shape = AvenFieldShape,
-        colors = OutlinedTextFieldDefaults.colors(
-            focusedBorderColor = fieldAccent,
-            cursorColor = fieldAccent,
-        ),
+        isError = isError,
+        supportingText = if (supportingText != null) {
+            { Text(supportingText, style = AvenType.caption) }
+        } else {
+            null
+        },
+        colors = avenTextFieldColors(accent = fieldAccent),
     )
 }
 
@@ -254,21 +259,26 @@ fun ChompassDialog(
     }
 }
 
+/**
+ * The view's single primary action: [AvenButton] in its primary variant
+ * (48 dp pill, `primary` / `on-primary`). [loading] swaps the icon for a
+ * spinner, keeps the label and ignores clicks.
+ */
 @Composable
 fun ChompassPrimaryButton(
     text: String? = null,
     onClick: () -> Unit,
     modifier: Modifier = Modifier.fillMaxWidth(),
     enabled: Boolean = true,
-    height: Dp = 50.dp,
+    height: Dp = AvenSize.touch,
     icon: ImageVector? = null,
     flushDrafts: Boolean = false,
+    loading: Boolean = false,
     content: (@Composable RowScope.() -> Unit)? = null,
 ) {
     val haptics = androidx.compose.ui.platform.LocalHapticFeedback.current
     val label = text ?: androidx.compose.ui.res.stringResource(R.string.action_save)
-    val src = remember { MutableInteractionSource() }
-    Button(
+    AvenButton(
         onClick = {
             if (flushDrafts) {
                 haptics.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress)
@@ -276,22 +286,19 @@ fun ChompassPrimaryButton(
             }
             onClick()
         },
+        modifier = modifier.height(height),
+        variant = AvenButtonVariant.Primary,
         enabled = enabled,
-        modifier = modifier
-            .pressScale(src, enabled = enabled)
-            .height(height),
-        interactionSource = src,
-        shape = CapsuleShape,
-        colors = ButtonDefaults.buttonColors(
-            containerColor = MaterialTheme.colorScheme.primary,
-            contentColor = MaterialTheme.colorScheme.onPrimary,
-        ),
+        loading = loading,
+        hasIcon = icon != null,
     ) {
         when {
             content != null -> content()
             icon != null -> {
-                Icon(icon, contentDescription = null, modifier = Modifier.size(20.dp))
-                Spacer(Modifier.width(8.dp))
+                if (!loading) {
+                    Icon(icon, contentDescription = null, modifier = Modifier.size(AvenSize.iconSm))
+                    Spacer(Modifier.width(AvenSpace.s8))
+                }
                 Text(label, style = MaterialTheme.typography.labelLarge)
             }
             else -> Text(label, style = MaterialTheme.typography.labelLarge)

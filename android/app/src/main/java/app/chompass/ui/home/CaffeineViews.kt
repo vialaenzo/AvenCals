@@ -23,8 +23,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.TextButton
@@ -65,6 +63,8 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 import app.chompass.ui.theme.CapsuleShape
+import app.chompass.ui.components.AvenFilterChip
+import app.chompass.ui.theme.AvenTheme
 
 /** Renders a mg value compactly: whole numbers without decimals. */
 internal fun formatMg(mg: Double): String =
@@ -185,13 +185,12 @@ fun CaffeineCustomSheet(
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     presets.forEach { option ->
-                        FilterChip(
+                        AvenFilterChip(
                             selected = kind == option.id,
                             onClick = { switchKind(option) },
                             label = { Text(trackerPresetLabel(presets, option.id, HabitPresetDomain.CAFFEINE)) },
-                            colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = MaterialTheme.colorScheme.caffeine.copy(alpha = 0.14f),
-                            ),
+                            selectedContainerColor = MaterialTheme.colorScheme.caffeine.copy(alpha = 0.14f),
+                            selectedLabelColor = AvenTheme.colors.onSurface,
                         )
                     }
                 }
@@ -421,13 +420,12 @@ fun CaffeineEditSheet(
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     chips.forEach { option ->
-                        FilterChip(
+                        AvenFilterChip(
                             selected = kind == option.id,
                             onClick = { kind = option.id },
                             label = { Text(trackerPresetLabel(chips, option.id, HabitPresetDomain.CAFFEINE)) },
-                            colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = MaterialTheme.colorScheme.caffeine.copy(alpha = 0.14f),
-                            ),
+                            selectedContainerColor = MaterialTheme.colorScheme.caffeine.copy(alpha = 0.14f),
+                            selectedLabelColor = AvenTheme.colors.onSurface,
                         )
                     }
                 }
@@ -482,13 +480,12 @@ internal fun CaffeineMilkSection(
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         MilkKind.entries.forEach { option ->
-            FilterChip(
+            AvenFilterChip(
                 selected = milkKind == option,
                 onClick = { onKindChange(option) },
                 label = { Text(stringResource(option.labelRes)) },
-                colors = FilterChipDefaults.filterChipColors(
-                    selectedContainerColor = MaterialTheme.colorScheme.caffeine.copy(alpha = 0.14f),
-                ),
+                selectedContainerColor = MaterialTheme.colorScheme.caffeine.copy(alpha = 0.14f),
+                selectedLabelColor = AvenTheme.colors.onSurface,
             )
         }
     }

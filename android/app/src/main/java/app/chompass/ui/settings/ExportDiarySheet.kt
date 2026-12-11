@@ -13,10 +13,7 @@ import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.DatePickerDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDatePickerState
@@ -54,6 +51,8 @@ import java.time.LocalDate
 import java.time.ZoneId
 import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
+import app.chompass.ui.components.AvenFilterChip
+import app.chompass.ui.components.AvenSwitch
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
@@ -91,14 +90,10 @@ fun ExportDiarySheet(
                 color = MaterialTheme.colorScheme.onSurfaceVariant)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 DiaryRange.values().forEach { r ->
-                    FilterChip(
+                    AvenFilterChip(
                         selected = range == r,
                         onClick = { range = r },
                         label = { Text(stringResource(r.labelRes)) },
-                        colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.18f),
-                            selectedLabelColor = MaterialTheme.colorScheme.primary,
-                        ),
                     )
                 }
             }
@@ -131,7 +126,7 @@ fun ExportDiarySheet(
                         style = AvenType.body,
                         modifier = Modifier.weight(1f),
                     )
-                    Switch(checked = includePhotos, onCheckedChange = { includePhotos = it })
+                    AvenSwitch(checked = includePhotos, onCheckedChange = { includePhotos = it })
                 }
             }
 

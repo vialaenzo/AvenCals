@@ -19,12 +19,10 @@ import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Event
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -62,6 +60,8 @@ import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.time.format.TextStyle
 import java.util.Locale
+import app.chompass.ui.components.AvenFilterChip
+import app.chompass.ui.components.AvenSwitch
 
 /**
  * Settings → Goals → Day types editor (Codeberg #60 phase 2). Everything here
@@ -318,7 +318,7 @@ private fun DayTypesMasterToggle(plan: MacroPlan?, onChange: (Boolean) -> Unit) 
             style = MaterialTheme.typography.bodyLarge,
             fontWeight = FontWeight.Medium,
         )
-        Switch(checked = plan?.enabled == true, onCheckedChange = onChange, enabled = canEnable)
+        AvenSwitch(checked = plan?.enabled == true, onCheckedChange = onChange, enabled = canEnable)
     }
 }
 
@@ -404,17 +404,17 @@ private fun DayTypesScheduleCard(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                FilterChip(
+                AvenFilterChip(
                     selected = plan.mode == MacroPlanMode.MANUAL,
                     onClick = { onMode(MacroPlanMode.MANUAL) },
                     label = { Text(stringResource(R.string.settings_day_types_mode_manual)) },
                 )
-                FilterChip(
+                AvenFilterChip(
                     selected = plan.mode == MacroPlanMode.WEEKDAYS,
                     onClick = { onMode(MacroPlanMode.WEEKDAYS) },
                     label = { Text(stringResource(R.string.settings_day_types_mode_weekdays)) },
                 )
-                FilterChip(
+                AvenFilterChip(
                     selected = plan.mode == MacroPlanMode.CYCLE,
                     onClick = { onMode(MacroPlanMode.CYCLE) },
                     label = { Text(stringResource(R.string.settings_day_types_mode_cycle)) },

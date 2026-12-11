@@ -20,7 +20,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -69,6 +68,7 @@ import app.chompass.ui.theme.success
 import java.time.LocalDate
 import java.time.ZoneId
 import java.util.UUID
+import app.chompass.ui.components.AvenFilterChip
 
 /**
  * Settings → Goals → Goal phases (Progress v2): list of dated cut/maintain/
@@ -327,7 +327,7 @@ internal fun GoalPhaseEditSheet(
                 Spacer(Modifier.height(12.dp))
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     PhaseIntent.entries.forEach { candidate ->
-                        FilterChip(
+                        AvenFilterChip(
                             selected = candidate == intent,
                             onClick = { intent = candidate },
                             label = {

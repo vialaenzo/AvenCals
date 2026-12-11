@@ -41,7 +41,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
-import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -89,6 +88,7 @@ import app.chompass.ui.theme.water
 import app.chompass.ui.theme.caffeine
 import app.chompass.models.WaterQuickPresets
 import app.chompass.models.WaterAmountFormat
+import app.chompass.ui.components.avenSliderColors
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -661,11 +661,7 @@ private fun AddFoodWaterQuickRow(
                 modifier = Modifier
                     .weight(1f)
                     .padding(horizontal = 4.dp),
-                colors = SliderDefaults.colors(
-                    thumbColor = MaterialTheme.colorScheme.primary,
-                    activeTrackColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.75f),
-                    inactiveTrackColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.16f),
-                ),
+                colors = avenSliderColors(),
             )
         } else {
             Spacer(Modifier.weight(1f))

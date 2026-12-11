@@ -22,7 +22,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.MonitorWeight
 import androidx.compose.material.icons.filled.Percent
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -45,6 +44,7 @@ import app.chompass.ui.navigation.LocalEnergyUnit
 import app.chompass.ui.theme.AvenType
 import java.time.LocalDate
 import java.time.ZoneId
+import app.chompass.ui.components.AvenFilterChip
 
 /**
  * Overlay payload for the calorie card: smoothed trend + raw daily dots in
@@ -263,7 +263,7 @@ private fun OverlayPickChip(
     icon: ImageVector? = null,
     onClick: () -> Unit,
 ) {
-    FilterChip(
+    AvenFilterChip(
         selected = selected,
         onClick = onClick,
         label = {

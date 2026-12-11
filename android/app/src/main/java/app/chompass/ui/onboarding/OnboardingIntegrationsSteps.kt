@@ -27,7 +27,6 @@ import androidx.compose.material.icons.outlined.NotificationsActive
 import androidx.compose.material.icons.outlined.Restaurant
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.ui.platform.LocalContext
@@ -46,6 +45,7 @@ import androidx.compose.ui.unit.dp
 import app.chompass.AppContainer
 import app.chompass.R
 import app.chompass.ui.theme.AvenType
+import app.chompass.ui.components.AvenSwitch
 
 private const val TAG = "OnboardingHealthConnect"
 
@@ -140,7 +140,7 @@ internal fun NotificationsStep(
                     )
                 }
                 Spacer(Modifier.width(12.dp))
-                Switch(checked = ongoingSummaryEnabled, onCheckedChange = onOngoingToggle)
+                AvenSwitch(checked = ongoingSummaryEnabled, onCheckedChange = onOngoingToggle)
             }
         }
     }

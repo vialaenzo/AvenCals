@@ -45,8 +45,6 @@ import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Today
 import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -153,6 +151,10 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import app.chompass.ui.theme.AvenCardRadius
+import app.chompass.ui.components.AvenButton
+import app.chompass.ui.components.AvenButtonVariant
+import app.chompass.ui.components.AvenFab
+import app.chompass.ui.theme.AvenTheme
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -1161,7 +1163,7 @@ fun HomeScreen(
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
 
-                FloatingActionButton(
+                AvenFab(
                     onClick = {
                         MealShare.share(ctx, selectedEntries)
                         selectedEntryIds = emptySet()
@@ -1174,7 +1176,7 @@ fun HomeScreen(
                         contentDescription = stringResource(R.string.cd_share_meal),
                     )
                 }
-                FloatingActionButton(
+                AvenFab(
                     onClick = {
                         completingPasteAction = null
                         vm.setCopiedEntries(selectedEntries)
@@ -1187,7 +1189,7 @@ fun HomeScreen(
                         contentDescription = stringResource(R.string.cd_copy_entries),
                     )
                 }
-                FloatingActionButton(
+                AvenFab(
                     onClick = {
                         vm.clearCopiedEntries()
                         selectedEntryIds = emptySet()
@@ -1202,15 +1204,13 @@ fun HomeScreen(
                         contentDescription = stringResource(R.string.action_cancel),
                     )
                 }
-                FloatingActionButton(
+                AvenFab(
                     onClick = {
                         if (PerfLog.enabled) hubOpenedAtNs = System.nanoTime()
                         vm.prefetchAddFoodIndex()
                         addFoodFlowActive = true
                         showAddFoodSheet = true
                     },
-                    containerColor = MaterialTheme.colorScheme.primaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
                 ) {
                     Icon(
                         Icons.Filled.Add,
@@ -1333,7 +1333,7 @@ fun HomeScreen(
             }
         } else {
             // Normal add-food action.
-            FloatingActionButton(
+            AvenFab(
                 onClick = {
                     if (PerfLog.enabled) hubOpenedAtNs = System.nanoTime()
                     vm.prefetchAddFoodIndex()
@@ -1344,8 +1344,6 @@ fun HomeScreen(
                     .align(Alignment.BottomEnd)
                     .navigationBarsPadding()
                     .padding(end = 24.dp, bottom = BottomOverlayPadding),
-                containerColor = MaterialTheme.colorScheme.primaryContainer,
-                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
             ) {
                 Icon(
                     Icons.Filled.Add,
@@ -1363,14 +1361,15 @@ fun HomeScreen(
             !showCameraCapture &&
             !showMultiPhotoCapture
         if (showProgressiveChip) {
-            FloatingActionButton(
+            AvenFab(
                 onClick = { vm.showProgressiveMealSheet(true) },
                 modifier = Modifier
                     .align(Alignment.BottomStart)
                     .navigationBarsPadding()
                     .padding(start = 24.dp, bottom = BottomOverlayPadding),
-                containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                containerColor = AvenTheme.colors.secondaryContainer,
+                contentColor = AvenTheme.colors.onSecondaryContainer,
+                shape = CapsuleShape,
             ) {
                 Text(
                     stringResource(R.string.progressive_meal_continue, draftForChip.items.size),
@@ -2643,7 +2642,8 @@ private fun PasteQuickActionButton(
     completed: Boolean,
     onClick: () -> Unit,
 ) {
-    FilledTonalButton(
+    AvenButton(
+        variant = AvenButtonVariant.Tonal,
         onClick = onClick,
         enabled = enabled,
         modifier = Modifier.fillMaxWidth(),
@@ -2889,14 +2889,12 @@ internal fun HomeScreenPreviewContent(
                 }
             }
 
-            FloatingActionButton(
+            AvenFab(
                 onClick = {},
                 modifier = Modifier
                     .align(Alignment.BottomEnd)
                     .navigationBarsPadding()
                     .padding(end = 24.dp, bottom = BottomOverlayPadding),
-                containerColor = MaterialTheme.colorScheme.primaryContainer,
-                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
             ) {
                 Icon(
                     Icons.Filled.Add,

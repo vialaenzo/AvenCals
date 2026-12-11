@@ -12,7 +12,6 @@ import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -48,6 +47,8 @@ import app.chompass.ui.home.EditFavoriteSheet
 import app.chompass.ui.theme.AvenType
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import app.chompass.ui.components.AvenFilterChip
+import app.chompass.ui.components.avenTextFieldColors
 
 /** Sort orders for the library browser. Local UI state, not persisted. */
 enum class LibrarySort { LAST_LOGGED, NAME, LOGS }
@@ -120,11 +121,12 @@ fun SavedFoodsScreen(container: AppContainer, onBack: () -> Unit) {
             singleLine = true,
             modifier = Modifier.fillMaxWidth(),
             leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null) },
+            colors = avenTextFieldColors(),
         )
 
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             LibrarySort.entries.forEach { option ->
-                FilterChip(
+                AvenFilterChip(
                     selected = sort == option,
                     onClick = { sort = option },
                     label = {

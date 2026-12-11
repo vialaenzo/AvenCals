@@ -942,7 +942,7 @@ export class EntryForm extends HTMLElement {
     const pill = (value, labelKey) =>
       `<button type="button" class="metric-toggle__segment${mode === value ? " is-active" : ""}" data-ai-mode="${value}" aria-pressed="${mode === value}">${escapeHtml(t(labelKey))}</button>`;
     const pillsHtml = `
-      <div class="metric-toggle" role="group" aria-label="${escapeAttr(t("entry.correct_title"))}">
+      <div class="metric-toggle seg" role="group" aria-label="${escapeAttr(t("entry.correct_title"))}">
         ${fillAvailable ? pill("fill", "entry.ai.mode_fill") : ""}
         ${pill("reanalyze", "entry.ai.mode_reanalyze")}
         ${pill("recalculate", "entry.ai.mode_recalculate")}

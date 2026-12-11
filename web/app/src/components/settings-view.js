@@ -1597,7 +1597,7 @@ export class SettingsView extends HTMLElement {
             ${[12, 14, 16, 18, 20, 23]
               .map(
                 (h) =>
-                  `<button type="button" class="chip${p.fastingGoalHours === h && (p.fastingEatHours ?? 0) === 24 - h ? " chip--active" : ""}" data-fasting-preset="${h}">${h === 23 ? "23:1" : `${h}:${24 - h}`}</button>`,
+                  `<button type="button" class="chip chip--filter${p.fastingGoalHours === h && (p.fastingEatHours ?? 0) === 24 - h ? " chip--active" : ""}" data-fasting-preset="${h}">${h === 23 ? "23:1" : `${h}:${24 - h}`}</button>`,
               )
               .join("")}
           </div>

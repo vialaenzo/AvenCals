@@ -5,7 +5,6 @@ import app.chompass.ui.components.ChompassDialog
 import app.chompass.ui.components.ChompassDialogActions
 import app.chompass.ui.components.rememberChompassSheetState
 import app.chompass.ui.theme.AvenType
-import app.chompass.ui.theme.CapsuleShape
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -74,6 +73,8 @@ import app.chompass.ui.components.ChompassPrimaryButton
 import app.chompass.ui.components.MagnitudeDrafts
 import app.chompass.ui.components.NumericWheelPicker
 import app.chompass.ui.components.PhotoRemoveBadgeScrimAlpha
+import app.chompass.ui.components.AvenButton
+import app.chompass.ui.components.AvenButtonVariant
 
 /**
  * Intermediate sheet after a photo is captured or picked. Shows the image and an
@@ -223,13 +224,13 @@ fun ContextNoteSheet(
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                OutlinedButton(
+                AvenButton(
+                    variant = AvenButtonVariant.Secondary,
                     onClick = onAddPhoto,
                     enabled = !busy,
                     modifier = Modifier
                         .weight(1f)
                         .height(48.dp),
-                    shape = CapsuleShape
                 ) {
                     androidx.compose.material3.Icon(
                         Icons.Filled.AddAPhoto,

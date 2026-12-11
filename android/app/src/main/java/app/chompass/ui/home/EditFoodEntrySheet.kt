@@ -120,6 +120,7 @@ import androidx.compose.foundation.layout.WindowInsets
 
 import app.chompass.ui.components.energyUnitLabel
 import app.chompass.ui.navigation.LocalEnergyUnit
+import app.chompass.ui.components.avenTextFieldColors
 
 /** 0-based flat index of the ServingQuantityCard item in the edit sheet list (see #159 scroll). */
 private const val SERVING_QUANTITY_ITEM_INDEX = 8
@@ -1172,7 +1173,8 @@ fun EditFoodEntrySheet(
                                     },
                                     // Fixed radius: percent=50 corners scale with the box and clip once the note grows (FoodSheetPrimitives SheetPillCard precedent).
                                     shape = MaterialTheme.shapes.large,
-                                    modifier = Modifier.fillMaxWidth().heightIn(min = 90.dp)
+                                    modifier = Modifier.fillMaxWidth().heightIn(min = 90.dp),
+                                    colors = avenTextFieldColors(),
                                 )
                             } else if (!isReprocessing) {
                                 Text(
@@ -1283,7 +1285,8 @@ fun EditFoodEntrySheet(
                         },
                         // Fixed radius: percent=50 corners scale with the box and clip once the note grows (FoodSheetPrimitives SheetPillCard precedent).
                         shape = MaterialTheme.shapes.large,
-                        modifier = Modifier.fillMaxWidth().heightIn(min = 90.dp)
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 90.dp),
+                        colors = avenTextFieldColors(),
                     )
                 }
             }

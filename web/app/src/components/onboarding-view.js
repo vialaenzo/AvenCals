@@ -831,13 +831,13 @@ function choiceGrid(field, options, selected) {
     ${options
       .map(
         (o) => `
-      <button type="button" class="onboarding-choice ${o.id === selected ? "is-selected" : ""}"
+      <button type="button" class="onboarding-choice select-card ${o.id === selected ? "is-selected" : ""}"
         data-field="${field}" data-choice="${o.id}" aria-pressed="${o.id === selected}">
         <span>
           <span class="onboarding-choice__label">${o.label}</span>
           ${o.sub ? `<span class="onboarding-choice__sub">${o.sub}</span>` : ""}
         </span>
-        <span class="onboarding-choice__check" aria-hidden="true"></span>
+        <span class="onboarding-choice__check select-card__check" aria-hidden="true"></span>
       </button>`
       )
       .join("")}

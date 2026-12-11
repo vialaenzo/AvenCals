@@ -50,7 +50,6 @@ import androidx.compose.material.icons.outlined.Search
 import androidx.compose.ui.res.stringResource
 import app.chompass.R
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -96,6 +95,8 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlin.math.roundToInt
+import app.chompass.ui.components.AvenFilterChip
+import app.chompass.ui.components.avenTextFieldColors
 
 enum class SavedTab { RECENTS, FREQUENT, FAVORITES, RECIPES }
 
@@ -224,9 +225,7 @@ fun SavedMealsSheet(
             SavedTab.RECIPES -> Unit    // driven by `recipes` Flow above
         }
     }
-    val isDark = isDarkTheme()
     val sheetSurface = MaterialTheme.colorScheme.surfaceContainerLow
-    val searchSurface = if (isDark) Color.Transparent else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.78f)
 
     ChompassBottomSheet(
         onDismiss = onDismiss,
@@ -279,12 +278,7 @@ fun SavedMealsSheet(
                     }
                 } else null,
                 shape = MaterialTheme.shapes.medium,
-                colors = androidx.compose.material3.OutlinedTextFieldDefaults.colors(
-                    focusedContainerColor = searchSurface,
-                    unfocusedContainerColor = searchSurface,
-                    focusedBorderColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.34f),
-                    unfocusedBorderColor = MaterialTheme.colorScheme.onSurface.copy(alpha = if (isDark) 0.16f else 0.12f)
-                )
+                colors = avenTextFieldColors(),
             )
             if (tab == SavedTab.RECENTS) {
                 Spacer(Modifier.height(8.dp))
@@ -468,7 +462,7 @@ private fun RecentsSortChips(selected: SavedMealsSort, onSelect: (SavedMealsSort
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         SavedMealsSort.entries.forEach { option ->
-            FilterChip(
+            AvenFilterChip(
                 selected = option == selected,
                 onClick = { onSelect(option) },
                 label = {
@@ -498,8 +492,6 @@ internal fun SegmentedTabs(selected: SavedTab, onSelect: (SavedTab) -> Unit) {
         options = SavedTab.entries,
         selected = selected,
         onSelect = onSelect,
-        // AvenCals: color-only selection, no check mark shifting the label.
-        showSelectedIcon = false,
         label = { tab ->
             stringResource(
                 when (tab) {

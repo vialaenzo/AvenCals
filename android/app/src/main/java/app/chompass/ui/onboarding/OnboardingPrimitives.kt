@@ -21,7 +21,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.outlined.RadioButtonUnchecked
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -42,6 +41,7 @@ import androidx.compose.material3.Icon
 import app.chompass.models.UnitFormat
 import app.chompass.ui.theme.AvenType
 import app.chompass.ui.theme.AvenRadius
+import app.chompass.ui.components.AvenSwitch
 
 @Composable
 internal fun StepHeader(title: String, subtitle: String? = null) {
@@ -217,7 +217,7 @@ internal fun ToggleCard(label: String, subtitle: String, enabled: Boolean, onTog
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
-            Switch(checked = enabled, onCheckedChange = onToggle)
+            AvenSwitch(checked = enabled, onCheckedChange = onToggle)
         }
     }
 }

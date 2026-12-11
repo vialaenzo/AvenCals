@@ -19,7 +19,6 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -38,6 +37,9 @@ import app.chompass.scale.ScaleSyncState
 import app.chompass.ui.components.ChompassBottomSheet
 import app.chompass.ui.theme.AvenType
 import com.health.openscale.core.utils.LogManager
+import app.chompass.ui.components.avenTextFieldColors
+import app.chompass.ui.components.AvenButton
+import app.chompass.ui.components.AvenButtonVariant
 
 /**
  * Bottom sheet driving one native BLE scale sync run (Progress → Scale metrics →
@@ -140,7 +142,8 @@ fun ScaleSyncSheet(
                         // replaces it here.
                         state.labels.forEachIndexed { index, label ->
                             if (state.ids[index] == -1) return@forEachIndexed
-                            OutlinedButton(
+                            AvenButton(
+                                variant = AvenButtonVariant.Secondary,
                                 onClick = { onUserSelected(state.ids[index]) },
                                 modifier = Modifier.fillMaxWidth(),
                             ) {
@@ -162,7 +165,7 @@ fun ScaleSyncSheet(
                     ) {
                         Text(stringResource(R.string.progress_sync_scale_user_new))
                     }
-                    OutlinedButton(onClick = onCancel, modifier = Modifier.fillMaxWidth()) {
+                    AvenButton(variant = AvenButtonVariant.Secondary, onClick = onCancel, modifier = Modifier.fillMaxWidth()) {
                         Text(stringResource(R.string.action_cancel))
                     }
                 }
@@ -191,6 +194,7 @@ fun ScaleSyncSheet(
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         modifier = Modifier.fillMaxWidth(),
                         singleLine = true,
+                        colors = avenTextFieldColors(),
                     )
                     Button(
                         onClick = { consentText.toIntOrNull()?.let(onConsentEntered) },
@@ -202,14 +206,15 @@ fun ScaleSyncSheet(
                     if (state.rejected) {
                         // Escape hatch for a slot owned by the scale's own app:
                         // register a fresh profile instead of fighting the code.
-                        OutlinedButton(
+                        AvenButton(
+                            variant = AvenButtonVariant.Secondary,
                             onClick = { onUserSelected(-1) },
                             modifier = Modifier.fillMaxWidth(),
                         ) {
                             Text(stringResource(R.string.progress_sync_scale_user_new))
                         }
                     }
-                    OutlinedButton(onClick = onCancel, modifier = Modifier.fillMaxWidth()) {
+                    AvenButton(variant = AvenButtonVariant.Secondary, onClick = onCancel, modifier = Modifier.fillMaxWidth()) {
                         Text(stringResource(R.string.action_cancel))
                     }
                 }
@@ -241,7 +246,8 @@ fun ScaleSyncSheet(
                         Text(stringResource(R.string.progress_sync_scale_bt_settings))
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        OutlinedButton(
+                        AvenButton(
+                            variant = AvenButtonVariant.Secondary,
                             onClick = {
                                 onCancel()
                                 onStart()
@@ -266,7 +272,8 @@ fun ScaleSyncSheet(
                         color = MaterialTheme.colorScheme.error,
                     )
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        OutlinedButton(
+                        AvenButton(
+                            variant = AvenButtonVariant.Secondary,
                             onClick = {
                                 onCancel()
                                 onStart()
@@ -297,7 +304,7 @@ private fun SyncBusyRow(text: String, onCancel: () -> Unit) {
         CircularProgressIndicator(modifier = Modifier.padding(4.dp))
         Text(text, style = AvenType.body)
     }
-    OutlinedButton(onClick = onCancel, modifier = Modifier.fillMaxWidth()) {
+    AvenButton(variant = AvenButtonVariant.Secondary, onClick = onCancel, modifier = Modifier.fillMaxWidth()) {
         Text(stringResource(R.string.action_cancel))
     }
 }

@@ -28,8 +28,6 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -82,6 +80,7 @@ import java.time.ZoneId
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import app.chompass.models.UnitFormat
+import app.chompass.ui.components.AvenFilterChip
 
 internal fun optionalNutrientSummary(goals: OptionalNutrientGoals): String =
     "Fiber ${goals.fiber}g, Sodium ${goals.sodium}mg"
@@ -508,7 +507,7 @@ internal fun BodyFatSheet(
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         BodyFatMethod.entries.forEach { candidate ->
-            FilterChip(
+            AvenFilterChip(
                 selected = selectedMethod == candidate,
                 onClick = {
                     selectedMethod = if (selectedMethod == candidate) null else candidate
@@ -689,16 +688,13 @@ internal fun FastingGoalSheet(
         ) {
             FastingGoalPreset.Popular.forEach { preset ->
                 val selected = fast == preset.fastHours && eat == preset.eatHours
-                FilterChip(
+                AvenFilterChip(
                     selected = selected,
                     onClick = {
                         fast = preset.fastHours
                         eat = preset.eatHours
                     },
                     label = { Text(preset.label) },
-                    colors = FilterChipDefaults.filterChipColors(
-                        selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                    ),
                 )
             }
         }

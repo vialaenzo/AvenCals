@@ -25,8 +25,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -63,6 +61,8 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 import app.chompass.ui.theme.CapsuleShape
+import app.chompass.ui.components.AvenFilterChip
+import app.chompass.ui.theme.AvenTheme
 
 /**
  * Optional nicotine tracker row (docs/local/PLAN_NICOTINE_TRACKER.md).
@@ -172,13 +172,12 @@ fun NicotineCustomCountSheet(
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     presets.forEach { option ->
-                        FilterChip(
+                        AvenFilterChip(
                             selected = kind == option.id,
                             onClick = { switchKind(option) },
                             label = { Text(trackerPresetLabel(presets, option.id, HabitPresetDomain.NICOTINE)) },
-                            colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = MaterialTheme.colorScheme.warning.copy(alpha = 0.18f),
-                            ),
+                            selectedContainerColor = MaterialTheme.colorScheme.warning.copy(alpha = 0.18f),
+                            selectedLabelColor = AvenTheme.colors.onSurface,
                         )
                     }
                 }
@@ -419,13 +418,12 @@ fun NicotineEditSheet(
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     chips.forEach { option ->
-                        FilterChip(
+                        AvenFilterChip(
                             selected = kind == option.id,
                             onClick = { kind = option.id },
                             label = { Text(trackerPresetLabel(chips, option.id, HabitPresetDomain.NICOTINE)) },
-                            colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = MaterialTheme.colorScheme.warning.copy(alpha = 0.18f),
-                            ),
+                            selectedContainerColor = MaterialTheme.colorScheme.warning.copy(alpha = 0.18f),
+                            selectedLabelColor = AvenTheme.colors.onSurface,
                         )
                     }
                 }

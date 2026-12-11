@@ -16,7 +16,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Lock
@@ -49,6 +48,8 @@ import app.chompass.ui.components.energyUnitLabel
 import app.chompass.ui.navigation.LocalEnergyUnit
 import app.chompass.ui.theme.AppColors
 import app.chompass.ui.theme.AvenType
+import app.chompass.ui.components.AvenButton
+import app.chompass.ui.components.AvenButtonVariant
 
 /**
  * Transparency sheet shown after Recalculate Goals: the new targets, who
@@ -368,7 +369,8 @@ internal fun RecalcResultSheet(
                         .padding(top = 6.dp),
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
-                    OutlinedButton(
+                    AvenButton(
+                        variant = AvenButtonVariant.Secondary,
                         onClick = { onDiscard?.invoke() },
                         modifier = Modifier.weight(1f),
                     ) {

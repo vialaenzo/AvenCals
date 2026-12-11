@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>AvenCals · composants (design system, étape 4)</title>
+  <!-- Developer page: not linked from the app, not in the service-worker shell.
+       It loads the real tokens.css + main.css and shows every state of the
+       shared components (docs/design-system/README.md). ?theme=light|dark and
+       ?accent=<key> pick the theme. -->
+  <link rel="stylesheet" href="../css/tokens.css" />
+  <link rel="stylesheet" href="../css/main.css" />
+  <style>
+    /* Page layout only; the components themselves come from main.css. */
+    body { padding: var(--space-24) var(--space-16) var(--space-40); }
+    .demo { max-width: 48rem; margin: 0 auto; display: grid; gap: var(--space-24); }
+    .demo h1 { font: var(--t-title-screen); margin: 0; }
+    .demo h2 { font: var(--t-title-section); margin: 0 0 var(--space-12); }
+    .demo h3 { font: var(--t-overline); letter-spacing: var(--t-overline-tracking); text-transform: uppercase;
+      color: var(--on-surface-variant); margin: var(--space-16) 0 var(--space-8); }
+    .demo .row { display: flex; flex-wrap: wrap; gap: var(--space-12); align-items: center; }
+    .demo .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: var(--space-12); }
+    .demo .note { font: var(--t-caption); color: var(--on-surface-variant); margin: var(--space-4) 0 0; }
+    .demo .phone { width: 288px; }
+    .demo .fab { position: static; }
+    /* Static stand-ins for states a screenshot cannot hold (keyboard focus). */
+    .demo .is-focus { outline: var(--size-focus) solid var(--focus); outline-offset: 2px; }
+    .demo .input.is-focus { border-color: var(--primary); box-shadow: inset 0 0 0 1px var(--primary); }
+    .demo label.inline { display: inline-flex; align-items: center; gap: var(--space-8); min-height: var(--size-touch-web); }
+  </style>
+</head>
+<body>
+  <main class="demo">
+    <header>
+      <h1>Composants</h1>
+      <p class="note">Design system v2, étape 4. Thème :</p>
+      <div class="seg" role="tablist" aria-label="Thème" style="max-width: 20rem; margin-top: var(--space-8);">
+        <button type="button" role="tab" data-theme-pick="dark">Sombre</button>
+        <button type="button" role="tab" data-theme-pick="light">Clair</button>
+      </div>
+    </header>
+
+    <section class="card">
+      <h2>Boutons</h2>
+      <h3>Repos</h3>
+      <div class="row">
+        <button type="button" class="btn btn--primary">Principal</button>
+        <button type="button" class="btn btn--tonal">Tonal</button>
+        <button type="button" class="btn">Secondaire</button>
+        <button type="button" class="btn btn--text">Texte</button>
+        <button type="button" class="btn btn--danger">Supprimer</button>
+      </div>
+      <h3>Focus clavier</h3>
+      <div class="row">
+        <button type="button" class="btn btn--primary is-focus">Principal</button>
+        <button type="button" class="btn is-focus">Secondaire</button>
+      </div>
+      <h3>Désactivé</h3>
+      <div class="row">
+        <button type="button" class="btn btn--primary" disabled>Principal</button>
+        <button type="button" class="btn btn--tonal" disabled>Tonal</button>
+        <button type="button" class="btn" disabled>Secondaire</button>
+        <button type="button" class="btn btn--text" disabled>Texte</button>
+        <button type="button" class="btn btn--danger" disabled>Supprimer</button>
+      </div>
+      <h3>Chargement, icône, compact</h3>
+      <div class="row">
+        <button type="button" class="btn btn--primary" aria-busy="true">Analyser</button>
+        <button type="button" class="btn btn--primary">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12l5 5 9-11" /></svg>
+          Enregistrer
+        </button>
+        <button type="button" class="btn btn--sm">Compact</button>
+        <button type="button" class="btn btn--primary btn--sm">Appliquer</button>
+      </div>
+      <h3>Pleine largeur</h3>
+      <button type="button" class="btn btn--primary btn--block">Ajouter au journal</button>
+    </section>
+
+    <section class="card">
+      <h2>Bouton flottant</h2>
+      <div class="row">
+        <button type="button" class="fab" aria-label="Ajouter un aliment" aria-expanded="false">+</button>
+        <button type="button" class="fab" aria-label="Fermer" aria-expanded="true">+</button>
+        <button type="button" class="fab is-focus" aria-label="Ajouter un aliment">+</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Champs</h2>
+      <div class="grid2">
+        <div class="field">
+          <label for="f-rest">Nom</label>
+          <input id="f-rest" type="text" placeholder="Flocons d'avoine" />
+          <p class="field__help">Comme sur l'emballage.</p>
+        </div>
+        <div class="field">
+          <label for="f-filled">Quantité (g)</label>
+          <input id="f-filled" type="text" inputmode="decimal" value="45" class="num" />
+        </div>
+        <div class="field">
+          <label for="f-focus">Focus</label>
+          <input id="f-focus" type="text" class="input is-focus" value="Saisie en cours" />
+        </div>
+        <div class="field field--error">
+          <label for="f-error">Kcal</label>
+          <input id="f-error" type="text" value="-12" aria-invalid="true" aria-describedby="f-error-msg" />
+          <p class="field__error" id="f-error-msg">Une valeur positive est attendue.</p>
+        </div>
+        <div class="field">
+          <label for="f-disabled">Désactivé</label>
+          <input id="f-disabled" type="text" value="120" disabled />
+          <p class="field__help">Verrouillé par la recette.</p>
+        </div>
+        <div class="field">
+          <label for="f-readonly">Lecture seule</label>
+          <input id="f-readonly" type="text" value="2 150 kcal" readonly />
+        </div>
+        <div class="field">
+          <label for="f-select">Liste</label>
+          <select id="f-select"><option>Oui</option><option>Non</option></select>
+        </div>
+        <div class="field">
+          <label for="f-area">Note</label>
+          <textarea id="f-area" rows="3">Repas pris tard.</textarea>
+        </div>
+      </div>
+      <h3>Recherche</h3>
+      <input type="search" class="search-field" placeholder="Rechercher un aliment" aria-label="Rechercher un aliment" />
+    </section>
+
+    <section class="card">
+      <h2>Puces</h2>
+      <h3>Action, filtre, sélection</h3>
+      <div class="chip-row">
+        <button type="button" class="chip">+250 ml</button>
+        <button type="button" class="chip chip--filter">7 j</button>
+        <button type="button" class="chip chip--filter is-active" aria-pressed="true">30 j</button>
+        <button type="button" class="chip chip--filter" disabled>1 an</button>
+        <button type="button" class="chip is-focus">Focus</button>
+      </div>
+      <h3>Macro, type de journée, « prévu »</h3>
+      <div class="chip-row">
+        <span class="chip chip--macro" style="--chip-dot: var(--macro-protein)">P 24 g</span>
+        <span class="chip chip--macro" style="--chip-dot: var(--macro-carbs)">G 61 g</span>
+        <span class="chip chip--macro" style="--chip-dot: var(--macro-fat)">L 18 g</span>
+        <button type="button" class="chip chip--daytype" style="--chip-dot: var(--daytype-bleu)">Repos</button>
+        <button type="button" class="chip chip--daytype is-active" style="--chip-dot: var(--daytype-vert)">Entraînement</button>
+        <span class="chip chip--planned">Prévu</span>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Interrupteur, case, radio</h2>
+      <div class="row">
+        <label class="inline"><input type="checkbox" class="switch" role="switch" /> Désactivé</label>
+        <label class="inline"><input type="checkbox" class="switch" role="switch" checked /> Activé</label>
+        <label class="inline"><input type="checkbox" class="switch" role="switch" disabled /> Indisponible</label>
+        <label class="inline"><input type="checkbox" class="switch" role="switch" checked disabled /> Indisponible</label>
+      </div>
+      <div class="row">
+        <label class="inline"><input type="checkbox" /> Case</label>
+        <label class="inline"><input type="checkbox" checked /> Cochée</label>
+        <label class="inline"><input type="checkbox" checked disabled /> Indisponible</label>
+        <label class="inline"><input type="radio" name="demo-radio" /> Radio</label>
+        <label class="inline"><input type="radio" name="demo-radio" checked /> Choisi</label>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Onglets segmentés</h2>
+      <div class="seg" role="tablist" aria-label="Repas enregistrés">
+        <button type="button" role="tab" aria-selected="false">Récents</button>
+        <button type="button" role="tab" aria-selected="true">Fréquents</button>
+        <button type="button" role="tab" aria-selected="false">Favoris</button>
+        <button type="button" role="tab" aria-selected="false">Recettes</button>
+      </div>
+      <h3>Barre de 288 px (téléphone de 320 px) : 13 px, marge 4</h3>
+      <div class="phone">
+        <div class="seg" role="tablist" aria-label="Repas enregistrés">
+          <button type="button" role="tab" aria-selected="false">Récents</button>
+          <button type="button" role="tab" aria-selected="true">Fréquents</button>
+          <button type="button" role="tab" aria-selected="false">Favoris</button>
+          <button type="button" role="tab" aria-selected="false">Recettes</button>
+        </div>
+        <div class="seg" role="tablist" aria-label="Gespeicherte Mahlzeiten" lang="de">
+          <button type="button" role="tab" aria-selected="true">Zuletzt</button>
+          <button type="button" role="tab" aria-selected="false">Häufig verwendet</button>
+          <button type="button" role="tab" aria-selected="false">Favoriten</button>
+          <button type="button" role="tab" aria-selected="false">Rezepte</button>
+        </div>
+      </div>
+      <h3>Deux segments, focus, désactivé</h3>
+      <div class="seg metric-toggle" role="group" aria-label="Mesure">
+        <button type="button" class="metric-toggle__segment is-active" aria-pressed="true">Poids</button>
+        <button type="button" class="metric-toggle__segment is-focus" aria-pressed="false">Masse grasse</button>
+        <button type="button" class="metric-toggle__segment" aria-pressed="false" disabled>Tour de taille</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Cartes de sélection</h2>
+      <div class="onboarding-choice-grid" role="group" aria-label="Objectif">
+        <button type="button" class="select-card" aria-pressed="false">
+          <span><span class="onboarding-choice__label">Perdre du poids</span><span class="onboarding-choice__sub">Déficit modéré</span></span>
+          <span class="select-card__check" aria-hidden="true"></span>
+        </button>
+        <button type="button" class="select-card is-selected" aria-pressed="true">
+          <span><span class="onboarding-choice__label">Maintenir</span><span class="onboarding-choice__sub">Apport égal à la dépense</span></span>
+          <span class="select-card__check" aria-hidden="true"></span>
+        </button>
+        <button type="button" class="select-card" aria-pressed="false" disabled>
+          <span><span class="onboarding-choice__label">Prendre du muscle</span><span class="onboarding-choice__sub">Indisponible</span></span>
+          <span class="select-card__check" aria-hidden="true"></span>
+        </button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Roue</h2>
+      <div class="wheel" style="max-width: 12rem;">
+        <span class="dialog__label">Taille</span>
+        <div class="wheel__viewport">
+          <div class="wheel__band" aria-hidden="true"></div>
+          <div class="wheel__list" data-demo-wheel tabindex="0" role="spinbutton" aria-label="Taille"
+            aria-valuemin="170" aria-valuemax="176" aria-valuenow="172">
+            <div class="wheel__pad" aria-hidden="true"></div>
+            <div class="wheel__item">170 <span class="wheel__unit">cm</span></div>
+            <div class="wheel__item">171 <span class="wheel__unit">cm</span></div>
+            <div class="wheel__item is-active">172 <span class="wheel__unit">cm</span></div>
+            <div class="wheel__item">173 <span class="wheel__unit">cm</span></div>
+            <div class="wheel__item">174 <span class="wheel__unit">cm</span></div>
+            <div class="wheel__item">175 <span class="wheel__unit">cm</span></div>
+            <div class="wheel__item">176 <span class="wheel__unit">cm</span></div>
+            <div class="wheel__pad" aria-hidden="true"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Curseur</h2>
+      <label class="field"><span>Intensité</span><input type="range" min="0" max="100" value="40" /></label>
+      <label class="field"><span>Eau (couleur sémantique)</span><input type="range" min="50" max="1000" step="50" value="250" style="--slider-color: var(--water)" /></label>
+      <label class="field"><span>Désactivé</span><input type="range" min="0" max="100" value="60" disabled /></label>
+    </section>
+  </main>
+  <script>
+    (() => {
+      const params = new URLSearchParams(location.search);
+      const root = document.documentElement;
+      const apply = (theme) => {
+        root.dataset.theme = theme;
+        document.querySelectorAll("[data-theme-pick]").forEach((b) => {
+          b.setAttribute("aria-selected", String(b.getAttribute("data-theme-pick") === theme));
+        });
+      };
+      apply(params.get("theme") === "light" ? "light" : "dark");
+      if (params.get("accent")) root.dataset.accent = params.get("accent");
+      document.querySelectorAll("[data-theme-pick]").forEach((b) => {
+        b.addEventListener("click", () => apply(b.getAttribute("data-theme-pick") || "dark"));
+      });
+      // Centre the wheel on its active row (row height from the CSS).
+      const wheel = document.querySelector("[data-demo-wheel]");
+      const row = wheel?.querySelector(".wheel__item");
+      if (wheel && row) wheel.scrollTop = 2 * row.getBoundingClientRect().height;
+    })();
+  </script>
+</body>
+</html>

@@ -22,6 +22,15 @@
    no `RoundedCornerShape(N.dp)` nor `cornerRadius = N.dp` outside ui/theme/
    (read AvenRadius, AvenCardRadius, MaterialTheme.shapes or CapsuleShape).
    Android dp paddings are not linted yet (too many, migrated screen by screen).
+6. Components (step 4): main.css never removes the focus ring (`outline: none`
+   or `outline: 0` only with a `/* focus: … */` note naming the replacement);
+   each shared component (`.btn`, `.chip`, `.seg`, `.switch`, `.select-card`,
+   `.field__help`) has a single base rule; no new ad-hoc chip class (a class
+   containing "chip" outside the pinned list: use `.chip` and a modifier).
+   Android: no raw Material `Switch`, `FilterChip`, `FilledTonalButton` or
+   `FloatingActionButton` outside ui/components/AvenControls.kt (use AvenSwitch,
+   AvenFilterChip, AvenButton, AvenFab), and every `OutlinedTextField` passes
+   `colors =` (avenTextFieldColors(): `outline` border, C15).
 
 Run from anywhere; stdlib only.
 """
@@ -51,6 +60,9 @@ FONT_SHORTHAND = re.compile(r"(?<![-\w])font\s*:\s*([^;\"'`}]+)")
 TYPE_SIZE_OK = re.compile(r"^var\(--t-[a-z-]+-size\)$|^inherit$")
 TYPE_FONT_OK = re.compile(r"^var\(--t-[a-z-]+\)$|^inherit$")
 GLYPH_MARK = "/* glyph:"
+# A size the design names outside the scale (the 13 px segmented label under
+# 300 px of bar) carries `/* type: … */`.
+TYPE_MARK = "/* type:"
 KT_FONT_SIZE = re.compile(r"\bfontSize\s*(?::\s*[\w.<>?]+\s*)?=\s*([^,\n]*)")
 KT_SP_LITERAL = re.compile(r"\b\d+(?:\.\d+)?\.sp\b")
 
@@ -169,7 +181,7 @@ def check_web_type() -> None:
     stripped = strip_css_comments("\n".join(lines)).splitlines()
     for number, (raw, line) in enumerate(zip(lines, stripped), start=1):
         for value in FONT_SIZE.findall(line):
-            if not TYPE_SIZE_OK.match(value.strip()) and GLYPH_MARK not in raw:
+            if not TYPE_SIZE_OK.match(value.strip()) and GLYPH_MARK not in raw and TYPE_MARK not in raw:
                 failures.append(f"main.css:{number}: font-size {value.strip()} (use var(--t-<style>-size), see tokens.css)")
         for value in FONT_SHORTHAND.findall(line):
             if not TYPE_FONT_OK.match(value.strip()):
@@ -249,6 +261,90 @@ def check_kotlin_radii() -> None:
             )
 
 
+# Step 4: components.
+FOCUS_MARK = "/* focus:"
+OUTLINE_OFF = re.compile(r"(?<![-\w])outline\s*:\s*(?:none|0)\s*(?:;|$|})")
+CSS_RULE = re.compile(r"([^{}]+)\{")
+# Shared components: one base rule each (selector exactly as written here).
+COMPONENT_BASES = (".btn", ".chip", ".seg", ".switch", ".select-card", ".field__help, .field-hint")
+# Bare legacy names that must not get a base rule of their own again.
+LEGACY_BASES = (".field-hint",)
+CHIP_CLASS = re.compile(r"\.([a-z0-9_-]*chip[a-z0-9_-]*)")
+# Classes containing "chip" at step 4: the shared one and its modifiers, plus
+# layout hooks that only position a `.chip` or are not chips (relog cards,
+# macro text spans, the hero rows). A new one fails: use `.chip--<variant>`.
+WEB_CHIP_CLASSES = {
+    "chip", "chip--filter", "chip--ghost", "chip--active", "chip--macro", "chip--daytype", "chip--planned",
+    "chip-row", "range-chips", "day-type-chip", "day-type-chip-row",
+    "add-food-relog-chip", "add-food-relog-chip__add", "add-food-relog-chip__emoji",
+    "add-food-relog-chip__kcal", "add-food-relog-chip__text",
+    "macro-chip", "macro-chip--carbs", "macro-chip--fat", "macro-chip--fiber", "macro-chip--protein",
+    "macro-chip--sugar",
+}
+CONTROLS_FILE = "app/chompass/ui/components/AvenControls.kt"
+# Material controls whose defaults read the step-1 projection: wrapped once.
+KT_RAW_CONTROL = re.compile(r"(?<![\w.])(?:androidx\.compose\.material3\.)?(Switch|FilterChip|FilledTonalButton|FloatingActionButton)\(")
+KT_OUTLINED_FIELD = re.compile(r"(?<![\w.])(?:androidx\.compose\.material3\.)?OutlinedTextField\(")
+
+
+def kotlin_call_text(text: str, open_paren: int) -> str:
+    depth = 0
+    for index in range(open_paren, len(text)):
+        if text[index] == "(":
+            depth += 1
+        elif text[index] == ")":
+            depth -= 1
+            if depth == 0:
+                return text[open_paren:index + 1]
+    return text[open_paren:]
+
+
+def check_web_components() -> None:
+    for number, raw, line in css_lines():
+        if OUTLINE_OFF.search(line) and FOCUS_MARK not in raw:
+            failures.append(
+                f"main.css:{number}: outline removed without a replacement "
+                "(keep the focus ring, or note the replacement with /* focus: … */)"
+            )
+    css = strip_css_comments(MAIN_CSS.read_text())
+    selectors = [" ".join(m.group(1).split()) for m in CSS_RULE.finditer(css)]
+    for base in COMPONENT_BASES:
+        count = selectors.count(base)
+        if count != 1:
+            failures.append(f"main.css: {count} base rule(s) `{base} {{` (one shared component rule expected)")
+    for legacy in LEGACY_BASES:
+        if legacy in selectors:
+            failures.append(f"main.css: `{legacy} {{` redefined (it is an alias of the shared rule, C4)")
+    for name in sorted(set(CHIP_CLASS.findall(css)) - WEB_CHIP_CLASSES):
+        failures.append(f"main.css: new chip class .{name} (use .chip with a modifier, C3)")
+
+
+def check_kotlin_components() -> None:
+    for path in sorted(KOTLIN_SRC.rglob("*.kt")):
+        relative = path.relative_to(KOTLIN_SRC).as_posix()
+        if not relative.startswith("app/chompass/") or relative == CONTROLS_FILE:
+            continue
+        text = path.read_text()
+        for match in KT_RAW_CONTROL.finditer(text):
+            if text[max(0, match.start() - 4):match.start()] == "fun ":
+                continue
+            line = text.count("\n", 0, match.start()) + 1
+            wrapper = {
+                "Switch": "AvenSwitch",
+                "FilterChip": "AvenFilterChip",
+                "FilledTonalButton": "AvenButton(variant = Tonal)",
+                "FloatingActionButton": "AvenFab",
+            }[match.group(1)]
+            failures.append(f"{relative}:{line}: raw {match.group(1)}( (use {wrapper} from AvenControls.kt)")
+        for match in KT_OUTLINED_FIELD.finditer(text):
+            call = kotlin_call_text(text, match.end() - 1)
+            if not re.search(r"(?<![\w.])colors\s*=", call):
+                line = text.count("\n", 0, match.start()) + 1
+                failures.append(
+                    f"{relative}:{line}: OutlinedTextField without colors = (pass avenTextFieldColors(), C15)"
+                )
+
+
 def main() -> int:
     check_generated()
     check_web_literals()
@@ -258,14 +354,16 @@ def main() -> int:
     check_kotlin_font_sizes()
     check_web_shape_and_space()
     check_kotlin_radii()
+    check_web_components()
+    check_kotlin_components()
     if failures:
         print("Design tokens check failed:")
         for failure in dict.fromkeys(failures):
             print(f"  - {failure}")
         return 1
     print(
-        "Design tokens OK (generated files; web literals, variables, type sizes, radii, spacing and glass; "
-        "Kotlin literals, font sizes and radii)"
+        "Design tokens OK (generated files; web literals, variables, type sizes, radii, spacing, glass, "
+        "focus ring and shared components; Kotlin literals, font sizes, radii and wrapped controls)"
     )
     return 0
 

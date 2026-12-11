@@ -31,7 +31,7 @@ Ne jamais modifier ces fichiers à la main. `scripts/check_design_tokens.py` (CI
 ## Utiliser
 
 - **Web** : un rôle, jamais une valeur. Par exemple `var(--surface-container)`, `var(--on-surface-variant)` ou `var(--primary)`. Les anciens noms (`--teal`, `--bg`, `--muted`, `--line`…) restent des alias dépréciés jusqu'à l'étape 10. Attention : l'ancienne `--surface` (surface surélevée) s'appelle désormais `--surface-container-high`, et `--surface` désigne le fond de page.
-- **Android** : `AvenTheme.colors` donne tous les rôles du thème actif. Le `ColorScheme` Material en est une projection de compatibilité : son `surface` reste la carte et son `background` la page, jusqu'à l'étape des composants. `AppColors.Protein/Carbs/Fat/Fiber/Sugar` suivent l'accent et le thème.
+- **Android** : `AvenTheme.colors` donne tous les rôles du thème actif. Le `ColorScheme` Material en est une projection de compatibilité : son `surface` reste la carte, son `background` la page et son `outline` le séparateur. L'étape 4 l'a gardée (trop d'appels explicites et implicites à migrer sans compilateur) ; les composants de base lisent les vrais rôles dans `AvenTheme.colors`, les écrans suivront. `AppColors.Protein/Carbs/Fat/Fiber/Sugar` suivent l'accent et le thème.
 
 ## Typographie
 
@@ -77,12 +77,33 @@ Ne jamais modifier ces fichiers à la main. `scripts/check_design_tokens.py` (CI
 - **Élévation** : fiche `shadow-sheet` + `shadow-highlight`, dialogue `shadow-fab` + `shadow-highlight`.
 - **Mouvement** : web `var(--duration-instant | fast | base | sheet | slow)` et `var(--easing-standard | exit | bounce)`, raccourcis par `prefers-reduced-motion` (120 ms, sans rebond). Android : `AvenMotion`, lu par `AppMotion` (`TweenFastMs`, `TweenDefaultMs`, `TweenSheetMs`, `TweenNavMs`, `EasingStandard`, `EasingDecelerate` = `easing-exit`, `EasingBounce`, `fillSpring` = `spring-gauge`, `spatialSpring` = `spring-move`, `pressSpring` + `PressScale` = `spring-press`). Les animations décoratives (logo, scanner, boucles) gardent leurs durées.
 
+## Composants
+
+Une seule définition par composant ; la page `web/app/dev/components.html` (servie avec l'appli, ni liée ni mise en cache par le service worker) montre tous les états, et `AvenControlsPreview.kt` fait de même en `@Preview` sur Android.
+
+| Composant | Web (`main.css`) | Android (`ui/components`) |
+|---|---|---|
+| Bouton | `.btn` (secondaire, contour), `.btn--primary`, `--tonal`, `--text`, `--danger`, `--sm`, `--block` ; chargement `aria-busy="true"` | `AvenButton(variant = Primary / Tonal / Secondary / Text / Danger / DangerText, loading, compact)` ; `ChompassPrimaryButton` le délègue |
+| FAB | `.fab` (56, primary, `shadow-fab` + halo) | `AvenFab` (primary par défaut) |
+| Champ | `.input`, `.field input/select/textarea`, `.field__help`, `.field__error`, `.search-field` | `ChompassTextField(isError, supportingText)`, `avenTextFieldColors()` pour un `OutlinedTextField` brut |
+| Puce | `.chip` (action), `.chip--filter`, sélection `aria-pressed` / `.is-active`, `.chip--macro`, `--daytype`, `--planned` | `AvenFilterChip` |
+| Interrupteur, case, radio | `.switch` (démo seulement, E3), cases et radios natives stylées | `AvenSwitch` ; `Checkbox` / `RadioButton` Material |
+| Onglets segmentés | `.seg` ; chaque segment prend la largeur de son libellé ; sous 300 px de barre, 13 px et marge 4 (requête de conteneur) | `ChompassSegmentedTabs` (même règle, `segmentWidths`), `UnitToggle` |
+| Carte de sélection | `.select-card`, `.select-card__check` | (étapes d'écran) |
+| Roue, curseur | `.wheel` (ligne de 40, bande `primary-container` à 40 %), `input[type=range]` natif, `--slider-color` | `NumericWheelPicker` / `MagnitudePicker`, `avenSliderColors()` |
+
+- **Sélection** : `primary-container` / `on-primary-container`, ou `primary` pour un contrôle plein (interrupteur, case, radio).
+- **Focus (C7)** : anneau de 2 (`--size-focus`) couleur `--focus`, décalé de 2, sur tout élément atteint au clavier (`:focus-visible`). Un `outline: none` ne passe le lint qu'avec un commentaire `/* focus: … */` qui nomme ce qui le remplace. Android : `Modifier.avenFocusRing`, déjà posé par `AvenButton` et les segments.
+- **Cibles (C11)** : 48 dp sur Android, 44 px au moins sur le web. Un contrôle visuellement plus petit (puce, bouton compact, segment, flèches de date) agrandit sa zone de toucher par un `::after`.
+- **États** : survol 8 %, appui 12 % (calque `currentColor` en `background-image`, d'où `background-color` pour les variantes) ; désactivé 38 % pour le contenu, 12 % pour le conteneur.
+- **Lint** : une seule règle de base pour `.btn`, `.chip`, `.seg`, `.switch`, `.select-card`, `.field__help` ; pas de nouvelle classe « chip » hors de la liste figée ; sur Android, pas de `Switch`, `FilterChip`, `FilledTonalButton` ni `FloatingActionButton` Material hors d'`AvenControls.kt`, et tout `OutlinedTextField` passe `colors =`.
+
 ## Plan de migration
 
 1. Jetons de couleur et nommage.
 2. Typographie.
-3. Rayons, espacements, élévation, verre et mouvement (cette étape).
-4. Composants.
+3. Rayons, espacements, élévation, verre et mouvement.
+4. Composants (cette étape).
 5. Fiches.
 6. Accueil.
 7. Écrans secondaires.

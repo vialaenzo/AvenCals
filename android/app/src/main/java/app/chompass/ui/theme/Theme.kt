@@ -41,7 +41,14 @@ internal fun onColorFor(fill: Color): Color {
  * Step 1 keeps the Material slot meanings the screens were written against: `surface` is
  * the card, `background` the page, `outline` the divider and `secondary*` the neutral
  * selection. Only the values move to the tokens (accent tones, error set, macro tertiary,
- * OLED containers). The component step re-points each call site at [AvenTheme.colors].
+ * OLED containers).
+ *
+ * Step 4 kept this projection: the ~200 explicit `surface*` / `outline` /
+ * `secondaryContainer` call sites and the implicit consumers (Card, NavigationBar,
+ * LinearProgressIndicator, Surface defaults…) still read these meanings. The base
+ * components (ui/components/AvenControls.kt, SegmentedTabs, WheelPicker, text
+ * fields) read the real roles from [AvenTheme.colors] instead; screens move over
+ * in their own steps, after which this projection can follow the real M3 meaning.
  */
 private fun fixedScheme(colors: AvenColors, dark: Boolean, divider: Color): ColorScheme {
     val protein = colors.macroProtein

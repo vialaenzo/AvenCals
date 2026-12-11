@@ -23,7 +23,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.layout.Column
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -43,6 +42,7 @@ import app.chompass.ui.components.hazeGlassFill
 import app.chompass.ui.components.pressScale
 import app.chompass.ui.theme.AvenType
 import app.chompass.ui.theme.AvenCardShape
+import app.chompass.ui.components.AvenFilterChip
 
 /**
  * uiautomator reports every Compose FilterChip as selected="false". Debug
@@ -93,7 +93,7 @@ internal fun TimeRangePicker(selected: TimeRange, onSelect: (TimeRange) -> Unit)
     ) {
         TimeRange.entries.forEach { range ->
             val labelText = stringResource(range.labelRes)
-            FilterChip(
+            AvenFilterChip(
                 selected = range == selected,
                 onClick = { onSelect(range) },
                 // Single line, sized to fit the 6-chip row at max font scale

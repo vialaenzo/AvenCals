@@ -22,8 +22,6 @@ import androidx.compose.material.icons.outlined.Widgets
 import androidx.compose.material.icons.outlined.Woman
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Switch
-import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -40,6 +38,7 @@ import app.chompass.ui.components.DecimalWheelPicker
 import app.chompass.ui.components.UnitToggle
 import app.chompass.ui.theme.AvenType
 import java.time.LocalDate
+import app.chompass.ui.components.AvenSwitch
 
 @Composable
 internal fun WelcomeStep() {
@@ -252,12 +251,11 @@ internal fun BodyFatStep(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.weight(1f)
                 )
-                Switch(
+                AvenSwitch(
                     checked = goalBodyFat != null,
                     onCheckedChange = { isOn ->
                         onGoalChange(if (isOn) bodyFat else null)
                     },
-                    colors = SwitchDefaults.colors(checkedThumbColor = MaterialTheme.colorScheme.primary)
                 )
             }
             if (goalBodyFat != null) {

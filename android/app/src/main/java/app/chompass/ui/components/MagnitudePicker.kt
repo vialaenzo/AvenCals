@@ -54,6 +54,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.chompass.ChompassApp
 import app.chompass.R
+import app.chompass.ui.theme.AvenTheme
 import kotlinx.coroutines.launch
 
 internal const val PICKER_MODE_WHEEL = "wheel"
@@ -101,7 +102,7 @@ internal fun MagnitudeHintIcon(typedMode: Boolean, modifier: Modifier = Modifier
     Icon(
         imageVector = if (typedMode) Icons.Outlined.SwapVert else Icons.Outlined.Dialpad,
         contentDescription = cd,
-        tint = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.45f),
+        tint = AvenTheme.colors.onSurface.copy(alpha = 0.45f),
         modifier = modifier.size(18.dp),
     )
 }
@@ -186,10 +187,10 @@ internal fun MagnitudeTypeField(
                     textStyle = MaterialTheme.typography.titleLarge.copy(
                         fontSize = 24.sp,
                         fontWeight = FontWeight.SemiBold,
-                        color = MaterialTheme.colorScheme.onSecondaryContainer,
+                        color = AvenTheme.colors.onSurface,
                         textAlign = TextAlign.Center,
                     ),
-                    cursorBrush = SolidColor(MaterialTheme.colorScheme.onSecondaryContainer),
+                    cursorBrush = SolidColor(AvenTheme.colors.onSurface),
                     keyboardOptions = KeyboardOptions(
                         keyboardType = if (decimal) KeyboardType.Decimal else KeyboardType.Number,
                         imeAction = ImeAction.Done,

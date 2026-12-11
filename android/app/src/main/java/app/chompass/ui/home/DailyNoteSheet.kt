@@ -26,7 +26,6 @@ import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -47,6 +46,8 @@ import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import java.util.Locale
 import kotlinx.coroutines.delay
+import app.chompass.ui.components.AvenButton
+import app.chompass.ui.components.AvenButtonVariant
 
 /**
  * Home card for the selected day's note (Codeberg #58a). Empty days show a
@@ -212,7 +213,8 @@ internal fun DailyNoteSheet(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 if (initialText.isNotBlank()) {
-                    OutlinedButton(
+                    AvenButton(
+                        variant = AvenButtonVariant.Secondary,
                         onClick = {
                             onClear()
                             onDismiss()

@@ -63,6 +63,7 @@ import app.chompass.ui.components.culinaryUnitLabels
 import app.chompass.ui.components.isDarkTheme
 import app.chompass.ui.theme.AvenType
 import app.chompass.ui.theme.MacroKind
+import app.chompass.ui.components.avenTextFieldColors
 
 /**
  * Review sheet for an in-progress weigh-as-you-go meal: list of reviewed
@@ -207,6 +208,7 @@ private fun ProgressiveMealContentList(
                     enabled = !isSaving,
                     modifier = Modifier.fillMaxWidth(),
                     shape = MaterialTheme.shapes.medium,
+                    colors = avenTextFieldColors(),
                 )
                 Text(
                     stringResource(

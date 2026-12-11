@@ -88,6 +88,7 @@ import app.chompass.ui.theme.MacroKind
 import kotlin.math.roundToInt
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import app.chompass.ui.components.avenTextFieldColors
 
 /**
  * Bottom sheet for building/editing a [Recipe]: a name, a meal type, and an
@@ -199,7 +200,8 @@ fun RecipeBuilderSheet(
                         placeholder = { Text(stringResource(R.string.recipe_builder_name_placeholder)) },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth(),
-                        shape = MaterialTheme.shapes.medium
+                        shape = MaterialTheme.shapes.medium,
+                        colors = avenTextFieldColors(),
                     )
                     recipe.servingsPerRecipe?.takeIf { it > 0 }?.let { servings ->
                         Text(
@@ -564,6 +566,7 @@ private fun SetIngredientWeightDialog(
             singleLine = true,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
             modifier = Modifier.fillMaxWidth(),
+            colors = avenTextFieldColors(),
         )
         ChompassDialogActions(
             primaryText = stringResource(R.string.action_save),
@@ -607,6 +610,7 @@ internal fun IngredientAmountField(
             modifier = Modifier
                 .width(76.dp)
                 .semantics { contentDescription = amountLabel },
+            colors = avenTextFieldColors(),
         )
         TextButton(
             onClick = {

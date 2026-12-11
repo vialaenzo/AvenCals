@@ -121,9 +121,163 @@ button, input, select, textarea {
   color: inherit;
 }
 
+/* Keyboard focus ring (C7): `focus` token, 2 px, 2 px off the element; the
+   outline follows the element's radius. Never remove it without a visible
+   replacement (scripts/check_design_tokens.py refuses `outline: none`). */
 :focus-visible {
-  outline: 2px solid var(--focus);
+  outline: var(--size-focus) solid var(--focus);
   outline-offset: 2px;
+}
+
+/* —— Native controls (design system step 4) ——
+   Checkbox 18 (radius-xs, 2 px on-surface-variant; checked: primary with an
+   on-primary check), radio 20 (2 px ring; selected: primary ring and 10 dot),
+   range with the accent on its active part. Rows that need a 44 px target wrap
+   the control in its <label>. */
+:where(input[type="checkbox"]:not(.switch)),
+:where(input[type="radio"]) {
+  appearance: none;
+  -webkit-appearance: none;
+  display: inline-grid;
+  place-content: center;
+  flex: none;
+  width: 1.125rem;
+  height: 1.125rem;
+  margin: 0;
+  vertical-align: middle;
+  border: 2px solid var(--on-surface-variant);
+  border-radius: var(--radius-xs);
+  background-color: transparent;
+  cursor: pointer;
+  transition: background-color var(--duration-fast) var(--easing-standard),
+    border-color var(--duration-fast) var(--easing-standard);
+}
+
+:where(input[type="checkbox"]:not(.switch))::before {
+  content: "";
+  width: 0.3rem;
+  height: 0.6rem;
+  margin-top: -0.125rem; /* layout: optical centre of the check */
+  border: solid var(--on-primary);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg) scale(0);
+  transition: transform var(--duration-fast) var(--easing-standard);
+}
+
+:where(input[type="checkbox"]:not(.switch)):checked {
+  background-color: var(--primary);
+  border-color: var(--primary);
+}
+
+:where(input[type="checkbox"]:not(.switch)):checked::before {
+  transform: rotate(45deg) scale(1);
+}
+
+:where(input[type="radio"]) {
+  width: 1.25rem;
+  height: 1.25rem;
+  border-radius: var(--radius-full);
+}
+
+:where(input[type="radio"])::before {
+  content: "";
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: var(--radius-full);
+  background: var(--primary);
+  transform: scale(0);
+  transition: transform var(--duration-fast) var(--easing-standard);
+}
+
+:where(input[type="radio"]):checked {
+  border-color: var(--primary);
+}
+
+:where(input[type="radio"]):checked::before {
+  transform: scale(1);
+}
+
+:where(input[type="checkbox"]):disabled,
+:where(input[type="radio"]):disabled,
+:where(input[type="range"]):disabled {
+  opacity: var(--opacity-disabled-content);
+  cursor: default;
+}
+
+:where(input[type="range"]) {
+  --slider-color: var(--primary);
+  width: 100%;
+  min-height: var(--size-touch-web);
+  margin: 0;
+  accent-color: var(--slider-color);
+  cursor: pointer;
+}
+
+/* Switch (52 × 32 track, 16 thumb off, 24 on): <input type="checkbox"
+   class="switch" role="switch">. The web settings keep their Yes / No lists
+   until E3 is decided; the class is ready for it (see dev/components.html). */
+.switch {
+  appearance: none;
+  -webkit-appearance: none;
+  position: relative;
+  flex: none;
+  width: 3.25rem;
+  height: 2rem;
+  margin: 0;
+  border: 2px solid var(--outline);
+  border-radius: var(--radius-full);
+  background-color: var(--surface-container-highest);
+  cursor: pointer;
+  transition: background-color var(--duration-fast) var(--easing-standard),
+    border-color var(--duration-fast) var(--easing-standard);
+}
+
+.switch::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 0.375rem;
+  width: 1rem;
+  height: 1rem;
+  border-radius: var(--radius-full);
+  background: var(--outline);
+  transform: translateY(-50%);
+  transition: left var(--duration-base) var(--easing-standard),
+    width var(--duration-base) var(--easing-standard),
+    height var(--duration-base) var(--easing-standard);
+}
+
+/* 48 px target around the 32 px track. */
+.switch::after {
+  content: "";
+  position: absolute;
+  inset: -0.5rem -0.125rem;
+}
+
+.switch:checked {
+  background-color: var(--primary);
+  border-color: var(--primary);
+}
+
+.switch:checked::before {
+  left: 1.375rem;
+  width: 1.5rem;
+  height: 1.5rem;
+  background: var(--on-primary);
+}
+
+.switch:active:not(:disabled)::before {
+  width: 1.75rem;
+  height: 1.75rem;
+}
+
+.switch:checked:active:not(:disabled)::before {
+  left: 1.125rem;
+}
+
+.switch:disabled {
+  opacity: var(--opacity-disabled-content);
+  cursor: default;
 }
 
 main.view {
@@ -194,6 +348,7 @@ main.view {
 }
 
 .day-nav-btn {
+  position: relative;
   display: grid;
   place-items: center;
   width: 2.1rem;
@@ -206,6 +361,13 @@ main.view {
   line-height: 0;
   cursor: pointer;
   flex-shrink: 0;
+}
+
+.day-nav-btn::after,
+.gauge-info-btn::after {
+  content: "";
+  position: absolute;
+  inset: calc((100% - var(--size-touch-web)) / 2);
 }
 
 .day-nav-btn svg {
@@ -325,6 +487,7 @@ main.view {
 }
 
 .gauge-info-btn {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -912,12 +1075,6 @@ main.view {
   color: var(--on-surface-variant);
 }
 
-.chip--ghost {
-  background: transparent;
-  border: 1px solid color-mix(in srgb, var(--on-surface-variant) 35%, transparent);
-  color: var(--on-surface-variant);
-}
-
 .nutrition-detail {
   display: grid;
   gap: var(--space-12);
@@ -1048,36 +1205,6 @@ main.view {
   cursor: pointer;
 }
 
-.nutrient-picker__row input[type="checkbox"] {
-  appearance: none;
-  -webkit-appearance: none;
-  width: 1.15rem;
-  height: 1.15rem;
-  margin: 0;
-  flex: 0 0 1.15rem;
-  box-sizing: border-box;
-  border: 1.5px solid color-mix(in srgb, var(--on-surface-variant) 55%, transparent);
-  border-radius: var(--radius-xs);
-  background: transparent;
-  padding: 0;
-  accent-color: var(--primary);
-  cursor: pointer;
-}
-
-.nutrient-picker__row input[type="checkbox"]:checked {
-  background: var(--primary);
-  border-color: var(--primary);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23fff6ec' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 8.5 6.5 11.5 12.5 4.5'/%3E%3C/svg%3E");
-  background-size: 0.85rem 0.85rem;
-  background-position: center;
-  background-repeat: no-repeat;
-}
-
-.nutrient-picker__row input[type="checkbox"]:focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: 2px;
-}
-
 /* —— Water —— */
 .water-row {
   display: grid;
@@ -1105,7 +1232,6 @@ main.view {
 
 /* Fasting goal quick-pick chips in Settings. */
 .fasting-presets { display: flex; flex-wrap: wrap; gap: var(--space-8); margin-top: var(--space-8); }
-.fasting-presets .chip--active { background: var(--fasting); color: var(--surface); }
 .fasting-auto-tag {
   font-size: var(--t-overline-size);
   font-weight: 600;
@@ -1148,20 +1274,8 @@ main.view {
 }
 
 .note-row__input {
-  width: 100%;
-  box-sizing: border-box;
   resize: vertical;
-  border: 1px solid var(--outline-variant);
-  border-radius: var(--radius-md);
-  padding: var(--space-8) var(--space-12);
   font: inherit;
-  background: var(--surface-container-high);
-  color: inherit;
-}
-
-.note-row__input:focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: 2px;
 }
 
 .note-row__actions {
@@ -1194,19 +1308,6 @@ main.view {
   gap: var(--space-4);
   flex-wrap: wrap;
 }
-
-.chip {
-  border: 1px solid var(--outline-variant);
-  background: var(--surface-container-high);
-  color: var(--on-surface);
-  border-radius: var(--radius-full);
-  padding: var(--space-4) var(--space-12);
-  font-size: var(--t-label-sm-size);
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.chip:hover { border-color: color-mix(in srgb, var(--primary) 50%, var(--outline-variant)); }
 
 /* —— Meal cards —— */
 .meal-card {
@@ -1452,7 +1553,7 @@ main.view {
   margin-top: var(--space-4);
 }
 
-.add-food-water-slider input[type="range"] { width: 100%; accent-color: var(--water, var(--primary)); }
+.add-food-water-slider input[type="range"] { --slider-color: var(--water); }
 
 .analyze-mode--note .analyze-photo-field { opacity: 0.72; }
 .analyze-mode--photo .analyze-note-field label::after { content: none; }
@@ -1470,28 +1571,44 @@ main.view {
   right: var(--chrome-inset-right);
   bottom: calc(var(--chrome-bottom) + 1rem);
   z-index: 25;
-  width: 3.4rem;
-  height: 3.4rem;
+  width: var(--size-fab);
+  height: var(--size-fab);
   border-radius: var(--radius-full);
   border: none;
-  background: var(--primary);
+  background-color: var(--primary);
   color: var(--on-primary);
   font-size: 1.6rem; /* glyph: FAB plus */
   font-weight: 700;
-  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+  box-shadow: var(--shadow-fab), var(--shadow-glow);
   cursor: pointer;
-  transition: transform var(--duration-base) var(--easing-exit);
+  transition: transform var(--duration-base) var(--easing-bounce),
+    scale var(--duration-instant) var(--easing-standard);
 }
 
 .fab[aria-expanded="true"] { transform: rotate(45deg); }
 
-/* Home reserves the FAB zone (its 1rem lift + 3.4rem size) so the last entry
+.fab:hover {
+  background-image: linear-gradient(
+    color-mix(in srgb, currentColor var(--opacity-state-hover), transparent),
+    color-mix(in srgb, currentColor var(--opacity-state-hover), transparent)
+  );
+}
+
+.fab:active {
+  scale: 0.96;
+  background-image: linear-gradient(
+    color-mix(in srgb, currentColor var(--opacity-state-pressed), transparent),
+    color-mix(in srgb, currentColor var(--opacity-state-pressed), transparent)
+  );
+}
+
+/* Home reserves the FAB zone (16 + 56 + 16 = 88 px, Fab) so the last entry
    scrolls clear of the add button, not only of the nav (Android parity with
    the #156 fix; PWA half of #182). diary-view is an inline custom element:
    block is what gives its bottom padding a place in flow. */
 diary-view {
   display: block;
-  padding-bottom: 4.4rem; /* layout: FAB reserve */
+  padding-bottom: 5.5rem; /* layout: FAB reserve */
 }
 
 .toast {
@@ -1967,20 +2084,7 @@ diary-view {
 .range-chips .chip {
   flex: 1 1 0;
   min-width: 0;
-  text-align: center;
-  background: transparent;
-  border: 1px solid var(--outline-variant);
-  border-radius: var(--radius-sm);
-  padding: var(--space-8) var(--space-4);
-  font-size: var(--t-caption-size);
-  font-weight: 500;
-  color: var(--on-surface);
-}
-
-.range-chips .chip.is-active {
-  background: var(--nav-indicator);
-  border-color: transparent;
-  color: var(--on-surface);
+  padding-inline: var(--space-4);
 }
 
 .chart-tip {
@@ -2205,34 +2309,9 @@ diary-view {
   transition: width var(--duration-slow) var(--easing-standard);
 }
 
-/* Android BodyMetricToggle segmented control */
-.metric-toggle {
-  display: flex;
-  gap: 0;
-  margin-bottom: var(--space-12);
-  padding: var(--space-2);
-  border-radius: var(--radius-lg);
-  border: 1px solid var(--outline-variant);
-  background: color-mix(in srgb, var(--surface-container-high) 55%, transparent);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
-}
-
+/* Android BodyMetricToggle: a .seg whose two segments share the width. */
 .metric-toggle__segment {
-  flex: 1;
-  border: 0;
-  border-radius: var(--radius-md);
-  padding: var(--space-8) 0;
-  background: transparent;
-  color: color-mix(in srgb, var(--on-surface) var(--opacity-secondary), transparent);
-  font-size: var(--t-body-size);
-  font-weight: 500;
-  cursor: pointer;
-}
-
-.metric-toggle__segment.is-active {
-  background: var(--primary-container);
-  color: var(--on-primary-container);
-  font-weight: 600;
+  flex: 1 1 0;
 }
 
 .history-list {
@@ -2326,18 +2405,6 @@ form.entry-form {
   min-width: 0;
 }
 
-.field label {
-  font-size: var(--t-caption-size);
-  color: var(--on-surface-variant);
-}
-
-.field-hint {
-  margin: var(--space-2) 0 0;
-  font-size: var(--t-caption-size);
-  color: var(--on-surface-variant);
-  line-height: 1.35;
-}
-
 .field-hint-details {
   margin: var(--space-4) 0 var(--space-2);
   font-size: var(--t-caption-size);
@@ -2375,19 +2442,6 @@ form.entry-form {
   margin-top: var(--space-4);
 }
 
-.field input:not([type="checkbox"]):not([type="radio"]),
-.field select,
-.field textarea {
-  width: 100%;
-  max-width: 100%;
-  box-sizing: border-box;
-  background: var(--surface-container-high);
-  border: 1px solid var(--outline-variant);
-  border-radius: var(--radius-md);
-  padding: var(--space-8) var(--space-12);
-  font-size: var(--t-body-lg-size);
-}
-
 .field-row {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -2405,31 +2459,556 @@ form.entry-form {
   }
 }
 
+/* ═══ Components (design system step 4) ═══════════════════════════════════
+   One class per component, modifiers for variants; the demo page
+   dev/components.html shows every state. States follow the common matrix
+   (sections/03-composants.md): hover = 8 % layer of the content color,
+   pressed = 12 % layer (+ 0.96 scale on buttons), focus = the ring above,
+   disabled = on-surface at 12 % (container) and 38 % (content). The state
+   layer is a background-image over the role color, so variants set
+   `background-color`, never the `background` shorthand. */
+
+/* —— Buttons: .btn = secondary (C5), --primary, --tonal, --text, --danger;
+   48 px pill, `label` text, optional 20 px icon, never truncated (R6). —— */
 .btn {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: var(--space-8);
   width: auto;
   max-width: 100%;
   box-sizing: border-box;
-  min-height: 2.7rem;
-  padding: var(--space-8) var(--space-16);
+  min-height: var(--size-touch);
+  padding: var(--space-8) var(--space-24);
+  border: 1px solid var(--outline);
   border-radius: var(--radius-full);
-  font-weight: 700;
-  border: none;
-  cursor: pointer;
+  background-color: transparent;
+  color: var(--primary);
+  font: var(--t-label);
+  letter-spacing: var(--t-label-tracking);
+  text-align: center;
   text-decoration: none;
+  cursor: pointer;
+  transition: transform var(--duration-instant) var(--easing-standard),
+    background-color var(--duration-fast) var(--easing-standard),
+    box-shadow var(--duration-fast) var(--easing-standard);
 }
 
+.btn > svg {
+  flex: none;
+  width: var(--size-icon-sm);
+  height: var(--size-icon-sm);
+}
+
+.btn:has(> svg) {
+  padding-inline: var(--space-16);
+}
+
+.btn--primary {
+  border-color: transparent;
+  background-color: var(--primary);
+  color: var(--on-primary);
+  box-shadow: var(--shadow-glow);
+}
+
+.btn--tonal {
+  border-color: transparent;
+  background-color: var(--primary-container);
+  color: var(--on-primary-container);
+}
+
+/* `.btn--ghost` is the pre-step-4 name of the secondary button. */
+.btn--secondary,
+.btn--ghost {
+  border-color: var(--outline);
+  background-color: transparent;
+  color: var(--primary);
+}
+
+.btn--text {
+  border-color: transparent;
+  background-color: transparent;
+  color: var(--primary);
+  padding-inline: var(--space-12);
+}
+
+.btn--danger {
+  border-color: transparent;
+  background-color: var(--error);
+  color: var(--on-error);
+}
+
+/* Compact (36 px) inside a row; the ::after keeps a 48 px target. */
+.btn--sm {
+  min-height: 2.25rem;
+  padding: var(--space-4) var(--space-16);
+  font: var(--t-label-sm);
+  letter-spacing: var(--t-label-sm-tracking);
+}
+
+.btn--sm::after {
+  content: "";
+  position: absolute;
+  inset: -0.375rem 0;
+}
+
+.btn--block,
 form.entry-form > .btn--primary,
 form.entry-form > button.btn--primary,
 .subpage-cta .btn--primary {
   width: 100%;
 }
 
-.btn--primary { background: var(--primary); color: var(--on-primary); }
-.btn--ghost { background: transparent; border: 1px solid var(--outline-variant); color: var(--on-surface); }
-.btn--danger { background: transparent; border: 1px solid var(--error); color: var(--error); }
+.btn:hover:not(:disabled, [aria-disabled="true"], [aria-busy="true"]) {
+  background-image: linear-gradient(
+    color-mix(in srgb, currentColor var(--opacity-state-hover), transparent),
+    color-mix(in srgb, currentColor var(--opacity-state-hover), transparent)
+  );
+}
+
+.btn:active:not(:disabled, [aria-disabled="true"], [aria-busy="true"]) {
+  transform: scale(0.96);
+  background-image: linear-gradient(
+    color-mix(in srgb, currentColor var(--opacity-state-pressed), transparent),
+    color-mix(in srgb, currentColor var(--opacity-state-pressed), transparent)
+  );
+}
+
+.btn:disabled,
+.btn[aria-disabled="true"] {
+  border-color: transparent;
+  background-color: color-mix(in srgb, var(--on-surface) var(--opacity-disabled-container), transparent);
+  background-image: none;
+  color: color-mix(in srgb, var(--on-surface) var(--opacity-disabled-content), transparent);
+  box-shadow: none;
+  cursor: default;
+}
+
+.btn--secondary:disabled,
+.btn--ghost:disabled {
+  border-color: color-mix(in srgb, var(--on-surface) var(--opacity-disabled-container), transparent);
+  background-color: transparent;
+}
+
+.btn--text:disabled {
+  background-color: transparent;
+}
+
+/* Loading: aria-busy="true". A 20 px spinner replaces the icon, the label
+   stays (for assistive tech too) and clicks are ignored. */
+.btn[aria-busy="true"] {
+  pointer-events: none;
+}
+
+.btn[aria-busy="true"] > svg {
+  display: none;
+}
+
+.btn[aria-busy="true"]::before {
+  content: "";
+  flex: none;
+  width: var(--size-icon-sm);
+  height: var(--size-icon-sm);
+  box-sizing: border-box;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: var(--radius-full);
+  animation: btn-spin 0.8s linear infinite;
+}
+
+@keyframes btn-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* —— Chips: one class (C3). .chip = action chip (surface-container-high);
+   --filter = outlined, selected via .is-active / .chip--active /
+   aria-pressed / aria-selected (primary-container + check); --macro, --daytype
+   (dot + text) and --planned (mini “PRÉVU” badge). 32 px, 48 px target. —— */
+.chip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4);
+  min-height: 2rem;
+  box-sizing: border-box;
+  padding: 0 var(--space-12);
+  border: 1px solid transparent;
+  border-radius: var(--radius-full);
+  background-color: var(--surface-container-high);
+  color: var(--on-surface);
+  font: var(--t-label-sm);
+  letter-spacing: var(--t-label-sm-tracking);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--duration-fast) var(--easing-standard),
+    color var(--duration-fast) var(--easing-standard);
+}
+
+.chip::after {
+  content: "";
+  position: absolute;
+  inset: -0.5rem -0.125rem;
+}
+
+/* `.chip--ghost` is the pre-step-4 name of the outlined chip. */
+.chip--filter,
+.chip--ghost {
+  border-color: var(--outline);
+  background-color: transparent;
+  color: var(--on-surface-variant);
+}
+
+.chip.is-active,
+.chip--active,
+.chip[aria-pressed="true"],
+.chip[aria-selected="true"] {
+  border-color: transparent;
+  background-color: var(--primary-container);
+  color: var(--on-primary-container);
+}
+
+.chip--filter.is-active::before,
+.chip--filter.chip--active::before,
+.chip--filter[aria-pressed="true"]::before,
+.chip--filter[aria-selected="true"]::before {
+  content: "";
+  width: 0.3rem;
+  height: 0.6rem;
+  margin: -0.125rem var(--space-2) 0; /* layout: optical centre of the check */
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+.chip:hover:not(:disabled) {
+  background-image: linear-gradient(
+    color-mix(in srgb, currentColor var(--opacity-state-hover), transparent),
+    color-mix(in srgb, currentColor var(--opacity-state-hover), transparent)
+  );
+}
+
+.chip:active:not(:disabled) {
+  background-image: linear-gradient(
+    color-mix(in srgb, currentColor var(--opacity-state-pressed), transparent),
+    color-mix(in srgb, currentColor var(--opacity-state-pressed), transparent)
+  );
+}
+
+.chip:disabled {
+  opacity: var(--opacity-disabled-content);
+  cursor: default;
+}
+
+.chip--macro,
+.chip--daytype {
+  --chip-dot: var(--on-surface-variant);
+  font-variant-numeric: tabular-nums;
+}
+
+.chip--macro::before,
+.chip--daytype::before {
+  content: "";
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: var(--radius-full);
+  background: var(--chip-dot);
+}
+
+.chip--daytype.is-active,
+.chip--daytype[aria-pressed="true"] {
+  background-color: var(--surface-container-high);
+  color: var(--on-surface);
+  box-shadow: inset 0 0 0 2px var(--chip-dot);
+}
+
+.chip--planned {
+  min-height: 1.25rem;
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-sm);
+  background-color: var(--surface-container-highest);
+  color: var(--on-surface-variant);
+  font: var(--t-overline);
+  letter-spacing: var(--t-overline-tracking);
+  text-transform: uppercase;
+  cursor: default;
+}
+
+.chip--planned::after {
+  content: none;
+}
+
+.chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+  margin: var(--space-8) 0 var(--space-12);
+}
+
+/* —— Text and search fields (C15, R12): surface-container-high, 1 px
+   `outline`, 48 px, radius-md; hover on-surface; focus 2 px primary (the
+   keyboard ring is the global one); error 2 px error. The legacy per-view
+   fields share the rule. —— */
+.input,
+.field input:not([type="checkbox"]):not([type="radio"], [type="range"]),
+.field select,
+.field textarea,
+.note-row__input,
+.dialog__input-wrap,
+.search-field {
+  width: 100%;
+  max-width: 100%;
+  min-height: var(--size-touch);
+  box-sizing: border-box;
+  padding: var(--space-8) var(--space-12);
+  border: 1px solid var(--outline);
+  border-radius: var(--radius-md);
+  background-color: var(--surface-container-high);
+  color: var(--on-surface);
+  font-size: var(--t-body-lg-size);
+  transition: border-color var(--duration-fast) var(--easing-standard),
+    box-shadow var(--duration-fast) var(--easing-standard);
+}
+
+.input:hover,
+.field input:not([type="checkbox"]):not([type="radio"], [type="range"]):hover,
+.field select:hover,
+.field textarea:hover,
+.note-row__input:hover,
+.dialog__input-wrap:hover,
+.search-field:hover {
+  border-color: var(--on-surface);
+}
+
+.input:focus,
+.field input:not([type="checkbox"]):not([type="radio"], [type="range"]):focus,
+.field select:focus,
+.field textarea:focus,
+.note-row__input:focus,
+.dialog__input-wrap:focus-within,
+.search-field:focus {
+  border-color: var(--primary);
+  box-shadow: inset 0 0 0 1px var(--primary);
+}
+
+.input[aria-invalid="true"],
+.field--error input:not([type="checkbox"]):not([type="radio"], [type="range"]),
+.field--error select,
+.field--error textarea,
+.field input:not([type="checkbox"]):not([type="radio"], [type="range"])[aria-invalid="true"],
+.dialog__input-wrap:has([aria-invalid="true"]) {
+  border-color: var(--error);
+  box-shadow: inset 0 0 0 1px var(--error);
+}
+
+.input:disabled,
+.field input:not([type="checkbox"]):not([type="radio"], [type="range"]):disabled,
+.field select:disabled,
+.field textarea:disabled {
+  border-color: color-mix(in srgb, var(--on-surface) var(--opacity-disabled-container), transparent);
+  color: color-mix(in srgb, var(--on-surface) var(--opacity-disabled-content), transparent);
+  cursor: default;
+}
+
+.input[readonly],
+.field input:not([type="checkbox"]):not([type="radio"], [type="range"])[readonly] {
+  border-color: transparent;
+}
+
+/* Search: a pill, 16 px start padding. */
+.search-field {
+  padding-inline: var(--space-16) var(--space-12);
+  border-radius: var(--radius-full);
+}
+
+.field label,
+.field__label {
+  font-size: var(--t-caption-size);
+  color: var(--on-surface-variant);
+}
+
+.field:focus-within > label:not(.checkbox-row) {
+  color: var(--primary);
+}
+
+/* One help line under a field (C4): .field__help (.field-hint is its
+   pre-step-4 name), and the error line .field__error. */
+.field__help,
+.field-hint {
+  margin: var(--space-2) 0 0;
+  font-size: var(--t-caption-size);
+  line-height: var(--t-caption-line);
+  color: var(--on-surface-variant);
+}
+
+.field__error {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  margin: var(--space-2) 0 0;
+  font-size: var(--t-caption-size);
+  line-height: var(--t-caption-line);
+  color: var(--error);
+}
+
+.field__error::before {
+  content: "!"; /* glyph: error mark */
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  border-radius: var(--radius-full);
+  background: var(--error);
+  color: var(--on-error);
+  font-size: var(--t-overline-size);
+  font-weight: 700;
+}
+
+/* —— Segmented tabs (R11, R24): surface-container-high pill, 4 px inset;
+   selected = primary-container / on-primary-container, no check, the text
+   does not move. Each segment is as wide as its label, the rest is shared;
+   a bar under 300 px drops to a 13 px label and 4 px side padding; past
+   that, multi-word labels wrap on two lines and, last resort (large text),
+   segments wrap onto a second row instead of being cut. —— */
+.seg {
+  container-type: inline-size;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  margin-bottom: var(--space-12);
+  padding: var(--space-4);
+  border-radius: var(--radius-full);
+  background: var(--surface-container-high);
+}
+
+/* Basis = the longest word, so a long label wraps inside its segment before
+   the bar wraps a segment onto a second row; single-word labels keep their
+   width and share the rest. */
+.seg > button {
+  position: relative;
+  flex: 1 1 min-content;
+  min-width: min-content;
+  min-height: 2.5rem;
+  padding: var(--space-2) var(--space-8);
+  border: 0;
+  border-radius: var(--radius-full);
+  background-color: transparent;
+  color: var(--on-surface-variant);
+  font: var(--t-label);
+  letter-spacing: var(--t-label-tracking);
+  text-align: center;
+  cursor: pointer;
+  transition: background-color var(--duration-fast) var(--easing-standard),
+    color var(--duration-fast) var(--easing-standard);
+}
+
+/* 48 px target around the 40 px segment. */
+.seg > button::after {
+  content: "";
+  position: absolute;
+  inset: -0.25rem 0;
+}
+
+.seg > button[aria-selected="true"],
+.seg > button[aria-pressed="true"],
+.seg > button.is-active {
+  background-color: var(--primary-container);
+  color: var(--on-primary-container);
+}
+
+.seg > button:hover:not(:disabled) {
+  background-image: linear-gradient(
+    color-mix(in srgb, currentColor var(--opacity-state-hover), transparent),
+    color-mix(in srgb, currentColor var(--opacity-state-hover), transparent)
+  );
+}
+
+.seg > button:disabled {
+  opacity: var(--opacity-disabled-content);
+  cursor: default;
+}
+
+@container (max-width: 300px) {
+  .seg > button {
+    padding-inline: var(--space-4);
+    font-size: 0.8125rem; /* type: 13 px segmented label under 300 px (SegmentedTabs) */
+    letter-spacing: 0;
+  }
+}
+
+/* —— Selection cards: surface-container, outline-variant hairline, check
+   circle at the end; selected = 2 px primary, primary-container at 40 %,
+   filled check. —— */
+.select-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-12);
+  width: 100%;
+  min-height: 3.5rem;
+  box-sizing: border-box;
+  padding: var(--space-16);
+  border: 1px solid var(--outline-variant);
+  border-radius: var(--radius-lg);
+  background-color: var(--surface-container);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: transform var(--duration-instant) var(--easing-standard),
+    background-color var(--duration-fast) var(--easing-standard),
+    border-color var(--duration-fast) var(--easing-standard);
+}
+
+.select-card:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.select-card.is-selected,
+.select-card[aria-pressed="true"],
+.select-card[aria-checked="true"] {
+  border-color: var(--primary);
+  box-shadow: inset 0 0 0 1px var(--primary);
+  background-color: color-mix(in srgb, var(--primary-container) 40%, var(--surface-container));
+}
+
+.select-card:disabled {
+  opacity: var(--opacity-disabled-content);
+  cursor: default;
+}
+
+.select-card__check {
+  display: inline-grid;
+  place-content: center;
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  box-sizing: border-box;
+  border: 2px solid var(--outline);
+  border-radius: var(--radius-full);
+}
+
+.select-card.is-selected .select-card__check,
+.select-card[aria-pressed="true"] .select-card__check,
+.select-card[aria-checked="true"] .select-card__check {
+  border-color: var(--primary);
+  background: var(--primary);
+}
+
+.select-card.is-selected .select-card__check::before,
+.select-card[aria-pressed="true"] .select-card__check::before,
+.select-card[aria-checked="true"] .select-card__check::before {
+  content: "";
+  width: 0.25rem;
+  height: 0.5rem;
+  margin-top: -0.125rem; /* layout: optical centre of the check */
+  border: solid var(--on-primary);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
 
 .btn-row {
   display: flex;
@@ -2745,35 +3324,6 @@ form.entry-form > button.btn--primary,
   color: var(--on-surface-variant);
 }
 
-.chip-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-8);
-  margin: var(--space-8) 0 var(--space-12);
-}
-
-.chip {
-  appearance: none;
-  border: 1px solid color-mix(in srgb, var(--kcal) 35%, transparent);
-  background: color-mix(in srgb, var(--kcal) 12%, transparent);
-  color: inherit;
-  border-radius: var(--radius-full);
-  padding: var(--space-4) var(--space-12);
-  font-size: var(--t-caption-size);
-  cursor: pointer;
-}
-
-.chip:disabled {
-  opacity: 0.5;
-  cursor: default;
-}
-
-.field-hint {
-  margin: var(--space-2) 0 var(--space-8);
-  font-size: var(--t-body-size);
-  color: var(--on-surface-variant);
-}
-
 .field-label {
   display: block;
   font-size: var(--t-label-size);
@@ -2900,6 +3450,10 @@ form.entry-form > button.btn--primary,
 }
 
 .install-banner__dismiss {
+  display: inline-grid;
+  place-items: center;
+  min-width: var(--size-touch-web);
+  min-height: var(--size-touch-web);
   background: none;
   border: none;
   color: var(--on-surface-variant);
@@ -2942,6 +3496,10 @@ form.entry-form > button.btn--primary,
 }
 
 .fill-gaps-banner__dismiss {
+  display: inline-grid;
+  place-items: center;
+  min-width: var(--size-touch-web);
+  min-height: var(--size-touch-web);
   background: none;
   border: none;
   color: var(--on-surface-variant);
@@ -3030,6 +3588,10 @@ form.entry-form > button.btn--primary,
 }
 
 .update-toast__dismiss {
+  display: inline-grid;
+  place-items: center;
+  min-width: var(--size-touch-web);
+  min-height: var(--size-touch-web);
   background: none;
   border: none;
   color: var(--on-surface-variant);
@@ -3203,28 +3765,6 @@ form.entry-form > button.btn--primary,
   gap: var(--space-8);
 }
 
-.onboarding-choice {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-12);
-  width: 100%;
-  padding: var(--space-16) var(--space-16);
-  border-radius: var(--radius-lg);
-  border: 1.5px solid var(--outline-variant);
-  background: color-mix(in srgb, var(--surface-container-high) 90%, transparent);
-  color: inherit;
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-
-.onboarding-choice.is-selected {
-  border-color: color-mix(in srgb, var(--primary) 70%, transparent);
-  background: color-mix(in srgb, var(--primary) 14%, var(--surface-container-high));
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--primary) 35%, transparent);
-}
-
 .onboarding-choice__label {
   font-weight: 650;
   font-size: var(--t-title-section-size);
@@ -3236,20 +3776,6 @@ form.entry-form > button.btn--primary,
   color: var(--on-surface-variant);
   font-size: var(--t-caption-size);
   font-weight: 500;
-}
-
-.onboarding-choice__check {
-  width: 1.25rem;
-  height: 1.25rem;
-  border-radius: var(--radius-full);
-  border: 1.5px solid color-mix(in srgb, var(--on-surface-variant) 45%, transparent);
-  flex-shrink: 0;
-}
-
-.onboarding-choice.is-selected .onboarding-choice__check {
-  border-color: var(--primary);
-  background: var(--primary);
-  box-shadow: inset 0 0 0 3px var(--surface-container);
 }
 
 .onboarding-building {
@@ -3480,11 +4006,6 @@ form.entry-form > button.btn--primary,
   color: var(--primary);
 }
 
-.onboarding-pace__slider {
-  width: 100%;
-  accent-color: var(--primary);
-}
-
 .onboarding-pace__card {
   width: 100%;
   padding: var(--space-12) var(--space-16);
@@ -3561,8 +4082,8 @@ form.entry-form > button.btn--primary,
 .subpage-bar__back {
   display: grid;
   place-items: center;
-  width: 2.4rem;
-  height: 2.4rem;
+  width: var(--size-touch-web);
+  height: var(--size-touch-web);
   border: none;
   border-radius: var(--radius-full);
   background: transparent;
@@ -3772,7 +4293,7 @@ body.dialog-open {
 .wheel__list {
   position: relative;
   z-index: 1;
-  height: calc(var(--wheel-rows, 5) * var(--wheel-row-h, 44px));
+  height: calc(var(--wheel-rows, 5) * var(--wheel-row-h, 40px));
   overflow-y: auto;
   scroll-snap-type: y mandatory;
   overscroll-behavior: contain;
@@ -3785,20 +4306,22 @@ body.dialog-open {
   display: none;
 }
 .wheel__pad {
-  height: calc((var(--wheel-rows, 5) - 1) * var(--wheel-row-h, 44px) / 2);
+  height: calc((var(--wheel-rows, 5) - 1) * var(--wheel-row-h, 40px) / 2);
 }
 .wheel__item {
-  height: var(--wheel-row-h, 44px);
-  line-height: var(--wheel-row-h, 44px);
+  height: var(--wheel-row-h, 40px);
+  line-height: var(--wheel-row-h, 40px);
   scroll-snap-align: center;
   text-align: center;
-  font-size: var(--t-body-lg-size);
-  font-weight: 600;
+  font-size: var(--t-body-size);
+  font-weight: 500;
   font-variant-numeric: tabular-nums;
   color: var(--on-surface-variant);
 }
 .wheel__item.is-active {
   color: var(--on-surface);
+  font-size: var(--t-num-md-size);
+  font-weight: 700;
 }
 .wheel__unit {
   font-size: var(--t-caption-size);
@@ -3809,10 +4332,10 @@ body.dialog-open {
   z-index: 0;
   left: 0;
   right: 0;
-  top: calc((var(--wheel-rows, 5) - 1) * var(--wheel-row-h, 44px) / 2);
-  height: var(--wheel-row-h, 44px);
-  border-radius: var(--radius-sm);
-  background: color-mix(in srgb, var(--primary) 14%, transparent);
+  top: calc((var(--wheel-rows, 5) - 1) * var(--wheel-row-h, 40px) / 2);
+  height: var(--wheel-row-h, 40px);
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--primary-container) 40%, transparent);
   pointer-events: none;
 }
 
@@ -3820,9 +4343,6 @@ body.dialog-open {
   display: flex;
   align-items: center;
   gap: var(--space-8);
-  background: var(--surface-container-high);
-  border: 1px solid var(--outline-variant);
-  border-radius: var(--radius-md);
   padding: var(--space-2) var(--space-12);
 }
 
@@ -3836,7 +4356,12 @@ body.dialog-open {
   font-variant-numeric: tabular-nums;
 }
 
-.dialog__input:focus-visible { outline: none; }
+/* The ring sits on the wrapper (the visible field), not on the bare input. */
+.dialog__input:focus-visible { outline: 0; } /* focus: replaced by .dialog__input-wrap:has(:focus-visible) */
+.dialog__input-wrap:has(:focus-visible) {
+  outline: var(--size-focus) solid var(--focus);
+  outline-offset: 2px;
+}
 
 .dialog__unit {
   color: var(--on-surface-variant);
@@ -3874,10 +4399,6 @@ body.dialog-open {
   display: flex;
   justify-content: center;
   margin: var(--space-4) 0 var(--space-12);
-}
-
-.progressive-meal-chip {
-  font-weight: 600;
 }
 
 .progressive-meal-list {
@@ -4182,64 +4703,13 @@ button.add-food-section--action svg {
 }
 
 /* —— Saved meals / copy / micros —— */
-.saved-tabs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-4);
-  margin-bottom: var(--space-12);
-}
-
-.saved-tabs button {
-  border: 1px solid var(--outline-variant);
-  background: var(--surface-container-high);
-  color: var(--on-surface);
-  border-radius: var(--radius-full);
-  padding: var(--space-4) var(--space-12);
-  font-size: var(--t-label-sm-size);
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.saved-tabs button[aria-selected="true"] {
-  background: var(--primary);
-  color: var(--on-primary);
-  border-color: transparent;
-}
-
 .saved-meals-search {
-  width: 100%;
-  box-sizing: border-box;
   margin: 0 0 var(--space-8);
-  padding: var(--space-8) var(--space-12);
-  border: 1px solid var(--outline-variant);
-  border-radius: var(--radius-md);
-  background: var(--surface-container-high);
-  color: var(--on-surface);
-  font: inherit;
 }
 
-.saved-sort {
-  display: flex;
-  gap: var(--space-4);
-  margin-bottom: var(--space-12);
-}
-
-.saved-sort button {
-  flex: 1;
-  border: 1px solid var(--outline-variant);
-  background: var(--surface-container-high);
-  color: var(--on-surface);
-  border-radius: var(--radius-full);
-  padding: var(--space-4) var(--space-12);
-  font-size: var(--t-label-sm-size);
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.saved-sort button[aria-pressed="true"] {
-  background: var(--primary);
-  color: var(--on-primary);
-  border-color: transparent;
+/* Sort options share the width evenly (labels are short). */
+.saved-sort > button {
+  flex: 1 1 0;
 }
 
 .copy-select {
@@ -5057,11 +5527,6 @@ body.camera-open {
   font-size: var(--t-caption-size);
   color: var(--primary);
   text-decoration: none;
-}
-
-.btn--sm {
-  padding: var(--space-4) var(--space-12);
-  font-size: var(--t-caption-size);
 }
 
 /* —— Desktop chrome (nav rail + wider column) —— */

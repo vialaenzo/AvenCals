@@ -18,7 +18,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AddCircle
 import androidx.compose.material.icons.filled.MonitorWeight
 import androidx.compose.material.icons.filled.Percent
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -42,6 +41,7 @@ import app.chompass.models.WeightEntry
 import app.chompass.models.UnitFormat
 import app.chompass.ui.theme.AppColors
 import app.chompass.ui.theme.AvenType
+import app.chompass.ui.components.AvenFilterChip
 
 internal fun formatPercent(fraction: Double): String =
     UnitFormat.percent(fraction * 100)
@@ -325,7 +325,7 @@ private fun SeriesChip(
     enabled: Boolean,
     onClick: () -> Unit,
 ) {
-    FilterChip(
+    AvenFilterChip(
         selected = selected,
         onClick = onClick,
         enabled = enabled,

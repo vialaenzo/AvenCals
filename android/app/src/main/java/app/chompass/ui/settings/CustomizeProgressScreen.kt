@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -38,6 +37,7 @@ import app.chompass.ui.progress.TrackedItemType
 import app.chompass.ui.theme.AvenType
 import java.util.Locale
 import app.chompass.ui.theme.AvenCardRadius
+import app.chompass.ui.components.AvenSwitch
 
 /**
  * Settings → App & Display → Customize progress. Groups everything that tunes the
@@ -292,7 +292,7 @@ private fun MeasurementSiteToggleRow(
             )
         }
         Spacer(Modifier.padding(start = 8.dp))
-        Switch(checked = checked, onCheckedChange = onChange)
+        AvenSwitch(checked = checked, onCheckedChange = onChange)
     }
 }
 
@@ -343,6 +343,6 @@ private fun NutrientToggleRow(
             modifier = Modifier.weight(1f),
         )
         Spacer(Modifier.padding(start = 8.dp))
-        Switch(checked = checked, onCheckedChange = onChange, enabled = enabled)
+        AvenSwitch(checked = checked, onCheckedChange = onChange, enabled = enabled)
     }
 }

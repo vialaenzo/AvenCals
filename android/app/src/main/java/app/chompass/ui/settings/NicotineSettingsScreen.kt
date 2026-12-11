@@ -8,8 +8,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.FilterAlt
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -28,6 +26,8 @@ import app.chompass.R
 import app.chompass.models.HabitPreset
 import app.chompass.models.HabitPresetDomain
 import app.chompass.ui.theme.warning
+import app.chompass.ui.components.AvenFilterChip
+import app.chompass.ui.theme.AvenTheme
 
 /**
  * Optional nicotine tracker settings: enable, daily count limit (0 = none),
@@ -99,7 +99,7 @@ fun NicotineSettingsScreen(
                 ) {
                     ui.nicotinePresets.presets.forEach { preset ->
                         val selected = ui.nicotineQuickKinds.contains(preset.id)
-                        FilterChip(
+                        AvenFilterChip(
                             selected = selected,
                             onClick = {
                                 val next = if (selected) {
@@ -110,9 +110,8 @@ fun NicotineSettingsScreen(
                                 vm.setNicotineQuickKinds(next)
                             },
                             label = { Text(presetLabel(preset, HabitPresetDomain.NICOTINE)) },
-                            colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = MaterialTheme.colorScheme.warning.copy(alpha = 0.18f),
-                            ),
+                            selectedContainerColor = MaterialTheme.colorScheme.warning.copy(alpha = 0.18f),
+                            selectedLabelColor = AvenTheme.colors.onSurface,
                         )
                     }
                 }

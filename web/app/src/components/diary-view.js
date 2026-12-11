@@ -1881,7 +1881,7 @@ export class DiaryView extends HTMLElement {
     const off = createOffSearch(paintOff);
 
     const tabsHtml = () => `
-        <div class="saved-tabs" role="tablist">
+        <div class="saved-tabs seg" role="tablist">
           ${["RECENTS", "FREQUENT", "FAVORITES", "RECIPES"]
             .map(
               (s) =>
@@ -2058,8 +2058,8 @@ export class DiaryView extends HTMLElement {
 
       const recentsChrome =
         segment === "RECENTS"
-          ? `<input type="search" class="saved-meals-search" data-saved-search placeholder="${t("saved_meals.search_placeholder")}" value="${escapeAttr(recentsQuery)}" />
-        <div class="saved-sort" role="group">
+          ? `<input type="search" class="saved-meals-search search-field" data-saved-search placeholder="${t("saved_meals.search_placeholder")}" value="${escapeAttr(recentsQuery)}" />
+        <div class="saved-sort seg" role="group">
           ${["recent", "name", "size"]
             .map(
               (s) =>

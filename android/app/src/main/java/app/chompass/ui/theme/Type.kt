@@ -9,6 +9,13 @@ import androidx.compose.ui.unit.sp
 internal fun TextStyle.tabular(): TextStyle = copy(fontFeatureSettings = "tnum")
 
 /**
+ * Segmented-tab label on a bar narrower than 300 dp (SegmentedTabs, R24):
+ * `label` at 13 sp without tracking, so "Fréquents" or "Recettes" fit a
+ * 320 dp phone. Not a scale step; only the segmented control reads it.
+ */
+internal val AvenSegmentCompactLabel: TextStyle = AvenType.label.copy(fontSize = 13.sp, letterSpacing = 0.sp)
+
+/**
  * Material slots filled from [AvenType] where the design maps them (section 2.4).
  * The display and headline slots without a match keep their Material values:
  * `displaySmall` still serves the wheel-picker separators, and the onboarding
