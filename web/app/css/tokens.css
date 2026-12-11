@@ -726,3 +726,110 @@
 .num {
   font-variant-numeric: tabular-nums;
 }
+
+/* Shape, space, size, opacity, glass and motion (sections 2.5 to 2.8).
+   Radii and sizes in px; spaces in rem (space-16 = 1rem) so they follow the
+   browser text size like the type scale. Opacities are percentages for
+   color-mix() and opacity. A glass layer is `background: var(--glass-<layer>)`
+   plus `backdrop-filter: var(--glass-filter)`. */
+:root {
+  --radius-xs: 4px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --radius-2xl: 28px;
+  --radius-full: 999px;
+  --space-2: 0.125rem;
+  --space-4: 0.25rem;
+  --space-8: 0.5rem;
+  --space-12: 0.75rem;
+  --space-16: 1rem;
+  --space-20: 1.25rem;
+  --space-24: 1.5rem;
+  --space-32: 2rem;
+  --space-40: 2.5rem;
+  --size-touch: 48px;
+  --size-touch-web: 44px;
+  --size-icon: 24px;
+  --size-icon-sm: 20px;
+  --size-icon-bubble: 28px;
+  --size-thumb-sm: 44px;
+  --size-thumb-md: 56px;
+  --size-thumb-lg: 72px;
+  --size-day: 36px;
+  --size-bar: 6px;
+  --size-gauge-stroke: 16px;
+  --size-gauge-stroke-compact: 12px;
+  --size-fab: 56px;
+  --size-nav-pill: 64px;
+  --size-hairline: 0.5px;
+  --size-focus: 2px;
+  --opacity-state-hover: 8%;
+  --opacity-state-focus: 10%;
+  --opacity-state-pressed: 12%;
+  --opacity-state-dragged: 16%;
+  --opacity-disabled-content: 38%;
+  --opacity-disabled-container: 12%;
+  --glass-blur-light: 12px;
+  --glass-blur-medium: 18px;
+  --glass-blur-strong: 24px;
+  --glass-saturate: 1.2;
+  --glass-alpha-sheet-light: 82%;
+  --glass-alpha-sheet-medium: 88%;
+  --glass-alpha-sheet-strong: 94%;
+  --glass-alpha-dialog-light: 86%;
+  --glass-alpha-dialog-medium: 91%;
+  --glass-alpha-dialog-strong: 96%;
+  --glass-alpha-off: 100%;
+  --glass-blur: var(--glass-blur-medium);
+  --glass-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  --duration-instant: 100ms;
+  --duration-fast: 180ms;
+  --duration-base: 220ms;
+  --duration-sheet: 260ms;
+  --duration-slow: 300ms;
+  --easing-standard: cubic-bezier(0.2, 0, 0, 1);
+  --easing-exit: cubic-bezier(0.22, 1, 0.36, 1);
+  --easing-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* Reduced motion: fades of 120 ms, no overshoot. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-base: 120ms;
+    --duration-sheet: 120ms;
+    --duration-slow: 120ms;
+    --easing-bounce: var(--easing-standard);
+  }
+}
+
+/* Opaque glass (C14, R16): without backdrop-filter, or with reduced motion,
+   every glass tint becomes its opaque role and the blur goes away. The
+   hairline and the shadow-highlight sheen stay. The selector list outranks
+   the theme blocks above. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root,
+  :root[data-theme],
+  :root:not([data-theme="dark"]) {
+    --glass-filter: none;
+    --glass-sheet: var(--surface-container);
+    --glass-dialog: var(--surface-container-high);
+    --glass-menu: var(--surface-container-high);
+    --glass-card: var(--surface-container);
+    --nav-bar: var(--surface-container-high);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root,
+  :root[data-theme],
+  :root:not([data-theme="dark"]) {
+    --glass-filter: none;
+    --glass-sheet: var(--surface-container);
+    --glass-dialog: var(--surface-container-high);
+    --glass-menu: var(--surface-container-high);
+    --glass-card: var(--surface-container);
+    --nav-bar: var(--surface-container-high);
+  }
+}

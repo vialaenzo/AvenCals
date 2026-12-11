@@ -45,6 +45,7 @@ import app.chompass.models.WeightGoal
 import java.time.LocalDate
 import java.time.Period
 import app.chompass.services.ondevice.OnDeviceCapability
+import app.chompass.ui.theme.CapsuleShape
 @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
 fun OnboardingScreen(container: AppContainer, onComplete: () -> Unit) {
@@ -292,7 +293,7 @@ fun OnboardingScreen(container: AppContainer, onComplete: () -> Unit) {
                             else vm.next()
                         },
                         enabled = ui.canAdvance,
-                        shape = MaterialTheme.shapes.extraLarge,
+                        shape = CapsuleShape,
                         colors = ButtonDefaults.buttonColors(
                             containerColor = MaterialTheme.colorScheme.onBackground,
                             contentColor = MaterialTheme.colorScheme.background
@@ -323,7 +324,7 @@ fun OnboardingScreen(container: AppContainer, onComplete: () -> Unit) {
                         } else vm.next()
                     },
                     enabled = ui.canAdvance,
-                    shape = MaterialTheme.shapes.extraLarge,
+                    shape = CapsuleShape,
                     colors = ButtonDefaults.buttonColors(
                         containerColor = MaterialTheme.colorScheme.onBackground,
                         contentColor = MaterialTheme.colorScheme.background

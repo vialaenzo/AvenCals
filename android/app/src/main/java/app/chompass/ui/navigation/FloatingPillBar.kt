@@ -181,10 +181,10 @@ fun ChompassFloatingPillBar(items: List<FloatingPillItem>, modifier: Modifier = 
 @Composable
 private fun SelectionIndicator(span: IntRange?, modifier: Modifier = Modifier) {
     span ?: return
-    val left by animateIntAsState(span.first, AppMotion.pressSpring(), label = "pill_indicator_left")
+    val left by animateIntAsState(span.first, AppMotion.spatialSpring(), label = "pill_indicator_left")
     val width by animateIntAsState(
         span.last + 1 - span.first,
-        AppMotion.pressSpring(),
+        AppMotion.spatialSpring(),
         label = "pill_indicator_width",
     )
     val density = LocalDensity.current

@@ -152,6 +152,7 @@ import app.chompass.ui.theme.nutrientAccentColor
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import app.chompass.ui.theme.AvenCardRadius
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -1437,7 +1438,7 @@ fun HomeScreen(
                         modifier = Modifier
                             .fillMaxWidth()
                             .clickable { showDayTypeSheet = true },
-                        cornerRadius = 16.dp,
+                        cornerRadius = AvenCardRadius,
                         padding = 0.dp,
                     ) {
                         Row(
@@ -1476,7 +1477,7 @@ fun HomeScreen(
                             .clickable {
                                 showFillGapsSheet = true
                             },
-                        cornerRadius = 16.dp,
+                        cornerRadius = AvenCardRadius,
                         padding = 0.dp
                     ) {
                         Row(
@@ -1514,7 +1515,7 @@ fun HomeScreen(
                         modifier = Modifier
                             .fillMaxWidth()
                             .clickable(onClick = vm::restoreRecoveredReview),
-                        cornerRadius = 16.dp,
+                        cornerRadius = AvenCardRadius,
                         padding = 0.dp
                     ) {
                         Row(

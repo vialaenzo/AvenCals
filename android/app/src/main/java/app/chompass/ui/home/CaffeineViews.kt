@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Edit
@@ -65,6 +64,7 @@ import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import app.chompass.ui.theme.CapsuleShape
 
 /** Renders a mg value compactly: whole numbers without decimals. */
 internal fun formatMg(mg: Double): String =
@@ -124,7 +124,7 @@ fun CaffeineProgressRow(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(5.dp)
-                    .clip(RoundedCornerShape(3.dp)),
+                    .clip(CapsuleShape),
                 color = MaterialTheme.colorScheme.caffeine,
                 trackColor = MaterialTheme.colorScheme.caffeine.copy(alpha = 0.16f),
             )

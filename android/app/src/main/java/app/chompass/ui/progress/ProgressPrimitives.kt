@@ -7,7 +7,6 @@ import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
@@ -43,6 +42,7 @@ import app.chompass.ui.components.LocalBackdropHaze
 import app.chompass.ui.components.hazeGlassFill
 import app.chompass.ui.components.pressScale
 import app.chompass.ui.theme.AvenType
+import app.chompass.ui.theme.AvenCardShape
 
 /**
  * uiautomator reports every Compose FilterChip as selected="false". Debug
@@ -129,7 +129,7 @@ internal fun CardSection(content: @Composable () -> Unit) {
             .fillMaxWidth()
             .hazeGlassFill(
                 MaterialTheme.colorScheme.surfaceContainerLow,
-                RoundedCornerShape(16.dp),
+                AvenCardShape,
                 LocalBackdropHaze.current,
             ),
     ) {

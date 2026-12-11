@@ -86,6 +86,8 @@ import androidx.compose.ui.semantics.Role
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 import kotlin.math.roundToInt
+import app.chompass.ui.theme.AvenCardRadius
+import app.chompass.ui.theme.AvenSquareShape
 
 // ── Section headers / cards / rows ──────────────────────────────────
 
@@ -312,12 +314,12 @@ private fun latestMealRuns(entries: List<FoodEntry>): List<FoodLogMealGroup> {
 }
 
 internal fun sectionCardShape(isFirst: Boolean, isLast: Boolean): RoundedCornerShape {
-    // Grouped-list rounding: the meal card sits at the nested M3 large slot (16dp).
+    // Grouped-list rounding: the meal card is a screen card (AvenCardRadius).
     return when {
-        isFirst && isLast -> RoundedCornerShape(16.dp)
-        isFirst -> RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp)
-        isLast -> RoundedCornerShape(bottomStart = 16.dp, bottomEnd = 16.dp)
-        else -> RoundedCornerShape(0.dp)
+        isFirst && isLast -> RoundedCornerShape(AvenCardRadius)
+        isFirst -> RoundedCornerShape(topStart = AvenCardRadius, topEnd = AvenCardRadius)
+        isLast -> RoundedCornerShape(bottomStart = AvenCardRadius, bottomEnd = AvenCardRadius)
+        else -> AvenSquareShape
     }
 }
 
@@ -361,7 +363,7 @@ internal fun DiaryPlannedChip() {
             .border(
                 0.5.dp,
                 MaterialTheme.colorScheme.primary.copy(alpha = 0.5f),
-                RoundedCornerShape(4.dp),
+                MaterialTheme.shapes.small,
             )
             .padding(horizontal = 4.dp, vertical = 1.dp),
     )
@@ -533,7 +535,7 @@ private fun BoxScope.SwipeBackground(
 internal fun FoodRow(
     entry: FoodEntry,
     isFavorite: Boolean = false,
-    rowShape: RoundedCornerShape = RoundedCornerShape(16.dp),
+    rowShape: RoundedCornerShape = RoundedCornerShape(AvenCardRadius),
     isSelected: Boolean = false,
     macroChips: List<FoodLogMacroChip> = FoodLogMacroChip.DefaultSelection,
     compact: Boolean = false,

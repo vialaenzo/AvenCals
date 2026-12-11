@@ -59,6 +59,10 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.chompass.R
 import app.chompass.ui.theme.AppMotion
+import app.chompass.ui.theme.AvenCardRadius
+import app.chompass.ui.theme.AvenFieldShape
+import app.chompass.ui.theme.AvenSpace
+import app.chompass.ui.theme.CapsuleShape
 
 /** Scrim alpha of the remove-photo X badge shown over image thumbnails. */
 const val PhotoRemoveBadgeScrimAlpha = 0.62f
@@ -69,8 +73,8 @@ fun isDarkTheme(): Boolean = MaterialTheme.colorScheme.background.luminance() < 
 @Composable
 fun ChompassSurface(
     modifier: Modifier = Modifier,
-    cornerRadius: Dp = 16.dp,
-    padding: Dp = 16.dp,
+    cornerRadius: Dp = AvenCardRadius,
+    padding: Dp = AvenSpace.s16,
     contentAlignment: Alignment = Alignment.TopStart,
     elevated: Boolean = true,
     content: @Composable BoxScope.() -> Unit,
@@ -99,8 +103,8 @@ fun ChompassSurface(
 @Composable
 fun ChompassSurfaceColumn(
     modifier: Modifier = Modifier,
-    cornerRadius: Dp = 16.dp,
-    padding: Dp = 16.dp,
+    cornerRadius: Dp = AvenCardRadius,
+    padding: Dp = AvenSpace.s16,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     ChompassSurface(
@@ -172,7 +176,7 @@ fun ChompassTextField(
         keyboardActions = keyboardActions,
         visualTransformation = visualTransformation,
         textStyle = textStyle,
-        shape = MaterialTheme.shapes.small,
+        shape = AvenFieldShape,
         colors = OutlinedTextFieldDefaults.colors(
             focusedBorderColor = fieldAccent,
             cursorColor = fieldAccent,
@@ -224,14 +228,14 @@ fun ChompassDialog(
             modifier = Modifier
                 .fillMaxWidth()
                 .widthIn(max = 560.dp)
-                .padding(horizontal = 24.dp),
+                .padding(horizontal = AvenSpace.s24),
             shape = MaterialTheme.shapes.extraLarge,
             color = glassDialogColor(MaterialTheme.colorScheme.surfaceContainerHigh),
         ) {
             BoxWithConstraints(Modifier.fillMaxWidth()) {
                 Column(
                     modifier = Modifier
-                        .padding(24.dp)
+                        .padding(AvenSpace.s24)
                         .then(
                             if (scrollable) {
                                 Modifier
@@ -241,7 +245,7 @@ fun ChompassDialog(
                                 Modifier
                             }
                         ),
-                    verticalArrangement = Arrangement.spacedBy(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(AvenSpace.s16),
                     content = content,
                 )
             }
@@ -277,7 +281,7 @@ fun ChompassPrimaryButton(
             .pressScale(src, enabled = enabled)
             .height(height),
         interactionSource = src,
-        shape = MaterialTheme.shapes.medium,
+        shape = CapsuleShape,
         colors = ButtonDefaults.buttonColors(
             containerColor = MaterialTheme.colorScheme.primary,
             contentColor = MaterialTheme.colorScheme.onPrimary,

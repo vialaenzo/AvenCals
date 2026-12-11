@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
@@ -52,6 +51,7 @@ import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import app.chompass.ui.theme.CapsuleShape
 
 @Composable
 private fun waterProgressLabel(currentMl: Int, goalMl: Int, useMetric: Boolean): String =
@@ -113,7 +113,7 @@ fun WaterProgressRow(
                 val badgeModifier = if (onAutoClick != null) {
                     Modifier
                         .padding(start = 6.dp)
-                        .clip(RoundedCornerShape(6.dp))
+                        .clip(MaterialTheme.shapes.small)
                         .clickable(onClick = onAutoClick)
                         .padding(horizontal = 5.dp, vertical = 1.dp)
                 } else {
@@ -139,7 +139,7 @@ fun WaterProgressRow(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(5.dp)
-                .clip(RoundedCornerShape(3.dp)),
+                .clip(CapsuleShape),
             color = MaterialTheme.colorScheme.water,
             trackColor = MaterialTheme.colorScheme.water.copy(alpha = 0.16f),
         )

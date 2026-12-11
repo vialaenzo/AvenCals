@@ -38,6 +38,7 @@ import androidx.compose.ui.unit.dp
 import app.chompass.R
 import app.chompass.ui.components.ChompassSurface
 import app.chompass.ui.theme.AvenType
+import app.chompass.ui.theme.AvenCardRadius
 
 /**
  * SettingRow stress layout for release screenshot previews: long label + long
@@ -56,7 +57,7 @@ internal fun SettingRowStressPreviewContent() {
     ) {
         ChompassSurface(
             modifier = Modifier.fillMaxWidth(),
-            cornerRadius = 16.dp,
+            cornerRadius = AvenCardRadius,
             padding = 0.dp,
                     ) {
             Column(Modifier.padding(vertical = 4.dp)) {
@@ -92,7 +93,7 @@ internal fun SettingRowAlignmentPreviewContent() {
     ) {
         ChompassSurface(
             modifier = Modifier.fillMaxWidth(),
-            cornerRadius = 16.dp,
+            cornerRadius = AvenCardRadius,
             padding = 0.dp,
                     ) {
             Column(Modifier.padding(vertical = 4.dp)) {
@@ -157,7 +158,7 @@ internal fun SettingsScreenPreviewContent(
 
             ChompassSurface(
                 modifier = Modifier.fillMaxWidth(),
-                cornerRadius = 16.dp,
+                cornerRadius = AvenCardRadius,
                 padding = 0.dp,
                             ) {
                 Column(Modifier.padding(vertical = 4.dp)) {
@@ -235,7 +236,7 @@ internal fun SettingsScreenPreviewContent(
 
             ChompassSurface(
                 modifier = Modifier.fillMaxWidth(),
-                cornerRadius = 16.dp,
+                cornerRadius = AvenCardRadius,
                 padding = 0.dp,
             ) {
                 Column(Modifier.padding(vertical = 4.dp)) {

@@ -29,6 +29,7 @@ import app.chompass.ui.util.clockTimePattern
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import app.chompass.ui.theme.AvenCardRadius
 
 private enum class WaterReminderField {
     START, END, CUP
@@ -73,7 +74,7 @@ internal fun WaterReminderPlanSheet(
         Spacer(Modifier.height(16.dp))
         ChompassSurface(
             modifier = Modifier.fillMaxWidth(),
-            cornerRadius = 16.dp,
+            cornerRadius = AvenCardRadius,
             padding = 0.dp,
         ) {
             Column {

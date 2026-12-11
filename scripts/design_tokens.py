@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Generate the design-system color and type tokens for the PWA and Android.
+"""Generate the design-system tokens for the PWA and Android: colors, type,
+radii, spaces, sizes, opacities, glass and motion.
 
 Source of truth: `docs/design-system/tokens/` (exported from the Claude Design
 "AvenCals — Design system" artifact, improved version):
@@ -12,9 +13,12 @@ Outputs (never edit them by hand, rerun this script):
 
 - `web/app/css/tokens.css`: `--<role>` custom properties for the dark default,
   the light theme (media query + explicit attribute) and every accent, then the
-  text styles (`--t-<style>*` properties and `.t-<style>` classes);
-- `android/.../ui/theme/AvenTokens.kt`: the same values as Compose colors, and
-  the text styles as the `AvenType` object.
+  text styles (`--t-<style>*` properties and `.t-<style>` classes), then
+  `--radius-*`, `--space-*`, `--size-*`, `--opacity-*`, `--glass-*`,
+  `--duration-*` / `--easing-*` and the opaque glass fallback;
+- `android/.../ui/theme/AvenTokens.kt`: the same values as Compose colors, the
+  text styles as the `AvenType` object, then `AvenRadius`, `AvenSpace`,
+  `AvenSize`, `AvenOpacity`, `AvenGlass` and `AvenMotion`.
 
 `--check` fails when an output is stale, so CI catches a hand edit or a token
 change that was not regenerated. Run from anywhere; stdlib only.
@@ -315,6 +319,214 @@ def kotlin_type(styles: list[dict]) -> str:
     return "\n\n".join(vals)
 
 
+# Shape, space, size, opacity, glass and motion (step 3, sections 2.5–2.8).
+RADIUS_STEPS = ("xs", "sm", "md", "lg", "xl", "2xl", "full")
+SPACE_STEPS = (2, 4, 8, 12, 16, 20, 24, 32, 40)
+GLASS_FALLBACK_SELECTORS = ':root,\n:root[data-theme],\n:root:not([data-theme="dark"])'
+SUPPORTS_BLUR = "(backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))"
+
+
+def group_tokens(tokens: dict, group: str) -> list[dict]:
+    return tokens[group]["tokens"]
+
+
+def suffix(name: str, prefix: str) -> str:
+    if not name.startswith(prefix):
+        raise ValueError(f"{name} does not start with {prefix}")
+    return name[len(prefix):]
+
+
+def kotlin_radius_name(step: str) -> str:
+    return "xxl" if step == "2xl" else step
+
+
+def ratio(value: str) -> float:
+    return float(value)
+
+
+def pct(value: float) -> str:
+    return f"{round(value * 100, 2):g}%"
+
+
+def ms(value: str) -> int:
+    m = re.fullmatch(r"(\d+)ms", value.strip())
+    if not m:
+        raise ValueError(f"unsupported duration (ms expected): {value!r}")
+    return int(m.group(1))
+
+
+def bezier(points: list[float]) -> str:
+    return "cubic-bezier(" + ", ".join(num(p) for p in points) + ")"
+
+
+def kotlin_float(value: float) -> str:
+    return f"{num(value)}f"
+
+
+def verify_dims(tokens: dict, table: dict) -> list[str]:
+    problems = []
+    radii = [suffix(t["name"], "radius-") for t in group_tokens(tokens, "radius")]
+    if tuple(radii) != RADIUS_STEPS:
+        problems.append(f"radius steps {radii} differ from section 2.5 {list(RADIUS_STEPS)}")
+    spaces = [int(suffix(t["name"], "space-")) for t in group_tokens(tokens, "spacing")]
+    if tuple(spaces) != SPACE_STEPS:
+        problems.append(f"space steps {spaces} differ from section 2.6 {list(SPACE_STEPS)}")
+    for t in group_tokens(tokens, "spacing"):
+        if px(t["value"]) != int(suffix(t["name"], "space-")):
+            problems.append(f"{t['name']} = {t['value']}, the name is the value")
+    for group in ("radius", "size"):
+        for t in group_tokens(tokens, group):
+            try:
+                px(t["value"])
+            except ValueError as error:
+                problems.append(f"{t['name']}: {error}")
+    for role, target in tokens["glass"]["fallback"]["roles"].items():
+        if role not in table or target not in table:
+            problems.append(f"glass fallback {role} -> {target}: unknown role")
+    motion = tokens["motion"]
+    for t in motion["durations"]:
+        try:
+            ms(t["value"]), ms(t["reduced"])
+        except ValueError as error:
+            problems.append(f"{t['name']}: {error}")
+    for t in motion["easings"]:
+        if len(t["value"]) != 4:
+            problems.append(f"{t['name']}: a cubic-bezier needs 4 numbers")
+    return problems
+
+
+def css_dims(tokens: dict) -> str:
+    lines = [f"--radius-{suffix(t['name'], 'radius-')}: {t['value']};" for t in group_tokens(tokens, "radius")]
+    lines += [f"--{t['name']}: {rem(t['value'])};" for t in group_tokens(tokens, "spacing")]
+    lines += [f"--{t['name']}: {t['value']};" for t in group_tokens(tokens, "size")]
+    lines += [f"--opacity-{t['name']}: {pct(ratio(t['value']))};" for t in group_tokens(tokens, "opacity")]
+    for t in group_tokens(tokens, "glass"):
+        name, value = t["name"], t["value"]
+        if name.startswith("glass-alpha-"):
+            value = pct(ratio(value))
+        lines.append(f"--{name}: {value};")
+    lines += [
+        "--glass-blur: var(--glass-blur-medium);",
+        "--glass-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));",
+    ]
+    motion = tokens["motion"]
+    lines += [f"--{t['name']}: {t['value']};" for t in motion["durations"]]
+    lines += [f"--{t['name']}: {bezier(t['value'])};" for t in motion["easings"]]
+    reduced = [f"--{t['name']}: {t['reduced']};" for t in motion["durations"] if t["reduced"] != t["value"]]
+    reduced += [f"--{t['name']}: var(--{t['reduced']});" for t in motion["easings"] if t.get("reduced")]
+    fallback = ["--glass-filter: none;"] + [
+        f"--{role}: var(--{target});" for role, target in tokens["glass"]["fallback"]["roles"].items()
+    ]
+    return "\n".join(
+        [
+            "/* Shape, space, size, opacity, glass and motion (sections 2.5 to 2.8).",
+            "   Radii and sizes in px; spaces in rem (space-16 = 1rem) so they follow the",
+            "   browser text size like the type scale. Opacities are percentages for",
+            "   color-mix() and opacity. A glass layer is `background: var(--glass-<layer>)`",
+            "   plus `backdrop-filter: var(--glass-filter)`. */",
+            css_block(":root", lines),
+            "",
+            "/* Reduced motion: fades of 120 ms, no overshoot. */",
+            "@media (prefers-reduced-motion: reduce) {",
+            css_block(":root", reduced, "  "),
+            "}",
+            "",
+            "/* Opaque glass (C14, R16): without backdrop-filter, or with reduced motion,",
+            "   every glass tint becomes its opaque role and the blur goes away. The",
+            "   hairline and the shadow-highlight sheen stay. The selector list outranks",
+            "   the theme blocks above. */",
+            f"@supports not ({SUPPORTS_BLUR}) {{",
+            css_block(GLASS_FALLBACK_SELECTORS.replace("\n", "\n  "), fallback, "  "),
+            "}",
+            "",
+            "@media (prefers-reduced-motion: reduce) {",
+            css_block(GLASS_FALLBACK_SELECTORS.replace("\n", "\n  "), fallback, "  "),
+            "}",
+        ]
+    )
+
+
+def kotlin_dims(tokens: dict) -> str:
+    def dp(value: str) -> str:
+        return f"{num(px(value))}.dp"
+
+    radius = "\n".join(
+        f"    val {kotlin_radius_name(suffix(t['name'], 'radius-'))} = {dp(t['value'])}"
+        for t in group_tokens(tokens, "radius")
+        if t["name"] != "radius-full"
+    )
+    space = "\n".join(f"    val s{suffix(t['name'], 'space-')} = {dp(t['value'])}" for t in group_tokens(tokens, "spacing"))
+    size = "\n".join(
+        f"    /** {t['usage']} */\n    val {camel(suffix(t['name'], 'size-'))} = {dp(t['value'])}"
+        for t in group_tokens(tokens, "size")
+    )
+    opacity = "\n".join(
+        f"    const val {camel(t['name'])} = {kotlin_float(ratio(t['value']))}" for t in group_tokens(tokens, "opacity")
+    )
+    glass = []
+    for t in group_tokens(tokens, "glass"):
+        name = camel(suffix(t["name"], "glass-"))
+        if t["name"].startswith("glass-blur-"):
+            glass.append(f"    val {name} = {dp(t['value'])}")
+        else:
+            glass.append(f"    const val {name} = {kotlin_float(ratio(t['value']))}")
+    motion = tokens["motion"]
+    mot = []
+    for t in motion["durations"]:
+        mot.append(f"    const val {camel(t['name'])} = {ms(t['value'])}")
+        if t["reduced"] != t["value"]:
+            mot.append(f"    const val {camel(t['name'])}Reduced = {ms(t['reduced'])}")
+    for t in motion["easings"]:
+        args = ", ".join(kotlin_float(p) for p in t["value"])
+        mot.append(f"    val {camel(t['name'])} = CubicBezierEasing({args})")
+    for t in motion["springs"]:
+        base = camel(t["name"])
+        mot.append(f"    const val {base}Damping = {kotlin_float(t['dampingRatio'])}")
+        mot.append(f"    const val {base}Stiffness = {kotlin_float(t['stiffness'])}")
+        if "scale" in t:
+            mot.append(f"    const val {base}Scale = {kotlin_float(t['scale'])}")
+    return f"""/**
+ * Radius scale (section 2.5). `radius-full` (999) is [CapsuleShape]; Material
+ * slots and semantic shapes live in Shape.kt.
+ */
+internal object AvenRadius {{
+{radius}
+}}
+
+/** Space scale (section 2.6): the only spacing values, in dp. */
+internal object AvenSpace {{
+{space}
+}}
+
+/** Interface sizes (dp). */
+internal object AvenSize {{
+{size}
+}}
+
+/** State-layer and disabled opacities. */
+internal object AvenOpacity {{
+{opacity}
+}}
+
+/**
+ * Glass intensities (section 2.7): blur radius, sheet and dialog alpha per
+ * strength. `alphaOff` is the opaque fallback (blur off, API < 31, battery
+ * saver or reduced motion).
+ */
+internal object AvenGlass {{
+{chr(10).join(glass)}
+}}
+
+/**
+ * Motion (section 2.8): durations in ms (`*Reduced` when animations are
+ * reduced), easings and spring parameters. AppMotion (Motion.kt) builds its
+ * specs from these.
+ */
+internal object AvenMotion {{
+{chr(10).join(mot)}
+}}"""
+
+
 def css_block(selector: str, lines: list[str], indent: str = "") -> str:
     body = "\n".join(f"{indent}  {line}" for line in lines)
     return f"{indent}{selector} {{\n{body}\n{indent}}}"
@@ -379,6 +591,7 @@ def render_css(table: dict, resolved: dict, tokens: dict) -> str:
             css_block(f':root[data-theme="light"][data-accent="{app_key}"]', css_accent_lines(resolved, design_accent, "light")),
         ]
     out += ["", css_type(type_styles(tokens), tokens["type"]["families"])]
+    out += ["", css_dims(tokens)]
     return "\n".join(out) + "\n"
 
 
@@ -409,9 +622,11 @@ def render_kotlin(table: dict, resolved: dict, tokens: dict) -> str:
     return f"""// {HEADER}
 package app.chompass.ui.theme
 
+import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 
@@ -452,6 +667,8 @@ internal object AvenTokens {{
 internal object AvenType {{
 {kotlin_type(type_styles(tokens))}
 }}
+
+{kotlin_dims(tokens)}
 """
 
 
@@ -459,7 +676,7 @@ def main(argv: list[str]) -> int:
     check = "--check" in argv
     tokens, resolved = load()
     table = role_table(tokens)
-    problems = verify(table, resolved) + verify_type(type_styles(tokens))
+    problems = verify(table, resolved) + verify_type(type_styles(tokens)) + verify_dims(tokens, table)
     if problems:
         print("Design tokens are inconsistent:", file=sys.stderr)
         for p in problems:
@@ -482,7 +699,10 @@ def main(argv: list[str]) -> int:
             print(f"  - {p}", file=sys.stderr)
         return 1
     if check:
-        print(f"Design tokens OK ({len(table)} roles, {len(APP_ACCENTS)} accents, {len(type_styles(tokens))} text styles)")
+        print(
+            f"Design tokens OK ({len(table)} roles, {len(APP_ACCENTS)} accents, "
+            f"{len(type_styles(tokens))} text styles, {len(RADIUS_STEPS)} radii, {len(SPACE_STEPS)} spaces)"
+        )
     return 0
 
 

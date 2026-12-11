@@ -49,6 +49,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import java.time.LocalDate
 import java.time.ZoneId
+import app.chompass.ui.theme.AvenCardRadius
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -217,7 +218,7 @@ internal fun CopyFromDaySheet(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(horizontal = 16.dp),
-                            cornerRadius = 16.dp,
+                            cornerRadius = AvenCardRadius,
                             padding = 0.dp
                         ) {
                             Row(

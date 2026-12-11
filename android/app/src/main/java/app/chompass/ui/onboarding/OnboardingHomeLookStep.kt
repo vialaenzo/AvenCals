@@ -47,6 +47,7 @@ import app.chompass.ui.settings.calorieHeroLayoutLabel
 import app.chompass.ui.settings.foodLogLayoutLabel
 import app.chompass.ui.settings.nutrientCardLayoutLabel
 import app.chompass.ui.theme.AvenType
+import app.chompass.ui.theme.AvenRadius
 
 @Composable
 internal fun HomeLookStep(
@@ -142,7 +143,7 @@ internal fun HomeLookStep(
             modifier = Modifier
                 .fillMaxWidth()
                 .clickable { showNutrientPicker = true },
-            cornerRadius = 20.dp,
+            cornerRadius = AvenRadius.xl,
             padding = 16.dp,
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -165,7 +166,7 @@ internal fun HomeLookStep(
             modifier = Modifier
                 .fillMaxWidth()
                 .clickable { showChipPicker = true },
-            cornerRadius = 20.dp,
+            cornerRadius = AvenRadius.xl,
             padding = 16.dp,
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -261,7 +262,7 @@ private fun LayoutPickerCard(label: String, value: String, onClick: () -> Unit) 
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onClick),
-        cornerRadius = 20.dp,
+        cornerRadius = AvenRadius.xl,
         padding = 16.dp,
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {

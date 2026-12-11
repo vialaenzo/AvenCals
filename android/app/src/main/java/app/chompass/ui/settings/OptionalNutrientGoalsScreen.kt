@@ -42,6 +42,7 @@ import app.chompass.ui.components.contentMaxWidth
 import app.chompass.ui.navigation.BottomNavScrollPadding
 import app.chompass.ui.theme.AvenType
 import app.chompass.ui.theme.macroAccentColor
+import app.chompass.ui.theme.AvenCardRadius
 
 @Composable
 fun OptionalNutrientGoalsScreen(
@@ -81,7 +82,7 @@ fun OptionalNutrientGoalsScreen(
                 item {
                     ChompassSurface(
                         modifier = Modifier.fillMaxWidth(),
-                        cornerRadius = 16.dp,
+                        cornerRadius = AvenCardRadius,
                         padding = 0.dp,
                                 ) {
                         Row(
@@ -122,7 +123,7 @@ fun OptionalNutrientGoalsScreen(
             item {
                 ChompassSurface(
                     modifier = Modifier.fillMaxWidth(),
-                    cornerRadius = 16.dp,
+                    cornerRadius = AvenCardRadius,
                     padding = 0.dp,
                         ) {
                     Column {

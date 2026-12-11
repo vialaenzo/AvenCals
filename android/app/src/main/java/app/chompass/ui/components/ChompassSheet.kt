@@ -42,6 +42,7 @@ import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
+import app.chompass.ui.theme.AvenRadius
 
 /**
  * Height of the pinned glass toolbar inside a [ChompassPinnedFooterColumn].
@@ -86,7 +87,7 @@ val LocalPinnedToolbarHeight = compositionLocalOf { 0.dp }
  * the whole screen animate this down to zero at the expanded anchor, so the
  * rounding does not carve notches out of the display's own corners.
  */
-val ChompassSheetCornerRadius: Dp = 28.dp
+val ChompassSheetCornerRadius: Dp = AvenRadius.xxl
 
 /**
  * Dismissal thresholds the review/edit sheets pass explicitly (maintainer

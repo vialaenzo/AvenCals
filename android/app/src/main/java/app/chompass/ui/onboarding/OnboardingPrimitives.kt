@@ -41,6 +41,7 @@ import app.chompass.ui.components.SplitDecimalWheelPicker
 import androidx.compose.material3.Icon
 import app.chompass.models.UnitFormat
 import app.chompass.ui.theme.AvenType
+import app.chompass.ui.theme.AvenRadius
 
 @Composable
 internal fun StepHeader(title: String, subtitle: String? = null) {
@@ -78,7 +79,7 @@ internal fun SelectionCard(
     val accent = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onBackground
     val selectedBorder = if (selected) {
         // Border follows the card fill's 20dp radius; percent=50 drifts as the full-width growable card wraps.
-        Modifier.border(BorderStroke(1.4.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.55f)), RoundedCornerShape(20.dp))
+        Modifier.border(BorderStroke(1.4.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.55f)), RoundedCornerShape(AvenRadius.xl))
     } else {
         Modifier
     }
@@ -91,7 +92,7 @@ internal fun SelectionCard(
                 onClick = onClick,
                 role = Role.RadioButton,
             ),
-        cornerRadius = 20.dp,
+        cornerRadius = AvenRadius.xl,
         padding = 16.dp
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -200,7 +201,7 @@ internal fun ToggleCard(label: String, subtitle: String, enabled: Boolean, onTog
         modifier = Modifier
             .fillMaxWidth()
             .clickable { onToggle(!enabled) },
-        cornerRadius = 20.dp,
+        cornerRadius = AvenRadius.xl,
         padding = 0.dp
     ) {
         Row(

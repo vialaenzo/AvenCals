@@ -58,6 +58,7 @@ import app.chompass.ui.components.glassDialogColor
 import app.chompass.ui.home.mealLabel
 import app.chompass.ui.theme.AvenType
 import app.chompass.ui.util.formatMinutesOfDay
+import app.chompass.ui.theme.AvenCardRadius
 
 @Composable
 internal fun MealTimesSheet(
@@ -100,7 +101,7 @@ internal fun MealTimesSheet(
         Spacer(Modifier.height(16.dp))
         ChompassSurface(
             modifier = Modifier.fillMaxWidth(),
-            cornerRadius = 16.dp,
+            cornerRadius = AvenCardRadius,
             padding = 0.dp,
         ) {
             Column {

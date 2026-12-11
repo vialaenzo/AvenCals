@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -36,6 +35,7 @@ import app.chompass.ui.theme.AppColors
 import app.chompass.ui.theme.AvenType
 import app.chompass.ui.theme.nutrientAccentColor
 import kotlin.math.roundToInt
+import app.chompass.ui.theme.CapsuleShape
 
 @Composable
 internal fun MacroAveragesSection(
@@ -140,7 +140,7 @@ internal fun MacroProgressRow(
         BoxWithConstraints(Modifier.fillMaxWidth().height(8.dp)) {
             val w = maxWidth
             Box(
-                Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(4.dp))
+                Modifier.fillMaxWidth().height(8.dp).clip(CapsuleShape)
                     .background(accentColor.copy(alpha = 0.16f))
             )
             val barWidth = (w * progress).coerceAtLeast(6.dp)
@@ -148,7 +148,7 @@ internal fun MacroProgressRow(
                 Modifier
                     .width(barWidth)
                     .height(8.dp)
-                    .clip(RoundedCornerShape(4.dp))
+                    .clip(CapsuleShape)
                     .background(accentColor)
             )
         }

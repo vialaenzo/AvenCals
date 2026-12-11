@@ -10,7 +10,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.compositeOver
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.HazeStyle
@@ -52,7 +51,7 @@ fun hazeGlassStyle(
     return HazeStyle(
         backgroundColor = backdrop,
         tints = listOf(HazeTint(solid.copy(alpha = strength.tintAlpha))),
-        blurRadius = strength.blurRadiusDp?.dp ?: Dp.Unspecified,
+        blurRadius = strength.blurRadiusDp.dp,
         fallbackTint = HazeTint(solid),
     )
 }

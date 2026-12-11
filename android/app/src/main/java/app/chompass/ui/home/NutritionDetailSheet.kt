@@ -62,6 +62,7 @@ import app.chompass.ui.theme.AppColors
 import app.chompass.ui.theme.AvenType
 import java.util.Locale
 import kotlin.math.roundToInt
+import app.chompass.ui.theme.AvenRadius
 
 /**
  * Nutrition totals for the entries passed in (day or one meal slot).
@@ -273,7 +274,7 @@ fun NutritionDetailSheet(
 private fun Card(content: @Composable () -> Unit) {
     ChompassSurface(
         modifier = Modifier.fillMaxWidth(),
-        cornerRadius = 20.dp,
+        cornerRadius = AvenRadius.xl,
         padding = 0.dp
     ) {
         Column { content() }

@@ -82,6 +82,7 @@ import app.chompass.ui.util.clockTimePattern
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import app.chompass.ui.theme.AvenRadius
 
 // ── Dialogs (unchanged styling polish) ──────────────────────────────
 
@@ -483,7 +484,7 @@ internal fun CameraPairTransitionOverlay() {
                     scaleX = scale
                     scaleY = scale
                 },
-            cornerRadius = 28.dp,
+            cornerRadius = AvenRadius.xxl,
             padding = 22.dp,
             contentAlignment = Alignment.Center
         ) {

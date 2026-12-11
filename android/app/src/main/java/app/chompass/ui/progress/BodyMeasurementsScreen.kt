@@ -60,6 +60,7 @@ import app.chompass.ui.navigation.BottomNavScrollPadding
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 import app.chompass.models.UnitFormat
+import app.chompass.ui.theme.AvenCardRadius
 
 private val measurementHistoryFmt: DateTimeFormatter =
     LocaleFormat.mediumDateZoned()
@@ -134,7 +135,7 @@ private fun BodyMeasurementsHistorySheet(
                 TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_done), color = MaterialTheme.colorScheme.primary) }
             }
             Spacer(Modifier.height(12.dp))
-            ChompassSurface(modifier = Modifier.fillMaxWidth(), cornerRadius = 16.dp, padding = 0.dp) {
+            ChompassSurface(modifier = Modifier.fillMaxWidth(), cornerRadius = AvenCardRadius, padding = 0.dp) {
                 LazyColumn(modifier = Modifier.fillMaxWidth().heightIn(max = 560.dp).padding(vertical = 4.dp)) {
                     items(entries, key = { it.id }) { entry ->
                         Row(
@@ -229,7 +230,7 @@ fun BodyMeasurementsScreen(container: AppContainer, onBack: () -> Unit) {
                 )
             }
             item {
-                ChompassSurface(modifier = Modifier.fillMaxWidth(), cornerRadius = 16.dp, padding = 0.dp) {
+                ChompassSurface(modifier = Modifier.fillMaxWidth(), cornerRadius = AvenCardRadius, padding = 0.dp) {
                     Column {
                         BodyMeasurement.Site.values().forEachIndexed { index, site ->
                             Row(
@@ -256,7 +257,7 @@ fun BodyMeasurementsScreen(container: AppContainer, onBack: () -> Unit) {
                 val derived = derivedMetricList(context, latest, gender, heightCm, ageYears, heightMetric)
                 if (derived.isNotEmpty()) {
                     item {
-                        ChompassSurface(modifier = Modifier.fillMaxWidth(), cornerRadius = 16.dp, padding = 16.dp) {
+                        ChompassSurface(modifier = Modifier.fillMaxWidth(), cornerRadius = AvenCardRadius, padding = 16.dp) {
                             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                 Text(stringResource(R.string.label_derived), style = AvenType.body, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 derived.forEach { (label, value) ->
@@ -305,7 +306,7 @@ fun BodyMeasurementsScreen(container: AppContainer, onBack: () -> Unit) {
                     item {
                         ChompassSurface(
                             modifier = Modifier.fillMaxWidth().clickable { showHistory = true },
-                            cornerRadius = 16.dp,
+                            cornerRadius = AvenCardRadius,
                             padding = 14.dp
                         ) {
                             Row(verticalAlignment = Alignment.CenterVertically) {

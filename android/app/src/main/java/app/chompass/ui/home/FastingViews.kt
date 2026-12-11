@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material3.Button
@@ -41,6 +40,7 @@ import app.chompass.ui.theme.AppMotion
 import app.chompass.ui.theme.AvenType
 import app.chompass.ui.theme.fasting
 import app.chompass.ui.util.formatClockMillis
+import app.chompass.ui.theme.CapsuleShape
 
 /**
  * Fasting cycle bar on Home (docs/local/PLAN_FASTING_TRACKER.md §5). Tells the
@@ -161,7 +161,7 @@ fun FastingProgressRow(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(5.dp)
-                    .clip(RoundedCornerShape(3.dp)),
+                    .clip(CapsuleShape),
                 color = MaterialTheme.colorScheme.fasting,
                 trackColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.16f),
             )

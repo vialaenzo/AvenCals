@@ -19,7 +19,6 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
@@ -75,6 +74,7 @@ import app.chompass.ui.theme.AppColors
 import app.chompass.ui.theme.AppMotion
 import app.chompass.ui.theme.AvenType
 import app.chompass.ui.theme.warning
+import app.chompass.ui.theme.CapsuleShape
 
 @Composable
 internal fun ProviderStep(
@@ -501,14 +501,14 @@ internal fun BuildingPlanStep(vm: OnboardingViewModel, onComplete: () -> Unit) {
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp)
                 .height(10.dp)
-                .clip(RoundedCornerShape(5.dp))
+                .clip(CapsuleShape)
                 .background(MaterialTheme.colorScheme.onBackground.copy(alpha = 0.08f))
         ) {
             Box(
                 Modifier
                     .fillMaxHeight()
                     .fillMaxWidth(animatedProgress)
-                    .clip(RoundedCornerShape(5.dp))
+                    .clip(CapsuleShape)
                     .background(
                         MaterialTheme.colorScheme.primary
                     )

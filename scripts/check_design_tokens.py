@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Guard the design-system tokens (docs/design-system/, steps 1 and 2).
+"""Guard the design-system tokens (docs/design-system/, steps 1 to 3).
 
 1. The generated files (web/app/css/tokens.css, AvenTokens.kt) match
    docs/design-system/tokens/ (runs `design_tokens.py --check`).
@@ -14,6 +14,14 @@
    marked `/* glyph: … */`), and `font:` is `inherit` or a `--t-<style>`. On
    Android no `fontSize = N.sp` outside ui/theme/ (read `AvenType`), with the
    same per-file baseline as the color literals.
+5. Shape, space and glass (step 3): every `border-radius` of main.css reads a
+   `--radius-<step>` (or 0, 50%, inherit), every padding / margin / gap reads
+   `--space-<n>` (structural offsets carry `/* layout: … */`), every
+   `backdrop-filter` is `var(--glass-filter)`, and main.css does not redefine
+   a tokens.css name (only `--radius-card`, the pending 7.10 alias). On Android
+   no `RoundedCornerShape(N.dp)` nor `cornerRadius = N.dp` outside ui/theme/
+   (read AvenRadius, AvenCardRadius, MaterialTheme.shapes or CapsuleShape).
+   Android dp paddings are not linted yet (too many, migrated screen by screen).
 
 Run from anywhere; stdlib only.
 """
@@ -45,6 +53,30 @@ TYPE_FONT_OK = re.compile(r"^var\(--t-[a-z-]+\)$|^inherit$")
 GLYPH_MARK = "/* glyph:"
 KT_FONT_SIZE = re.compile(r"\bfontSize\s*(?::\s*[\w.<>?]+\s*)?=\s*([^,\n]*)")
 KT_SP_LITERAL = re.compile(r"\b\d+(?:\.\d+)?\.sp\b")
+
+# Step 3: radii, spacing and glass. Structural offsets that are not spacing
+# (centering margins, reserves for fixed chrome, the wordmark) carry
+# `/* layout: … */` on their line.
+LAYOUT_MARK = "/* layout:"
+RADIUS_DECL = re.compile(r"(?<![-\w])border(?:-[a-z]+)*-radius\s*:\s*([^;\"'`}]+)")
+RADIUS_OK = re.compile(r"^(0|50%|inherit|var\(--radius-(?:xs|sm|md|lg|xl|2xl|full|card)\))$")
+SPACE_DECL = re.compile(
+    r"(?<![-\w])(?:(?:padding|margin|scroll-padding|scroll-margin)(?:-[a-z]+)*|gap|row-gap|column-gap)\s*:\s*([^;\"'`}]+)"
+)
+TOKEN_FN = re.compile(r"(?:var|env)\([^()]*\)")
+LENGTH = re.compile(r"(?<![\w.-])-?(?:\d*\.)?\d+(?:px|rem|em|%|vh|vw|ch)\b")
+LENGTH_ZERO = re.compile(r"(?<![\w.-])-?0(?:\.0+)?(?:px|rem|em|%)\b")
+BACKDROP_DECL = re.compile(r"(?<![-\w])(?:-webkit-)?backdrop-filter\s*:\s*([^;\"'`}]+)")
+# Custom properties owned by tokens.css. main.css only aliases screen cards
+# (`--radius-card`, question 7.10) onto the scale.
+ROOT_TOKEN_DEF = re.compile(r"(?<![a-zA-Z0-9-])--((?:radius|space|size|glass|duration|easing)-[a-z0-9-]+)\s*:\s*([^;]+)")
+RADIUS_CARD_OK = re.compile(r"^var\(--radius-(?:lg|xl)\)$")
+# Android: RoundedCornerShape(…N.dp…) and `cornerRadius = N.dp` outside ui/theme/.
+KT_ROUNDED = re.compile(r"\bRoundedCornerShape\(([^()]*)\)")
+KT_RADIUS_LITERAL = re.compile(r"(?<![\w.])(?!0\.dp\b)(?!0\.0\.dp\b)\d+(?:\.\d+)?\.dp\b")
+KT_CORNER_ARG = re.compile(r"\bcornerRadius\s*=\s*\d+(?:\.\d+)?\.dp\b")
+# Files allowed to keep a literal corner radius, with their count at step 3.
+KOTLIN_RADIUS_BASELINE: dict[str, int] = {}
 
 # Android files allowed to keep a literal font size, with their count at step 2.
 KOTLIN_FONT_SIZE_BASELINE = {
@@ -167,6 +199,56 @@ def check_kotlin_font_sizes() -> None:
             )
 
 
+def css_lines() -> list[tuple[int, str, str]]:
+    """(number, raw line, line without comments) for main.css."""
+    lines = MAIN_CSS.read_text().splitlines()
+    stripped = strip_css_comments("\n".join(lines)).splitlines()
+    return [(n, raw, line) for n, (raw, line) in enumerate(zip(lines, stripped), start=1)]
+
+
+def check_web_shape_and_space() -> None:
+    for number, raw, line in css_lines():
+        if LAYOUT_MARK in raw:
+            continue
+        for value in RADIUS_DECL.findall(line):
+            for part in value.split():
+                if not RADIUS_OK.match(part):
+                    failures.append(
+                        f"main.css:{number}: border-radius {value.strip()} (use var(--radius-<step>) from tokens.css)"
+                    )
+                    break
+        for value in SPACE_DECL.findall(line):
+            literal = LENGTH.search(LENGTH_ZERO.sub("", TOKEN_FN.sub("", value)))
+            if literal:
+                failures.append(
+                    f"main.css:{number}: spacing {value.strip()} (use var(--space-<n>) from tokens.css, "
+                    "or mark a structural offset /* layout: … */)"
+                )
+        for value in BACKDROP_DECL.findall(line):
+            if value.strip() != "var(--glass-filter)":
+                failures.append(f"main.css:{number}: backdrop-filter {value.strip()} (use var(--glass-filter))")
+        for name, value in ROOT_TOKEN_DEF.findall(line):
+            if name == "radius-card" and RADIUS_CARD_OK.match(value.strip()):
+                continue
+            failures.append(f"main.css:{number}: --{name} is a tokens.css name (do not redefine it in main.css)")
+
+
+def check_kotlin_radii() -> None:
+    for path in sorted(KOTLIN_SRC.rglob("*.kt")):
+        relative = path.relative_to(KOTLIN_SRC).as_posix()
+        if relative.startswith("app/chompass/ui/theme/"):
+            continue
+        text = path.read_text()
+        count = sum(len(KT_RADIUS_LITERAL.findall(m.group(1))) for m in KT_ROUNDED.finditer(text))
+        count += len(KT_CORNER_ARG.findall(text))
+        allowed = KOTLIN_RADIUS_BASELINE.get(relative, 0)
+        if count > allowed:
+            failures.append(
+                f"{relative}: {count} literal corner radi(us/i), {allowed} allowed "
+                "(use AvenRadius.<step>, AvenCardRadius, MaterialTheme.shapes or CapsuleShape)"
+            )
+
+
 def main() -> int:
     check_generated()
     check_web_literals()
@@ -174,12 +256,17 @@ def main() -> int:
     check_kotlin_literals()
     check_web_type()
     check_kotlin_font_sizes()
+    check_web_shape_and_space()
+    check_kotlin_radii()
     if failures:
         print("Design tokens check failed:")
         for failure in dict.fromkeys(failures):
             print(f"  - {failure}")
         return 1
-    print("Design tokens OK (generated files, web literals, variables and type sizes, Kotlin literals and font sizes)")
+    print(
+        "Design tokens OK (generated files; web literals, variables, type sizes, radii, spacing and glass; "
+        "Kotlin literals, font sizes and radii)"
+    )
     return 0
 
 

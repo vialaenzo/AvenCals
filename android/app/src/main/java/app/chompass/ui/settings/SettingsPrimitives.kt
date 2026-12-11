@@ -81,6 +81,7 @@ import app.chompass.ui.theme.AvenType
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import app.chompass.models.UnitFormat
+import app.chompass.ui.theme.AvenCardRadius
 
 internal enum class SettingsSheet {
     AI_PROFILE, ADD_PROFILE_NAME, PROFILE_RENAME, FALLBACK_PROFILE,
@@ -142,7 +143,7 @@ internal fun SectionCard(title: String, content: @Composable () -> Unit) {
         )
         ChompassSurface(
             modifier = Modifier.fillMaxWidth(),
-            cornerRadius = 16.dp,
+            cornerRadius = AvenCardRadius,
             padding = 0.dp,
         ) {
             Column(Modifier.padding(vertical = 4.dp)) { content() }

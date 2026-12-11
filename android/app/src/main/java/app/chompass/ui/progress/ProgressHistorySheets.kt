@@ -34,6 +34,7 @@ import app.chompass.models.BodyFatEntry
 import app.chompass.models.WeightEntry
 import app.chompass.ui.components.ChompassSurface
 import app.chompass.ui.theme.AvenType
+import app.chompass.ui.theme.AvenCardRadius
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun AllWeightHistorySheet(
@@ -59,7 +60,7 @@ internal fun AllWeightHistorySheet(
             Spacer(Modifier.height(12.dp))
             ChompassSurface(
                 modifier = Modifier.fillMaxWidth(),
-                cornerRadius = 16.dp,
+                cornerRadius = AvenCardRadius,
                 padding = 0.dp
             ) {
                 LazyColumn(
@@ -120,7 +121,7 @@ internal fun AllBodyFatHistorySheet(
             Spacer(Modifier.height(12.dp))
             ChompassSurface(
                 modifier = Modifier.fillMaxWidth(),
-                cornerRadius = 16.dp,
+                cornerRadius = AvenCardRadius,
                 padding = 0.dp
             ) {
                 LazyColumn(

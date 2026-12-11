@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import app.chompass.ui.components.glassDialogColor
+import app.chompass.ui.components.rememberSystemMotionPaused
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -485,7 +486,14 @@ open class MainActivity : ComponentActivity() {
         setContent {
             val resolvedStartOnboarding = startOnboarding ?: return@setContent
             val appearance by container.prefs.appearanceMode.collectAsState(initial = initialAppearance)
-            val glassBlur by container.prefs.glassBlurEnabled.collectAsState(initial = true)
+            val glassBlurPref by container.prefs.glassBlurEnabled.collectAsState(initial = true)
+            // Opaque glass (design C14): no blur engine before API 31, and no
+            // frost in battery saver or with animations removed; sheets and
+            // dialogs then render opaque instead of see-through without blur.
+            val systemMotionPaused by rememberSystemMotionPaused()
+            val glassBlur = glassBlurPref &&
+                Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+                !systemMotionPaused
             val ambientMotion by container.prefs.ambientMotionEnabled.collectAsState(initial = true)
             val ambientIntensity by container.prefs.ambientIntensity.collectAsState(initial = "")
             val ambientContrast by container.prefs.ambientContrast.collectAsState(initial = "")

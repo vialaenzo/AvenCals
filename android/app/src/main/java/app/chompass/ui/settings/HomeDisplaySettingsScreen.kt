@@ -63,6 +63,7 @@ import app.chompass.ui.home.FoodLogMacroChipPickerDialog
 import app.chompass.ui.home.HomeLookPreview
 import app.chompass.ui.home.HomeTopNutrientPickerDialog
 import app.chompass.ui.theme.AvenType
+import app.chompass.ui.theme.CapsuleShape
 
 @Composable
 fun HomeDisplaySettingsScreen(
@@ -579,7 +580,7 @@ private fun ProgressBarWire() {
             Modifier
                 .fillMaxWidth()
                 .height(10.dp)
-                .clip(RoundedCornerShape(5.dp))
+                .clip(CapsuleShape)
                 .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f))
         ) {
             Box(

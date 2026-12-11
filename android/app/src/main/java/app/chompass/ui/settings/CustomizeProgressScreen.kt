@@ -37,6 +37,7 @@ import app.chompass.ui.progress.TimeRange
 import app.chompass.ui.progress.TrackedItemType
 import app.chompass.ui.theme.AvenType
 import java.util.Locale
+import app.chompass.ui.theme.AvenCardRadius
 
 /**
  * Settings → App & Display → Customize progress. Groups everything that tunes the
@@ -80,7 +81,7 @@ fun CustomizeProgressScreen(
     ) {
         ChompassSurface(
             modifier = Modifier.fillMaxWidth(),
-            cornerRadius = 16.dp,
+            cornerRadius = AvenCardRadius,
             padding = 0.dp,
                     ) {
             Column {
@@ -148,7 +149,7 @@ fun CustomizeProgressScreen(
         if (availableTrackers.isNotEmpty()) {
             ChompassSurface(
                 modifier = Modifier.fillMaxWidth(),
-                cornerRadius = 16.dp,
+                cornerRadius = AvenCardRadius,
                 padding = 0.dp,
             ) {
                 Column {
@@ -186,7 +187,7 @@ fun CustomizeProgressScreen(
         }
         ChompassSurface(
             modifier = Modifier.fillMaxWidth(),
-            cornerRadius = 16.dp,
+            cornerRadius = AvenCardRadius,
             padding = 0.dp,
                     ) {
             Column {

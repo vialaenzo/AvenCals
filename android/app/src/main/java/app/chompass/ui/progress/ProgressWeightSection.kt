@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.filled.ListAlt
@@ -38,6 +37,7 @@ import app.chompass.ui.components.ChompassIconBubble
 import app.chompass.ui.components.hazeGlassFill
 import app.chompass.ui.components.pressScale
 import app.chompass.ui.theme.AvenType
+import app.chompass.ui.theme.AvenCardShape
 
 internal fun formatWeight(kg: Double, useMetric: Boolean): String =
     UnitFormat.weight(kg, useMetric)
@@ -95,7 +95,7 @@ internal fun WeightHistoryLink(count: Int, onClick: () -> Unit) {
             .fillMaxWidth()
             .pressScale(cardInteraction)
             .clickable(interactionSource = cardInteraction, indication = LocalIndication.current, onClick = onClick)
-            .hazeGlassFill(MaterialTheme.colorScheme.surfaceContainerLow, RoundedCornerShape(16.dp), LocalBackdropHaze.current)
+            .hazeGlassFill(MaterialTheme.colorScheme.surfaceContainerLow, AvenCardShape, LocalBackdropHaze.current)
     ) {
         Box(Modifier.fillMaxWidth().padding(14.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -132,7 +132,7 @@ internal fun BodyFatHistoryLink(count: Int, onClick: () -> Unit) {
             .fillMaxWidth()
             .pressScale(cardInteraction)
             .clickable(interactionSource = cardInteraction, indication = LocalIndication.current, onClick = onClick)
-            .hazeGlassFill(MaterialTheme.colorScheme.surfaceContainerLow, RoundedCornerShape(16.dp), LocalBackdropHaze.current)
+            .hazeGlassFill(MaterialTheme.colorScheme.surfaceContainerLow, AvenCardShape, LocalBackdropHaze.current)
     ) {
         Box(Modifier.fillMaxWidth().padding(14.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
