@@ -816,6 +816,7 @@ fun HomeScreen(
                         onShowRecalcDetails = { vm.openRecalcDetails() },
                             goalDerivation = ui.goalDerivation,
                             layout = ui.homeDisplay.calorieHeroLayout,
+                            onActiveCaloriesClick = { showManualActive = true },
                             displayTarget = ui.heroCalorieGoal,
                             budgetClass = ui.budgetClassCue,
                         )

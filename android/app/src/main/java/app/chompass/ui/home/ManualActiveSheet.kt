@@ -1,5 +1,8 @@
 package app.chompass.ui.home
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -17,6 +20,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.DirectionsRun
+import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -24,6 +28,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -32,6 +37,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -39,6 +47,8 @@ import app.chompass.R
 import app.chompass.models.ManualActiveEntry
 import app.chompass.models.EnergyFormat
 import app.chompass.ui.components.ChompassBottomSheet
+import app.chompass.ui.components.ChompassDialog
+import app.chompass.ui.components.ChompassDialogActions
 import app.chompass.ui.components.ChompassTextField
 import app.chompass.ui.components.NumericWheelPicker
 import app.chompass.ui.components.energyUnitLabel
@@ -47,6 +57,7 @@ import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import java.util.Locale
+import kotlinx.coroutines.delay
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -64,6 +75,19 @@ fun ManualActiveSheet(
     val unit = LocalEnergyUnit.current
     val canSave = calories > 0
     val editing = initial != null
+    // AvenCals: a delete asks first, then says it happened. The note lives in
+    // the sheet because a Home snackbar would sit under the sheet's scrim.
+    var pendingDelete by remember { mutableStateOf<ManualActiveEntry?>(null) }
+    // The name outlives the note so its fade-out still reads "“Walk” deleted".
+    var deletedName by remember { mutableStateOf("") }
+    var showDeleted by remember { mutableStateOf(false) }
+    var deletedNonce by remember { mutableStateOf(0) }
+    LaunchedEffect(deletedNonce) {
+        if (showDeleted) {
+            delay(DELETED_NOTE_MS)
+            showDeleted = false
+        }
+    }
 
     ChompassBottomSheet(onDismiss = onDismiss) {
         Column(
@@ -110,6 +134,18 @@ fun ManualActiveSheet(
                     onDismiss()
                 },
             )
+            AnimatedVisibility(visible = showDeleted, enter = fadeIn(), exit = fadeOut()) {
+                DeletedNote(deletedName)
+            }
+            if (!editing && todayEntries.isEmpty() && onDelete != null) {
+                Spacer(Modifier.height(16.dp))
+                Text(
+                    stringResource(R.string.manual_active_history_empty),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    fontSize = 13.sp,
+                )
+                Spacer(Modifier.height(16.dp))
+            }
             if (!editing && todayEntries.isNotEmpty() && onEdit != null && onDelete != null) {
                 Spacer(Modifier.height(20.dp))
                 val dayLabel = remember(day) {
@@ -133,13 +169,71 @@ fun ManualActiveSheet(
                         ManualActiveHistoryRow(
                             entry = entry,
                             onEdit = { onEdit(entry) },
-                            onDelete = { onDelete(entry) },
+                            onDelete = { pendingDelete = entry },
                         )
                     }
                 }
                 Spacer(Modifier.height(16.dp))
             }
         }
+    }
+
+    pendingDelete?.let { entry ->
+        ChompassDialog(onDismissRequest = { pendingDelete = null }) {
+            Text(
+                stringResource(R.string.manual_active_delete_title, entry.name),
+                fontSize = 20.sp,
+                fontWeight = FontWeight.Bold,
+            )
+            Text(
+                stringResource(R.string.manual_active_delete_message),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            ChompassDialogActions(
+                primaryText = stringResource(R.string.action_delete),
+                onPrimary = {
+                    pendingDelete = null
+                    onDelete?.invoke(entry)
+                    deletedName = entry.name
+                    showDeleted = true
+                    deletedNonce++
+                },
+                dismissText = stringResource(R.string.action_cancel),
+                onDismiss = { pendingDelete = null },
+                destructive = true,
+            )
+        }
+    }
+}
+
+private const val DELETED_NOTE_MS = 3_000L
+
+/** "“Walk” deleted" note shown in the sheet for a few seconds after a delete. */
+@Composable
+private fun DeletedNote(name: String) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .padding(top = 16.dp)
+            .clip(MaterialTheme.shapes.medium)
+            .background(MaterialTheme.colorScheme.secondaryContainer)
+            .padding(horizontal = 14.dp, vertical = 10.dp)
+            .semantics { liveRegion = LiveRegionMode.Polite },
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(
+            Icons.Filled.CheckCircle,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSecondaryContainer,
+            modifier = Modifier.size(18.dp),
+        )
+        Text(
+            stringResource(R.string.manual_active_deleted, name),
+            modifier = Modifier.padding(start = 10.dp),
+            color = MaterialTheme.colorScheme.onSecondaryContainer,
+            fontSize = 14.sp,
+            fontWeight = FontWeight.Medium,
+        )
     }
 }
 

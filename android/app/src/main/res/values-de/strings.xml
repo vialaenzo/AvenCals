@@ -2928,6 +2928,11 @@ für dich ein</string>
     <string name="manual_active_edit_title">Aktiven Verbrauch bearbeiten</string>
     <string name="manual_active_history_total">%1$s · %2$d %3$s</string>
     <string name="cd_delete_manual_active">Aktiven Verbrauch löschen</string>
+    <string name="manual_active_delete_title">„%1$s“ löschen?</string>
+    <string name="manual_active_delete_message">Dieser aktive Verbrauch wird aus dem Tag und seinem Budget entfernt.</string>
+    <string name="manual_active_deleted">„%1$s“ gelöscht</string>
+    <string name="manual_active_history_empty">Für diesen Tag ist noch kein aktiver Verbrauch erfasst.</string>
+    <string name="cd_open_manual_active">Den heute erfassten aktiven Verbrauch anzeigen</string>
 
     <string name="home_menu_manual_active">Aktiver Kalorienverbrauch</string>
 
