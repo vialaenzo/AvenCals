@@ -481,6 +481,9 @@
     <string name="unit_fl_oz">fl oz</string>
     <string name="water_custom_short">Custom</string>
     <string name="cd_log_water">Log water</string>
+    <string name="home_quick_add_water">Add water (%1$s)</string>
+    <string name="home_quick_add_nicotine">Add nicotine (%1$s)</string>
+    <string name="home_quick_add_caffeine">Add caffeine (%1$s)</string>
     <string name="water">Water</string>
     <string name="water_log_title">Log water</string>
     <string name="water_how_much">How much water?</string>

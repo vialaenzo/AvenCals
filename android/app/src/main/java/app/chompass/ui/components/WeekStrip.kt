@@ -48,6 +48,9 @@ import app.chompass.ui.theme.AvenRadius
 import app.chompass.ui.theme.AvenSize
 import app.chompass.ui.theme.AvenTheme
 import app.chompass.ui.theme.AvenType
+import app.chompass.ui.theme.tabular
+import app.chompass.ui.theme.AvenSpace
+import app.chompass.ui.theme.AvenOpacity
 import androidx.compose.foundation.shape.RoundedCornerShape
 import java.time.DayOfWeek
 import java.time.LocalDate
@@ -200,6 +203,7 @@ private fun WeekRow(
                 date = date,
                 isSelected = date == selectedDate,
                 isToday = date == today,
+                isFuture = date.isAfter(today),
                 onTap = { onSelect(date) },
                 typeColor = typeColorsByDate[date],
                 typeName = typeNamesByDate[date],
@@ -216,6 +220,8 @@ private fun DayTile(
     isSelected: Boolean,
     isToday: Boolean,
     onTap: () -> Unit,
+    /** After today: dimmed like the mockup's `.a-day.fut`, still selectable for planning. */
+    isFuture: Boolean = false,
     typeColor: androidx.compose.ui.graphics.Color? = null,
     typeName: String? = null,
     untracked: Boolean = false,
@@ -250,16 +256,18 @@ private fun DayTile(
                 } else {
                     Modifier
                 },
-            ),
+            )
+            // Future days at 0.38 (mockup `.a-day.fut`); the selected one stays full.
+            .alpha(if (isFuture && !isSelected) AvenOpacity.disabledContent else 1f),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(6.dp)
+        verticalArrangement = Arrangement.spacedBy(AvenSpace.s4)
     ) {
         val colors = AvenTheme.colors
-        // Narrow weekday label (overline); unselected reads as secondary text.
+        // Narrow weekday label (overline), muted even on the selected day (mockup).
         Text(
             narrowDay(date.dayOfWeek),
             style = AvenType.overline,
-            color = if (isSelected) colors.primary else colors.onSurfaceVariant,
+            color = colors.onSurfaceVariant,
             modifier = if (untracked) Modifier.alpha(0.45f) else Modifier,
         )
 
@@ -279,11 +287,7 @@ private fun DayTile(
             label = "dayTileCircleScale",
         )
         val numberColor by animateColorAsState(
-            targetValue = when {
-                isSelected -> colors.onPrimary
-                isToday -> colors.primary
-                else -> colors.onSurface
-            },
+            targetValue = if (isSelected) colors.onPrimary else colors.onSurface,
             animationSpec = AppMotion.spatialSpring(),
             label = "dayTileNumberColor",
         )
@@ -315,7 +319,8 @@ private fun DayTile(
             )
             Text(
                 date.dayOfMonth.toString(),
-                style = AvenType.numSm,
+                // Mockup `.c.num.label`: `label` in tabular figures.
+                style = AvenType.label.tabular(),
                 color = numberColor,
                 modifier = if (untracked) Modifier.alpha(0.45f) else Modifier,
             )
@@ -330,9 +335,12 @@ private fun DayTile(
                     .background(colors.untracked, RoundedCornerShape(AvenRadius.xs)),
             )
         } else if (typeColor != null) {
+            // 6dp type dot in a 1dp `surface` ring (mockup `.av .a-day .dt`).
             Box(
                 Modifier
-                    .size(4.dp)
+                    .size(8.dp)
+                    .background(colors.surface, CircleShape)
+                    .padding(1.dp)
                     .background(typeColor, CircleShape),
             )
         }

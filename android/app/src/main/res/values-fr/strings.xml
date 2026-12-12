@@ -984,6 +984,9 @@
     <string name="cd_hold_to_record">Maintenir pour enregistrer, toucher pour verrouiller</string>
     <string name="cd_log">Journal</string>
     <string name="cd_log_water">Enregistrer l\'eau</string>
+    <string name="home_quick_add_water">Ajouter de l’eau (%1$s)</string>
+    <string name="home_quick_add_nicotine">Ajouter de la nicotine (%1$s)</string>
+    <string name="home_quick_add_caffeine">Ajouter de la caféine (%1$s)</string>
     <string name="cd_move_down">Descendre</string>
     <string name="cd_move_up">Monter</string>
     <string name="cd_new_recipe">Nouvelle recette</string>

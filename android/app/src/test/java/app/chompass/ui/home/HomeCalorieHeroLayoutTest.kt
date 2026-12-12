@@ -35,11 +35,12 @@ import kotlin.math.abs
 import kotlin.math.roundToInt
 
 /**
- * Layout gate for every [CalorieHero] variant: the compact default keeps the goal
- * under the eaten number with chips in the arc's top-left wedge, and no variant
- * lets localized text escape its own bounds on a 360dp phone at 1.3x font scale.
+ * Layout gate for every [CalorieHero] variant: the default keeps the goal
+ * under the eaten number with the chips and « N left » on a row above the arc,
+ * and no variant lets localized text escape its own bounds on a 360dp phone at
+ * 1.3x font scale.
  *
- * Heights: default 150dp, compact arc ~124dp, side gauge ~126dp, horizontal
+ * Heights: default 184dp, compact arc ~124dp, side gauge ~126dp, horizontal
  * ~128dp with a burn caption. The old stacked default measured ~244dp.
  */
 @RunWith(AndroidJUnit4::class)
@@ -136,27 +137,30 @@ class HomeCalorieHeroLayoutTest {
     }
 
     @Test
-    fun default_keepsGoalUnderTheNumber_andChipsInTheLeftWedge() {
+    fun default_keepsGoalUnderTheNumber_andChipRowAboveTheArc() {
         setHero(layout = null)
 
         val hero = heroBounds()
         val number = numberBounds()
         val goal = goalBounds()
-        val remaining = remainingBounds()
+        // The default hero splits « 766 left » into styled runs; its row speaks the whole.
+        val remaining = bounds(composeRule.onNodeWithContentDescription(remainingText))
         val chip = chipBounds()
 
-        assertStackedAndCentred(number, goal, "goal caption")
-        assert(remaining.top < number.top) { "remaining caption must clear the number: $remaining" }
-        assert(remaining.left > number.right) {
-            "remaining caption must sit in the right wedge: $remaining vs $number"
+        assert(goal.top >= number.bottom - 1f && goal.top - number.bottom <= dp(12f)) {
+            "goal caption must hang under the number: $goal vs $number"
         }
-        assert(abs(chip.left - (hero.left + dp(16f))) <= 1f) {
-            "chips are not in the left wedge: chip.left=${chip.left} hero.left=${hero.left}"
+        assert(abs(goal.center.x - number.center.x) <= 2f) { "goal caption is not centred: $goal vs $number" }
+        assert(remaining.bottom <= number.top) { "remaining caption must sit above the arc: $remaining" }
+        // Two chips here: the untracked one follows the day-type chip on the row.
+        assert(chip.left >= hero.left + dp(16f) - 1f) {
+            "chips must start 16dp in: chip.left=${chip.left} hero.left=${hero.left}"
         }
-        assert(chip.right < number.left) { "chip must clear the number: $chip vs $number" }
+        assert(chip.bottom <= number.top) { "chip must sit above the arc: $chip vs $number" }
+        assert(chip.right < remaining.left) { "chip must clear the remaining caption: $chip vs $remaining" }
 
-        assert(hero.height <= dp(154f)) {
-            "default hero is ${(hero.height / density().density).roundToInt()}dp; expected 150dp"
+        assert(hero.height <= dp(188f)) {
+            "default hero is ${(hero.height / density().density).roundToInt()}dp; expected 184dp"
         }
     }
 
