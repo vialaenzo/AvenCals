@@ -757,14 +757,11 @@
     <string name="home_calorie_mode_add_active_hc_hint">Порада: увімкни Health Connect, щоб використовувати активні калорії з годинника/телефону замість оцінки за рівнем активності.</string>
     <string name="home_calorie_full_credit">Зарахувати повне тренування</string>
     <string name="home_calorie_full_credit_desc">Додає виміряні витрати сьогодні до повної цілі за калоріями. Вимкнено: шкала придержує витрати типового дня, щоб високе значення не з\'їли двічі.</string>
-    <string name="manual_active_title">Внести активні витрати</string>
     <string name="manual_active_subtitle">Додай спалені калорії з прогулянки, поїздки чи тренування. Вони розширюють сьогоднішній бюджет, коли ввімкнено «Додавати активні витрати».</string>
     <string name="manual_active_name_hint">Назва активності (необов\'язково)</string>
     <string name="manual_active_kcal_hint">Спалено калорій</string>
     <string name="manual_active_save">Додати до бюджету</string>
     <string name="manual_active_edit_title">Змінити активну витрату</string>
-    <string name="manual_active_history_total">%1$s · %2$d %3$s</string>
-    <string name="cd_delete_manual_active">Видалити активну витрату</string>
     <string name="home_menu_manual_active">Активні витрати</string>
     <string name="edit_icon_picker_title">Обери іконку</string>
     <string name="edit_icon_set_photo">Встановити фото</string>

@@ -9,7 +9,6 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
@@ -37,6 +36,11 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.heading
+import app.chompass.ui.theme.AvenSize
+import app.chompass.ui.theme.AvenOpacity
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarDuration
@@ -59,7 +63,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.Modifier
@@ -108,6 +111,9 @@ import app.chompass.models.HomeCalorieHeroLayout
 import app.chompass.models.HomeFoodLogLayout
 import app.chompass.models.HomeTopNutrient
 import app.chompass.models.MilkKind
+import app.chompass.models.WaterQuickPresets
+import app.chompass.models.HabitPresetCatalog
+import app.chompass.models.HabitPresetDomain
 import app.chompass.models.WaterEntry
 import app.chompass.services.FillGapsFeature
 import app.chompass.services.FoodPhotoSession
@@ -143,6 +149,11 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import app.chompass.ui.theme.AvenCardRadius
 import app.chompass.ui.components.AvenButton
+import app.chompass.ui.components.AvenBubble
+import app.chompass.ui.theme.AvenCardShape
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import app.chompass.ui.components.AvenButtonVariant
 import app.chompass.ui.components.AvenFab
 import app.chompass.ui.theme.AvenTheme
@@ -216,6 +227,23 @@ fun HomeScreen(
     var showCaffeineCustom by rememberSaveable { mutableStateOf(false) }
     var showCaffeineHistory by rememberSaveable { mutableStateOf(false) }
     var editingCaffeineEntry by remember { mutableStateOf<CaffeineEntry?>(null) }
+    // One caffeine quick log for the history sheet's chips and the Home row's +:
+    // a kind without an effective default (e.g. the bare "Other" builtin) opens
+    // the custom sheet instead of logging 0 mg.
+    val logCaffeineKind: (String) -> Unit = { kind ->
+        val preset = ui.caffeinePresets.firstOrNull { it.id == kind }
+        val presetMg = preset?.defaultMg ?: builtinCaffeineDefaultMg(kind)
+        if (presetMg != null && presetMg > 0) {
+            vm.addCaffeine(
+                kind,
+                milkKind = MilkKind.fromStorage(preset?.milkKind),
+                milkMl = preset?.milkMl ?: 0,
+            )
+        } else {
+            showCaffeineHistory = false
+            showCaffeineCustom = true
+        }
+    }
     var showManualActive by rememberSaveable { mutableStateOf(false) }
     var editingManualActive by remember { mutableStateOf<app.chompass.models.ManualActiveEntry?>(null) }
     var showGroundedEntry by rememberSaveable { mutableStateOf(false) }
@@ -712,16 +740,23 @@ fun HomeScreen(
                             }
                         }
                 ) {
-                    // Decorative day-swipe affordance: the chevrons fade with the
-                    // hero drag handler's reachability (backward is always allowed;
-                    // forward stops at the diary's today limit). Decorative only —
-                    // TalkBack prev/next-day actions live on the hero region.
+                    // Date line (mockup `home()`): previous / next day chevrons in
+                    // 48dp targets at the edges, the day centred in `title-section`.
+                    // « Next » dims to 0.38 at the diary's forward limit. Away from
+                    // today, the title jumps back to today (Today pill kept).
                     Row(
-                        Modifier.padding(horizontal = 4.dp),
+                        Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp)
+                            .padding(top = AvenSpace.s8, bottom = AvenSpace.s4),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        DaySwipeChevron(backward = true, visible = true)
-                        Spacer(Modifier.width(2.dp))
+                        DayNavButton(
+                            backward = true,
+                            enabled = true,
+                            label = prevDayLabel,
+                            onClick = { vm.setSelectedDate(selectedDate.minusDays(1)) },
+                        )
                         AnimatedContent(
                             targetState = selectedDate,
                             transitionSpec = {
@@ -734,56 +769,69 @@ fun HomeScreen(
                                     )
                             },
                             label = "dayCaption",
-                            contentAlignment = Alignment.CenterStart,
+                            contentAlignment = Alignment.Center,
+                            modifier = Modifier.weight(1f),
                         ) { date ->
-                            if (date == today) {
-                                Text(
-                                    stringResource(R.string.home_today),
-                                    style = MaterialTheme.typography.labelLarge,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                            } else {
-                                val jumpCd = stringResource(R.string.home_jump_to_today)
-                                // Date plus a Today pill: the whole strip jumps back,
-                                // not just the date text.
-                                Row(
-                                    Modifier
-                                        .clickable { vm.setSelectedDate(LocalDate.now()) }
-                                        .semantics { contentDescription = jumpCd },
-                                    verticalAlignment = Alignment.CenterVertically,
-                                ) {
+                            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                                if (date == today) {
                                     Text(
-                                        date.format(LocaleFormat.mediumDate()),
-                                        style = MaterialTheme.typography.labelLarge,
-                                        color = MaterialTheme.colorScheme.primary,
+                                        stringResource(R.string.home_today),
+                                        style = AvenType.titleSection,
+                                        color = AvenTheme.colors.onSurface,
+                                        maxLines = 1,
+                                        modifier = Modifier.semantics { heading() },
                                     )
-                                    Spacer(Modifier.width(6.dp))
-                                    Surface(
-                                        shape = CapsuleShape,
-                                        color = MaterialTheme.colorScheme.primaryContainer,
+                                } else {
+                                    val jumpCd = stringResource(R.string.home_jump_to_today)
+                                    // Date plus a Today pill: the whole strip jumps back,
+                                    // not just the date text.
+                                    Row(
+                                        Modifier
+                                            .clip(CapsuleShape)
+                                            .clickable { vm.setSelectedDate(LocalDate.now()) }
+                                            .semantics { contentDescription = jumpCd },
+                                        verticalAlignment = Alignment.CenterVertically,
                                     ) {
-                                        Row(
-                                            Modifier.padding(start = 8.dp, end = 6.dp, top = 2.dp, bottom = 2.dp),
-                                            verticalAlignment = Alignment.CenterVertically,
+                                        Text(
+                                            homeDayTitle(date, today),
+                                            style = AvenType.titleSection,
+                                            color = AvenTheme.colors.onSurface,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis,
+                                            modifier = Modifier.weight(1f, fill = false),
+                                        )
+                                        Spacer(Modifier.width(AvenSpace.s8))
+                                        Surface(
+                                            shape = CapsuleShape,
+                                            color = AvenTheme.colors.primaryContainer,
                                         ) {
-                                            Text(
-                                                stringResource(R.string.home_today),
-                                                style = MaterialTheme.typography.labelMedium,
-                                                color = MaterialTheme.colorScheme.onPrimaryContainer,
-                                            )
-                                            Icon(
-                                                AvenIcons.AutoMirrored.Outlined.Reply,
-                                                contentDescription = null,
-                                                tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                                                modifier = Modifier.size(14.dp),
-                                            )
+                                            Row(
+                                                Modifier.padding(start = 8.dp, end = 6.dp, top = 2.dp, bottom = 2.dp),
+                                                verticalAlignment = Alignment.CenterVertically,
+                                            ) {
+                                                Text(
+                                                    stringResource(R.string.home_today),
+                                                    style = AvenType.labelSm,
+                                                    color = AvenTheme.colors.onPrimaryContainer,
+                                                )
+                                                Icon(
+                                                    AvenIcons.AutoMirrored.Outlined.Reply,
+                                                    contentDescription = null,
+                                                    tint = AvenTheme.colors.onPrimaryContainer,
+                                                    modifier = Modifier.size(14.dp),
+                                                )
+                                            }
                                         }
                                     }
                                 }
                             }
                         }
-                        Spacer(Modifier.width(2.dp))
-                        DaySwipeChevron(backward = false, visible = canSwipeForward)
+                        DayNavButton(
+                            backward = false,
+                            enabled = canSwipeForward,
+                            label = nextDayLabel,
+                            onClick = { vm.setSelectedDate(selectedDate.plusDays(1)) },
+                        )
                     }
                     val baseGoal = ui.gaugeBaseCalorieGoal
                     val activeCalories = ui.displayActiveCalories
@@ -948,8 +996,29 @@ fun HomeScreen(
                             )
                         }
                         if (ui.waterTrackingEnabled) {
+                            // + logs the first quick preset (250 ml by default) on the
+                            // selected day, like the mockup's row.
+                            val waterQuickMl = WaterQuickPresets(ui.waterQuickPresetsMl)
+                                .validatedOrDefault().amountsMl.first()
                             add(
-                                HomeTrackerEntry("water", HomeTrackerIcons.Water, trackerColors.water) {
+                                HomeTrackerEntry(
+                                    "water",
+                                    HomeTrackerIcons.Water,
+                                    trackerColors.water,
+                                    action = {
+                                        val amount = if (ui.weightMetric) {
+                                            stringResource(R.string.water_amount_ml, waterQuickMl)
+                                        } else {
+                                            stringResource(
+                                                R.string.water_amount_fl_oz,
+                                                WaterAmountFormat.flOzFromMl(waterQuickMl).coerceAtLeast(1),
+                                            )
+                                        }
+                                        TrackerQuickAddButton(
+                                            stringResource(R.string.home_quick_add_water, amount),
+                                        ) { vm.addWater(waterQuickMl) }
+                                    },
+                                ) {
                                 val nextDrinkLabel = ui.waterNextPlan?.let { plan ->
                                     val amount = if (ui.weightMetric) {
                                         stringResource(R.string.water_amount_ml, plan.drinkMl)
@@ -983,7 +1052,24 @@ fun HomeScreen(
                         }
                         if (ui.nicotineTrackingEnabled) {
                             add(
-                                HomeTrackerEntry("nicotine", HomeTrackerIcons.Nicotine, trackerColors.nicotine) {
+                                HomeTrackerEntry(
+                                    "nicotine",
+                                    HomeTrackerIcons.Nicotine,
+                                    trackerColors.nicotine,
+                                    // + logs the first quick kind (+1). Nicotine logs at
+                                    // the current time, so only today's row has it.
+                                    action = homeQuickAddAction(
+                                        enabled = isToday,
+                                        kindId = HabitPresetDomain.NICOTINE
+                                            .hubPresets(ui.nicotineQuickKinds, HabitPresetCatalog(ui.nicotinePresets))
+                                            .firstOrNull()?.id,
+                                        presets = ui.nicotinePresets,
+                                        domain = HabitPresetDomain.NICOTINE,
+                                        descriptionRes = R.string.home_quick_add_nicotine,
+                                        onLog = { kind -> vm.addNicotine(kind) },
+                                        onNoKind = { showNicotineHistory = true },
+                                    ),
+                                ) {
                                     NicotineProgressRow(
                                         current = ui.nicotineTodayCount,
                                         limit = ui.nicotineDailyLimit,
@@ -994,7 +1080,23 @@ fun HomeScreen(
                         }
                         if (ui.caffeineTrackingEnabled) {
                             add(
-                                HomeTrackerEntry("caffeine", HomeTrackerIcons.Caffeine, trackerColors.caffeine) {
+                                HomeTrackerEntry(
+                                    "caffeine",
+                                    HomeTrackerIcons.Caffeine,
+                                    trackerColors.caffeine,
+                                    // + logs the first quick kind at its default mg, today only.
+                                    action = homeQuickAddAction(
+                                        enabled = isToday,
+                                        kindId = HabitPresetDomain.CAFFEINE
+                                            .hubPresets(ui.caffeineQuickKinds, HabitPresetCatalog(ui.caffeinePresets))
+                                            .firstOrNull()?.id,
+                                        presets = ui.caffeinePresets,
+                                        domain = HabitPresetDomain.CAFFEINE,
+                                        descriptionRes = R.string.home_quick_add_caffeine,
+                                        onLog = logCaffeineKind,
+                                        onNoKind = { showCaffeineHistory = true },
+                                    ),
+                                ) {
                                     CaffeineProgressRow(
                                         currentMg = ui.caffeineTodayMg,
                                         limit = ui.optionalNutrientGoals.caffeine,
@@ -1014,8 +1116,9 @@ fun HomeScreen(
                 }
             }
 
-            // Food log
-            item { Spacer(Modifier.height(4.dp)) }
+            // Food log. Groups sit 24 apart (mockup `.a-grp`, R14): gauge and
+            // trackers → note → « Aliments du jour ».
+            item { Spacer(Modifier.height(AvenSpace.s24)) }
             // Daily note (Codeberg #58a): day-scoped like the water card, so it
             // follows the selected day (today, past, or planned future). Only when the
             // optional tracker is enabled (Settings → Trackers & Reminders).
@@ -1026,30 +1129,51 @@ fun HomeScreen(
                         onClick = { showDailyNoteEditor = true },
                     )
                 }
-                // Note → journal: 24 with the section header's own 12 top (R14).
-                item { Spacer(Modifier.height(AvenSpace.s12)) }
+                item { Spacer(Modifier.height(AvenSpace.s24)) }
+            }
+            // « Aliments du jour » (mockup `.a-ghd`) heads the journal whether
+            // it holds meals or not.
+            if (ui.diaryLoaded || mealGroups.isNotEmpty()) {
+                item { SectionHeader(if (isToday) stringResource(R.string.home_todays_food) else stringResource(R.string.home_food_log)) }
             }
             if (ui.diaryLoaded && mealGroups.isEmpty()) {
-                item { SectionHeader(if (isToday) stringResource(R.string.home_todays_food) else stringResource(R.string.home_food_log)) }
                 item {
-                    SectionCardWrapper(isFirst = true, isLast = true) {
-                        Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 16.dp)) {
-                            Text(
-                                stringResource(
-                                    if (selectedDate.isAfter(today)) R.string.home_no_foods_planned
-                                    else R.string.home_no_foods_logged,
-                                ),
-                                style = MaterialTheme.typography.bodyLarge,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                            TextButton(onClick = { openAddFoodHub() }) {
-                                Text(stringResource(R.string.home_add_food))
-                            }
-                        }
+                    // Empty journal (mockup): a low card, a 64dp restaurant
+                    // bubble, the message in `title-section`, a tonal Add food.
+                    Column(
+                        Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp)
+                            .clip(AvenCardShape)
+                            .background(AvenTheme.colors.surfaceContainerLow)
+                            .border(AvenSize.hairline, AvenTheme.colors.outlineVariant, AvenCardShape)
+                            .padding(AvenSpace.s24),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        AvenBubble(AvenIcons.Outlined.Restaurant, size = 64.dp, iconSize = 32.dp)
+                        Text(
+                            stringResource(
+                                if (selectedDate.isAfter(today)) R.string.home_no_foods_planned
+                                else R.string.home_no_foods_logged,
+                            ),
+                            style = AvenType.titleSection,
+                            color = AvenTheme.colors.onSurface,
+                            textAlign = TextAlign.Center,
+                        )
+                        AvenButton(
+                            text = stringResource(R.string.home_add_food),
+                            onClick = { openAddFoodHub() },
+                            variant = AvenButtonVariant.Tonal,
+                            icon = AvenIcons.Filled.Add,
+                            iconSize = 18.dp,
+                        )
                     }
                 }
             } else {
                 for ((groupIndex, group) in mealGroups.withIndex()) {
+                    // Meals 12 apart (mockup journal column).
+                    if (groupIndex > 0) item(key = "gap-${group.id}") { Spacer(Modifier.height(AvenSpace.s12)) }
                     item(key = "header-${group.id}") {
                         MealSectionHeader(
                             meal = group.meal,
@@ -1159,7 +1283,6 @@ fun HomeScreen(
                                     onLogNow = { vm.logPlannedEntryNow(it) },
                                 )
                             }
-                            if (index != group.entries.lastIndex) Divider()
                         }
                     }
                 }
@@ -1194,7 +1317,7 @@ fun HomeScreen(
                     .fillMaxWidth()
                     .align(Alignment.BottomEnd)
                     .navigationBarsPadding()
-                    .padding(start = 16.dp, end = 24.dp, bottom = BottomOverlayPadding),
+                    .padding(start = 16.dp, end = 16.dp, bottom = BottomOverlayPadding),
                 horizontalAlignment = Alignment.End,
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
@@ -1381,7 +1504,7 @@ fun HomeScreen(
                 modifier = Modifier
                     .align(Alignment.BottomEnd)
                     .navigationBarsPadding()
-                    .padding(end = 24.dp, bottom = BottomOverlayPadding),
+                    .padding(end = 16.dp, bottom = BottomOverlayPadding),
             ) {
                 Icon(
                     AvenIcons.Filled.Add,
@@ -1769,22 +1892,7 @@ fun HomeScreen(
                 CaffeineQuickLogRow(
                     quickKinds = ui.caffeineQuickKinds,
                     presets = ui.caffeinePresets,
-                    onCaffeine = { kind ->
-                        // A chip without an effective default (e.g. the bare "Other"
-                        // builtin) opens the custom sheet instead of logging 0 mg.
-                        val preset = ui.caffeinePresets.firstOrNull { it.id == kind }
-                        val presetMg = preset?.defaultMg ?: builtinCaffeineDefaultMg(kind)
-                        if (presetMg != null && presetMg > 0) {
-                            vm.addCaffeine(
-                                kind,
-                                milkKind = MilkKind.fromStorage(preset?.milkKind),
-                                milkMl = preset?.milkMl ?: 0,
-                            )
-                        } else {
-                            showCaffeineHistory = false
-                            showCaffeineCustom = true
-                        }
-                    },
+                    onCaffeine = logCaffeineKind,
                     onCaffeineCustom = {
                         showCaffeineHistory = false
                         showCaffeineCustom = true
@@ -1814,9 +1922,9 @@ fun HomeScreen(
                 returnToAddFoodGrid()
             },
             todayEntries = ui.manualActiveTodayEntries,
-            day = ui.date,
             onEdit = { editingManualActive = it },
             onDelete = { vm.deleteManualActive(it.id) },
+            onUndoDelete = { vm.restoreManualActive(it) },
         )
     }
 
@@ -2811,7 +2919,7 @@ internal fun HomeScreenPreviewContent(
                         }
                     }
                 }
-                item { Spacer(Modifier.height(4.dp)) }
+                item { Spacer(Modifier.height(AvenSpace.s24)) }
                 if (ui.diaryLoaded && mealGroups.isEmpty()) {
                     item { SectionHeader(if (isToday) stringResource(R.string.home_todays_food) else stringResource(R.string.home_food_log)) }
                     item {
@@ -2856,7 +2964,6 @@ internal fun HomeScreenPreviewContent(
                                     macroChips = ui.foodLogMacroChips,
                                     compact = ui.homeDisplay.foodLogLayout != HomeFoodLogLayout.CLASSIC,
                                 )
-                                if (index != group.entries.lastIndex) Divider()
                             }
                         }
                     }
@@ -2868,7 +2975,7 @@ internal fun HomeScreenPreviewContent(
                 modifier = Modifier
                     .align(Alignment.BottomEnd)
                     .navigationBarsPadding()
-                    .padding(end = 24.dp, bottom = BottomOverlayPadding),
+                    .padding(end = 16.dp, bottom = BottomOverlayPadding),
             ) {
                 Icon(
                     AvenIcons.Filled.Add,
@@ -2894,18 +3001,83 @@ private fun Context.findComponentActivity(): ComponentActivity? {
  * the adjacent day is reachable by the hero drag handler. Decorative only —
  * no semantics; the horizontal swipe path is unchanged.
  */
+/**
+ * Previous / next day button of the date line (mockup `.a-hit`): a 24dp
+ * chevron in `on-surface-variant` inside a 48dp target, at 0.38 when disabled.
+ */
 @Composable
-private fun DaySwipeChevron(backward: Boolean, visible: Boolean) {
-    val alpha by animateFloatAsState(
-        targetValue = if (visible) 1f else 0f,
-        label = "daySwipeChevron",
-    )
-    Icon(
-        if (backward) AvenIcons.AutoMirrored.Filled.KeyboardArrowLeft else AvenIcons.AutoMirrored.Filled.KeyboardArrowRight,
-        contentDescription = null,
-        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier
-            .size(16.dp)
-            .alpha(alpha),
-    )
+private fun DayNavButton(
+    backward: Boolean,
+    enabled: Boolean,
+    label: String,
+    onClick: () -> Unit,
+) {
+    val muted = AvenTheme.colors.onSurfaceVariant
+    IconButton(
+        onClick = onClick,
+        enabled = enabled,
+        colors = IconButtonDefaults.iconButtonColors(
+            contentColor = muted,
+            disabledContentColor = muted.copy(alpha = AvenOpacity.disabledContent),
+        ),
+    ) {
+        Icon(
+            if (backward) AvenIcons.AutoMirrored.Filled.KeyboardArrowLeft else AvenIcons.AutoMirrored.Filled.KeyboardArrowRight,
+            contentDescription = label,
+            modifier = Modifier.size(AvenSize.icon),
+        )
+    }
+}
+
+/**
+ * Title of a day away from today (mockup: « Jeudi 11 décembre »): weekday,
+ * day and month in the locale's order, the year only outside this year,
+ * first letter capitalized.
+ */
+@Composable
+private fun homeDayTitle(date: LocalDate, today: LocalDate): String {
+    val locale = LocaleFormat.displayLocale()
+    val skeleton = if (date.year == today.year) "EEEEdMMMM" else "yEEEEdMMMM"
+    val formatter = remember(locale, skeleton) {
+        java.time.format.DateTimeFormatter.ofPattern(
+            android.text.format.DateFormat.getBestDateTimePattern(locale, skeleton),
+            locale,
+        )
+    }
+    return date.format(formatter).replaceFirstChar { if (it.isLowerCase()) it.titlecase(locale) else it.toString() }
+}
+
+/**
+ * Trailing + of the nicotine and caffeine « Suivis » rows: logs [kindId] (the
+ * first quick kind of the tracker's history sheet), or opens that sheet when
+ * every quick kind is deselected. Null (no button) when not [enabled].
+ */
+private fun homeQuickAddAction(
+    enabled: Boolean,
+    kindId: String?,
+    presets: List<app.chompass.models.HabitPreset>,
+    domain: HabitPresetDomain,
+    descriptionRes: Int,
+    onLog: (String) -> Unit,
+    onNoKind: () -> Unit,
+): (@Composable () -> Unit)? {
+    if (!enabled) return null
+    return {
+        val description = if (kindId != null) {
+            stringResource(
+                descriptionRes,
+                stringResource(
+                    if (domain == HabitPresetDomain.NICOTINE) R.string.nicotine_quick_plus_one else R.string.caffeine_quick_plus_one,
+                    trackerPresetLabel(presets, kindId, domain),
+                ),
+            )
+        } else {
+            stringResource(
+                if (domain == HabitPresetDomain.NICOTINE) R.string.cd_log_nicotine else R.string.cd_log_caffeine,
+            )
+        }
+        TrackerQuickAddButton(description) {
+            if (kindId != null) onLog(kindId) else onNoKind()
+        }
+    }
 }

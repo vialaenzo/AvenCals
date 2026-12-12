@@ -24,8 +24,8 @@ import app.chompass.ui.theme.GlassStrength
  *  no bar is showing (onboarding) or the host hasn't created one. */
 val LocalBottomBarHaze = staticCompositionLocalOf<HazeState?> { null }
 
-/** The [HazeState] whose source is the ambient wax field; content panes
- *  frost over it. Null/empty when ambient motion is off, so
+/** The [HazeState] whose source is the ambient halos; content panes
+ *  frost over it. Null/empty when ambient motion is off (or OLED), so
  *  [hazeGlassFill]'s solid fallback renders the panes opaque. */
 val LocalBackdropHaze = staticCompositionLocalOf<HazeState?> { null }
 
