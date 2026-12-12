@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
@@ -1339,6 +1340,13 @@ internal fun CalorieBarChart(
     val ticks = niceAxisTicks(0.0, maxValue, count = 5)
     val yTop = ticks.last().coerceAtLeast(maxValue)
     val xLabelFmt = LocaleFormat.shortDate()
+    val energyUnitNow = LocalEnergyUnit.current
+    val axisTextMeasurer = rememberTextMeasurer()
+    val axisStyle = AvenType.overline.copy(fontWeight = FontWeight.Medium, color = secondaryColor).tabular()
+    // Goal in thousands, one decimal, localized separator (« 2,2k »).
+    val goalText = LocaleFormat.decimal(EnergyFormat.quantity(goal, energyUnitNow) / 1000.0, 1) + "k"
+    val goalLabel = remember(goalText, axisStyle) { axisTextMeasurer.measure(goalText, axisStyle) }
+    val zeroLabel = remember(axisStyle) { axisTextMeasurer.measure("0", axisStyle) }
     // Same 450ms draw-in as the trend charts: bars grow from the baseline,
     // untracked dashes and x labels fade at the end; `immediate` (screenshot
     // path) starts fully drawn for deterministic goldens.
@@ -1370,6 +1378,9 @@ internal fun CalorieBarChart(
             "${LocaleFormat.integer(EnergyFormat.quantity(inspectedNow.kcal ?: 0, energyUnit))} " +
                 "${energyUnitLabel()}${overlaySuffixFor(inspectedNow.day)}",
         )
+    } else if (slots.isNotEmpty()) {
+        // No x axis on screen: the description carries the date span.
+        "$inspectedTitle, ${xLabelFmt.format(slots.first().day)} – ${xLabelFmt.format(slots.last().day)}"
     } else {
         inspectedTitle
     }
@@ -1416,6 +1427,17 @@ internal fun CalorieBarChart(
         }
     Column {
         Row(Modifier.fillMaxWidth().height(CalorieChartHeight)) {
+            // Mockup `progress()`: a 30 gutter on the left holding only the
+            // goal (« 2,2k », beside the dashed rule) and « 0 » at the base.
+            Canvas(Modifier.width(CalorieAxisGutter).fillMaxHeight()) {
+                val pxH = size.height
+                val goalY = pxH - ((goal / yTop).toFloat() * pxH)
+                val zeroH = zeroLabel.size.height.toFloat()
+                val goalTop = (goalY - goalLabel.size.height / 2f)
+                    .coerceIn(0f, (pxH - zeroH - goalLabel.size.height).coerceAtLeast(0f))
+                drawText(goalLabel, topLeft = Offset(0f, goalTop))
+                drawText(zeroLabel, topLeft = Offset(0f, pxH - zeroH))
+            }
             BoxWithConstraints(Modifier.weight(1f).fillMaxSize()) {
                 val barAreaWidthPx = with(density) { maxWidth.toPx() }
                 val n = slots.size
@@ -1441,11 +1463,7 @@ internal fun CalorieBarChart(
                         }
                 ) {
                     val pxW = size.width; val pxH = size.height
-                    // Grid: horizontal hairlines only (no per-day columns).
-                    ticks.forEach { tick ->
-                        val y = pxH - ((tick / yTop).toFloat() * pxH)
-                        drawLine(gridColor, Offset(0f, y), Offset(pxW, y), strokeWidth = ChartHairline.toPx())
-                    }
+                    // No grid (mockup): the goal rule is the only line.
                     val goalY = pxH - ((goal / yTop).toFloat() * pxH)
                     // Goal rule: 1 dp `on-surface-variant`, dashed 4 / 4.
                     drawLine(
@@ -1548,16 +1566,9 @@ internal fun CalorieBarChart(
                     }
                 }
             }
-            Column(
-                Modifier.width(44.dp).fillMaxSize().padding(start = 4.dp),
-                verticalArrangement = Arrangement.SpaceBetween
-            ) {
-                ticks.reversed().forEach { tick ->
-                    Text(formatTick(EnergyFormat.quantity(tick.toInt(), LocalEnergyUnit.current).toDouble()), style = AvenType.overline, color = secondaryColor)
-                }
-            }
         }
         Row(Modifier.fillMaxWidth()) {
+            Spacer(Modifier.width(CalorieAxisGutter))
             BoxWithConstraints(Modifier.weight(1f)) {
                 val areaWidthPx = with(density) { maxWidth.toPx() }
                 val geometry = calorieBarGeometry(areaWidthPx, slots.size, density)
@@ -1575,56 +1586,14 @@ internal fun CalorieBarChart(
                     },
                 )
             }
-            Spacer(Modifier.width(44.dp))
         }
-        Row(Modifier.fillMaxWidth().padding(top = 4.dp)) {
-            BoxWithConstraints(Modifier.weight(1f)) {
-                val areaWidthDp = maxWidth
-                val areaWidthPx = with(density) { areaWidthDp.toPx() }
-                val n = slots.size
-                val geometry = calorieBarGeometry(areaWidthPx, n, density)
-                val gap = geometry.gap
-                val barWidth = geometry.barWidth
-                val startX = geometry.startX
-                val slotPx = barWidth + gap
-                val slotDp = with(density) { slotPx.toDp() }
-                val minLabelDp = 40.dp
-                val slotStep = if (slotDp >= minLabelDp) 1
-                    else Math.ceil((minLabelDp.value / slotDp.value).toDouble()).toInt().coerceAtLeast(1)
-                val pickedIndices = calorieLabelIndices(n, slotStep)
-                // Boxes tile the slot pitch exactly: adjacent labels meet at
-                // their box edges without overlapping, and clamping the
-                // first/last box inward keeps every date fully visible.
-                val labelBoxWidth = slotDp * slotStep
-                pickedIndices.forEach { i ->
-                    val cxPx = startX + i * (barWidth + gap) + barWidth / 2f
-                    val cxDp = with(density) { cxPx.toDp() }
-                    // Keep the box inside the chart area — the first/last slot
-                    // centers sit within half a box of the edges.
-                    val offsetX = (cxDp - labelBoxWidth / 2).coerceIn(
-                        0.dp,
-                        (areaWidthDp - labelBoxWidth).coerceAtLeast(0.dp),
-                    )
-                    Box(
-                        Modifier
-                            .width(labelBoxWidth)
-                            .offset(x = offsetX)
-                            .alpha(tailAlpha),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            xLabelFmt.format(slots[i].day),
-                            style = AvenType.overline,
-                            color = secondaryColor,
-                            maxLines = 1
-                        )
-                    }
-                }
-            }
-            Spacer(Modifier.width(44.dp))
-        }
+        // No x axis (mockup): the dates live in the description and the tap
+        // inspection tag.
     }
 }
+
+/** Left gutter of the calorie bars (mockup: 30). */
+private val CalorieAxisGutter = 30.dp
 
 /** Calorie bars height (mockup: 140). */
 private val CalorieChartHeight = 140.dp

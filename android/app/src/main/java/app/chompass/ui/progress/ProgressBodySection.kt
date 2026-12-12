@@ -208,7 +208,10 @@ internal fun BodySection(
                     bodyFatAvailable = bodyFatAvailable,
                 )
             }
-            FlowRow(
+            // Series chips only when there is a choice: a lone weight chip
+            // would sit above the curve meaning nothing.
+            val seriesChoices = 1 + (if (bodyFatAvailable) 1 else 0) + sites.size
+            if (seriesChoices > 1) FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(AvenSpace.s8),
             ) {
                 SeriesChip(

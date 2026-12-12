@@ -69,8 +69,15 @@ internal fun AddWeightDialog(
     var minuteText by remember { mutableStateOf(LocalTime.now().minute.toString().padStart(2, '0')) }
     ChompassDialog(onDismissRequest = onDismiss, scrollable = true) {
         Text(stringResource(R.string.progress_log_weight_title), style = AvenType.titleSheet, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
-        // kg / lb (Android extra): a small segmented control around its labels.
-        UnitToggle(stringResource(R.string.unit_kg), stringResource(R.string.unit_lbs), metric, { metric = it; onUnitChange(it) })
+        // kg / lb (Android extra): a small segmented control; a fixed width
+        // gives each segment room around its label (mockup `.a-seg`).
+        UnitToggle(
+            stringResource(R.string.unit_kg),
+            stringResource(R.string.unit_lbs),
+            metric,
+            { metric = it; onUnitChange(it) },
+            Modifier.width(UnitToggleWidth),
+        )
         if (metric) {
             SplitDecimalWheelPicker(
                 value = pickerKg.coerceIn(30.0, 250.0),
@@ -331,3 +338,6 @@ private fun AdvancedDateRow(advanced: Boolean, pickedDate: LocalDate, onToggle: 
         )
     }
 }
+
+/** Width of the kg / lb toggle: two segments of about 66 with the 4 inset. */
+private val UnitToggleWidth = 144.dp
