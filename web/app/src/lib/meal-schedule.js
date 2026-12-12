@@ -7,8 +7,8 @@ import { mealIdAt, parseCatalog } from "./chompass-core/meal-catalog.js";
 const DEFAULTS = {
   breakfast: 5 * 60,
   lunch: 11 * 60,
-  dinner: 15 * 60,
-  snack: 21 * 60,
+  dinner: 19 * 60,
+  snack: 15 * 60,
 };
 
 /**

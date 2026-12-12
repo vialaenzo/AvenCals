@@ -49,11 +49,14 @@ data class MealSchedule(
 
     companion object {
         const val MINUTES_PER_DAY = 24 * 60
-        /** Matches legacy Chompass hardcoded meal windows (5–10 / 11–14 / 15–20 / else snack). */
+        /**
+         * AvenCals default windows: breakfast 5–10, lunch 11–14, snack 15–18,
+         * dinner from 19 until breakfast (Chompass had dinner at 15, snack at 21).
+         */
         const val DEFAULT_BREAKFAST_START = 5 * 60
         const val DEFAULT_LUNCH_START = 11 * 60
-        const val DEFAULT_DINNER_START = 15 * 60
-        const val DEFAULT_SNACK_START = 21 * 60
+        const val DEFAULT_DINNER_START = 19 * 60
+        const val DEFAULT_SNACK_START = 15 * 60
 
         val Default = MealSchedule()
     }
