@@ -11,8 +11,8 @@ export const CUSTOM_ID_RE = /^c_[0-9a-f]{4,16}$/;
 const DEFAULT_STARTS = {
   breakfast: 5 * 60,
   lunch: 11 * 60,
-  dinner: 15 * 60,
-  snack: 21 * 60,
+  dinner: 19 * 60,
+  snack: 15 * 60,
 };
 
 /** @typedef {{id: string, label?: string, startMinutes?: number|null, enabled?: boolean}} MealDef */
@@ -23,15 +23,19 @@ const DEFAULT_STARTS = {
  */
 export function defaultCatalog(starts = DEFAULT_STARTS) {
   const s = { ...DEFAULT_STARTS, ...starts };
+  // Builtins in day order from breakfast (mirrors MealCatalog.fromLegacySchedule):
+  // a snack before dinner is listed before it; ties keep breakfast→lunch→dinner→snack.
+  const fromBreakfast = (/** @type {number} */ m) =>
+    (m - s.breakfast + MINUTES_PER_DAY) % MINUTES_PER_DAY;
+  const timed = [
+    { id: "breakfast", label: "", startMinutes: s.breakfast, enabled: true },
+    { id: "lunch", label: "", startMinutes: s.lunch, enabled: true },
+    { id: "dinner", label: "", startMinutes: s.dinner, enabled: true },
+    { id: "snack", label: "", startMinutes: s.snack, enabled: true },
+  ].sort((a, b) => fromBreakfast(a.startMinutes) - fromBreakfast(b.startMinutes));
   return {
     version: 1,
-    meals: [
-      { id: "breakfast", label: "", startMinutes: s.breakfast, enabled: true },
-      { id: "lunch", label: "", startMinutes: s.lunch, enabled: true },
-      { id: "dinner", label: "", startMinutes: s.dinner, enabled: true },
-      { id: "snack", label: "", startMinutes: s.snack, enabled: true },
-      { id: "other", label: "", startMinutes: null, enabled: false },
-    ],
+    meals: [...timed, { id: "other", label: "", startMinutes: null, enabled: false }],
   };
 }
 

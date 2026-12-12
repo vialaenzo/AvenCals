@@ -184,14 +184,19 @@ data class MealCatalog(
 
         fun fromLegacySchedule(schedule: MealSchedule): MealCatalog {
             val s = schedule.validatedOrDefault()
+            // Builtins in day order from breakfast (a snack before dinner is
+            // listed before it); the sort is stable, so ties keep B→L→D→S.
+            val timed = listOf(
+                MealDef(MealType.BREAKFAST.id, startMinutes = s.breakfastStartMinutes),
+                MealDef(MealType.LUNCH.id, startMinutes = s.lunchStartMinutes),
+                MealDef(MealType.DINNER.id, startMinutes = s.dinnerStartMinutes),
+                MealDef(MealType.SNACK.id, startMinutes = s.snackStartMinutes),
+            ).sortedBy { def ->
+                (def.startMinutes!! - s.breakfastStartMinutes + MealSchedule.MINUTES_PER_DAY) %
+                    MealSchedule.MINUTES_PER_DAY
+            }
             return MealCatalog(
-                meals = listOf(
-                    MealDef(MealType.BREAKFAST.id, startMinutes = s.breakfastStartMinutes),
-                    MealDef(MealType.LUNCH.id, startMinutes = s.lunchStartMinutes),
-                    MealDef(MealType.DINNER.id, startMinutes = s.dinnerStartMinutes),
-                    MealDef(MealType.SNACK.id, startMinutes = s.snackStartMinutes),
-                    MealDef(MealType.OTHER.id, startMinutes = null, enabled = false),
-                ),
+                meals = timed + MealDef(MealType.OTHER.id, startMinutes = null, enabled = false),
             )
         }
 

@@ -8,17 +8,18 @@ import org.junit.Test
 
 class MealScheduleTest {
     @Test
-    fun defaultsMatchLegacyNofudMealWindows() {
+    fun defaultsPutSnackBeforeDinner() {
         val schedule = MealSchedule.Default
 
-        assertEquals(MealType.SNACK, schedule.mealTypeAt(LocalTime.of(4, 59)))
+        assertEquals(MealType.DINNER, schedule.mealTypeAt(LocalTime.of(4, 59)))
         assertEquals(MealType.BREAKFAST, schedule.mealTypeAt(LocalTime.of(5, 0)))
         assertEquals(MealType.BREAKFAST, schedule.mealTypeAt(LocalTime.of(10, 59)))
         assertEquals(MealType.LUNCH, schedule.mealTypeAt(LocalTime.of(11, 0)))
         assertEquals(MealType.LUNCH, schedule.mealTypeAt(LocalTime.of(14, 59)))
-        assertEquals(MealType.DINNER, schedule.mealTypeAt(LocalTime.of(15, 0)))
-        assertEquals(MealType.DINNER, schedule.mealTypeAt(LocalTime.of(20, 59)))
-        assertEquals(MealType.SNACK, schedule.mealTypeAt(LocalTime.of(21, 0)))
+        assertEquals(MealType.SNACK, schedule.mealTypeAt(LocalTime.of(15, 0)))
+        assertEquals(MealType.SNACK, schedule.mealTypeAt(LocalTime.of(18, 59)))
+        assertEquals(MealType.DINNER, schedule.mealTypeAt(LocalTime.of(19, 0)))
+        assertEquals(MealType.DINNER, schedule.mealTypeAt(LocalTime.of(23, 30)))
     }
 
     @Test

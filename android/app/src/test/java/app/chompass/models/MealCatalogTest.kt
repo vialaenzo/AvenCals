@@ -8,25 +8,41 @@ import org.junit.Test
 
 class MealCatalogTest {
     @Test
-    fun defaultMatchesLegacyFourWindows() {
+    fun defaultPutsSnackBeforeDinner() {
         val catalog = MealCatalog.Default
-        assertEquals(MealType.SNACK.id, catalog.mealIdAt(LocalTime.of(4, 59)))
+        assertEquals(MealType.DINNER.id, catalog.mealIdAt(LocalTime.of(4, 59)))
         assertEquals(MealType.BREAKFAST.id, catalog.mealIdAt(LocalTime.of(5, 0)))
         assertEquals(MealType.LUNCH.id, catalog.mealIdAt(LocalTime.of(11, 0)))
-        assertEquals(MealType.DINNER.id, catalog.mealIdAt(LocalTime.of(15, 0)))
-        assertEquals(MealType.SNACK.id, catalog.mealIdAt(LocalTime.of(21, 0)))
+        assertEquals(MealType.SNACK.id, catalog.mealIdAt(LocalTime.of(15, 0)))
+        assertEquals(MealType.SNACK.id, catalog.mealIdAt(LocalTime.of(18, 59)))
+        assertEquals(MealType.DINNER.id, catalog.mealIdAt(LocalTime.of(19, 0)))
         assertEquals(MealSchedule.Default, catalog.toLegacySchedule())
+    }
+
+    @Test
+    fun legacyScheduleListsBuiltinsInDayOrder() {
+        assertEquals(
+            listOf(MealType.BREAKFAST.id, MealType.LUNCH.id, MealType.SNACK.id, MealType.DINNER.id, MealType.OTHER.id),
+            MealCatalog.Default.displayOrderIds(),
+        )
+        // The Chompass windows (dinner 15:00, snack 21:00) keep the old order.
+        val chompass = MealSchedule(dinnerStartMinutes = 15 * 60, snackStartMinutes = 21 * 60)
+        assertEquals(
+            listOf(MealType.BREAKFAST.id, MealType.LUNCH.id, MealType.DINNER.id, MealType.SNACK.id, MealType.OTHER.id),
+            MealCatalog.fromLegacySchedule(chompass).displayOrderIds(),
+        )
     }
 
     @Test
     fun fiveWindowsIncludingComida() {
         val catalog = MealCatalog.Default
             .withStart(MealType.DINNER.id, 20 * 60)
-            .addCustom("Comida", 15 * 60)
+            .addCustom("Comida", 17 * 60)
         assertTrue(catalog.isValid)
         assertEquals(MealType.LUNCH.id, catalog.mealIdAt(LocalTime.of(14, 0)))
+        assertEquals(MealType.SNACK.id, catalog.mealIdAt(LocalTime.of(16, 0)))
         val comida = catalog.meals.first { it.label == "Comida" }
-        assertEquals(comida.id, catalog.mealIdAt(LocalTime.of(16, 0)))
+        assertEquals(comida.id, catalog.mealIdAt(LocalTime.of(17, 30)))
         assertEquals(MealType.DINNER.id, catalog.mealIdAt(LocalTime.of(20, 0)))
     }
 
@@ -68,16 +84,16 @@ class MealCatalogTest {
 
     @Test
     fun legacyProjectionKeepsValidCatalogStarts() {
-        // #88: a valid catalog whose disabled Snack injects the default 21:00
-        // next to a 21:00 Dinner used to make the fixed-order legacy check
+        // #88: a valid catalog whose disabled Snack keeps the default 15:00
+        // next to a 15:00 Dinner used to make the fixed-order legacy check
         // fail and silently Default the projection.
         val catalog = MealCatalog.Default
-            .withStart(MealType.DINNER.id, 21 * 60)
+            .withStart(MealType.DINNER.id, 15 * 60)
             .withEnabled(MealType.SNACK.id, false)
             .addCustom("Late", 23 * 60)
         assertTrue(catalog.isValid)
         val legacy = catalog.toLegacySchedule()
-        assertEquals(21 * 60, legacy.dinnerStartMinutes)
+        assertEquals(15 * 60, legacy.dinnerStartMinutes)
         assertEquals(MealSchedule.DEFAULT_SNACK_START, legacy.snackStartMinutes)
         assertFalse(legacy.isValid)
     }

@@ -3,14 +3,28 @@ import { describe, it } from "node:test";
 import { defaultCatalog, isValid, mealIdAt, parseCatalog } from "../meal-catalog.js";
 
 describe("meal catalog", () => {
-  it("defaults match legacy four windows", () => {
+  it("defaults: snack 15–19, dinner from 19 until breakfast", () => {
     const c = defaultCatalog();
     const at = (h, m) => mealIdAt(c, new Date(2026, 0, 1, h, m));
-    assert.equal(at(4, 59), "snack");
+    assert.equal(at(4, 59), "dinner");
     assert.equal(at(5, 0), "breakfast");
     assert.equal(at(11, 0), "lunch");
-    assert.equal(at(15, 0), "dinner");
-    assert.equal(at(21, 0), "snack");
+    assert.equal(at(15, 0), "snack");
+    assert.equal(at(18, 59), "snack");
+    assert.equal(at(19, 0), "dinner");
+    assert.equal(at(23, 30), "dinner");
+  });
+
+  it("default catalog lists builtins in day order", () => {
+    assert.deepEqual(
+      defaultCatalog().meals.map((m) => m.id),
+      ["breakfast", "lunch", "snack", "dinner", "other"],
+    );
+    // Legacy starts (dinner 15, snack 21) keep the old order.
+    assert.deepEqual(
+      defaultCatalog({ dinner: 15 * 60, snack: 21 * 60 }).meals.map((m) => m.id),
+      ["breakfast", "lunch", "dinner", "snack", "other"],
+    );
   });
 
   it("falls back when catalog is empty", () => {

@@ -26,7 +26,7 @@ class FoodLogMealGroupsTest {
         )
 
         assertEquals(
-            listOf(MealType.BREAKFAST.id, MealType.LUNCH.id, MealType.DINNER.id, MealType.SNACK.id),
+            listOf(MealType.BREAKFAST.id, MealType.LUNCH.id, MealType.SNACK.id, MealType.DINNER.id),
             groups.map { it.meal },
         )
         assertEquals(
@@ -34,8 +34,8 @@ class FoodLogMealGroupsTest {
             groups[0].entries.map { it.name },
         )
         assertEquals(listOf("Lunch"), groups[1].entries.map { it.name })
-        assertEquals(listOf("Dinner late"), groups[2].entries.map { it.name })
-        assertEquals(listOf("Snack"), groups[3].entries.map { it.name })
+        assertEquals(listOf("Snack"), groups[2].entries.map { it.name })
+        assertEquals(listOf("Dinner late"), groups[3].entries.map { it.name })
     }
 
     @Test
