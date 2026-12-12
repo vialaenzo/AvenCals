@@ -1,5 +1,6 @@
 package app.chompass.ui.navigation
 
+import app.chompass.ui.icons.AvenIcons
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateIntAsState
 import androidx.compose.foundation.LocalIndication
@@ -26,8 +27,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.CircleShape
 import app.chompass.ui.theme.CapsuleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -221,7 +220,7 @@ private fun RowScope.PillAction(
             )
             // Filled settings cuts a 7.2/24 hub. On the glass pill the ambient
             // field shows through it as a pink speck (#149).
-            if (item.icon == Icons.Filled.Settings) {
+            if (item.icon == AvenIcons.Filled.Settings) {
                 Box(
                     Modifier
                         .size(7.dp)

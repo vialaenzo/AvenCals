@@ -1,12 +1,6 @@
 package app.chompass.ui.settings
 
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.FilterAlt
-import androidx.compose.material.icons.outlined.LocalCafe
-import androidx.compose.material.icons.outlined.Notes
-import androidx.compose.material.icons.outlined.Notifications
-import androidx.compose.material.icons.outlined.Schedule
-import androidx.compose.material.icons.outlined.WaterDrop
+import app.chompass.ui.icons.AvenIcons
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.runtime.Composable
@@ -46,7 +40,7 @@ fun TrackersSettingsScreen(
                 } else {
                     stringResource(R.string.settings_off)
                 },
-                icon = Icons.Outlined.WaterDrop,
+                icon = AvenIcons.Outlined.WaterDrop,
             ) { nav.navigate(ChompassRoutes.waterRoute("trackers")) }
             HorizontalDivider()
             SettingRow(
@@ -60,7 +54,7 @@ fun TrackersSettingsScreen(
                 } else {
                     stringResource(R.string.settings_off)
                 },
-                icon = Icons.Outlined.FilterAlt,
+                icon = AvenIcons.Outlined.FilterAlt,
             ) { nav.navigate(ChompassRoutes.nicotineRoute("trackers")) }
             HorizontalDivider()
             SettingRow(
@@ -74,7 +68,7 @@ fun TrackersSettingsScreen(
                 } else {
                     stringResource(R.string.settings_off)
                 },
-                icon = Icons.Outlined.LocalCafe,
+                icon = AvenIcons.Outlined.LocalCafe,
             ) { nav.navigate(ChompassRoutes.caffeineRoute("trackers")) }
             HorizontalDivider()
             SettingRow(
@@ -84,7 +78,7 @@ fun TrackersSettingsScreen(
                 } else {
                     stringResource(R.string.settings_off)
                 },
-                icon = Icons.Outlined.Notes,
+                icon = AvenIcons.Outlined.Notes,
             ) { nav.navigate(ChompassRoutes.notesRoute("trackers")) }
             HorizontalDivider()
             SettingRow(
@@ -102,7 +96,7 @@ fun TrackersSettingsScreen(
                 } else {
                     stringResource(R.string.settings_off)
                 },
-                icon = Icons.Outlined.Schedule,
+                icon = AvenIcons.Outlined.Schedule,
             ) { nav.navigate(ChompassRoutes.fastingRoute("trackers")) }
             HorizontalDivider()
             SettingRow(
@@ -112,7 +106,7 @@ fun TrackersSettingsScreen(
                 } else {
                     stringResource(R.string.settings_off)
                 },
-                icon = Icons.Outlined.Notifications,
+                icon = AvenIcons.Outlined.Notifications,
             ) { nav.navigate(ChompassRoutes.notificationsRoute("trackers")) }
         }
     }

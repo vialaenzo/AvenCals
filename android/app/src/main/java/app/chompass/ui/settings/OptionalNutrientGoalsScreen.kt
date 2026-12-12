@@ -1,5 +1,6 @@
 package app.chompass.ui.settings
 
+import app.chompass.ui.icons.AvenIcons
 import androidx.navigation.NavHostController
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -12,8 +13,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -94,7 +93,7 @@ fun OptionalNutrientGoalsScreen(
                                 .padding(horizontal = 16.dp, vertical = 14.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            SettingsIconBubble(icon = Icons.Outlined.AutoAwesome)
+                            SettingsIconBubble(icon = AvenIcons.Outlined.AutoAwesome)
                             Spacer(Modifier.width(SettingsIconGap))
                             Column(Modifier.weight(1f)) {
                                 Text(

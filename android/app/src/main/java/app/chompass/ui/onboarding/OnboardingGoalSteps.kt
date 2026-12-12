@@ -1,5 +1,6 @@
 package app.chompass.ui.onboarding
 
+import app.chompass.ui.icons.AvenIcons
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -9,21 +10,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.DirectionsRun
-import androidx.compose.material.icons.automirrored.outlined.DirectionsWalk
-import androidx.compose.material.icons.automirrored.outlined.TrendingDown
-import androidx.compose.material.icons.automirrored.outlined.TrendingFlat
-import androidx.compose.material.icons.automirrored.outlined.TrendingUp
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.outlined.AutoAwesome
-import androidx.compose.material.icons.outlined.Bolt
-import androidx.compose.material.icons.outlined.Chair
-import androidx.compose.material.icons.outlined.FitnessCenter
-import androidx.compose.material.icons.outlined.LocalFireDepartment
-import androidx.compose.material.icons.outlined.Restaurant
-import androidx.compose.material.icons.outlined.SportsKabaddi
-import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -76,12 +62,12 @@ internal fun ActivityStep(selected: ActivityLevel, onSelect: (ActivityLevel) -> 
 }
 
 internal fun activityIcon(level: ActivityLevel): ImageVector = when (level) {
-    ActivityLevel.SEDENTARY -> Icons.Outlined.Chair
-    ActivityLevel.LIGHT -> Icons.AutoMirrored.Outlined.DirectionsWalk
-    ActivityLevel.MODERATE -> Icons.AutoMirrored.Outlined.DirectionsRun
-    ActivityLevel.ACTIVE -> Icons.Outlined.LocalFireDepartment
-    ActivityLevel.VERY_ACTIVE -> Icons.Outlined.FitnessCenter
-    ActivityLevel.EXTRA_ACTIVE -> Icons.Outlined.SportsKabaddi
+    ActivityLevel.SEDENTARY -> AvenIcons.Outlined.Chair
+    ActivityLevel.LIGHT -> AvenIcons.AutoMirrored.Outlined.DirectionsWalk
+    ActivityLevel.MODERATE -> AvenIcons.AutoMirrored.Outlined.DirectionsRun
+    ActivityLevel.ACTIVE -> AvenIcons.Outlined.LocalFireDepartment
+    ActivityLevel.VERY_ACTIVE -> AvenIcons.Outlined.FitnessCenter
+    ActivityLevel.EXTRA_ACTIVE -> AvenIcons.Outlined.SportsKabaddi
 }
 
 @Composable
@@ -136,8 +122,8 @@ internal fun DietModeStep(
         for (mode in DietMode.values()) {
             SelectionCard(
                 icon = when (mode) {
-                    DietMode.STANDARD -> Icons.Outlined.Restaurant
-                    DietMode.KETO -> Icons.Outlined.LocalFireDepartment
+                    DietMode.STANDARD -> AvenIcons.Outlined.Restaurant
+                    DietMode.KETO -> AvenIcons.Outlined.LocalFireDepartment
                 },
                 title = stringResource(mode.displayNameRes),
                 subtitle = if (mode == DietMode.KETO) stringResource(R.string.diet_mode_beta_note) else null,
@@ -155,7 +141,7 @@ internal fun DietModeStep(
             Spacer(Modifier.height(8.dp))
             for (mode in KetoCarbMode.values()) {
                 SelectionCard(
-                    icon = if (mode == KetoCarbMode.ADAPTIVE) Icons.Outlined.AutoAwesome else Icons.Outlined.Tune,
+                    icon = if (mode == KetoCarbMode.ADAPTIVE) AvenIcons.Outlined.AutoAwesome else AvenIcons.Outlined.Tune,
                     title = stringResource(mode.displayNameRes),
                     subtitle = if (mode == KetoCarbMode.ADAPTIVE) {
                         stringResource(R.string.keto_carb_mode_adaptive_subtitle)
@@ -188,9 +174,9 @@ internal fun DietModeStep(
 }
 
 internal fun goalIcon(goal: WeightGoal): ImageVector = when (goal) {
-    WeightGoal.LOSE -> Icons.AutoMirrored.Outlined.TrendingDown
-    WeightGoal.MAINTAIN -> Icons.AutoMirrored.Outlined.TrendingFlat
-    WeightGoal.GAIN -> Icons.AutoMirrored.Outlined.TrendingUp
+    WeightGoal.LOSE -> AvenIcons.AutoMirrored.Outlined.TrendingDown
+    WeightGoal.MAINTAIN -> AvenIcons.AutoMirrored.Outlined.TrendingFlat
+    WeightGoal.GAIN -> AvenIcons.AutoMirrored.Outlined.TrendingUp
 }
 
 @Composable
@@ -259,7 +245,7 @@ internal fun GoalSpeedStep(
             Spacer(Modifier.weight(1f))
             Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
                 Icon(
-                    imageVector = Icons.Filled.CheckCircle,
+                    imageVector = AvenIcons.Filled.CheckCircle,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.size(56.dp)
@@ -307,9 +293,9 @@ internal fun GoalSpeedStep(
             Spacer(Modifier.height(20.dp))
             // tortoise / hare / bolt icons with labels
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-                PaceIcon(Icons.AutoMirrored.Outlined.DirectionsWalk, stringResource(R.string.onboarding_pace_slow), idx == 0)
-                PaceIcon(Icons.AutoMirrored.Outlined.DirectionsRun, stringResource(R.string.onboarding_pace_recommended), idx == 1)
-                PaceIcon(Icons.Outlined.Bolt, stringResource(R.string.onboarding_pace_fast), idx == 2)
+                PaceIcon(AvenIcons.AutoMirrored.Outlined.DirectionsWalk, stringResource(R.string.onboarding_pace_slow), idx == 0)
+                PaceIcon(AvenIcons.AutoMirrored.Outlined.DirectionsRun, stringResource(R.string.onboarding_pace_recommended), idx == 1)
+                PaceIcon(AvenIcons.Outlined.Bolt, stringResource(R.string.onboarding_pace_fast), idx == 2)
             }
             Spacer(Modifier.height(12.dp))
             // Slider with 3 stops

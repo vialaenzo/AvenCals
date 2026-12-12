@@ -1,5 +1,6 @@
 package app.chompass.ui.home
 
+import app.chompass.ui.icons.AvenIcons
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
@@ -18,13 +19,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.AddAPhoto
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.ImageSearch
-import androidx.compose.material.icons.filled.KeyboardArrowDown
-import androidx.compose.material.icons.filled.UnfoldMore
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -119,7 +113,7 @@ internal fun EntryAnalysisOverlay(
                 )
             } else {
                 Icon(
-                    Icons.Filled.ImageSearch,
+                    AvenIcons.Filled.ImageSearch,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.size(64.dp)
@@ -195,7 +189,7 @@ internal fun EntryAnalysisStepRow(currentPhase: EntryAnalysisPhase) {
             ) {
                 if (done) {
                     Icon(
-                        Icons.Filled.Check,
+                        AvenIcons.Filled.Check,
                         contentDescription = null,
                         tint = Color.White,
                         modifier = Modifier.size(16.dp),
@@ -436,7 +430,7 @@ internal fun AnalyzingOverlay(imageBytes: ByteArray? = null) {
                 )
             } else {
                 Icon(
-                    Icons.Filled.ImageSearch,
+                    AvenIcons.Filled.ImageSearch,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.size(64.dp)
@@ -503,7 +497,7 @@ internal fun CameraPairTransitionOverlay() {
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
-                        Icons.Filled.AddAPhoto,
+                        AvenIcons.Filled.AddAPhoto,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.onPrimary,
                         modifier = Modifier.size(30.dp)
@@ -683,7 +677,7 @@ internal fun ManualEntryDialog(
                             )
                             Spacer(Modifier.width(6.dp))
                             Icon(
-                                Icons.Filled.UnfoldMore,
+                                AvenIcons.Filled.UnfoldMore,
                                 contentDescription = null,
                                 tint = MaterialTheme.colorScheme.primary
                             )
@@ -793,7 +787,7 @@ internal fun ManualEntryDialog(
                 SheetPillRow(onClick = { moreNutritionExpanded = !moreNutritionExpanded }) {
                     Text(stringResource(R.string.sheet_more_nutrition), style = AvenType.bodyLg, modifier = Modifier.weight(1f))
                     Icon(
-                        if (moreNutritionExpanded) Icons.Filled.KeyboardArrowDown else Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                        if (moreNutritionExpanded) AvenIcons.Filled.KeyboardArrowDown else AvenIcons.AutoMirrored.Filled.KeyboardArrowRight,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.onSurfaceVariant
                     )

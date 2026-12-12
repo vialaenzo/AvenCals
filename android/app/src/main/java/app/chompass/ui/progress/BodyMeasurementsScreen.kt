@@ -1,5 +1,6 @@
 package app.chompass.ui.progress
 
+import app.chompass.ui.icons.AvenIcons
 import app.chompass.ui.theme.AvenTheme
 import app.chompass.ui.components.rememberChompassSheetState
 import app.chompass.ui.components.ChompassBottomSheet
@@ -19,9 +20,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -154,7 +152,7 @@ private fun BodyMeasurementsHistorySheet(
                             }
                             IconButton(onClick = { onDelete(entry.id) }) {
                                 Icon(
-                                    Icons.Filled.Delete,
+                                    AvenIcons.Filled.Delete,
                                     contentDescription = stringResource(R.string.action_delete),
                                     tint = AvenTheme.colors.outlineVariant,
                                     modifier = Modifier.size(18.dp)
@@ -245,7 +243,7 @@ fun BodyMeasurementsScreen(container: AppContainer, onBack: () -> Unit) {
                                 Text(stringResource(site.labelRes), modifier = Modifier.weight(1f), style = AvenType.bodyLg, fontWeight = FontWeight.Medium)
                                 Text(displayValue(site), style = AvenType.body, color = AvenTheme.colors.onSurfaceVariant)
                                 Spacer(Modifier.width(6.dp))
-                                Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = AvenTheme.colors.outlineVariant, modifier = Modifier.size(18.dp))
+                                Icon(AvenIcons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = AvenTheme.colors.outlineVariant, modifier = Modifier.size(18.dp))
                             }
                             if (index != BodyMeasurement.Site.values().lastIndex) {
                                 HorizontalDivider(color = AvenTheme.colors.onSurface.copy(alpha = 0.08f))
@@ -315,7 +313,7 @@ fun BodyMeasurementsScreen(container: AppContainer, onBack: () -> Unit) {
                                 Text(stringResource(R.string.measurement_history), modifier = Modifier.weight(1f), style = AvenType.bodyLg, fontWeight = FontWeight.Medium)
                                 Text("${entries.size}", style = AvenType.body, color = AvenTheme.colors.onSurfaceVariant)
                                 Spacer(Modifier.width(6.dp))
-                                Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = AvenTheme.colors.outlineVariant, modifier = Modifier.size(18.dp))
+                                Icon(AvenIcons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = AvenTheme.colors.outlineVariant, modifier = Modifier.size(18.dp))
                             }
                         }
                     }

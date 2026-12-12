@@ -17,62 +17,10 @@
  */
 package com.health.openscale.core.data
 
+import app.chompass.ui.icons.AvenIcons
 import android.content.Context
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.DirectionsWalk
-import androidx.compose.material.icons.automirrored.filled.HelpOutline
-import androidx.compose.material.icons.automirrored.filled.Label
-import androidx.compose.material.icons.automirrored.filled.List
-import androidx.compose.material.icons.automirrored.filled.ShowChart
-import androidx.compose.material.icons.automirrored.filled.TrendingDown
-import androidx.compose.material.icons.automirrored.filled.TrendingFlat
-import androidx.compose.material.icons.automirrored.filled.TrendingUp
-import androidx.compose.material.icons.filled.AccountCircle
-import androidx.compose.material.icons.filled.AddCircleOutline
-import androidx.compose.material.icons.filled.Analytics
-import androidx.compose.material.icons.filled.Bloodtype
-import androidx.compose.material.icons.filled.BubbleChart
-import androidx.compose.material.icons.filled.CalendarMonth
-import androidx.compose.material.icons.filled.CheckCircleOutline
-import androidx.compose.material.icons.filled.ChildCare
-import androidx.compose.material.icons.filled.DeviceThermostat
-import androidx.compose.material.icons.filled.Done
-import androidx.compose.material.icons.filled.EditNote
-import androidx.compose.material.icons.filled.Egg
-import androidx.compose.material.icons.filled.Face3
-import androidx.compose.material.icons.filled.Face6
-import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.filled.FitnessCenter
-import androidx.compose.material.icons.filled.Flag
-import androidx.compose.material.icons.filled.Grain
-import androidx.compose.material.icons.filled.Height
-import androidx.compose.material.icons.filled.Hive
-import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.LocalDining
-import androidx.compose.material.icons.filled.LocalDrink
-import androidx.compose.material.icons.filled.Medication
-import androidx.compose.material.icons.filled.Mood
-import androidx.compose.material.icons.filled.NightsStay
-import androidx.compose.material.icons.filled.OilBarrel
-import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.PhotoCamera
-import androidx.compose.material.icons.filled.PieChart
-import androidx.compose.material.icons.filled.QuestionMark
-import androidx.compose.material.icons.filled.RemoveCircleOutline
-import androidx.compose.material.icons.filled.ScatterPlot
-import androidx.compose.material.icons.filled.Schedule
-import androidx.compose.material.icons.filled.SentimentSatisfied
-import androidx.compose.material.icons.filled.SentimentSatisfiedAlt
-import androidx.compose.material.icons.filled.SentimentVerySatisfied
-import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.filled.Speed
-import androidx.compose.material.icons.filled.SquareFoot
-import androidx.compose.material.icons.filled.StackedLineChart
-import androidx.compose.material.icons.filled.Timer
-import androidx.compose.material.icons.filled.WaterDrop
-import androidx.compose.material.icons.filled.WarningAmber
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -282,18 +230,18 @@ sealed class IconResource {
 }
 
 enum class UserIcon(val resource: IconResource) {
-    IC_DEFAULT(IconResource.VectorResource(Icons.Filled.AccountCircle)),
-    IC_MALE(IconResource.VectorResource(Icons.Filled.Face6)),
-    IC_FEMALE(IconResource.VectorResource(Icons.Filled.Face3)),
-    IC_CHILD(IconResource.VectorResource(Icons.Filled.ChildCare)),
-    IC_HAPPY_FACE(IconResource.VectorResource(Icons.Filled.SentimentSatisfied)),
-    IC_HAPPY_FACE_MOOD(IconResource.VectorResource(Icons.Filled.Mood)),
-    IC_HAPPY_FACE_ALT(IconResource.VectorResource(Icons.Filled.SentimentVerySatisfied))
+    IC_DEFAULT(IconResource.VectorResource(AvenIcons.Filled.AccountCircle)),
+    IC_MALE(IconResource.VectorResource(AvenIcons.Filled.Face6)),
+    IC_FEMALE(IconResource.VectorResource(AvenIcons.Filled.Face3)),
+    IC_CHILD(IconResource.VectorResource(AvenIcons.Filled.ChildCare)),
+    IC_HAPPY_FACE(IconResource.VectorResource(AvenIcons.Filled.SentimentSatisfied)),
+    IC_HAPPY_FACE_MOOD(IconResource.VectorResource(AvenIcons.Filled.Mood)),
+    IC_HAPPY_FACE_ALT(IconResource.VectorResource(AvenIcons.Filled.SentimentVerySatisfied))
 
 }
 
 enum class MeasurementTypeIcon(val resource: IconResource) {
-    IC_DEFAULT(IconResource.VectorResource(Icons.Filled.QuestionMark)),
+    IC_DEFAULT(IconResource.VectorResource(AvenIcons.Filled.QuestionMark)),
     IC_WEIGHT(IconResource.PainterResource(R.drawable.ic_weight)),
     IC_BMI(IconResource.PainterResource(R.drawable.ic_bmi)),
     IC_BODY_FAT(IconResource.PainterResource(R.drawable.ic_fat)),
@@ -322,51 +270,51 @@ enum class MeasurementTypeIcon(val resource: IconResource) {
     IC_DATE(IconResource.PainterResource(R.drawable.ic_date)),
     IC_USER(IconResource.PainterResource(R.drawable.ic_user)),
 
-    IC_M_HEIGHT(IconResource.VectorResource(Icons.Filled.Height)),
-    IC_M_HEART_RATE(IconResource.VectorResource(Icons.Filled.Favorite)),
-    IC_M_STEPS(IconResource.VectorResource(Icons.AutoMirrored.Filled.DirectionsWalk)),
-    IC_M_SLEEP(IconResource.VectorResource(Icons.Filled.NightsStay)),
-    IC_M_WORKOUT(IconResource.VectorResource(Icons.Filled.FitnessCenter)),
-    IC_M_WATER_INTAKE(IconResource.VectorResource(Icons.Filled.LocalDrink)),
-    IC_M_GOAL(IconResource.VectorResource(Icons.Filled.Flag)),
-    IC_M_NOTES(IconResource.VectorResource(Icons.Filled.EditNote)),
-    IC_M_TEMPERATURE(IconResource.VectorResource(Icons.Filled.DeviceThermostat)),
-    IC_M_BLOOD_PRESSURE(IconResource.VectorResource(Icons.Filled.Bloodtype)),
-    IC_M_GLUCOSE(IconResource.VectorResource(Icons.Filled.Bloodtype)),
-    IC_M_TREND_UP(IconResource.VectorResource(Icons.AutoMirrored.Filled.TrendingUp)),
-    IC_M_TREND_DOWN(IconResource.VectorResource(Icons.AutoMirrored.Filled.TrendingDown)),
-    IC_M_TREND_FLAT(IconResource.VectorResource(Icons.AutoMirrored.Filled.TrendingFlat)),
-    IC_M_CALENDAR(IconResource.VectorResource(Icons.Filled.CalendarMonth)),
-    IC_M_CLOCK(IconResource.VectorResource(Icons.Filled.Schedule)),
-    IC_M_TIMER(IconResource.VectorResource(Icons.Filled.Timer)),
-    IC_M_INFO(IconResource.VectorResource(Icons.Filled.Info)),
-    IC_M_HELP(IconResource.VectorResource(Icons.AutoMirrored.Filled.HelpOutline)),
-    IC_M_SETTINGS(IconResource.VectorResource(Icons.Filled.Settings)),
-    IC_M_ADD(IconResource.VectorResource(Icons.Filled.AddCircleOutline)),
-    IC_M_REMOVE(IconResource.VectorResource(Icons.Filled.RemoveCircleOutline)),
-    IC_M_DONE(IconResource.VectorResource(Icons.Filled.Done)),
-    IC_M_CHECK_CIRCLE(IconResource.VectorResource(Icons.Filled.CheckCircleOutline)),
-    IC_M_WARNING(IconResource.VectorResource(Icons.Filled.WarningAmber)),
-    IC_M_ANALYTICS(IconResource.VectorResource(Icons.Filled.Analytics)),
-    IC_M_CHART_BAR(IconResource.VectorResource(Icons.AutoMirrored.Filled.ShowChart)),
-    IC_M_CHART_LINE(IconResource.VectorResource(Icons.Filled.StackedLineChart)),
-    IC_M_CHART_PIE(IconResource.VectorResource(Icons.Filled.PieChart)),
-    IC_M_NUTRITION(IconResource.VectorResource(Icons.Filled.LocalDining)),
-    IC_M_PROTEIN(IconResource.VectorResource(Icons.Filled.Egg)),
-    IC_M_CARBS(IconResource.VectorResource(Icons.Filled.Grain)),
-    IC_M_FAT_FOOD(IconResource.VectorResource(Icons.Filled.OilBarrel)),
-    IC_M_SPEED(IconResource.VectorResource(Icons.Filled.Speed)),
-    IC_M_DISTANCE(IconResource.VectorResource(Icons.Filled.SquareFoot)),
-    IC_M_MOOD(IconResource.VectorResource(Icons.Filled.SentimentSatisfiedAlt)),
-    IC_M_MEDICATION(IconResource.VectorResource(Icons.Filled.Medication)),
-    IC_M_LIST(IconResource.VectorResource(Icons.AutoMirrored.Filled.List)),
-    IC_M_LABEL(IconResource.VectorResource(Icons.AutoMirrored.Filled.Label)),
-    IC_M_PERSON(IconResource.VectorResource(Icons.Filled.Person)),
-    IC_M_WATER_DROP(IconResource.VectorResource(Icons.Filled.WaterDrop)),
-    IC_M_SCATTER_PLOT(IconResource.VectorResource(Icons.Filled.ScatterPlot)),
-    IC_M_BUBBLE_CHART(IconResource.VectorResource(Icons.Filled.BubbleChart)),
-    IC_M_HIVE(IconResource.VectorResource(Icons.Filled.Hive)),
-    IC_PHOTO(IconResource.VectorResource(Icons.Filled.PhotoCamera));
+    IC_M_HEIGHT(IconResource.VectorResource(AvenIcons.Filled.Height)),
+    IC_M_HEART_RATE(IconResource.VectorResource(AvenIcons.Filled.Favorite)),
+    IC_M_STEPS(IconResource.VectorResource(AvenIcons.AutoMirrored.Filled.DirectionsWalk)),
+    IC_M_SLEEP(IconResource.VectorResource(AvenIcons.Filled.NightsStay)),
+    IC_M_WORKOUT(IconResource.VectorResource(AvenIcons.Filled.FitnessCenter)),
+    IC_M_WATER_INTAKE(IconResource.VectorResource(AvenIcons.Filled.LocalDrink)),
+    IC_M_GOAL(IconResource.VectorResource(AvenIcons.Filled.Flag)),
+    IC_M_NOTES(IconResource.VectorResource(AvenIcons.Filled.EditNote)),
+    IC_M_TEMPERATURE(IconResource.VectorResource(AvenIcons.Filled.DeviceThermostat)),
+    IC_M_BLOOD_PRESSURE(IconResource.VectorResource(AvenIcons.Filled.Bloodtype)),
+    IC_M_GLUCOSE(IconResource.VectorResource(AvenIcons.Filled.Bloodtype)),
+    IC_M_TREND_UP(IconResource.VectorResource(AvenIcons.AutoMirrored.Filled.TrendingUp)),
+    IC_M_TREND_DOWN(IconResource.VectorResource(AvenIcons.AutoMirrored.Filled.TrendingDown)),
+    IC_M_TREND_FLAT(IconResource.VectorResource(AvenIcons.AutoMirrored.Filled.TrendingFlat)),
+    IC_M_CALENDAR(IconResource.VectorResource(AvenIcons.Filled.CalendarMonth)),
+    IC_M_CLOCK(IconResource.VectorResource(AvenIcons.Filled.Schedule)),
+    IC_M_TIMER(IconResource.VectorResource(AvenIcons.Filled.Timer)),
+    IC_M_INFO(IconResource.VectorResource(AvenIcons.Filled.Info)),
+    IC_M_HELP(IconResource.VectorResource(AvenIcons.AutoMirrored.Filled.HelpOutline)),
+    IC_M_SETTINGS(IconResource.VectorResource(AvenIcons.Filled.Settings)),
+    IC_M_ADD(IconResource.VectorResource(AvenIcons.Filled.AddCircleOutline)),
+    IC_M_REMOVE(IconResource.VectorResource(AvenIcons.Filled.RemoveCircleOutline)),
+    IC_M_DONE(IconResource.VectorResource(AvenIcons.Filled.Done)),
+    IC_M_CHECK_CIRCLE(IconResource.VectorResource(AvenIcons.Filled.CheckCircleOutline)),
+    IC_M_WARNING(IconResource.VectorResource(AvenIcons.Filled.WarningAmber)),
+    IC_M_ANALYTICS(IconResource.VectorResource(AvenIcons.Filled.Analytics)),
+    IC_M_CHART_BAR(IconResource.VectorResource(AvenIcons.AutoMirrored.Filled.ShowChart)),
+    IC_M_CHART_LINE(IconResource.VectorResource(AvenIcons.Filled.StackedLineChart)),
+    IC_M_CHART_PIE(IconResource.VectorResource(AvenIcons.Filled.PieChart)),
+    IC_M_NUTRITION(IconResource.VectorResource(AvenIcons.Filled.LocalDining)),
+    IC_M_PROTEIN(IconResource.VectorResource(AvenIcons.Filled.Egg)),
+    IC_M_CARBS(IconResource.VectorResource(AvenIcons.Filled.Grain)),
+    IC_M_FAT_FOOD(IconResource.VectorResource(AvenIcons.Filled.OilBarrel)),
+    IC_M_SPEED(IconResource.VectorResource(AvenIcons.Filled.Speed)),
+    IC_M_DISTANCE(IconResource.VectorResource(AvenIcons.Filled.SquareFoot)),
+    IC_M_MOOD(IconResource.VectorResource(AvenIcons.Filled.SentimentSatisfiedAlt)),
+    IC_M_MEDICATION(IconResource.VectorResource(AvenIcons.Filled.Medication)),
+    IC_M_LIST(IconResource.VectorResource(AvenIcons.AutoMirrored.Filled.List)),
+    IC_M_LABEL(IconResource.VectorResource(AvenIcons.AutoMirrored.Filled.Label)),
+    IC_M_PERSON(IconResource.VectorResource(AvenIcons.Filled.Person)),
+    IC_M_WATER_DROP(IconResource.VectorResource(AvenIcons.Filled.WaterDrop)),
+    IC_M_SCATTER_PLOT(IconResource.VectorResource(AvenIcons.Filled.ScatterPlot)),
+    IC_M_BUBBLE_CHART(IconResource.VectorResource(AvenIcons.Filled.BubbleChart)),
+    IC_M_HIVE(IconResource.VectorResource(AvenIcons.Filled.Hive)),
+    IC_PHOTO(IconResource.VectorResource(AvenIcons.Filled.PhotoCamera));
 }
 
 

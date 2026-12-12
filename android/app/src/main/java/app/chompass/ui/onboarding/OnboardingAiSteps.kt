@@ -1,5 +1,6 @@
 package app.chompass.ui.onboarding
 
+import app.chompass.ui.icons.AvenIcons
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -20,18 +21,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.filled.Star
-import androidx.compose.material.icons.outlined.AutoAwesome
-import androidx.compose.material.icons.outlined.Bolt
-import androidx.compose.material.icons.outlined.FitnessCenter
-import androidx.compose.material.icons.outlined.Info
-import androidx.compose.material.icons.outlined.KeyboardArrowDown
-import androidx.compose.material.icons.outlined.Lock
-import androidx.compose.material.icons.outlined.LocalFireDepartment
-import androidx.compose.material.icons.outlined.Restaurant
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
@@ -115,7 +104,7 @@ internal fun ProviderStep(
             contentAlignment = Alignment.Center
         ) {
             Icon(
-                imageVector = Icons.Outlined.AutoAwesome,
+                imageVector = AvenIcons.Outlined.AutoAwesome,
                 contentDescription = null,
                 modifier = Modifier.size(48.dp),
                 tint = MaterialTheme.colorScheme.primary
@@ -163,7 +152,7 @@ internal fun ProviderStep(
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
-                        imageVector = Icons.Filled.Star,
+                        imageVector = AvenIcons.Filled.Star,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(18.dp)
@@ -212,7 +201,7 @@ internal fun ProviderStep(
                             modifier = Modifier.weight(1f)
                         )
                         Icon(
-                            imageVector = Icons.Outlined.KeyboardArrowDown,
+                            imageVector = AvenIcons.Outlined.KeyboardArrowDown,
                             contentDescription = null,
                             modifier = Modifier.size(22.dp),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant
@@ -429,7 +418,7 @@ private fun OnboardingSelectorRow(label: String, value: String, onClick: () -> U
         )
         Spacer(Modifier.width(4.dp))
         Icon(
-            imageVector = Icons.Outlined.KeyboardArrowDown,
+            imageVector = AvenIcons.Outlined.KeyboardArrowDown,
             contentDescription = null,
             tint = MaterialTheme.colorScheme.outline,
             modifier = Modifier.size(20.dp)
@@ -444,11 +433,11 @@ private fun OnboardingSelectorRow(label: String, value: String, onClick: () -> U
 @Composable
 internal fun BuildingPlanStep(vm: OnboardingViewModel, onComplete: () -> Unit) {
     val items = listOf(
-        stringResource(R.string.onboarding_building_calories) to Icons.Outlined.LocalFireDepartment,
-        stringResource(R.string.onboarding_building_carbs) to Icons.Outlined.Restaurant,
-        stringResource(R.string.onboarding_building_protein) to Icons.Outlined.FitnessCenter,
-        stringResource(R.string.onboarding_building_fats) to Icons.Outlined.Bolt,
-        stringResource(R.string.onboarding_building_health_score) to Icons.Filled.Favorite
+        stringResource(R.string.onboarding_building_calories) to AvenIcons.Outlined.LocalFireDepartment,
+        stringResource(R.string.onboarding_building_carbs) to AvenIcons.Outlined.Restaurant,
+        stringResource(R.string.onboarding_building_protein) to AvenIcons.Outlined.FitnessCenter,
+        stringResource(R.string.onboarding_building_fats) to AvenIcons.Outlined.Bolt,
+        stringResource(R.string.onboarding_building_health_score) to AvenIcons.Filled.Favorite
     )
     var checkedCount by remember { mutableIntStateOf(0) }
     var percent by remember { mutableIntStateOf(0) }
@@ -543,7 +532,7 @@ internal fun BuildingPlanStep(vm: OnboardingViewModel, onComplete: () -> Unit) {
                     Spacer(Modifier.weight(1f))
                     if (index < checkedCount) {
                         Icon(
-                            imageVector = Icons.Filled.CheckCircle,
+                            imageVector = AvenIcons.Filled.CheckCircle,
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.onBackground,
                             modifier = Modifier.size(20.dp)
@@ -694,7 +683,7 @@ internal fun PlanReadyStep(state: OnboardingState, vm: OnboardingViewModel) {
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Icon(
-                        imageVector = Icons.Outlined.Bolt,
+                        imageVector = AvenIcons.Outlined.Bolt,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.warning,
                         modifier = Modifier.size(20.dp)
@@ -750,7 +739,7 @@ internal fun DisclaimersStep() {
                 verticalAlignment = Alignment.Top
             ) {
                 Icon(
-                    imageVector = Icons.Filled.Favorite,
+                    imageVector = AvenIcons.Filled.Favorite,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.warning,
                     modifier = Modifier.size(20.dp)
@@ -803,7 +792,7 @@ internal fun DisclaimersStep() {
                 verticalAlignment = Alignment.Top
             ) {
                 Icon(
-                    imageVector = Icons.Outlined.Lock,
+                    imageVector = AvenIcons.Outlined.Lock,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.onSecondaryContainer,
                     modifier = Modifier.size(20.dp)
@@ -864,7 +853,7 @@ internal fun DisclaimersStep() {
                 verticalAlignment = Alignment.Top
             ) {
                 Icon(
-                    imageVector = Icons.Outlined.Info,
+                    imageVector = AvenIcons.Outlined.Info,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.onSecondaryContainer,
                     modifier = Modifier.size(20.dp)

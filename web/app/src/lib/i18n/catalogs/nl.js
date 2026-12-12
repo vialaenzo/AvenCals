@@ -76,6 +76,8 @@ export const nl = Object.freeze({
   "add_food.frequent": "Vaak",
   "add_food.favorites": "Favorieten",
   "diary.view_more": "Meer weergeven",
+  "diary.trackers_title": "Trackers",
+  "diary.todays_food": "Eten van vandaag",
   "diary.prev_day": "Vorige dag",
   "diary.next_day": "Volgende dag",
   "diary.today": "Vandaag",

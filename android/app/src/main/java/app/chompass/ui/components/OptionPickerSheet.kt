@@ -1,5 +1,6 @@
 package app.chompass.ui.components
 
+import app.chompass.ui.icons.AvenIcons
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -16,8 +17,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -142,7 +141,7 @@ private fun OptionPickerRow(
         if (isSelected) {
             Spacer(Modifier.width(8.dp))
             Icon(
-                Icons.Filled.Check,
+                AvenIcons.Filled.Check,
                 contentDescription = stringResource(R.string.sheet_selected_a11y),
                 tint = MaterialTheme.colorScheme.onPrimaryContainer,
                 modifier = Modifier.size(20.dp),

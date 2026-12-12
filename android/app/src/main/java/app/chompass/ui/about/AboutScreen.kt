@@ -1,5 +1,6 @@
 package app.chompass.ui.about
 
+import app.chompass.ui.icons.AvenIcons
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -16,18 +17,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.BugReport
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.Code
-import androidx.compose.material.icons.filled.Description
-import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.filled.History
-import androidx.compose.material.icons.filled.Lightbulb
-import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material.icons.filled.Share
-import androidx.compose.material.icons.filled.Sync
-import androidx.compose.material.icons.filled.SystemUpdate
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -117,7 +106,7 @@ fun AboutSettingsScreen(
                 onRefresh = ::refreshUpdateState,
             )
             Hairline()
-            AboutRow(Icons.Filled.Share, stringResource(R.string.about_share), onClick = ::share)
+            AboutRow(AvenIcons.Filled.Share, stringResource(R.string.about_share), onClick = ::share)
 
             Column(
                 Modifier.fillMaxWidth().padding(top = 14.dp, bottom = 8.dp),
@@ -153,19 +142,19 @@ fun SupportSettingsScreen(
         onBack = onBack,
     ) {
         Column(Modifier.fillMaxWidth()) {
-            AboutRow(Icons.Filled.BugReport, stringResource(R.string.about_report_issue)) {
+            AboutRow(AvenIcons.Filled.BugReport, stringResource(R.string.about_report_issue)) {
                 open(ctx, "$CODEBERG_REPO/issues/new")
             }
             Hairline()
-            AboutRow(Icons.Filled.Lightbulb, stringResource(R.string.about_request_feature)) {
+            AboutRow(AvenIcons.Filled.Lightbulb, stringResource(R.string.about_request_feature)) {
                 open(ctx, "$CODEBERG_REPO/issues/new")
             }
             Hairline()
-            AboutRow(Icons.Filled.Code, stringResource(R.string.about_open_source)) { open(ctx, CODEBERG_REPO) }
+            AboutRow(AvenIcons.Filled.Code, stringResource(R.string.about_open_source)) { open(ctx, CODEBERG_REPO) }
             Hairline()
-            AboutRow(Icons.Filled.History, stringResource(R.string.about_upstream)) { open(ctx, UPSTREAM_REPO) }
+            AboutRow(AvenIcons.Filled.History, stringResource(R.string.about_upstream)) { open(ctx, UPSTREAM_REPO) }
             Hairline()
-            AboutRow(Icons.Filled.Favorite, stringResource(R.string.about_donate)) { open(ctx, DONATE_URL) }
+            AboutRow(AvenIcons.Filled.Favorite, stringResource(R.string.about_donate)) { open(ctx, DONATE_URL) }
         }
     }
 }
@@ -183,9 +172,9 @@ fun LegalSettingsScreen(
         onBack = onBack,
     ) {
         Column(Modifier.fillMaxWidth()) {
-            AboutRow(Icons.Filled.Lock, stringResource(R.string.about_privacy)) { open(ctx, PRIVACY_URL) }
+            AboutRow(AvenIcons.Filled.Lock, stringResource(R.string.about_privacy)) { open(ctx, PRIVACY_URL) }
             Hairline()
-            AboutRow(Icons.Filled.Description, stringResource(R.string.about_asset_credits)) { open(ctx, ASSET_CREDITS_URL) }
+            AboutRow(AvenIcons.Filled.Description, stringResource(R.string.about_asset_credits)) { open(ctx, ASSET_CREDITS_URL) }
         }
     }
 }
@@ -199,7 +188,7 @@ private fun UpdateRow(
     val ctx = LocalContext.current
     when (state) {
         AndroidUpdateState.Checking -> AboutRow(
-            icon = Icons.Filled.Sync,
+            icon = AvenIcons.Filled.Sync,
             label = stringResource(R.string.about_update_checking),
             trailing = {
                 CircularProgressIndicator(
@@ -211,7 +200,7 @@ private fun UpdateRow(
             onClick = null
         )
         is AndroidUpdateState.Available -> AboutRow(
-            icon = Icons.Filled.SystemUpdate,
+            icon = AvenIcons.Filled.SystemUpdate,
             label = stringResource(R.string.about_update_available),
             subtitle = stringResource(R.string.about_update_details_format, state.current, state.latest),
             // F-Droid delivers updates through its own client, so the note says
@@ -224,13 +213,13 @@ private fun UpdateRow(
             }
         )
         is AndroidUpdateState.Failed -> AboutRow(
-            icon = Icons.Filled.Sync,
+            icon = AvenIcons.Filled.Sync,
             label = stringResource(R.string.about_check_updates),
             subtitle = stringResource(R.string.about_version_format, state.current),
             onClick = onRefresh
         )
         is AndroidUpdateState.UpToDate -> AboutRow(
-            icon = Icons.Filled.CheckCircle,
+            icon = AvenIcons.Filled.CheckCircle,
             label = stringResource(R.string.about_app_version),
             trailing = {
                 Text(
@@ -242,7 +231,7 @@ private fun UpdateRow(
             onClick = onRefresh
         )
         AndroidUpdateState.Idle -> AboutRow(
-            icon = Icons.Filled.Sync,
+            icon = AvenIcons.Filled.Sync,
             label = stringResource(R.string.about_check_updates),
             subtitle = stringResource(R.string.about_version_format, currentVersion),
             onClick = onRefresh

@@ -73,6 +73,8 @@ export const ar = Object.freeze({
   "add_food.frequent": "متكررة",
   "add_food.favorites": "المفضلة",
   "diary.view_more": "عرض المزيد",
+  "diary.trackers_title": "المتتبعات",
+  "diary.todays_food": "طعام اليوم",
   "diary.prev_day": "اليوم السابق",
   "diary.next_day": "اليوم التالي",
   "diary.today": "اليوم",

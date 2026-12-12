@@ -1,5 +1,6 @@
 package app.chompass.ui.home
 
+import app.chompass.ui.icons.AvenIcons
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -15,8 +16,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.minimumInteractiveComponentSize
@@ -63,6 +62,8 @@ fun FastingProgressRow(
     onStart: () -> Unit,
     onStop: () -> Unit,
     modifier: Modifier = Modifier,
+    /** False inside the « Suivis » group, whose bubble already shows the timer. */
+    showIcon: Boolean = true,
 ) {
     val hasGoal = fastHours > 0
     val fastWindowMillis = fastHours * FastingSession.MILLIS_PER_HOUR
@@ -127,13 +128,15 @@ fun FastingProgressRow(
         verticalArrangement = Arrangement.spacedBy(7.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(
-                Icons.Outlined.Schedule,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.fasting,
-                modifier = Modifier.height(17.dp),
-            )
-            Spacer(Modifier.padding(start = 6.dp))
+            if (showIcon) {
+                Icon(
+                    AvenIcons.Outlined.Schedule,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.fasting,
+                    modifier = Modifier.height(17.dp),
+                )
+                Spacer(Modifier.padding(start = 6.dp))
+            }
             Text(
                 stringResource(R.string.fasting),
                 fontWeight = FontWeight.SemiBold,
@@ -264,7 +267,7 @@ fun FastingHubControl(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Icon(
-                Icons.Outlined.Schedule,
+                AvenIcons.Outlined.Schedule,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.fasting,
                 modifier = Modifier.height(18.dp),

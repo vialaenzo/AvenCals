@@ -1,22 +1,8 @@
 package app.chompass.ui.settings
 
+import app.chompass.ui.icons.AvenIcons
 import android.content.Intent
 import android.net.Uri
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.AccountCircle
-import androidx.compose.material.icons.outlined.Add
-import androidx.compose.material.icons.outlined.Delete
-import androidx.compose.material.icons.outlined.Download
-import androidx.compose.material.icons.outlined.Edit
-import androidx.compose.material.icons.outlined.Key
-import androidx.compose.material.icons.outlined.Link
-import androidx.compose.material.icons.outlined.Notifications
-import androidx.compose.material.icons.outlined.Person
-import androidx.compose.material.icons.outlined.Search
-import androidx.compose.material.icons.outlined.SmartToy
-import androidx.compose.material.icons.outlined.Speed
-import androidx.compose.material.icons.outlined.Tune
-import androidx.compose.material.icons.outlined.Warning
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
@@ -64,7 +50,7 @@ internal fun SettingsAiSection(
                 ToggleRow(
                     stringResource(R.string.settings_ai_features_master),
                     ui.aiFeaturesEnabled,
-                    icon = Icons.Outlined.SmartToy,
+                    icon = AvenIcons.Outlined.SmartToy,
                     onChange = { vm.setAiFeaturesEnabled(it) }
                 )
                 SettingFootnote(stringResource(R.string.settings_ai_features_master_footer))
@@ -74,7 +60,7 @@ internal fun SettingsAiSection(
                 SettingRow(
                     stringResource(R.string.settings_ai_profile),
                     "${ui.activeProfile?.name.orEmpty()} · $providerName",
-                    icon = Icons.Outlined.AccountCircle
+                    icon = AvenIcons.Outlined.AccountCircle
                 ) { onOpenSheet(SettingsSheet.AI_PROFILE) }
                 // Privacy disclosure per provider: cloud providers receive food/chat/
                 // profile data; only on-device Gemma 4 keeps everything local.
@@ -88,11 +74,11 @@ internal fun SettingsAiSection(
                 HorizontalDivider()
                 // Profile management: add / rename / delete. Delete needs a second
                 // profile to switch to, so it hides on the last one.
-                SettingRow(stringResource(R.string.settings_profile_add), "", icon = Icons.Outlined.Add) { onOpenSheet(SettingsSheet.ADD_PROFILE_NAME) }
-                SettingRow(stringResource(R.string.settings_profile_rename), ui.activeProfile?.name.orEmpty(), icon = Icons.Outlined.Edit) { onOpenSheet(SettingsSheet.PROFILE_RENAME) }
+                SettingRow(stringResource(R.string.settings_profile_add), "", icon = AvenIcons.Outlined.Add) { onOpenSheet(SettingsSheet.ADD_PROFILE_NAME) }
+                SettingRow(stringResource(R.string.settings_profile_rename), ui.activeProfile?.name.orEmpty(), icon = AvenIcons.Outlined.Edit) { onOpenSheet(SettingsSheet.PROFILE_RENAME) }
                 if (ui.profiles.size > 1) {
                     HorizontalDivider()
-                    SettingRow(stringResource(R.string.settings_profile_delete), "", icon = Icons.Outlined.Delete) { confirmDeleteProfile = true }
+                    SettingRow(stringResource(R.string.settings_profile_delete), "", icon = AvenIcons.Outlined.Delete) { confirmDeleteProfile = true }
                 }
                 HorizontalDivider()
                 // Failure fallback (#644 slice): row into the existing fallback sheet;
@@ -106,7 +92,7 @@ internal fun SettingsAiSection(
                 SettingRow(
                     stringResource(R.string.settings_profile_fallback),
                     fallbackSubtitle,
-                    icon = Icons.Outlined.Person,
+                    icon = AvenIcons.Outlined.Person,
                 ) { onOpenSheet(SettingsSheet.FALLBACK_PROFILE) }
                 val downloadManager = vm.container.onDeviceModelDownloadManager
                 val storageEpoch by downloadManager.storageEpoch.collectAsState()
@@ -131,7 +117,7 @@ internal fun SettingsAiSection(
                     SettingRow(
                         stringResource(R.string.settings_on_device_model),
                         subtitle,
-                        icon = Icons.Outlined.Download
+                        icon = AvenIcons.Outlined.Download
                     ) { onOpenSheet(SettingsSheet.ON_DEVICE_MODEL) }
                     SettingFootnote(stringResource(R.string.settings_on_device_accuracy_footer))
                 } else if (leftoverBytes > 0L) {
@@ -142,7 +128,7 @@ internal fun SettingsAiSection(
                     SettingRow(
                         stringResource(R.string.settings_on_device_model),
                         leftoverGb(leftoverBytes),
-                        icon = Icons.Outlined.Download
+                        icon = AvenIcons.Outlined.Download
                     ) { onOpenSheet(SettingsSheet.ON_DEVICE_MODEL) }
                     SettingFootnote(
                         stringResource(R.string.on_device_model_leftover_footer, leftoverGb(leftoverBytes))
@@ -154,7 +140,7 @@ internal fun SettingsAiSection(
                 SettingRow(
                     stringResource(R.string.settings_ai_provider),
                     providerName,
-                    icon = Icons.Outlined.SmartToy
+                    icon = AvenIcons.Outlined.SmartToy
                 ) { onOpenSheet(SettingsSheet.AI_PROVIDER) }
                 if (directoryMatch != null) {
                     SettingFootnote(ui.activeProfile?.baseUrl.orEmpty())
@@ -165,7 +151,7 @@ internal fun SettingsAiSection(
                     }) { Text(stringResource(R.string.settings_custom_directory_docs)) }
                 }
                 HorizontalDivider()
-                SettingRow(stringResource(R.string.settings_ai_model), ui.activeModel.ifEmpty { stringResource(R.string.settings_ai_model_unset) }, icon = Icons.Outlined.Tune) { onOpenSheet(SettingsSheet.AI_MODEL) }
+                SettingRow(stringResource(R.string.settings_ai_model), ui.activeModel.ifEmpty { stringResource(R.string.settings_ai_model_unset) }, icon = AvenIcons.Outlined.Tune) { onOpenSheet(SettingsSheet.AI_MODEL) }
                 if (ui.activeProvider.requiresApiKey) {
                     HorizontalDivider()
                     // ✓/✗ mirrors the fresh key-test result from the key sheet.
@@ -175,14 +161,14 @@ internal fun SettingsAiSection(
                             false -> "  ✗"
                             null -> ""
                         }
-                    SettingRow(stringResource(R.string.settings_api_key), keySubtitle, icon = Icons.Outlined.Key) { onOpenSheet(SettingsSheet.API_KEY) }
+                    SettingRow(stringResource(R.string.settings_api_key), keySubtitle, icon = AvenIcons.Outlined.Key) { onOpenSheet(SettingsSheet.API_KEY) }
                 }
                 if (directoryMatch == null && (ui.activeProvider.requiresCustomEndpoint || ui.activeProvider == AIProvider.OLLAMA)) {
                     HorizontalDivider()
                     SettingRow(
                         if (ui.activeProvider.requiresCustomEndpoint) stringResource(R.string.settings_base_url) else stringResource(R.string.settings_server_url),
                         ui.activeProfile?.baseUrl.orEmpty().ifEmpty { stringResource(R.string.settings_not_set) },
-                        icon = Icons.Outlined.Link
+                        icon = AvenIcons.Outlined.Link
                     ) { onOpenSheet(SettingsSheet.CUSTOM_BASE_URL) }
                     // Issue #8 follow-up: release builds allow cleartext only via this
                     // opt-in; the AI layer rejects http:// URLs while it is off.
@@ -190,7 +176,7 @@ internal fun SettingsAiSection(
                     ToggleRow(
                         stringResource(R.string.settings_ai_allow_insecure_http),
                         ui.allowInsecureHttp,
-                        icon = Icons.Outlined.Warning,
+                        icon = AvenIcons.Outlined.Warning,
                         onChange = { vm.setAllowInsecureHttp(it) }
                     )
                     SettingFootnote(stringResource(R.string.settings_ai_allow_insecure_http_footer))
@@ -222,7 +208,7 @@ internal fun SettingsAiSection(
                     SettingRow(
                         stringResource(R.string.settings_ai_vision_model),
                         ui.activeProfile?.visionModel.orEmpty().ifEmpty { stringResource(R.string.settings_ai_vision_model_unset) },
-                        icon = Icons.Outlined.Tune,
+                        icon = AvenIcons.Outlined.Tune,
                     ) { onOpenSheet(SettingsSheet.VISION_MODEL) }
                     // Meal-analysis slot (#148): pin a cheap model for
                     // high-volume logging.
@@ -230,7 +216,7 @@ internal fun SettingsAiSection(
                     SettingRow(
                         stringResource(R.string.settings_ai_analysis_model),
                         ui.activeProfile?.analysisModel.orEmpty().ifEmpty { stringResource(R.string.settings_ai_analysis_model_unset) },
-                        icon = Icons.Outlined.Tune,
+                        icon = AvenIcons.Outlined.Tune,
                     ) { onOpenSheet(SettingsSheet.ANALYSIS_MODEL) }
                 }
                 if (showReasoningEffort) {
@@ -238,7 +224,7 @@ internal fun SettingsAiSection(
                     SettingRow(
                         stringResource(R.string.settings_ai_reasoning_effort),
                         stringResource(ui.openRouterReasoningEffort.displayNameRes),
-                        icon = Icons.Outlined.Tune,
+                        icon = AvenIcons.Outlined.Tune,
                     ) { onOpenSheet(SettingsSheet.AI_REASONING_EFFORT) }
                 }
                 if (showReadTimeout) {
@@ -251,7 +237,7 @@ internal fun SettingsAiSection(
                         } else {
                             stringResource(R.string.settings_ai_timeout_override, profileTimeout)
                         },
-                        icon = Icons.Outlined.Speed
+                        icon = AvenIcons.Outlined.Speed
                     ) { onOpenSheet(SettingsSheet.AI_READ_TIMEOUT) }
                 }
     }
@@ -267,7 +253,7 @@ internal fun SettingsAiSection(
                     SettingRow(
                         stringResource(R.string.settings_goal_tier),
                         stringResource(ui.goalRecalcTier.displayNameRes),
-                        icon = Icons.Outlined.Tune,
+                        icon = AvenIcons.Outlined.Tune,
                     ) { onOpenSheet(SettingsSheet.GOAL_RECALC_TIER) }
                 }
                 if (showGeminiSearch) {
@@ -275,7 +261,7 @@ internal fun SettingsAiSection(
                     ToggleRow(
                         stringResource(R.string.settings_gemini_google_search),
                         ui.geminiGoogleSearchEnabled,
-                        icon = Icons.Outlined.Search,
+                        icon = AvenIcons.Outlined.Search,
                         onChange = { vm.setGeminiGoogleSearchEnabled(it) }
                     )
                     SettingFootnote(stringResource(R.string.settings_gemini_google_search_footer))
@@ -290,7 +276,7 @@ internal fun SettingsAiSection(
                     ToggleRow(
                         stringResource(R.string.settings_fill_missing_reminders),
                         ui.fillMissingRemindersEnabled,
-                        icon = Icons.Outlined.Notifications,
+                        icon = AvenIcons.Outlined.Notifications,
                         onChange = { vm.setFillMissingRemindersEnabled(it) }
                     )
                     SettingFootnote(stringResource(R.string.settings_fill_missing_reminders_footer))
@@ -298,7 +284,7 @@ internal fun SettingsAiSection(
                     SettingRow(
                         stringResource(R.string.settings_fill_missing_row),
                         gapCount.toString(),
-                        icon = Icons.Outlined.Tune
+                        icon = AvenIcons.Outlined.Tune
                     ) { onOpenSheet(SettingsSheet.FILL_GAPS) }
                 }
     }

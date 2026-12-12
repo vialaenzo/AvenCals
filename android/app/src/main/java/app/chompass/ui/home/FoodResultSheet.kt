@@ -1,5 +1,6 @@
 package app.chompass.ui.home
 
+import app.chompass.ui.icons.AvenIcons
 import app.chompass.ui.components.SplitDecimalWheelPicker
 
 import app.chompass.ui.components.NumericWheelPicker
@@ -33,12 +34,6 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.KeyboardArrowDown
-import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material.icons.filled.LockOpen
-import androidx.compose.material.icons.filled.UnfoldMore
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -897,7 +892,7 @@ fun FoodResultSheet(
                             )
                             Spacer(Modifier.width(6.dp))
                             Icon(
-                                Icons.Filled.UnfoldMore,
+                                AvenIcons.Filled.UnfoldMore,
                                 contentDescription = null,
                                 tint = MaterialTheme.colorScheme.primary
                             )
@@ -1053,8 +1048,8 @@ fun FoodResultSheet(
                             modifier = Modifier.weight(1f),
                         )
                         Icon(
-                            if (macrosRowsVisible) Icons.Filled.KeyboardArrowDown
-                            else Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                            if (macrosRowsVisible) AvenIcons.Filled.KeyboardArrowDown
+                            else AvenIcons.AutoMirrored.Filled.KeyboardArrowRight,
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -1171,8 +1166,8 @@ fun FoodResultSheet(
                 SheetPillRow(onClick = { if (analysisReady) moreNutritionExpanded = !moreNutritionExpanded }) {
                     Text(stringResource(R.string.sheet_more_nutrition), style = AvenType.bodyLg, modifier = Modifier.weight(1f))
                     Icon(
-                        if (moreNutritionExpanded) Icons.Filled.KeyboardArrowDown
-                        else Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                        if (moreNutritionExpanded) AvenIcons.Filled.KeyboardArrowDown
+                        else AvenIcons.AutoMirrored.Filled.KeyboardArrowRight,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -1210,7 +1205,7 @@ fun FoodResultSheet(
                     SheetPillRow(onClick = { whatIfEntry = previewEntry() }) {
                         Text(stringResource(R.string.action_what_if), style = AvenType.bodyLg, modifier = Modifier.weight(1f))
                         Icon(
-                            Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                            AvenIcons.AutoMirrored.Filled.KeyboardArrowRight,
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -1224,7 +1219,7 @@ fun FoodResultSheet(
                     SheetPillRow(onClick = { onHideFromSuggestions() }) {
                         Text(stringResource(R.string.action_hide_from_suggestions), style = AvenType.bodyLg, modifier = Modifier.weight(1f))
                         Icon(
-                            Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                            AvenIcons.AutoMirrored.Filled.KeyboardArrowRight,
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -1447,7 +1442,7 @@ internal fun SheetSectionHeaderWithLock(
             modifier = Modifier.minimumInteractiveComponentSize()
         ) {
             Icon(
-                if (unlocked) Icons.Filled.LockOpen else Icons.Filled.Lock,
+                if (unlocked) AvenIcons.Filled.LockOpen else AvenIcons.Filled.Lock,
                 contentDescription = stringResource(
                     if (unlocked) R.string.nutrition_lock_editing
                     else R.string.nutrition_unlock_editing
@@ -1519,7 +1514,7 @@ internal fun ReviewNutritionValueRow(
                     animationSpec = AppMotion.pressSpring()
                 )
                 Icon(
-                    Icons.Filled.KeyboardArrowDown,
+                    AvenIcons.Filled.KeyboardArrowDown,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f),
                     modifier = Modifier

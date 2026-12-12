@@ -1,5 +1,6 @@
 package app.chompass.ui.settings
 
+import app.chompass.ui.icons.AvenIcons
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -16,9 +17,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -137,7 +135,7 @@ fun GoalPhasesScreen(
                 onClick = { sheetPhase = null; showSheet = true },
                 modifier = Modifier.padding(top = 4.dp),
             ) {
-                Icon(Icons.Outlined.Add, contentDescription = null, modifier = Modifier.width(18.dp))
+                Icon(AvenIcons.Outlined.Add, contentDescription = null, modifier = Modifier.width(18.dp))
                 Spacer(Modifier.width(6.dp))
                 Text(stringResource(R.string.settings_goal_phases_add))
             }
@@ -217,7 +215,7 @@ private fun PhaseRow(
             }
         }
         Icon(
-            Icons.AutoMirrored.Filled.KeyboardArrowRight,
+            AvenIcons.AutoMirrored.Filled.KeyboardArrowRight,
             contentDescription = null,
             tint = MaterialTheme.colorScheme.outline,
             modifier = Modifier.width(18.dp),

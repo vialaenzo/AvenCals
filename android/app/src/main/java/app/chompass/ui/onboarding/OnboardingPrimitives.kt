@@ -1,5 +1,6 @@
 package app.chompass.ui.onboarding
 
+import app.chompass.ui.icons.AvenIcons
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -17,9 +18,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.outlined.RadioButtonUnchecked
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -125,7 +123,7 @@ internal fun SelectionCard(
                 }
             }
             Icon(
-                imageVector = if (selected) Icons.Filled.CheckCircle else Icons.Outlined.RadioButtonUnchecked,
+                imageVector = if (selected) AvenIcons.Filled.CheckCircle else AvenIcons.Outlined.RadioButtonUnchecked,
                 contentDescription = null,
                 tint = if (selected) colors.primary else colors.outline,
                 modifier = Modifier.size(22.dp)

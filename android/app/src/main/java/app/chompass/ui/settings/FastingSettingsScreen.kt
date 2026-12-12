@@ -1,8 +1,6 @@
 package app.chompass.ui.settings
 
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Notifications
-import androidx.compose.material.icons.outlined.Schedule
+import app.chompass.ui.icons.AvenIcons
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -64,7 +62,7 @@ fun FastingSettingsScreen(
             ToggleRow(
                 stringResource(R.string.settings_fasting_tracking),
                 ui.fastingEnabled,
-                icon = Icons.Outlined.Schedule,
+                icon = AvenIcons.Outlined.Schedule,
                 onChange = vm::setFastingEnabled,
             )
             if (ui.fastingEnabled) {
@@ -72,13 +70,13 @@ fun FastingSettingsScreen(
                 SettingRow(
                     stringResource(R.string.settings_fasting_goal),
                     fastingGoalSummary(ui),
-                    icon = Icons.Outlined.Schedule,
+                    icon = AvenIcons.Outlined.Schedule,
                 ) { sheet = SettingsSheet.FASTING_GOAL }
                 HorizontalDivider()
                 SettingRow(
                     stringResource(R.string.settings_fasting_start_time),
                     startReminderTime,
-                    icon = Icons.Outlined.Schedule,
+                    icon = AvenIcons.Outlined.Schedule,
                 ) { sheet = SettingsSheet.FASTING_START_TIME }
                 SettingFootnote(stringResource(R.string.settings_fasting_start_time_help))
             }
@@ -89,7 +87,7 @@ fun FastingSettingsScreen(
                 ToggleRow(
                     stringResource(R.string.settings_fasting_end_reminder),
                     ui.fastingGoalNotificationEnabled,
-                    icon = Icons.Outlined.Notifications,
+                    icon = AvenIcons.Outlined.Notifications,
                     onChange = vm::setFastingGoalNotificationEnabled,
                 )
                 if (ui.fastingGoalNotificationEnabled && ui.fastingGoalHours > 0) {
@@ -97,7 +95,7 @@ fun FastingSettingsScreen(
                     SettingRow(
                         stringResource(R.string.settings_fasting_reminder_lead_end),
                         reminderLeadSummary(ui.fastingEndReminderLeadMinutes),
-                        icon = Icons.Outlined.Schedule,
+                        icon = AvenIcons.Outlined.Schedule,
                     ) { sheet = SettingsSheet.FASTING_END_LEAD }
                 }
                 if (ui.fastingGoalHours > 0) {
@@ -105,7 +103,7 @@ fun FastingSettingsScreen(
                     ToggleRow(
                         stringResource(R.string.settings_fasting_auto_windows),
                         ui.fastingAutoWindows,
-                        icon = Icons.Outlined.Schedule,
+                        icon = AvenIcons.Outlined.Schedule,
                         onChange = vm::setFastingAutoWindows,
                     )
                     SettingFootnote(stringResource(R.string.settings_fasting_auto_windows_help))
@@ -115,7 +113,7 @@ fun FastingSettingsScreen(
                     ToggleRow(
                         stringResource(R.string.settings_fasting_start_reminder),
                         ui.fastingStartReminderEnabled,
-                        icon = Icons.Outlined.Notifications,
+                        icon = AvenIcons.Outlined.Notifications,
                         onChange = vm::setFastingStartReminderEnabled,
                     )
                     if (ui.fastingStartReminderEnabled) {
@@ -123,7 +121,7 @@ fun FastingSettingsScreen(
                         SettingRow(
                             stringResource(R.string.settings_fasting_reminder_lead_start),
                             reminderLeadSummary(ui.fastingStartReminderLeadMinutes),
-                            icon = Icons.Outlined.Schedule,
+                            icon = AvenIcons.Outlined.Schedule,
                         ) { sheet = SettingsSheet.FASTING_START_LEAD }
                     }
                 }

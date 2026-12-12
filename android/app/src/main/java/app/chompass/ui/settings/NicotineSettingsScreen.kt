@@ -1,12 +1,11 @@
 package app.chompass.ui.settings
 
+import app.chompass.ui.icons.AvenIcons
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.FilterAlt
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -65,7 +64,7 @@ fun NicotineSettingsScreen(
             ToggleRow(
                 stringResource(R.string.settings_nicotine_tracking),
                 ui.nicotineTrackingEnabled,
-                icon = Icons.Outlined.FilterAlt,
+                icon = AvenIcons.Outlined.FilterAlt,
                 onChange = vm::setNicotineTrackingEnabled,
             )
             HorizontalDivider()
@@ -76,7 +75,7 @@ fun NicotineSettingsScreen(
                 } else {
                     stringResource(R.string.nicotine_no_limit)
                 },
-                icon = Icons.Outlined.FilterAlt,
+                icon = AvenIcons.Outlined.FilterAlt,
             ) { sheet = SettingsSheet.NICOTINE_LIMIT }
         }
 

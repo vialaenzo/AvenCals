@@ -1,14 +1,6 @@
 package app.chompass.ui.settings
 
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.LocalFireDepartment
-import androidx.compose.material.icons.outlined.Cake
-import androidx.compose.material.icons.outlined.Height
-import androidx.compose.material.icons.outlined.MonitorWeight
-import androidx.compose.material.icons.outlined.Percent
-import androidx.compose.material.icons.outlined.Person
-import androidx.compose.material.icons.outlined.Straighten
-import androidx.compose.material.icons.outlined.TrackChanges
+import app.chompass.ui.icons.AvenIcons
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -38,7 +30,7 @@ internal fun SettingsPersonalSection(
                         if (ui.heightMetric && ui.weightMetric) R.string.onboarding_metric
                         else R.string.onboarding_imperial
                     ),
-                    icon = Icons.Outlined.Straighten,
+                    icon = AvenIcons.Outlined.Straighten,
                 ) { onOpenSheet(SettingsSheet.UNITS) }
                 HorizontalDivider()
                 SettingRow(
@@ -47,32 +39,32 @@ internal fun SettingsPersonalSection(
                         if (ui.energyUnit.equals("kj", ignoreCase = true)) R.string.unit_kj
                         else R.string.unit_kcal
                     ),
-                    icon = Icons.Outlined.LocalFireDepartment,
+                    icon = AvenIcons.Outlined.LocalFireDepartment,
                 ) { onOpenSheet(SettingsSheet.ENERGY_UNIT) }
                 HorizontalDivider()
                 profile?.let { p ->
-                    SettingRow(stringResource(R.string.settings_gender), stringResource(p.gender.displayNameRes), icon = Icons.Outlined.Person, inlineMenu = true) { onOpenSheet(SettingsSheet.GENDER) }
+                    SettingRow(stringResource(R.string.settings_gender), stringResource(p.gender.displayNameRes), icon = AvenIcons.Outlined.Person, inlineMenu = true) { onOpenSheet(SettingsSheet.GENDER) }
                     HorizontalDivider()
-                    SettingRow(stringResource(R.string.settings_birthday), birthdayDisplay(p), icon = Icons.Outlined.Cake) { onOpenSheet(SettingsSheet.BIRTHDAY) }
+                    SettingRow(stringResource(R.string.settings_birthday), birthdayDisplay(p), icon = AvenIcons.Outlined.Cake) { onOpenSheet(SettingsSheet.BIRTHDAY) }
                     HorizontalDivider()
                     SettingRow(
                         stringResource(R.string.settings_height),
                         if (ui.heightMetric) stringResource(R.string.height_cm_format, p.heightCm.toInt())
                         else feetInchesLabel(p.heightCm.toInt()),
-                        icon = Icons.Outlined.Height
+                        icon = AvenIcons.Outlined.Height
                     ) { onOpenSheet(SettingsSheet.HEIGHT) }
                     HorizontalDivider()
                     SettingRow(
                         stringResource(R.string.settings_weight),
                         if (ui.weightMetric) stringResource(R.string.kg_value_format, p.weightKg)
                         else stringResource(R.string.lbs_value_format, UnitFormat.kgToLbs(p.weightKg)),
-                        icon = Icons.Outlined.MonitorWeight
+                        icon = AvenIcons.Outlined.MonitorWeight
                     ) { onOpenSheet(SettingsSheet.WEIGHT) }
                     HorizontalDivider()
                     SettingRow(
                         stringResource(R.string.settings_body_fat),
                         p.bodyFatPercentage?.let { UnitFormat.percent(it * 100) } ?: stringResource(R.string.settings_not_set),
-                        icon = Icons.Outlined.Percent
+                        icon = AvenIcons.Outlined.Percent
                     ) { onOpenSheet(SettingsSheet.BODY_FAT) }
 
                     if (p.bodyFatPercentage != null) {
@@ -86,7 +78,7 @@ internal fun SettingsPersonalSection(
                         SettingRow(
                             stringResource(R.string.settings_goal_body_fat),
                             p.goalBodyFatPercentage?.let { UnitFormat.percent(it * 100) } ?: stringResource(R.string.settings_not_set),
-                            icon = Icons.Outlined.TrackChanges
+                            icon = AvenIcons.Outlined.TrackChanges
                         ) { onOpenSheet(SettingsSheet.GOAL_BODY_FAT) }
                     }
                     HorizontalDivider()
@@ -98,7 +90,7 @@ internal fun SettingsPersonalSection(
                             if (ui.heightMetric) stringResource(R.string.settings_waist_cm_format, waist)
                             else stringResource(R.string.settings_waist_in_format, UnitFormat.cmToInches(waist))
                         } ?: stringResource(R.string.settings_not_set),
-                        icon = Icons.Outlined.Straighten
+                        icon = AvenIcons.Outlined.Straighten
                     ) { nav.navigate(ChompassRoutes.BODY_MEASUREMENTS) }
                 }
     }

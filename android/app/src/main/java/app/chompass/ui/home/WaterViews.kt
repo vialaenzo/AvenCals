@@ -1,5 +1,6 @@
 package app.chompass.ui.home
 
+import app.chompass.ui.icons.AvenIcons
 import app.chompass.ui.components.AnimatedNumberText
 import app.chompass.ui.components.ChompassPrimaryButton
 import app.chompass.ui.components.rememberChompassSheetState
@@ -21,9 +22,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.WaterDrop
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -77,6 +75,8 @@ fun WaterProgressRow(
     /** When set, the whole row becomes tappable (opens the day's water history). */
     onClick: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
+    /** False inside the « Suivis » group, whose bubble already shows the drop. */
+    showIcon: Boolean = true,
 ) {
     val progress = if (goal > 0) (current.toFloat() / goal).coerceIn(0f, 1f) else 0f
     val headerInteraction = remember { MutableInteractionSource() }
@@ -97,15 +97,17 @@ fun WaterProgressRow(
         verticalArrangement = Arrangement.spacedBy(7.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(
-                Icons.Filled.WaterDrop,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.water,
-                modifier = Modifier.size(17.dp),
-            )
+            if (showIcon) {
+                Icon(
+                    AvenIcons.Filled.WaterDrop,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.water,
+                    modifier = Modifier.size(17.dp),
+                )
+            }
             Text(
                 stringResource(R.string.water),
-                modifier = Modifier.padding(start = 6.dp),
+                modifier = Modifier.padding(start = if (showIcon) 6.dp else 0.dp),
                 fontWeight = FontWeight.SemiBold,
                 style = AvenType.body,
             )
@@ -204,7 +206,7 @@ fun WaterCustomAmountSheet(
 
             ChompassPrimaryButton(flushDrafts = true,
                 text = stringResource(R.string.water_add),
-                icon = Icons.Filled.WaterDrop,
+                icon = AvenIcons.Filled.WaterDrop,
                 onClick = {
                     onAdd(amountMl)
                     onDismiss()
@@ -326,7 +328,7 @@ private fun WaterHistoryRow(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(
-            Icons.Filled.WaterDrop,
+            AvenIcons.Filled.WaterDrop,
             contentDescription = null,
             tint = MaterialTheme.colorScheme.water,
             modifier = Modifier.size(18.dp),
@@ -346,7 +348,7 @@ private fun WaterHistoryRow(
         )
         IconButton(onClick = onDelete) {
             Icon(
-                Icons.Filled.Delete,
+                AvenIcons.Filled.Delete,
                 contentDescription = stringResource(R.string.cd_delete_water),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -423,7 +425,7 @@ fun WaterEditAmountSheet(
 
             ChompassPrimaryButton(flushDrafts = true,
                 text = stringResource(R.string.action_save),
-                icon = Icons.Filled.WaterDrop,
+                icon = AvenIcons.Filled.WaterDrop,
                 onClick = {
                     onSave(amountMl)
                     onDismiss()

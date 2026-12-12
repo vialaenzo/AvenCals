@@ -76,6 +76,8 @@ export const zh_CN = Object.freeze({
   "add_food.frequent": "常吃",
   "add_food.favorites": "收藏",
   "diary.view_more": "查看更多",
+  "diary.trackers_title": "跟踪",
+  "diary.todays_food": "今日饮食",
   "diary.prev_day": "前一天",
   "diary.next_day": "后一天",
   "diary.today": "今天",

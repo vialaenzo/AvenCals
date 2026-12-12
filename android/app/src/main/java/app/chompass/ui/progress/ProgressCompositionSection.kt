@@ -1,5 +1,6 @@
 package app.chompass.ui.progress
 
+import app.chompass.ui.icons.AvenIcons
 import app.chompass.ui.theme.AvenTheme
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
@@ -11,9 +12,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AddCircle
-import androidx.compose.material.icons.filled.Bluetooth
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -143,7 +141,7 @@ internal fun CompositionSection(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Icon(
-                            Icons.Filled.Bluetooth,
+                            AvenIcons.Filled.Bluetooth,
                             contentDescription = stringResource(R.string.progress_sync_scale_metrics),
                             tint = AvenTheme.colors.primary,
                             modifier = Modifier.width(16.dp),
@@ -163,7 +161,7 @@ internal fun CompositionSection(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Icon(
-                        Icons.Filled.AddCircle,
+                        AvenIcons.Filled.AddCircle,
                         contentDescription = null,
                         tint = AvenTheme.colors.primary,
                         modifier = Modifier.width(16.dp),

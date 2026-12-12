@@ -1,5 +1,6 @@
 package app.chompass.ui.home
 
+import app.chompass.ui.icons.AvenIcons
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationVector1D
 import androidx.compose.foundation.Canvas
@@ -23,12 +24,6 @@ import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.text.TextAutoSize
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.Error
-import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.KeyboardArrowDown
-import androidx.compose.material.icons.filled.LocalFireDepartment
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -420,7 +415,7 @@ private fun remainingCaptionText(d: CalorieHeroDerived): String {
 @Composable
 private fun OverGoalIcon(size: Dp, modifier: Modifier = Modifier) {
     Icon(
-        Icons.Filled.Error,
+        AvenIcons.Filled.Error,
         contentDescription = null,
         tint = AvenTheme.colors.error,
         modifier = modifier.size(size),
@@ -819,7 +814,7 @@ private fun BudgetGoalLine(
                 )
             }
             Icon(
-                Icons.Filled.Info,
+                AvenIcons.Filled.Info,
                 contentDescription = null,
                 tint = tint,
                 modifier = Modifier.size(16.dp),
@@ -2151,7 +2146,7 @@ private fun DayTypeChip(
                 modifier = Modifier.weight(1f, fill = false),
             )
             Icon(
-                Icons.Filled.KeyboardArrowDown,
+                AvenIcons.Filled.KeyboardArrowDown,
                 contentDescription = null,
                 tint = content,
                 modifier = Modifier.size(13.dp),
@@ -2177,7 +2172,7 @@ private fun BurnCaption(
         modifier = modifier.semantics { contentDescription = a11y }
     ) {
         Icon(
-            Icons.Filled.LocalFireDepartment,
+            AvenIcons.Filled.LocalFireDepartment,
             contentDescription = null,
             tint = burnColor,
             modifier = Modifier.size(14.dp)
@@ -2242,7 +2237,7 @@ private fun BurnShadeCaption(
         modifier = modifier.semantics { contentDescription = a11y },
     ) {
         Icon(
-            Icons.Filled.LocalFireDepartment,
+            AvenIcons.Filled.LocalFireDepartment,
             contentDescription = null,
             tint = burnColor,
             modifier = Modifier.size(14.dp),
@@ -2546,7 +2541,7 @@ private fun BudgetExplanationDialog(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Icon(
-                        Icons.Filled.Info,
+                        AvenIcons.Filled.Info,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(15.dp),
@@ -2560,7 +2555,7 @@ private fun BudgetExplanationDialog(
                     )
                     Spacer(Modifier.weight(1f))
                     Icon(
-                        Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                        AvenIcons.AutoMirrored.Filled.KeyboardArrowRight,
                         contentDescription = null,
                         tint = muted,
                         modifier = Modifier.size(16.dp),
@@ -2597,7 +2592,7 @@ internal fun ViewMoreButton() {
         )
         Spacer(Modifier.width(5.dp))
         Icon(
-            Icons.AutoMirrored.Filled.KeyboardArrowRight,
+            AvenIcons.AutoMirrored.Filled.KeyboardArrowRight,
             contentDescription = null,
             tint = MaterialTheme.colorScheme.primary,
             modifier = Modifier.size(16.dp)

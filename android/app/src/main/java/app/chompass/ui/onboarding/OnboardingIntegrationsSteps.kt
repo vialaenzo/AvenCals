@@ -1,5 +1,6 @@
 package app.chompass.ui.onboarding
 
+import app.chompass.ui.icons.AvenIcons
 import android.Manifest
 import android.os.Build
 import android.util.Log
@@ -19,12 +20,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.outlined.Accessibility
-import androidx.compose.material.icons.outlined.MonitorWeight
-import androidx.compose.material.icons.outlined.NotificationsActive
-import androidx.compose.material.icons.outlined.Restaurant
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -67,7 +62,7 @@ internal fun NotificationsStep(
         verticalArrangement = Arrangement.Center
     ) {
         Icon(
-            imageVector = Icons.Outlined.NotificationsActive,
+            imageVector = AvenIcons.Outlined.NotificationsActive,
             contentDescription = null,
             tint = MaterialTheme.colorScheme.primary,
             modifier = Modifier.size(56.dp)
@@ -171,7 +166,7 @@ internal fun HealthConnectStep(container: AppContainer, enabled: Boolean, onTogg
             contentAlignment = Alignment.Center
         ) {
             Icon(
-                imageVector = Icons.Filled.Favorite,
+                imageVector = AvenIcons.Filled.Favorite,
                 contentDescription = null,
                 modifier = Modifier.size(56.dp),
                 tint = MaterialTheme.colorScheme.primary
@@ -196,9 +191,9 @@ internal fun HealthConnectStep(container: AppContainer, enabled: Boolean, onTogg
             Modifier.padding(horizontal = 40.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            HealthFeatureRow(icon = Icons.Outlined.Restaurant, label = stringResource(R.string.onboarding_health_feature_nutrition))
-            HealthFeatureRow(icon = Icons.Outlined.MonitorWeight, label = stringResource(R.string.onboarding_health_feature_weight))
-            HealthFeatureRow(icon = Icons.Outlined.Accessibility, label = stringResource(R.string.onboarding_health_feature_body))
+            HealthFeatureRow(icon = AvenIcons.Outlined.Restaurant, label = stringResource(R.string.onboarding_health_feature_nutrition))
+            HealthFeatureRow(icon = AvenIcons.Outlined.MonitorWeight, label = stringResource(R.string.onboarding_health_feature_weight))
+            HealthFeatureRow(icon = AvenIcons.Outlined.Accessibility, label = stringResource(R.string.onboarding_health_feature_body))
         }
         Spacer(Modifier.height(24.dp))
         Box(

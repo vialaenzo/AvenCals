@@ -1,5 +1,6 @@
 package app.chompass.ui.components
 
+import app.chompass.ui.icons.AvenIcons
 import android.util.Rational
 import androidx.camera.core.AspectRatio
 import androidx.camera.core.CameraSelector
@@ -23,12 +24,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.FlashAuto
-import androidx.compose.material.icons.filled.FlashOff
-import androidx.compose.material.icons.filled.FlashOn
-import androidx.compose.material.icons.filled.PhotoLibrary
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -157,7 +152,7 @@ fun InAppCameraCaptureDialog(
                     .clip(CircleShape)
                     .background(Color.Black.copy(alpha = 0.45f))
             ) {
-                Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.cd_close_camera), tint = Color.White)
+                Icon(AvenIcons.Filled.Close, contentDescription = stringResource(R.string.cd_close_camera), tint = Color.White)
             }
 
             if (hasFlashUnit) {
@@ -173,9 +168,9 @@ fun InAppCameraCaptureDialog(
                         .background(Color.Black.copy(alpha = 0.45f))
                 ) {
                     val (flashIcon, flashDesc) = when (flashMode) {
-                        ImageCapture.FLASH_MODE_ON -> Icons.Filled.FlashOn to stringResource(R.string.camera_flash_on)
-                        ImageCapture.FLASH_MODE_AUTO -> Icons.Filled.FlashAuto to stringResource(R.string.camera_flash_auto)
-                        else -> Icons.Filled.FlashOff to stringResource(R.string.camera_flash_off)
+                        ImageCapture.FLASH_MODE_ON -> AvenIcons.Filled.FlashOn to stringResource(R.string.camera_flash_on)
+                        ImageCapture.FLASH_MODE_AUTO -> AvenIcons.Filled.FlashAuto to stringResource(R.string.camera_flash_auto)
+                        else -> AvenIcons.Filled.FlashOff to stringResource(R.string.camera_flash_off)
                     }
                     Icon(
                         flashIcon,
@@ -244,7 +239,7 @@ fun InAppCameraCaptureDialog(
                         .background(Color.Black.copy(alpha = 0.45f))
                 ) {
                     Icon(
-                        Icons.Filled.PhotoLibrary,
+                        AvenIcons.Filled.PhotoLibrary,
                         contentDescription = stringResource(R.string.cd_open_gallery),
                         tint = Color.White,
                         modifier = Modifier.size(26.dp)

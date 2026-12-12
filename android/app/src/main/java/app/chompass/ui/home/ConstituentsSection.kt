@@ -1,5 +1,6 @@
 package app.chompass.ui.home
 
+import app.chompass.ui.icons.AvenIcons
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -9,11 +10,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -71,7 +67,7 @@ internal fun ConstituentsSection(
     Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         TextButton(onClick = { onExpandedChange(!expanded) }) {
             Icon(
-                imageVector = if (expanded) Icons.Filled.KeyboardArrowDown else Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                imageVector = if (expanded) AvenIcons.Filled.KeyboardArrowDown else AvenIcons.AutoMirrored.Filled.KeyboardArrowRight,
                 contentDescription = null,
             )
             Text(
@@ -106,7 +102,7 @@ internal fun ConstituentsSection(
                 )
             },
         ) {
-            Icon(Icons.Filled.Add, contentDescription = null)
+            Icon(AvenIcons.Filled.Add, contentDescription = null)
             Text(stringResource(R.string.sheet_constituents_add))
         }
     }
@@ -186,7 +182,7 @@ private fun ConstituentRowCard(
                     modifier = Modifier.size(48.dp),
                 ) {
                     Icon(
-                        Icons.Filled.Delete,
+                        AvenIcons.Filled.Delete,
                         contentDescription = stringResource(R.string.sheet_constituents_remove),
                     )
                 }
@@ -285,7 +281,7 @@ internal fun ConstituentMicrosDisclosure(
     Column(modifier = modifier.fillMaxWidth()) {
         TextButton(onClick = { expanded = !expanded }) {
             Icon(
-                imageVector = if (expanded) Icons.Filled.KeyboardArrowDown else Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                imageVector = if (expanded) AvenIcons.Filled.KeyboardArrowDown else AvenIcons.AutoMirrored.Filled.KeyboardArrowRight,
                 contentDescription = null,
             )
             Text(

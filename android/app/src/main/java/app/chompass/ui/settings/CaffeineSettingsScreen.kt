@@ -1,12 +1,11 @@
 package app.chompass.ui.settings
 
+import app.chompass.ui.icons.AvenIcons
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.LocalCafe
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -63,7 +62,7 @@ fun CaffeineSettingsScreen(
             ToggleRow(
                 stringResource(R.string.settings_caffeine_tracking),
                 ui.caffeineTrackingEnabled,
-                icon = Icons.Outlined.LocalCafe,
+                icon = AvenIcons.Outlined.LocalCafe,
                 onChange = vm::setCaffeineTrackingEnabled,
             )
             HorizontalDivider()
@@ -74,7 +73,7 @@ fun CaffeineSettingsScreen(
                 } else {
                     stringResource(R.string.caffeine_no_limit)
                 },
-                icon = Icons.Outlined.LocalCafe,
+                icon = AvenIcons.Outlined.LocalCafe,
             ) { sheet = SettingsSheet.CAFFEINE_LIMIT }
         }
 

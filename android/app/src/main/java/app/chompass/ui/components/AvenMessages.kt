@@ -1,5 +1,6 @@
 package app.chompass.ui.components
 
+import app.chompass.ui.icons.AvenIcons
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -10,8 +11,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -148,7 +147,7 @@ internal fun AvenBanner(
         if (onDismiss != null) {
             IconButton(onClick = onDismiss, modifier = Modifier.size(AvenSize.touch)) {
                 Icon(
-                    Icons.Filled.Close,
+                    AvenIcons.Filled.Close,
                     contentDescription = dismissContentDescription,
                     tint = content,
                     modifier = Modifier.size(AvenSize.iconSm),

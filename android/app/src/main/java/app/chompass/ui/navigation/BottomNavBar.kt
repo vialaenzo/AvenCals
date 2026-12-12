@@ -1,14 +1,11 @@
 package app.chompass.ui.navigation
 
+import app.chompass.ui.icons.AvenIcons
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.BarChart
-import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Icon
@@ -30,9 +27,9 @@ import app.chompass.R
 data class BottomTab(val route: String, val icon: ImageVector, @get:StringRes val labelRes: Int)
 
 val BottomTabs = listOf(
-    BottomTab(ChompassRoutes.HOME, Icons.Filled.Home, R.string.nav_home),
-    BottomTab(ChompassRoutes.PROGRESS, Icons.Filled.BarChart, R.string.nav_progress),
-    BottomTab(ChompassRoutes.SETTINGS, Icons.Filled.Settings, R.string.nav_settings),
+    BottomTab(ChompassRoutes.HOME, AvenIcons.Filled.Home, R.string.nav_home),
+    BottomTab(ChompassRoutes.PROGRESS, AvenIcons.Filled.BarChart, R.string.nav_progress),
+    BottomTab(ChompassRoutes.SETTINGS, AvenIcons.Filled.Settings, R.string.nav_settings),
 )
 
 /** AvenCals fork: the Coach tab is gone, so every tab always shows. */

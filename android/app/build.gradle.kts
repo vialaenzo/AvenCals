@@ -219,7 +219,6 @@ dependencies {
     implementation(libs.coil.compose)
     // Gson is only used by the debug on-device LLM smoke test (src/debug).
     debugImplementation(libs.gson)
-    implementation(libs.androidx.compose.material.icons.extended)
     implementation(libs.androidx.compose.ui)
     implementation(libs.androidx.compose.ui.graphics)
     implementation(libs.androidx.compose.ui.tooling.preview)

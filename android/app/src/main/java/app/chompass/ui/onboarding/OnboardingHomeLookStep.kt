@@ -1,5 +1,6 @@
 package app.chompass.ui.onboarding
 
+import app.chompass.ui.icons.AvenIcons
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -8,10 +9,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Remove
-import androidx.compose.material.icons.outlined.LocalFireDepartment
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -88,7 +85,7 @@ internal fun HomeLookStep(
         HomeLookPreview(display = display, sampleFoodCount = 1)
         HomeCalorieDisplayMode.entries.forEach { mode ->
             SelectionCard(
-                icon = Icons.Outlined.LocalFireDepartment,
+                icon = AvenIcons.Outlined.LocalFireDepartment,
                 title = stringResource(mode.displayNameRes),
                 subtitle = stringResource(
                     when (mode) {
@@ -247,11 +244,11 @@ private fun CountRow(
     ) {
         Text(label, style = AvenType.bodyLg, modifier = Modifier.weight(1f))
         IconButton(onClick = onDecrement, enabled = decrementEnabled) {
-            Icon(Icons.Filled.Remove, contentDescription = stringResource(R.string.cd_decrease))
+            Icon(AvenIcons.Filled.Remove, contentDescription = stringResource(R.string.cd_decrease))
         }
         Text(value, fontWeight = FontWeight.SemiBold, style = AvenType.bodyLg)
         IconButton(onClick = onIncrement, enabled = incrementEnabled) {
-            Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.cd_increase))
+            Icon(AvenIcons.Filled.Add, contentDescription = stringResource(R.string.cd_increase))
         }
     }
 }
