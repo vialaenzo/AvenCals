@@ -1,8 +1,6 @@
 package app.chompass.ui.onboarding
 
 import app.chompass.ui.icons.AvenIcons
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -11,16 +9,13 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import androidx.compose.material3.IconButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -29,10 +24,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import app.chompass.AppContainer
@@ -42,8 +35,16 @@ import app.chompass.models.WeightGoal
 import java.time.LocalDate
 import java.time.Period
 import app.chompass.services.ondevice.OnDeviceCapability
-import app.chompass.ui.theme.CapsuleShape
+import app.chompass.ui.components.AvenButton
+import app.chompass.ui.components.AvenButtonVariant
 import app.chompass.ui.components.ChompassConfirmDialog
+import app.chompass.ui.theme.AvenSize
+import app.chompass.ui.theme.AvenSpace
+import app.chompass.ui.theme.AvenTheme
+
+/** Back arrow of the progress header (prototype: 22 in a 48 target). */
+private val BackIconSize = 22.dp
+
 @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
 fun OnboardingScreen(container: AppContainer, onComplete: () -> Unit) {
@@ -54,6 +55,8 @@ fun OnboardingScreen(container: AppContainer, onComplete: () -> Unit) {
     var showAiSkipDialog by remember { mutableStateOf(false) }
     var showMinorDialog by remember { mutableStateOf(false) }
 
+    // No background of its own: the app's ambient background (drawn by the nav
+    // host behind every route) shows through, as in the mockup.
     Column(
         Modifier
             .fillMaxSize()
@@ -61,50 +64,15 @@ fun OnboardingScreen(container: AppContainer, onComplete: () -> Unit) {
             // Shrink for the keyboard so the API-key field (Provider step) and the
             // footer CTA stay reachable while typing instead of being covered.
             .imePadding()
-            .background(MaterialTheme.colorScheme.background)
     ) {
-        // iOS shows a chevron-left back button + a thin Capsule progress bar at
-        // the top on every step except Welcome; the final step (DISCLAIMERS)
-        // drops only the chevron. BUILDING_PLAN keeps the header so the plan
-        // build has an exit: back returns to Provider and cancels the in-flight
-        // AI calc (rerun fresh if the user advances again).
+        // Every step but Welcome has the progress header. BUILDING_PLAN keeps it
+        // so the plan build has an exit: back returns to Provider and cancels
+        // the in-flight AI calc (rerun fresh if the user advances again).
         if (ui.step != OnboardingStep.WELCOME) {
-            Spacer(Modifier.height(12.dp))
-            Row(
-                Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 24.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(16.dp)
-            ) {
-                if (ui.step != OnboardingStep.DISCLAIMERS) {
-                    Icon(
-                        imageVector = AvenIcons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = stringResource(R.string.onboarding_back),
-                        tint = MaterialTheme.colorScheme.onBackground,
-                        modifier = Modifier
-                            .size(28.dp)
-                            .clickable { vm.back() }
-                    )
-                }
-                val totalSteps = OnboardingStep.entries.size
-                val progress = ui.step.ordinal.toFloat() / (totalSteps - 1).toFloat()
-                androidx.compose.material3.LinearProgressIndicator(
-                    progress = { progress },
-                    modifier = Modifier.weight(1f).height(4.dp),
-                    color = MaterialTheme.colorScheme.primary,
-                    trackColor = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.08f),
-                    strokeCap = androidx.compose.ui.graphics.StrokeCap.Round,
-                    gapSize = 0.dp,
-                    drawStopIndicator = {},
-                )
-            }
-            Spacer(Modifier.height(8.dp))
-        } else {
-            Spacer(Modifier.height(24.dp))
+            OnboardingProgressHeader(step = ui.step, onBack = { vm.back() })
         }
 
-        Box(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 24.dp)) {
+        Box(Modifier.weight(1f).fillMaxWidth().padding(horizontal = AvenSpace.s16)) {
             when (ui.step) {
                 OnboardingStep.WELCOME -> WelcomeStep()
                 OnboardingStep.GENDER -> GenderStep(selected = ui.gender, onSelect = vm::setGender)
@@ -220,100 +188,41 @@ fun OnboardingScreen(container: AppContainer, onComplete: () -> Unit) {
             }
         }
 
-        when (ui.step) {
-            OnboardingStep.WELCOME -> {
-                // iOS Welcome: full-width pink-gradient "Get Started" capsule.
-                Box(
-                    Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 24.dp, vertical = 36.dp)
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(56.dp)
-                            .clip(MaterialTheme.shapes.medium)
-                            .background(
-                                MaterialTheme.colorScheme.primary
-                            )
-                            .clickable { vm.next() },
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            stringResource(R.string.action_get_started),
-                            color = MaterialTheme.colorScheme.onPrimary,
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.SemiBold
-                        )
-                    }
-                }
-            }
-            OnboardingStep.BUILDING_PLAN -> {
+        // Call to action (prototype `cta()`): the shared primary pill, 52 high,
+        // with its glow; Provider adds « Skip for now » as a text button.
+        OnboardingFooter {
+            when (ui.step) {
+                OnboardingStep.WELCOME -> OnboardingPrimaryButton(
+                    text = stringResource(R.string.action_get_started),
+                    onClick = { vm.next() },
+                )
                 // Auto-advancing animation; no CTA. Reserve the same footer
                 // height so layout doesn't jump when we land on this step.
-                Spacer(Modifier.height(54.dp + 36.dp + 24.dp))
-            }
-            OnboardingStep.DISCLAIMERS -> {
-                // Final step — completes onboarding after the user has room to
+                OnboardingStep.BUILDING_PLAN -> Spacer(Modifier.height(OnboardingCtaSlot))
+                // Final step: completes onboarding after the user has room to
                 // read safety + accuracy notices (kept off the crowded plan screen).
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 24.dp)
-                        .padding(bottom = 36.dp)
-                        .height(54.dp)
-                        .clip(MaterialTheme.shapes.extraLarge)
-                        .background(
-                            MaterialTheme.colorScheme.primary
-                        )
-                        .clickable { vm.complete(onComplete) },
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        stringResource(R.string.action_get_started),
-                        color = MaterialTheme.colorScheme.onPrimary,
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.SemiBold
-                    )
-                }
-            }
-            OnboardingStep.PROVIDER -> {
-                Column(
-                    Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 24.dp)
-                        .padding(bottom = 24.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    Button(
+                OnboardingStep.DISCLAIMERS -> OnboardingPrimaryButton(
+                    text = stringResource(R.string.action_get_started),
+                    onClick = { vm.complete(onComplete) },
+                )
+                OnboardingStep.PROVIDER -> {
+                    OnboardingPrimaryButton(
+                        text = stringResource(R.string.action_continue),
                         onClick = {
                             if (ui.needsAiSkipConfirm) showAiSkipDialog = true
                             else vm.next()
                         },
                         enabled = ui.canAdvance,
-                        shape = CapsuleShape,
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = MaterialTheme.colorScheme.onBackground,
-                            contentColor = MaterialTheme.colorScheme.background
-                        ),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(54.dp)
-                    ) {
-                        Text(
-                            stringResource(R.string.action_continue),
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.SemiBold
-                        )
-                    }
-                    TextButton(onClick = { showAiSkipDialog = true }) {
-                        Text(stringResource(R.string.onboarding_skip_ai))
-                    }
+                    )
+                    AvenButton(
+                        text = stringResource(R.string.onboarding_skip_ai),
+                        onClick = { showAiSkipDialog = true },
+                        modifier = Modifier.fillMaxWidth(),
+                        variant = AvenButtonVariant.Text,
+                    )
                 }
-            }
-            else -> {
-                // iOS continueButton: full-width inverse-coloured capsule.
-                Button(
+                else -> OnboardingPrimaryButton(
+                    text = stringResource(R.string.action_continue),
                     onClick = {
                         app.chompass.ui.components.MagnitudeDrafts.commitAll()
                         val age = Period.between(ui.birthday, LocalDate.now()).years
@@ -322,23 +231,7 @@ fun OnboardingScreen(container: AppContainer, onComplete: () -> Unit) {
                         } else vm.next()
                     },
                     enabled = ui.canAdvance,
-                    shape = CapsuleShape,
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.onBackground,
-                        contentColor = MaterialTheme.colorScheme.background
-                    ),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 24.dp)
-                        .padding(bottom = 36.dp)
-                        .height(54.dp)
-                ) {
-                    Text(
-                        stringResource(R.string.action_continue),
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.SemiBold
-                    )
-                }
+                )
             }
         }
     }
@@ -366,5 +259,49 @@ fun OnboardingScreen(container: AppContainer, onComplete: () -> Unit) {
             },
             onDismissRequest = { showAiSkipDialog = false },
         )
+    }
+}
+
+/**
+ * Progress header (prototype `prog()`): a 48 back target with a 22 arrow, 8
+ * apart from a 6 `.a-bar` (`on-surface` 10 %, `primary` fill), 16 from the
+ * sides, 8 above and 20 below. The final step (DISCLAIMERS) drops the arrow.
+ */
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+@Composable
+internal fun OnboardingProgressHeader(step: OnboardingStep, onBack: () -> Unit) {
+    Column {
+        Spacer(Modifier.height(AvenSpace.s8))
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .heightIn(min = AvenSize.touch)
+                .padding(horizontal = AvenSpace.s16),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(AvenSpace.s8)
+        ) {
+            if (step != OnboardingStep.DISCLAIMERS) {
+                IconButton(onClick = onBack, modifier = Modifier.size(AvenSize.touch)) {
+                    Icon(
+                        imageVector = AvenIcons.AutoMirrored.Filled.ArrowBack,
+                        contentDescription = stringResource(R.string.onboarding_back),
+                        tint = AvenTheme.colors.onSurface,
+                        modifier = Modifier.size(BackIconSize)
+                    )
+                }
+            }
+            val totalSteps = OnboardingStep.entries.size
+            val progress = step.ordinal.toFloat() / (totalSteps - 1).toFloat()
+            androidx.compose.material3.LinearProgressIndicator(
+                progress = { progress },
+                modifier = Modifier.weight(1f).height(AvenSize.bar),
+                color = AvenTheme.colors.primary,
+                trackColor = AvenTheme.colors.onSurface.copy(alpha = 0.1f),
+                strokeCap = androidx.compose.ui.graphics.StrokeCap.Round,
+                gapSize = 0.dp,
+                drawStopIndicator = {},
+            )
+        }
+        Spacer(Modifier.height(AvenSpace.s20))
     }
 }

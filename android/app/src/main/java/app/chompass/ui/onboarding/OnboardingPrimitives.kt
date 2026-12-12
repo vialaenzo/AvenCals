@@ -5,7 +5,16 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.union
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -24,6 +33,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
@@ -40,31 +52,50 @@ import app.chompass.ui.theme.AvenType
 import app.chompass.ui.theme.AvenRadius
 import app.chompass.ui.theme.AvenTheme
 import app.chompass.ui.components.AvenSwitch
+import app.chompass.ui.components.AvenBubble
+import app.chompass.ui.components.AvenButton
+import app.chompass.ui.theme.AvenSize
+import app.chompass.ui.theme.AvenSpace
+import app.chompass.ui.theme.CapsuleShape
 
+/**
+ * Step title (mockup « Objectif »): `title-screen`, then the subtitle in `body`
+ * `on-surface-variant` 6 below, and 20 before the step's content.
+ */
 @Composable
 internal fun StepHeader(title: String, subtitle: String? = null) {
     Column {
         Text(
             title,
             style = AvenType.titleScreen,
+            color = AvenTheme.colors.onSurface,
         )
         subtitle?.let {
             Spacer(Modifier.height(6.dp))
             Text(
                 it,
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                style = AvenType.body,
+                color = AvenTheme.colors.onSurfaceVariant,
             )
         }
-        Spacer(Modifier.height(32.dp))
+        Spacer(Modifier.height(AvenSpace.s20))
     }
 }
 
+/** Gap between the cards of a choice list (mockup `.col` gap 10). */
+internal val SelectionCardGap = 10.dp
+
+/** Leading bubble of a [SelectionCard] (`.a-selcard .lead`). */
+private val SelectionLeadSize = 40.dp
+
 /**
- * Design `SelectionCard`: `surface-container` card at `radius-xl`, 1 hairline
- * `outline-variant` at rest; selected = 2 `primary` border, `primary-container`
- * wash at 40 % and a filled `primary` check (never color alone). Icon 28,
- * title `title-section`, subtitle `caption` in `on-surface-variant`.
+ * Design v3 `SelectionCard` (prototype `.a-selcard`): `surface-container` card
+ * at `radius-lg`, 1 `outline-variant` at rest, 56 high at least, 14 / 16
+ * padding, 12 between the parts. A 40 `surface-container-high` bubble with
+ * the 20 icon leads; title `body-lg` 600, then the optional badge and the
+ * `caption` subtitle in `on-surface-variant`. Selected = 2 `primary` border,
+ * `primary-container` at 55 % over the card and a filled `primary` check of 24
+ * (an empty 24 slot at rest, so the text never shifts).
  */
 @Composable
 internal fun SelectionCard(
@@ -76,10 +107,11 @@ internal fun SelectionCard(
     onClick: () -> Unit
 ) {
     val colors = AvenTheme.colors
-    val shape = RoundedCornerShape(AvenRadius.xl)
-    Box(
+    val shape = RoundedCornerShape(AvenRadius.lg)
+    Row(
         Modifier
             .fillMaxWidth()
+            .heightIn(min = 56.dp)
             .clip(shape)
             .background(colors.surfaceContainer)
             .then(selectionFill(selected))
@@ -89,53 +121,56 @@ internal fun SelectionCard(
                 onClick = onClick,
                 role = Role.RadioButton,
             )
-            .padding(16.dp)
+            .padding(horizontal = AvenSpace.s16, vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(AvenSpace.s12),
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(
-                icon,
-                contentDescription = null,
-                tint = if (selected) colors.primary else colors.onSurfaceVariant,
-                modifier = Modifier.size(28.dp),
+        AvenBubble(
+            icon = icon,
+            size = SelectionLeadSize,
+            iconSize = AvenSize.iconSm,
+            containerColor = colors.surfaceContainerHigh,
+            contentColor = colors.onSurface,
+        )
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(AvenSpace.s2)) {
+            Text(
+                title,
+                style = AvenType.bodyLg,
+                fontWeight = FontWeight.SemiBold,
+                color = colors.onSurface,
             )
-            Spacer(Modifier.width(16.dp))
-            Column(Modifier.weight(1f)) {
+            badge?.let {
                 Text(
-                    title,
-                    style = AvenType.titleSection,
-                    color = colors.onSurface,
+                    it,
+                    style = AvenType.labelSm,
+                    color = colors.primary
                 )
-                badge?.let {
-                    Spacer(Modifier.height(2.dp))
-                    Text(
-                        it,
-                        style = AvenType.labelSm,
-                        color = colors.primary
-                    )
-                }
-                subtitle?.let {
-                    Spacer(Modifier.height(2.dp))
-                    Text(
-                        it,
-                        style = AvenType.caption,
-                        color = colors.onSurfaceVariant
-                    )
-                }
             }
+            subtitle?.let {
+                Text(
+                    it,
+                    style = AvenType.caption,
+                    color = colors.onSurfaceVariant
+                )
+            }
+        }
+        if (selected) {
             Icon(
-                imageVector = if (selected) AvenIcons.Filled.CheckCircle else AvenIcons.Outlined.RadioButtonUnchecked,
+                imageVector = AvenIcons.Filled.CheckCircle,
                 contentDescription = null,
-                tint = if (selected) colors.primary else colors.outline,
-                modifier = Modifier.size(22.dp)
+                tint = colors.primary,
+                modifier = Modifier.size(AvenSize.icon)
             )
+        } else {
+            Spacer(Modifier.size(AvenSize.icon))
         }
     }
 }
 
-/** Selected wash of a selectable card: `primary-container` at 40 %. */
+/** Selected wash of a selectable card: `primary-container` at 55 % over the card. */
 @Composable
 private fun selectionFill(selected: Boolean): Modifier =
-    if (selected) Modifier.background(AvenTheme.colors.primaryContainer.copy(alpha = 0.4f)) else Modifier
+    if (selected) Modifier.background(AvenTheme.colors.primaryContainer.copy(alpha = 0.55f)) else Modifier
 
 /** 2 `primary` when selected, else the 1 `outline-variant` hairline. */
 @Composable
@@ -145,6 +180,129 @@ private fun selectionBorder(selected: Boolean): BorderStroke =
     } else {
         BorderStroke(1.dp, AvenTheme.colors.outlineVariant)
     }
+
+/** Height of the onboarding call to action (prototype: 52). */
+private val OnboardingCtaHeight = 52.dp
+
+/** Elevation of the primary CTA's `shadow-glow` halo (0 6 18, tinted `primary`). */
+private val OnboardingCtaGlow = 6.dp
+
+/**
+ * Bottom bar of an onboarding step (prototype `cta()`): 16 from the sides and
+ * max(24, navigation bar) from the bottom; the primary button and its optional
+ * text action are stacked 4 apart.
+ */
+@Composable
+internal fun OnboardingFooter(content: @Composable ColumnScope.() -> Unit) {
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .windowInsetsPadding(
+                WindowInsets.navigationBars
+                    .only(WindowInsetsSides.Bottom)
+                    .union(WindowInsets(bottom = AvenSpace.s24))
+            )
+            .padding(horizontal = AvenSpace.s16),
+        verticalArrangement = Arrangement.spacedBy(AvenSpace.s4),
+        content = content,
+    )
+}
+
+/**
+ * Primary call to action of the onboarding (`.a-btn--primary.a-btn--block`,
+ * 52 high): the shared primary pill with its `primary` glow, dropped when
+ * disabled like the mockup's disabled button.
+ */
+@Composable
+internal fun OnboardingPrimaryButton(
+    text: String,
+    onClick: () -> Unit,
+    enabled: Boolean = true,
+) {
+    val glow = AvenTheme.colors.primary
+    AvenButton(
+        text = text,
+        onClick = onClick,
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(OnboardingCtaHeight)
+            .then(
+                if (enabled) {
+                    Modifier.shadow(OnboardingCtaGlow, CapsuleShape, clip = false, ambientColor = glow, spotColor = glow)
+                } else {
+                    Modifier
+                }
+            ),
+        enabled = enabled,
+    )
+}
+
+/** Height reserved by [OnboardingFooter] around a lone primary button. */
+internal val OnboardingCtaSlot = OnboardingCtaHeight
+
+/** Width of the start stripe of a warning [OnboardingBanner]. */
+private val BannerStripeWidth = 3.dp
+
+/**
+ * Banner of the onboarding (prototype `.a-banner.neutral`): `radius-lg`,
+ * `surface-container-high` with the `outline-variant` hairline, 48 high at
+ * least, 20 icon in `on-surface`, 12 to the text. [warning] adds the 3
+ * `warning` start stripe and tints the icon (Banner « Avertissement »), for
+ * a real caution rather than a notice. Text is the caller's (`caption`
+ * paragraphs, a `label` title), so long notices are never cut.
+ */
+@Composable
+internal fun OnboardingBanner(
+    icon: ImageVector,
+    modifier: Modifier = Modifier,
+    warning: Boolean = false,
+    verticalAlignment: Alignment.Vertical = Alignment.CenterVertically,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    val colors = AvenTheme.colors
+    val shape = RoundedCornerShape(AvenRadius.lg)
+    val stripe = colors.warning
+    Row(
+        modifier
+            .fillMaxWidth()
+            .heightIn(min = AvenSize.touch)
+            .clip(shape)
+            .background(colors.surfaceContainerHigh)
+            .border(AvenSize.hairline, colors.outlineVariant, shape)
+            .then(
+                if (warning) {
+                    Modifier.drawBehind { drawRect(stripe, size = Size(BannerStripeWidth.toPx(), size.height)) }
+                } else {
+                    Modifier
+                }
+            )
+            .padding(horizontal = AvenSpace.s16, vertical = AvenSpace.s12),
+        verticalAlignment = verticalAlignment,
+        horizontalArrangement = Arrangement.spacedBy(AvenSpace.s12),
+    ) {
+        Icon(
+            icon,
+            contentDescription = null,
+            tint = if (warning) colors.warning else colors.onSurface,
+            modifier = Modifier.size(AvenSize.iconSm),
+        )
+        Column(
+            Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(AvenSpace.s8),
+            content = content,
+        )
+    }
+}
+
+/** Paragraph of an [OnboardingBanner]: `caption` in `on-surface`. */
+@Composable
+internal fun BannerText(text: String, emphasized: Boolean = false) {
+    Text(
+        text,
+        style = if (emphasized) AvenType.label else AvenType.caption,
+        color = AvenTheme.colors.onSurface,
+    )
+}
 
 @Composable
 internal fun ChoiceRow(label: String, subtitle: String? = null, selected: Boolean, onClick: () -> Unit) {

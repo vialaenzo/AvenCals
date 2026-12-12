@@ -127,8 +127,7 @@
     <!-- Onboarding -->
     <string name="onboarding_back">Retour</string>
     <string name="onboarding_logo_description">Logo AvenCals</string>
-    <string name="onboarding_welcome_line1">Enregistrez vos repas,</string>
-    <string name="onboarding_welcome_line2">Restez en équilibre</string>
+    <string name="onboarding_welcome_title">Bienvenue</string>
     <string name="onboarding_welcome_subtitle">Enregistrez vos repas avec photo, voix ou texte.\nVotre nutrition en un coup d\'œil.</string>
 
     <string name="onboarding_gender_title">Quel est votre sexe ?</string>
@@ -220,6 +219,7 @@
     <string name="onboarding_plan_title">Votre plan</string>
     <string name="onboarding_plan_subtitle">Touchez une valeur pour la modifier</string>
     <string name="onboarding_plan_daily_calories">calories quotidiennes</string>
+    <string name="onboarding_plan_grams_per_day">g / jour</string>
     <string name="onboarding_plan_doctor_title">Veuillez consulter un médecin</string>
     <string name="onboarding_plan_doctor_message">La recommandation minimale est de %1$s par jour.</string>
     <string name="onboarding_minor_title">Formules pour adultes uniquement</string>

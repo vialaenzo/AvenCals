@@ -148,8 +148,6 @@
     <string name="month_december">Грудень</string>
     <string name="onboarding_back">Назад</string>
     <string name="onboarding_logo_description">Логотип AvenCals</string>
-    <string name="onboarding_welcome_line1">Записуй прийоми їжі,</string>
-    <string name="onboarding_welcome_line2">Зберігай баланс</string>
     <string name="onboarding_welcome_subtitle">Записуй їжу фото, голосом або текстом.\nУсе твоє харчування одним поглядом.</string>
     <string name="onboarding_gender_title">Яка твоя стать?</string>
     <string name="onboarding_gender_subtitle">Це допоможе розрахувати твій метаболізм</string>

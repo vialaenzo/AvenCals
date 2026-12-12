@@ -146,8 +146,6 @@
     <!-- Onboarding -->
     <string name="onboarding_back">वापस</string>
     <string name="onboarding_logo_description">AvenCals लोगो</string>
-    <string name="onboarding_welcome_line1">भोजन लॉग करें,</string>
-    <string name="onboarding_welcome_line2">संतुलित रहें</string>
     <string name="onboarding_welcome_subtitle">फ़ोटो, आवाज़ या टेक्स्ट से भोजन लॉग करें।\nआपका पोषण, एक नज़र में।</string>
 
     <string name="onboarding_gender_title">आपका लिंग क्या है?</string>

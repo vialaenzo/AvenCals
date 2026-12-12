@@ -282,8 +282,6 @@
     <!-- Onboarding -->
     <string name="onboarding_back">Wstecz</string>
     <string name="onboarding_logo_description">Logo AvenCals</string>
-    <string name="onboarding_welcome_line1">Śledź posiłki,</string>
-    <string name="onboarding_welcome_line2">Zachowaj równowagę</string>
     <string name="onboarding_welcome_subtitle">Dodawaj posiłki zdjęciem, głosem lub tekstem.\nTwoje odżywianie na pierwszy rzut oka.</string>
 
     <string name="onboarding_gender_title">Jaka jest Twoja płeć?</string>

@@ -146,8 +146,6 @@
     <!-- Onboarding -->
     <string name="onboarding_back">رجوع</string>
     <string name="onboarding_logo_description">شعار AvenCals</string>
-    <string name="onboarding_welcome_line1">سجّل وجباتك،</string>
-    <string name="onboarding_welcome_line2">حافظ على توازنك</string>
     <string name="onboarding_welcome_subtitle">سجّل وجباتك بالصور أو الصوت أو النص.\nتغذيتك في لمحة.</string>
 
     <string name="onboarding_gender_title">ما هو جنسك؟</string>

@@ -56,7 +56,7 @@ internal fun ActivityStep(selected: ActivityLevel, onSelect: (ActivityLevel) -> 
                 subtitle = stringResource(a.subtitleRes),
                 selected = a == selected
             ) { onSelect(a) }
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(SelectionCardGap))
         }
     }
 }
@@ -84,7 +84,6 @@ internal fun GoalStep(
             stringResource(R.string.onboarding_goal_title),
             subtitle = stringResource(R.string.onboarding_goal_subtitle)
         )
-        Spacer(Modifier.weight(1f))
         for (g in WeightGoal.values()) {
             val isSuggested = g == suggested
             SelectionCard(
@@ -98,9 +97,8 @@ internal fun GoalStep(
                 },
                 selected = g == selected
             ) { onSelect(g) }
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(SelectionCardGap))
         }
-        Spacer(Modifier.weight(1f))
     }
 }
 
@@ -118,7 +116,6 @@ internal fun DietModeStep(
             stringResource(R.string.onboarding_diet_mode_title),
             subtitle = stringResource(R.string.onboarding_diet_mode_subtitle)
         )
-        Spacer(Modifier.height(8.dp))
         for (mode in DietMode.values()) {
             SelectionCard(
                 icon = when (mode) {
@@ -129,7 +126,7 @@ internal fun DietModeStep(
                 subtitle = if (mode == DietMode.KETO) stringResource(R.string.diet_mode_beta_note) else null,
                 selected = mode == selected
             ) { onSelect(mode) }
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(SelectionCardGap))
         }
         if (selected == DietMode.KETO) {
             Spacer(Modifier.height(8.dp))
@@ -150,7 +147,7 @@ internal fun DietModeStep(
                     },
                     selected = mode == ketoCarbMode
                 ) { onKetoCarbModeSelect(mode) }
-                Spacer(Modifier.height(10.dp))
+                Spacer(Modifier.height(SelectionCardGap))
             }
             if (ketoCarbMode == KetoCarbMode.MANUAL) {
                 val fallback = KetoCarbRecommendationService.MIN_NET_CARBS_G
