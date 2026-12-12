@@ -96,18 +96,26 @@ internal fun WelcomeStep() {
 
 @Composable
 private fun WelcomeFeatureRow(icon: ImageVector, text: String) {
+    // Design v3 (mockup « Bienvenue »): a 40 dp `primary-container` bubble.
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Icon(
-            imageVector = icon,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.size(20.dp)
-        )
-        Spacer(Modifier.width(12.dp))
+        Box(
+            Modifier
+                .size(40.dp)
+                .clip(CircleShape)
+                .background(AvenTheme.colors.primaryContainer),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = AvenTheme.colors.onPrimaryContainer,
+                modifier = Modifier.size(20.dp)
+            )
+        }
+        Spacer(Modifier.width(14.dp))
         Text(
             text,
-            style = MaterialTheme.typography.bodyMedium,
-            fontWeight = FontWeight.Medium
+            style = AvenType.bodyLg,
         )
     }
 }
