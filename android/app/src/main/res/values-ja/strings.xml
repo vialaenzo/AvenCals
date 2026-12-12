@@ -554,7 +554,6 @@
     <string name="sheet_target_weight">目標体重</string>
     <string name="sheet_weight">体重</string>
     <string name="sheet_birthday">誕生日</string>
-    <string name="sheet_appearance">外観</string>
     <string name="sheet_week_starts">週の始まり</string>
     <string name="sheet_height">身長</string>
     <string name="sheet_body_fat_percent">体脂肪率 %</string>
@@ -1702,8 +1701,6 @@
     <string name="sheet_serving_unit_heuristics">ヒューリスティックをカスタマイズ</string>
     <string name="sheet_serving_unit_mode">分量単位の推定</string>
     <string name="sheet_speech_language">音声言語</string>
-    <string name="sheet_theme_color">テーマカラー</string>
-    <string name="sheet_theme_color_footer">ボタン、グラフ、進捗インジケーターのメインアクセントを変更します。</string>
     <string name="sort_latest_first">新しい食事を先頭</string>
     <string name="sort_standard">朝食 → 昼食 → 夕食（新しいものは最後）</string>
     <string name="speech_description_gemini">Gemini API による音声文字起こし。Google Cloud のリアルタイム Speech-to-Text API ではなく、バッチ音声理解を使用します。</string>
@@ -2817,7 +2814,6 @@
     </string-array>
 
     <string name="settings_nav_bar">ナビゲーションバー</string>
-    <string name="settings_nav_bar_subtitle">下部に固定するクラシックバー、または浮かぶガラスピル。</string>
     <string name="settings_nav_bar_pill">フローティングピル</string>
     <string name="settings_nav_bar_classic">クラシックバー</string>
     <string name="export_settings_section">設定のバックアップ</string>

@@ -2,7 +2,6 @@ package app.chompass.ui.settings
 
 import app.chompass.ui.icons.AvenIcons
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -42,7 +41,7 @@ fun TrackersSettingsScreen(
                 },
                 icon = AvenIcons.Outlined.WaterDrop,
             ) { nav.navigate(ChompassRoutes.waterRoute("trackers")) }
-            HorizontalDivider()
+            SettingsDivider()
             SettingRow(
                 stringResource(R.string.settings_nicotine_title),
                 if (ui.nicotineTrackingEnabled) {
@@ -56,7 +55,7 @@ fun TrackersSettingsScreen(
                 },
                 icon = AvenIcons.Outlined.FilterAlt,
             ) { nav.navigate(ChompassRoutes.nicotineRoute("trackers")) }
-            HorizontalDivider()
+            SettingsDivider()
             SettingRow(
                 stringResource(R.string.settings_caffeine_title),
                 if (ui.caffeineTrackingEnabled) {
@@ -70,7 +69,7 @@ fun TrackersSettingsScreen(
                 },
                 icon = AvenIcons.Outlined.LocalCafe,
             ) { nav.navigate(ChompassRoutes.caffeineRoute("trackers")) }
-            HorizontalDivider()
+            SettingsDivider()
             SettingRow(
                 stringResource(R.string.settings_notes_title),
                 if (ui.dailyNotesEnabled) {
@@ -80,7 +79,7 @@ fun TrackersSettingsScreen(
                 },
                 icon = AvenIcons.Outlined.Notes,
             ) { nav.navigate(ChompassRoutes.notesRoute("trackers")) }
-            HorizontalDivider()
+            SettingsDivider()
             SettingRow(
                 stringResource(R.string.settings_fasting_title),
                 if (ui.fastingEnabled) {
@@ -98,7 +97,7 @@ fun TrackersSettingsScreen(
                 },
                 icon = AvenIcons.Outlined.Schedule,
             ) { nav.navigate(ChompassRoutes.fastingRoute("trackers")) }
-            HorizontalDivider()
+            SettingsDivider()
             SettingRow(
                 stringResource(R.string.settings_notifications),
                 if (ui.notificationsEnabled) {

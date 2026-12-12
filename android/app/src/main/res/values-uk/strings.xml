@@ -646,7 +646,6 @@
     <string name="sheet_target_weight">Цільова вага</string>
     <string name="sheet_weight">Вага</string>
     <string name="sheet_birthday">День народження</string>
-    <string name="sheet_appearance">Зовнішній вигляд</string>
     <string name="sheet_week_starts">Початок тижня</string>
     <string name="sheet_height">Зріст</string>
     <string name="sheet_body_fat_percent">Жир у тілі, %</string>
@@ -1664,8 +1663,6 @@ LBM = вага × (1 − %жиру)</string>
     <string name="sheet_serving_unit_heuristics">Налаштувати евристику</string>
     <string name="sheet_serving_unit_mode">Визначення одиниці порції</string>
     <string name="sheet_speech_language">Мова розпізнавання</string>
-    <string name="sheet_theme_color">Колір теми</string>
-    <string name="sheet_theme_color_footer">Змінює основний акцент кнопок, графіків та індикаторів прогресу.</string>
     <string name="shortcut_barcode_short">Штрих-код</string>
     <string name="sort_latest_first">Спочатку новіші</string>
     <string name="sort_standard">Сніданок → Обід → Вечеря (новіші в кінці)</string>
@@ -2771,7 +2768,6 @@ LBM = вага × (1 − %жиру)</string>
     </string-array>
 
     <string name="settings_nav_bar">Панель навігації</string>
-    <string name="settings_nav_bar_subtitle">Класична панель унизу екрана або плаваюча скляна пігулка.</string>
     <string name="settings_nav_bar_pill">Плаваюча пігулка</string>
     <string name="settings_nav_bar_classic">Класична панель</string>
     <string name="export_settings_section">Резервна копія налаштувань</string>

@@ -1742,9 +1742,7 @@ für dich ein</string>
     <string name="cd_clear_log_time">Aktuelle Uhrzeit verwenden</string>
     <string name="edit_food_apply_time">Auch auf andere %1$s-Einträge anwenden</string>
 
-    <string name="sheet_theme_color">Designfarbe</string>
 
-    <string name="sheet_theme_color_footer">Ändert die Hauptakzentfarbe, die für Schaltflächen, Diagramme und Fortschrittsanzeigen verwendet wird.</string>
 
     <string name="theme_color_system">System</string>
     <string name="theme_color_plum">Pflaume</string>
@@ -2339,7 +2337,6 @@ für dich ein</string>
 
     <string name="sheet_birthday">Geburtstag</string>
 
-    <string name="sheet_appearance">Aussehen</string>
 
     <string name="sheet_language">Sprache</string>
 
@@ -4383,7 +4380,6 @@ für dich ein</string>
     </string-array>
 
     <string name="settings_nav_bar">Navigationsleiste</string>
-    <string name="settings_nav_bar_subtitle">Unten angedockte klassische Leiste oder schwebende Glas-Pille.</string>
     <string name="settings_nav_bar_pill">Schwebende Pille</string>
     <string name="settings_nav_bar_classic">Klassische Leiste</string>
     <string name="export_settings_section">Einstellungs-Backup</string>

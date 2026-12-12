@@ -1677,9 +1677,9 @@
     <string name="settings_appearance_light">Light</string>
     <string name="settings_appearance_dark">Dark</string>
     <string name="settings_appearance_oled">OLED</string>
+    <string name="settings_app_group_general">General</string>
     <string name="settings_theme_color">Theme Color</string>
     <string name="settings_nav_bar">Navigation bar</string>
-    <string name="settings_nav_bar_subtitle">Docked classic bar or floating glass pill at the bottom.</string>
     <string name="settings_nav_bar_pill">Floating pill</string>
     <string name="settings_nav_bar_classic">Classic bar</string>
     <string name="export_settings_section">Settings backup</string>
@@ -1722,8 +1722,6 @@
     <string name="ambient_palette_macro">Macros</string>
     <string name="settings_ambient_tilt">Tilt parallax</string>
     <string name="settings_ambient_tilt_subtitle">The color field drifts as you tilt the phone. Uses the motion sensor only while a screen is open.</string>
-    <string name="sheet_theme_color">Theme Color</string>
-    <string name="sheet_theme_color_footer">Changes the main accent used for buttons, charts, and progress indicators.</string>
     <string name="theme_color_system">System</string>
     <string name="theme_color_plum">Plum</string>
     <string name="theme_color_peach">Peach</string>
@@ -2075,7 +2073,6 @@
     <string name="sheet_target_weight">Target weight</string>
     <string name="sheet_weight">Weight</string>
     <string name="sheet_birthday">Birthday</string>
-    <string name="sheet_appearance">Appearance</string>
     <string name="sheet_language">Language</string>
     <string name="sheet_week_starts">Week Starts On</string>
     <string name="sheet_height">Height</string>

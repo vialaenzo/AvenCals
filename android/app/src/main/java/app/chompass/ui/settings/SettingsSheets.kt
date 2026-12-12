@@ -1,5 +1,6 @@
 package app.chompass.ui.settings
 
+import app.chompass.ui.components.AvenBubble
 import app.chompass.ui.icons.AvenIcons
 import androidx.annotation.StringRes
 import android.content.Context
@@ -8,6 +9,7 @@ import app.chompass.data.OpenRouterReasoningEffort
 import app.chompass.data.WeatherRepository
 import app.chompass.ui.components.rememberChompassSheetState
 import app.chompass.ui.components.ChompassBottomSheet
+import app.chompass.ui.components.avenSheetBodyPadding
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -25,7 +27,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -74,7 +75,6 @@ import app.chompass.ui.components.isDarkTheme
 import app.chompass.ui.components.NumericWheelPicker
 import app.chompass.ui.home.FoodLogSortOrder
 import app.chompass.ui.theme.AppColors
-import app.chompass.ui.theme.AppThemeColor
 import app.chompass.ui.theme.AvenType
 import app.chompass.ui.theme.macroAccentColor
 import java.time.Instant
@@ -215,11 +215,13 @@ internal fun SettingsSheets(
         onDismiss = guardedDismiss,
         sheetState = state,
     ) {
+        // Design v3 sheet body (`.a-sbody`): 20 on the sides, 8 under the
+        // handle, 20 at the bottom.
         Column(
             Modifier
                 .fillMaxWidth()
                 .imePadding()
-                .padding(horizontal = 20.dp, vertical = 8.dp)
+                .avenSheetBodyPadding()
         ) {
             when (sheet) {
                 SettingsSheet.AI_PROVIDER -> {
@@ -624,7 +626,7 @@ internal fun SettingsSheets(
                         selected = { it.id == ui.activeProfile?.id },
                         onSelect = { vm.selectProfile(it.id.toString()); onDismiss() },
                     )
-                    HorizontalDivider()
+                    SettingsDivider()
                     SettingRow(
                         stringResource(R.string.settings_profile_add),
                         "",
@@ -873,31 +875,6 @@ internal fun SettingsSheets(
                     selected = { it == ui.energyUnit },
                     onSelect = { vm.setEnergyUnit(it); onDismiss() },
                     icon = { _ -> AvenIcons.Outlined.LocalFireDepartment },
-                )
-                SettingsSheet.APPEARANCE -> ListSheet(
-                    title = stringResource(R.string.sheet_appearance),
-                    items = listOf(
-                        "system" to stringResource(R.string.settings_appearance_system),
-                        "light" to stringResource(R.string.settings_appearance_light),
-                        "dark" to stringResource(R.string.settings_appearance_dark),
-                        "oled" to stringResource(R.string.settings_appearance_oled)
-                    ),
-                    label = { it.second },
-                    selected = { it.first == ui.appearanceMode },
-                    onSelect = { vm.setAppearanceMode(it.first); onDismiss() },
-                    icon = { appearanceIcon(it.first) }
-                )
-                // Single-choice picker like Appearance/Language, but with a color
-                // swatch per option instead of a vector icon (was an inline
-                // dropdown on the row — same interaction, two patterns).
-                SettingsSheet.THEME_COLOR -> ListSheet(
-                    title = stringResource(R.string.sheet_theme_color),
-                    items = AppThemeColor.values().toList(),
-                    label = { stringResource(it.displayNameRes) },
-                    selected = { it == ui.appThemeColor },
-                    onSelect = { vm.setAppThemeColor(it); onDismiss() },
-                    leading = { ThemeColorSwatch(it, Modifier.size(22.dp)) },
-                    footer = stringResource(R.string.sheet_theme_color_footer),
                 )
                 SettingsSheet.LANGUAGE -> ListSheet(
                     title = stringResource(R.string.sheet_language),
@@ -1282,7 +1259,7 @@ internal fun ServingUnitHeuristicRuleRow(
                 }
             }
         }
-        HorizontalDivider()
+        SettingsDivider()
     }
 }
 
@@ -1362,7 +1339,7 @@ internal fun OptionalNutrientGoalRow(
             .padding(horizontal = 16.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        SettingsIconBubble(icon = AvenIcons.Outlined.DataUsage, tint = accent)
+        AvenBubble(icon = AvenIcons.Outlined.DataUsage, tint = accent)
         Spacer(Modifier.width(SettingsIconGap))
         Column(Modifier.weight(1f)) {
             Text(

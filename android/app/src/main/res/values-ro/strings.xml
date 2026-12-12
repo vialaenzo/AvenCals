@@ -531,7 +531,6 @@
     <string name="sheet_target_weight">Greutate țintă</string>
     <string name="sheet_weight">Greutate</string>
     <string name="sheet_birthday">Data nașterii</string>
-    <string name="sheet_appearance">Aspect</string>
     <string name="sheet_week_starts">Săptămâna începe în</string>
     <string name="sheet_height">Înălțime</string>
     <string name="sheet_body_fat_percent">Grăsime corporală %</string>
@@ -1709,8 +1708,6 @@
     <string name="sheet_serving_unit_heuristics">Personalizează euristicile</string>
     <string name="sheet_serving_unit_mode">Inferența unității de porție</string>
     <string name="sheet_speech_language">Limbă de vorbire</string>
-    <string name="sheet_theme_color">Culoarea temei</string>
-    <string name="sheet_theme_color_footer">Schimbă accentul principal folosit pentru butoane, grafice și indicatoare de progres.</string>
     <string name="sort_latest_first">Cele mai recente mese întâi</string>
     <string name="sort_standard">Mic dejun → Prânz → Cină (recente la final)</string>
     <string name="speech_description_gemini">Transcriere audio cu Gemini API. Folosește înțelegerea audio în batch, nu API-ul Speech-to-Text în timp real de la Google Cloud.</string>
@@ -2838,7 +2835,6 @@ macro-urile reechilibrate la noul total caloric</string>
     </string-array>
 
     <string name="settings_nav_bar">Bară de navigare</string>
-    <string name="settings_nav_bar_subtitle">Bară clasică fixată jos sau pastilă de sticlă plutitoare.</string>
     <string name="settings_nav_bar_pill">Pastilă plutitoare</string>
     <string name="settings_nav_bar_classic">Bară clasică</string>
     <string name="export_settings_section">Copie de rezervă a setărilor</string>

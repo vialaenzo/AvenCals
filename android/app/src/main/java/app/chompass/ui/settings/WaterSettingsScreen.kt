@@ -1,5 +1,6 @@
 package app.chompass.ui.settings
 
+import app.chompass.ui.components.AvenBubble
 import app.chompass.ui.icons.AvenIcons
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -11,7 +12,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -74,13 +74,13 @@ fun WaterSettingsScreen(
                 icon = AvenIcons.Outlined.WaterDrop,
                 onChange = vm::setWaterTrackingEnabled,
             )
-            HorizontalDivider()
+            SettingsDivider()
             SettingRow(
                 stringResource(R.string.settings_water_goal),
                 formatWaterGoalSummary(ui.waterDailyGoalMl, ui.weightMetric),
                 icon = AvenIcons.Outlined.WaterDrop,
             ) { sheet = SettingsSheet.WATER_GOAL }
-            HorizontalDivider()
+            SettingsDivider()
             SettingRow(
                 stringResource(R.string.settings_water_quick_presets),
                 formatWaterQuickPresetsSummary(ui.waterQuickPresetsMl, ui.weightMetric),
@@ -97,7 +97,7 @@ fun WaterSettingsScreen(
             )
             SettingFootnote(stringResource(R.string.settings_water_dynamic_goal_help))
             if (ui.waterDynamicEnabled) {
-                HorizontalDivider()
+                SettingsDivider()
                 SettingRow(
                     stringResource(R.string.settings_water_dynamic_base),
                     stringResource(
@@ -109,7 +109,7 @@ fun WaterSettingsScreen(
                     ),
                     icon = AvenIcons.Outlined.Scale,
                 ) { sheet = SettingsSheet.WATER_DYNAMIC_BASE }
-                HorizontalDivider()
+                SettingsDivider()
                 SettingRow(
                     stringResource(R.string.settings_weather_source),
                     weatherSourceSummary(ui),
@@ -117,7 +117,7 @@ fun WaterSettingsScreen(
                 ) { sheet = SettingsSheet.WEATHER_SOURCE }
                 when (ui.weatherSource) {
                     WeatherRepository.SOURCE_MANUAL -> {
-                        HorizontalDivider()
+                        SettingsDivider()
                         SettingRow(
                             stringResource(R.string.settings_water_manual_temp),
                             stringResource(R.string.settings_water_manual_temp_summary, ui.waterManualTempC),
@@ -125,7 +125,7 @@ fun WaterSettingsScreen(
                         ) { sheet = SettingsSheet.WATER_MANUAL_TEMP }
                     }
                     WeatherRepository.SOURCE_OPEN_METEO -> {
-                        HorizontalDivider()
+                        SettingsDivider()
                         SettingRow(
                             stringResource(R.string.settings_weather_city),
                             ui.weatherOmCity?.displayName ?: stringResource(R.string.settings_weather_city_none),
@@ -134,21 +134,21 @@ fun WaterSettingsScreen(
                         SettingFootnote(weatherMeteoStatus(ui))
                     }
                 }
-                HorizontalDivider()
+                SettingsDivider()
                 ToggleRow(
                     stringResource(R.string.settings_water_use_profile_activity),
                     ui.waterUseProfileActivity,
                     icon = AvenIcons.Outlined.DirectionsRun,
                     onChange = vm::setWaterUseProfileActivity,
                 )
-                HorizontalDivider()
+                SettingsDivider()
                 ToggleRow(
                     stringResource(R.string.settings_water_food_water),
                     ui.waterFoodWaterEnabled,
                     icon = AvenIcons.Outlined.Restaurant,
                     onChange = vm::setWaterFoodWaterEnabled,
                 )
-                HorizontalDivider()
+                SettingsDivider()
                 WaterDynamicGoalPreviewRow(ui.waterDynamicGoalPreview, ui.weightMetric)
                 Column(
                     Modifier
@@ -237,7 +237,7 @@ internal fun WaterDynamicGoalPreviewRow(preview: WaterGoalBreakdown?, useMetric:
         Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        SettingsIconBubble(icon = AvenIcons.Outlined.WaterDrop)
+        AvenBubble(icon = AvenIcons.Outlined.WaterDrop)
         Spacer(Modifier.width(SettingsIconGap))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(

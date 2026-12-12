@@ -1,7 +1,6 @@
 package app.chompass.ui.settings
 
 import app.chompass.ui.icons.AvenIcons
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import app.chompass.R
@@ -20,7 +19,7 @@ internal fun SettingsFallbackSection(ui: SettingsUiState, vm: SettingsViewModel,
             onChange = { vm.setFallbackEnabled(it) }
         )
         if (ui.fallbackEnabled) {
-            HorizontalDivider()
+            SettingsDivider()
             SettingRow(
                 stringResource(R.string.settings_profile_fallback),
                 ui.fallbackProfile?.name ?: stringResource(R.string.settings_profile_fallback_none),

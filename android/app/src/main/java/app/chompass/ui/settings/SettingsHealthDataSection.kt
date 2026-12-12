@@ -1,5 +1,6 @@
 package app.chompass.ui.settings
 
+import app.chompass.ui.components.AvenBubble
 import app.chompass.ui.icons.AvenIcons
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -36,7 +37,7 @@ internal fun SettingsHealthConnectSection(
 ) {
     SectionCard(title = stringResource(R.string.settings_section_health)) {
                 ToggleRow(stringResource(R.string.settings_health_connect), ui.healthConnectEnabled, icon = AvenIcons.Outlined.Favorite, onChange = onHealthConnectToggle)
-                HorizontalDivider()
+                SettingsDivider()
                 SettingRow(
                     stringResource(R.string.settings_manage_health_access),
                     stringResource(R.string.settings_permissions),
@@ -71,7 +72,7 @@ internal fun SettingsHealthConnectSection(
                         )
                     }
                 }
-                HorizontalDivider()
+                SettingsDivider()
                 SettingRow(
                     label = stringResource(R.string.settings_safety_medical),
                     value = stringResource(
@@ -81,7 +82,7 @@ internal fun SettingsHealthConnectSection(
                     icon = AvenIcons.Outlined.Info
                 ) { onToggleSafetyMedical() }
                 if (safetyMedicalExpanded) {
-                    HorizontalDivider()
+                    SettingsDivider()
                     Column(
                         Modifier
                             .fillMaxWidth()
@@ -162,7 +163,7 @@ internal fun SettingsDataTransferSection(
                         .padding(horizontal = 16.dp, vertical = 14.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    SettingsIconBubble(icon = AvenIcons.Outlined.Restaurant)
+                    AvenBubble(icon = AvenIcons.Outlined.Restaurant)
                     Spacer(Modifier.width(SettingsIconGap))
                     Text(
                         stringResource(R.string.settings_saved_foods),
@@ -176,7 +177,7 @@ internal fun SettingsDataTransferSection(
                         tint = MaterialTheme.colorScheme.outline,
                     )
                 }
-                HorizontalDivider()
+                SettingsDivider()
                 Row(
                     Modifier
                         .fillMaxWidth()
@@ -184,7 +185,7 @@ internal fun SettingsDataTransferSection(
                         .padding(horizontal = 16.dp, vertical = 14.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    SettingsIconBubble(icon = AvenIcons.Outlined.Share)
+                    AvenBubble(icon = AvenIcons.Outlined.Share)
                     Spacer(Modifier.width(SettingsIconGap))
                     Text(
                         stringResource(R.string.export_diary_title),
@@ -192,7 +193,7 @@ internal fun SettingsDataTransferSection(
                         fontWeight = FontWeight.Medium
                     )
                 }
-                HorizontalDivider()
+                SettingsDivider()
                 Row(
                     Modifier
                         .fillMaxWidth()
@@ -200,7 +201,7 @@ internal fun SettingsDataTransferSection(
                         .padding(horizontal = 16.dp, vertical = 14.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    SettingsIconBubble(icon = AvenIcons.Outlined.MonitorWeight)
+                    AvenBubble(icon = AvenIcons.Outlined.MonitorWeight)
                     Spacer(Modifier.width(SettingsIconGap))
                     Text(
                         stringResource(R.string.export_body_metrics_title),
@@ -208,7 +209,7 @@ internal fun SettingsDataTransferSection(
                         fontWeight = FontWeight.Medium
                     )
                 }
-                HorizontalDivider()
+                SettingsDivider()
                 Row(
                     Modifier
                         .fillMaxWidth()
@@ -216,7 +217,7 @@ internal fun SettingsDataTransferSection(
                         .padding(horizontal = 16.dp, vertical = 14.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    SettingsIconBubble(icon = AvenIcons.Outlined.Link)
+                    AvenBubble(icon = AvenIcons.Outlined.Link)
                     Spacer(Modifier.width(SettingsIconGap))
                     Text(
                         stringResource(R.string.import_diary_title),
@@ -224,7 +225,7 @@ internal fun SettingsDataTransferSection(
                         fontWeight = FontWeight.Medium
                     )
                 }
-                HorizontalDivider()
+                SettingsDivider()
                 Row(
                     Modifier
                         .fillMaxWidth()
@@ -232,7 +233,7 @@ internal fun SettingsDataTransferSection(
                         .padding(horizontal = 16.dp, vertical = 14.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    SettingsIconBubble(icon = AvenIcons.Outlined.MonitorWeight)
+                    AvenBubble(icon = AvenIcons.Outlined.MonitorWeight)
                     Spacer(Modifier.width(SettingsIconGap))
                     Text(
                         stringResource(R.string.import_body_metrics_title),
@@ -240,7 +241,7 @@ internal fun SettingsDataTransferSection(
                         fontWeight = FontWeight.Medium
                     )
                 }
-                HorizontalDivider()
+                SettingsDivider()
                 // Cross-link (Rule A): the WebDAV form lives in its own Sync screen.
                 Row(
                     Modifier
@@ -249,7 +250,7 @@ internal fun SettingsDataTransferSection(
                         .padding(horizontal = 16.dp, vertical = 14.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    SettingsIconBubble(icon = AvenIcons.Outlined.Sync)
+                    AvenBubble(icon = AvenIcons.Outlined.Sync)
                     Spacer(Modifier.width(SettingsIconGap))
                     Column(Modifier.weight(1f)) {
                         Text(
