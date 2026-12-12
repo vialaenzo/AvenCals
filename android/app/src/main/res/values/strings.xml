@@ -1689,7 +1689,7 @@
     <string name="settings_glass_blur">Frosted glass</string>
     <string name="settings_glass_blur_subtitle">Blur the content behind floating panels like the Add Food results header.</string>
     <string name="settings_ambient_motion">Ambient background</string>
-    <string name="settings_ambient_motion_subtitle">Soft drifting color fields behind every screen. Pauses on battery saver or when animations are reduced.</string>
+    <string name="settings_ambient_motion_subtitle">Two soft color halos drifting behind every screen. Off with the OLED theme; holds still on battery saver or when animations are reduced.</string>
     <string name="settings_frost_strength">Frost strength</string>
     <string name="frost_strength_light">Light</string>
     <string name="frost_strength_medium">Medium</string>

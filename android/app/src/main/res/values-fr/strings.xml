@@ -1557,7 +1557,7 @@
     <string name="settings_glass_blur">Verre dépoli</string>
     <string name="settings_glass_blur_subtitle">Flouter le contenu derrière les panneaux flottants, comme l’en-tête des résultats d’ajout d’aliment.</string>
     <string name="settings_ambient_motion">Fond ambiant</string>
-    <string name="settings_ambient_motion_subtitle">Coupé en économie d’énergie et quand les animations sont réduites.</string>
+    <string name="settings_ambient_motion_subtitle">Deux halos de couleur qui dérivent derrière l’écran. Coupé avec le thème OLED, immobile en économie d’énergie ou quand les animations sont réduites.</string>
     <string name="settings_frost_strength">Intensité</string>
     <string name="frost_strength_light">Léger</string>
     <string name="frost_strength_medium">Moyen</string>
