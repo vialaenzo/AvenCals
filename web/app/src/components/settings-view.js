@@ -572,12 +572,9 @@ export class SettingsView extends HTMLElement {
           </select>
           <p class="nutrient-picker__hint">${t("settings.home.gauge_hint")}</p>
         </div>
-        <div class="field">
+        <div class="field field--switch">
           <label for="calorieGaugeFullCredit">${t("settings.goals.full_credit")}</label>
-          <select id="calorieGaugeFullCredit" name="calorieGaugeFullCredit">
-            <option value="false" ${appPrefs.calorieGaugeFullCredit !== true ? "selected" : ""}>${t("settings.toggle.off")}</option>
-            <option value="true" ${appPrefs.calorieGaugeFullCredit === true ? "selected" : ""}>${t("settings.toggle.on")}</option>
-          </select>
+          <input type="checkbox" class="switch" role="switch" id="calorieGaugeFullCredit" name="calorieGaugeFullCredit" value="true" ${appPrefs.calorieGaugeFullCredit === true ? "checked" : ""} />
           <p class="nutrient-picker__hint">${t("settings.goals.full_credit_hint")}</p>
         </div>
         <button type="submit" class="btn btn--primary">${t("settings.goals.save")}</button>
@@ -705,9 +702,10 @@ export class SettingsView extends HTMLElement {
       if (gaugeRaw === "static" || gaugeRaw === "add_active") {
         gaugePatch.calorieGaugeMode = gaugeRaw;
       }
-      const fullCreditRaw = fd.get("calorieGaugeFullCredit");
-      if (fullCreditRaw === "true" || fullCreditRaw === "false") {
-        gaugePatch.calorieGaugeFullCredit = fullCreditRaw === "true";
+      // A switch (E3): unchecked sends nothing, so the control's presence
+      // guards the write and its absence from FormData means off.
+      if (/** @type {HTMLFormElement} */ (ev.target).querySelector('[name="calorieGaugeFullCredit"]')) {
+        gaugePatch.calorieGaugeFullCredit = fd.get("calorieGaugeFullCredit") === "true";
       }
       if (Object.keys(gaugePatch).length) await prefs.save(gaugePatch);
       location.hash = SETTINGS_PARENT.goals;
@@ -843,12 +841,9 @@ export class SettingsView extends HTMLElement {
       ${subpageBar(t("day_types.title"), { backHref: SETTINGS_PARENT.daytypes })}
       ${p.ketoMode ? `<div class="card"><p style="margin:0;color:var(--on-surface-variant);font-size:var(--t-body-size);">${escapeHtml(t("day_types.keto_paused"))}</p></div>` : ""}
       <div class="card">
-        <div class="field" style="display:flex;align-items:center;gap:0.6rem;">
-          <label for="dt-enabled" style="margin:0;">${escapeHtml(t("day_types.master_toggle"))}</label>
-          <select id="dt-enabled" style="max-width:110px;" ${countOk ? "" : "disabled"}>
-            <option value="false" ${!enabled ? "selected" : ""}>${t("settings.toggle.off")}</option>
-            <option value="true" ${enabled ? "selected" : ""}>${t("settings.toggle.on")}</option>
-          </select>
+        <div class="field field--switch">
+          <label for="dt-enabled">${escapeHtml(t("day_types.master_toggle"))}</label>
+          <input type="checkbox" class="switch" role="switch" id="dt-enabled" ${enabled ? "checked" : ""} ${countOk ? "" : "disabled"} />
         </div>
         ${countOk ? "" : `<p class="field-hint">${escapeHtml(t("day_types.need_profiles", { min: String(MIN_PROFILES), max: String(MAX_PROFILES) }))}</p>`}
       </div>
@@ -981,7 +976,7 @@ export class SettingsView extends HTMLElement {
 
     // -- bindings --------------------------------------------------------------
     this.querySelector("#dt-enabled")?.addEventListener("change", async (ev) => {
-      const on = /** @type {HTMLSelectElement} */ (ev.target).value === "true";
+      const on = /** @type {HTMLInputElement} */ (ev.target).checked;
       await savePlan(setPlanEnabled(plan, on, today));
     });
     this.querySelector("[data-dt-add]")?.addEventListener("click", () => {
@@ -1520,23 +1515,17 @@ export class SettingsView extends HTMLElement {
     this.innerHTML = `
       ${subpageBar(t("settings.app.home"), { backHref: SETTINGS_PARENT.home })}
       <form class="entry-form card" id="home-form">
-        <div class="field">
+        <div class="field field--switch">
           <label for="showWater">${t("settings.home.water_tracking")}</label>
-          <select id="showWater" name="showWater">
-            <option value="false" ${p.showWater !== true ? "selected" : ""}>${t("settings.toggle.off")}</option>
-            <option value="true" ${p.showWater === true ? "selected" : ""}>${t("settings.toggle.on")}</option>
-          </select>
+          <input type="checkbox" class="switch" role="switch" id="showWater" name="showWater" value="true" ${p.showWater === true ? "checked" : ""} />
         </div>
         <div class="field">
           <label for="waterGoalMl">${t("settings.home.water_goal")}</label>
           <input id="waterGoalMl" name="waterGoalMl" type="number" min="0" value="${p.waterGoalMl ?? 2000}" />
         </div>
-        <div class="field">
+        <div class="field field--switch">
           <label for="showNicotine">${t("settings.home.nicotine_tracking")}</label>
-          <select id="showNicotine" name="showNicotine">
-            <option value="false" ${p.showNicotine !== true ? "selected" : ""}>${t("settings.toggle.off")}</option>
-            <option value="true" ${p.showNicotine === true ? "selected" : ""}>${t("settings.toggle.on")}</option>
-          </select>
+          <input type="checkbox" class="switch" role="switch" id="showNicotine" name="showNicotine" value="true" ${p.showNicotine === true ? "checked" : ""} />
           <p class="nutrient-picker__hint">${t("settings.home.nicotine_hint")}</p>
         </div>
         <div class="field">
@@ -1555,12 +1544,9 @@ export class SettingsView extends HTMLElement {
             ).join("")}
           </div>
         </fieldset>
-        <div class="field">
+        <div class="field field--switch">
           <label for="showCaffeine">${t("settings.home.caffeine_tracking")}</label>
-          <select id="showCaffeine" name="showCaffeine">
-            <option value="false" ${p.showCaffeine !== true ? "selected" : ""}>${t("settings.toggle.off")}</option>
-            <option value="true" ${p.showCaffeine === true ? "selected" : ""}>${t("settings.toggle.on")}</option>
-          </select>
+          <input type="checkbox" class="switch" role="switch" id="showCaffeine" name="showCaffeine" value="true" ${p.showCaffeine === true ? "checked" : ""} />
           <p class="nutrient-picker__hint">${t("settings.home.caffeine_hint")}</p>
         </div>
         <div class="field">
@@ -1579,20 +1565,14 @@ export class SettingsView extends HTMLElement {
             ).join("")}
           </div>
         </fieldset>
-        <div class="field">
+        <div class="field field--switch">
           <label for="showNotes">${t("settings.home.daily_notes")}</label>
-          <select id="showNotes" name="showNotes">
-            <option value="false" ${p.showNotes !== true ? "selected" : ""}>${t("settings.toggle.off")}</option>
-            <option value="true" ${p.showNotes === true ? "selected" : ""}>${t("settings.toggle.on")}</option>
-          </select>
+          <input type="checkbox" class="switch" role="switch" id="showNotes" name="showNotes" value="true" ${p.showNotes === true ? "checked" : ""} />
           <p class="nutrient-picker__hint">${t("settings.home.notes_hint")}</p>
         </div>
-        <div class="field">
+        <div class="field field--switch">
           <label for="showFasting">${t("settings.home.fasting_timer")}</label>
-          <select id="showFasting" name="showFasting">
-            <option value="false" ${p.showFasting !== true ? "selected" : ""}>${t("settings.toggle.off")}</option>
-            <option value="true" ${p.showFasting === true ? "selected" : ""}>${t("settings.toggle.on")}</option>
-          </select>
+          <input type="checkbox" class="switch" role="switch" id="showFasting" name="showFasting" value="true" ${p.showFasting === true ? "checked" : ""} />
           <p class="nutrient-picker__hint">${t("settings.home.fasting_hint")}</p>
         </div>
         <div class="field">
@@ -1617,20 +1597,14 @@ export class SettingsView extends HTMLElement {
           <input id="fastingStartTime" name="fastingStartTime" type="time" value="${String(p.fastingStartHour ?? 20).padStart(2, "0")}:${String(p.fastingStartMinute ?? 0).padStart(2, "0")}" />
           <p class="nutrient-picker__hint">${t("settings.home.fast_start_hint")}</p>
         </div>
-        <div class="field">
+        <div class="field field--switch">
           <label for="fastingAutoWindows">${t("settings.home.auto_windows")}</label>
-          <select id="fastingAutoWindows" name="fastingAutoWindows">
-            <option value="false" ${p.fastingAutoWindows !== true ? "selected" : ""}>${t("settings.toggle.off")}</option>
-            <option value="true" ${p.fastingAutoWindows === true ? "selected" : ""}>${t("settings.toggle.on")}</option>
-          </select>
+          <input type="checkbox" class="switch" role="switch" id="fastingAutoWindows" name="fastingAutoWindows" value="true" ${p.fastingAutoWindows === true ? "checked" : ""} />
           <p class="nutrient-picker__hint">${t("settings.home.auto_windows_hint")}</p>
         </div>
-        <div class="field">
+        <div class="field field--switch">
           <label for="adaptiveGoals">${t("settings.home.adaptive_goals")}</label>
-          <select id="adaptiveGoals" name="adaptiveGoals">
-            <option value="false" ${!p.adaptiveGoals ? "selected" : ""}>${t("settings.toggle.off")}</option>
-            <option value="true" ${p.adaptiveGoals ? "selected" : ""}>${t("settings.toggle.on")}</option>
-          </select>
+          <input type="checkbox" class="switch" role="switch" id="adaptiveGoals" name="adaptiveGoals" value="true" ${p.adaptiveGoals ? "checked" : ""} />
         </div>
 
         <fieldset class="nutrient-picker">
@@ -2044,12 +2018,9 @@ export class SettingsView extends HTMLElement {
           </select>
           <p class="field-hint">${escapeHtml(t("settings.ai.serving_unit_mode_hint"))}</p>
         </div>
-        <div class="field">
+        <div class="field field--switch">
           <label for="aiFallbackEnabled">${t("settings.ai.fallback_toggle")}</label>
-          <select id="aiFallbackEnabled" name="aiFallbackEnabled">
-            <option value="false" ${!p.aiFallbackEnabled ? "selected" : ""}>${t("settings.toggle.off")}</option>
-            <option value="true" ${p.aiFallbackEnabled ? "selected" : ""}>${t("settings.toggle.on")}</option>
-          </select>
+          <input type="checkbox" class="switch" role="switch" id="aiFallbackEnabled" name="aiFallbackEnabled" value="true" ${p.aiFallbackEnabled ? "checked" : ""} />
         </div>
         <div class="field-row field-row--2">
           <div class="field">

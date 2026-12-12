@@ -244,8 +244,26 @@ button, input, select, textarea {
 }
 
 /* Switch (52 × 32 track, 16 thumb off, 24 on): <input type="checkbox"
-   class="switch" role="switch">. The web settings keep their Yes / No lists
-   until E3 is decided; the class is ready for it (see dev/components.html). */
+   class="switch" role="switch">. E3 decided (design v3): the settings' on/off
+   lists are switches, in a `.field--switch` row (label left, switch right,
+   hint under both). */
+.field--switch {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: var(--space-12);
+}
+
+.field--switch > label {
+  margin: 0;
+  font: var(--t-body);
+  color: var(--on-surface);
+}
+
+.field--switch > :not(label):not(.switch) {
+  grid-column: 1 / -1;
+}
+
 .switch {
   appearance: none;
   -webkit-appearance: none;
