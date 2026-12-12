@@ -718,10 +718,7 @@
     <string name="manual_active_name_hint">활동 이름(선택)</string>
     <string name="manual_active_save">예산에 추가</string>
     <string name="manual_active_edit_title">활동 소모 수정</string>
-    <string name="manual_active_history_total">%1$s · %2$d %3$s</string>
-    <string name="cd_delete_manual_active">활동 소모 삭제</string>
     <string name="manual_active_subtitle">걷기, 자전거, 운동 등에서 소모한 칼로리를 추가해요. \"활동 소모를 예산에 추가\"가 켜져 있으면 오늘 예산이 늘어나요.</string>
-    <string name="manual_active_title">활동 소모 기록</string>
     <string name="meal_photos_add_label">라벨 추가</string>
     <string name="meal_photos_confirm_back">편집 계속</string>
     <string name="meal_photos_confirm_continue">그래도 분석</string>

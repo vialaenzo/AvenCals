@@ -2068,11 +2068,15 @@ class HomeViewModel(private val container: AppContainer) : ViewModel() {
         }
     }
 
+    /** Localized name of an active burn left unnamed (« Dépense active »). */
+    private fun manualActiveDefaultName(): String =
+        container.appContext.getString(R.string.home_menu_manual_active)
+
     fun addManualActive(name: String, calories: Int) {
         if (calories <= 0) return
         viewModelScope.launch {
             container.manualActiveRepository.add(
-                ManualActiveEntry.forDay(_selectedDate.value, name, calories),
+                ManualActiveEntry.forDay(_selectedDate.value, name, calories, manualActiveDefaultName()),
             )
             container.widgetSnapshotWriter.refresh()
         }
@@ -2081,14 +2085,29 @@ class HomeViewModel(private val container: AppContainer) : ViewModel() {
     fun updateManualActive(id: String, name: String, calories: Int) {
         if (calories <= 0) return
         viewModelScope.launch {
-            container.manualActiveRepository.update(id, name, calories)
+            container.manualActiveRepository.update(id, name, calories, manualActiveDefaultName())
             container.widgetSnapshotWriter.refresh()
         }
     }
 
+    /**
+     * Stored-list index of each recently deleted active burn, so
+     * [restoreManualActive] (« Défaire ») puts it back on its own row.
+     */
+    private val deletedManualActiveIndex = mutableMapOf<String, Int>()
+
     fun deleteManualActive(id: String) {
         viewModelScope.launch {
-            container.manualActiveRepository.delete(id)
+            val index = container.manualActiveRepository.delete(id)
+            if (index >= 0) deletedManualActiveIndex[id] = index
+            container.widgetSnapshotWriter.refresh()
+        }
+    }
+
+    /** Undo of [deleteManualActive]: re-inserts [entry] with its id, at its former index. */
+    fun restoreManualActive(entry: ManualActiveEntry) {
+        viewModelScope.launch {
+            container.manualActiveRepository.restore(entry, deletedManualActiveIndex.remove(entry.id))
             container.widgetSnapshotWriter.refresh()
         }
     }

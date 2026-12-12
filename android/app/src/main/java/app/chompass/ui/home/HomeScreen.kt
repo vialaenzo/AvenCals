@@ -1821,9 +1821,9 @@ fun HomeScreen(
                 returnToAddFoodGrid()
             },
             todayEntries = ui.manualActiveTodayEntries,
-            day = ui.date,
             onEdit = { editingManualActive = it },
             onDelete = { vm.deleteManualActive(it.id) },
+            onUndoDelete = { vm.restoreManualActive(it) },
         )
     }
 
