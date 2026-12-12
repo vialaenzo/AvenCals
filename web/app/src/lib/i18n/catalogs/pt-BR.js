@@ -77,6 +77,8 @@ export const pt_BR = Object.freeze({
   "add_food.frequent": "Frequentes",
   "add_food.favorites": "Favoritos",
   "diary.view_more": "Ver mais",
+  "add_food.search_placeholder": "ex.: iogurte grego, leite, quark",
+  "add_food.analyze": "Analisar",
   "diary.trackers_title": "Acompanhamentos",
   "diary.todays_food": "Comida de hoje",
   "diary.prev_day": "Dia anterior",

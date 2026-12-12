@@ -1700,7 +1700,6 @@ main.view {
   font-size: var(--t-caption-size);
 }
 
-
 .analyze-mode--note .analyze-photo-field { opacity: 0.72; }
 .analyze-mode--photo .analyze-note-field label::after { content: none; }
 
@@ -3494,8 +3493,8 @@ settings-view .chart-title {
   display: grid;
   margin-bottom: var(--space-16);
   border: 1px solid var(--outline-variant);
-  border-radius: var(--radius-lg);
-  background: color-mix(in srgb, var(--surface-container-high) 72%, transparent);
+  border-radius: var(--radius-card);
+  background: var(--surface-container);
   overflow: hidden;
 }
 
@@ -4939,12 +4938,6 @@ body.dialog-open {
   flex-wrap: wrap-reverse;
 }
 
-/* —— Add Food sheet tiles —— */
-.add-food-heroes {
-  display: flex;
-  gap: var(--space-8);
-}
-
 .add-food-hint {
   margin: var(--space-2) 0 var(--space-8);
   font-size: var(--t-caption-size);
@@ -4999,128 +4992,8 @@ body.dialog-open {
   margin: var(--space-8) 0 var(--space-16);
 }
 
-.add-food-relog-stack {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-8);
-  margin-bottom: var(--space-4);
-  overflow-x: auto;
-  padding-bottom: var(--space-2);
-  -webkit-overflow-scrolling: touch;
-}
-
-.add-food-relog {
-  display: flex;
-  gap: var(--space-8);
-  overflow: visible;
-  width: max-content;
-  min-width: 100%;
-  margin-bottom: 0;
-}
-
-.add-food-relog-chip {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-8);
-  flex: 0 0 auto;
-  max-width: 12rem;
-  min-height: var(--size-touch);
-  padding: var(--space-4) var(--space-8) var(--space-4) var(--space-12);
-  border: 0;
-  border-radius: var(--radius-full);
-  background-color: var(--surface-container-high);
-  color: var(--on-surface);
-  cursor: pointer;
-  text-align: left;
-}
-
-.add-food-relog-chip__emoji {
-  font-size: 1rem; /* glyph: emoji */
-  line-height: 1;
-}
-
-.add-food-relog-chip__text {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-
-.add-food-relog-chip__text strong {
-  font-size: var(--t-label-sm-size);
-  font-weight: 600;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.add-food-relog-chip__kcal {
-  font-size: var(--t-caption-size);
-  font-weight: 600;
-  color: var(--kcal);
-  font-variant-numeric: tabular-nums;
-}
-
-.add-food-relog-chip__add {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: var(--size-icon);
-  height: var(--size-icon);
-  border-radius: var(--radius-full);
-  background: var(--primary-container);
-  color: var(--on-primary-container);
-}
-
-.add-food-relog-chip__add svg {
-  width: var(--size-icon-xs);
-  height: var(--size-icon-xs);
-}
-
-.add-food-tile {
-  display: flex;
-  /* At most four a row (a fifth never fits a 25 % basis); a tile whose
-     label is longer takes more room and the row wraps instead of the label. */
-  flex: 1 1 calc(25% - var(--space-12));
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-4);
-  min-width: max-content;
-  min-height: var(--size-tile);
-  padding: var(--space-8) var(--space-4);
-  border: 1px solid var(--outline-variant);
-  border-radius: var(--radius-md);
-  background-color: var(--surface-container-high);
-  color: var(--on-surface);
-  cursor: pointer;
-  text-align: center;
-  animation: tile-pop var(--duration-slow) var(--easing-bounce) both;
-}
-
-.add-food-tile:nth-child(2) { animation-delay: 40ms; }
-.add-food-tile:nth-child(3) { animation-delay: 80ms; }
-
-.add-food-tile__icon {
-  display: grid;
-  place-items: center;
-  color: var(--primary);
-}
-
-.add-food-tile__icon svg {
-  width: var(--size-icon);
-  height: var(--size-icon);
-}
-
-.add-food-tile__label {
-  font-size: var(--t-label-sm-size);
-  font-weight: 600;
-  line-height: var(--t-label-sm-line);
-  white-space: nowrap;
-}
-
-/* Android AddFoodActionTile.Hero: bigger bubble, semibold label, subtitle */
-.add-food-tile--hero {
+/* Android AddFoodActionTile.Hero: bigger bubble,
+semibold label {
   flex-basis: 0;
   min-height: auto;
   gap: var(--space-4);
@@ -5128,62 +5001,183 @@ body.dialog-open {
   border-radius: var(--radius-lg);
 }
 
-.add-food-tile--hero .add-food-tile__icon {
-  width: var(--size-icon-bubble);
-  height: var(--size-icon-bubble);
+/* Design v3, Add food (mockup « Ajouter un aliment »): the search field
+   first, three tools, then the saved lists in the sheet. */
+.add-food-search {
+  min-height: 3rem;
+  margin-bottom: var(--space-12);
+  border: 1px solid var(--outline);
+  border-radius: var(--radius-full);
+  background: var(--surface-container-high);
+}
+
+.add-food-search:focus-within {
+  border-color: var(--primary);
+  box-shadow: inset 0 0 0 1px var(--primary);
+}
+
+.add-food-search > .search-field {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  font: var(--t-body-lg);
+  padding-inline: var(--space-40) var(--space-8);
+}
+
+.add-food-search > .search-field:focus-visible {
+  outline: none; /* focus: the field box draws the `primary` ring (:focus-within). */
+}
+
+.add-food-search > .search-box__clear {
+  position: static;
+}
+
+.add-food-search__act {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.5rem;
+  height: 2.5rem;
+  margin-inline-end: var(--space-4);
+  border: 0;
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--primary);
+  cursor: pointer;
+}
+
+.add-food-search__act[hidden] {
+  display: none;
+}
+
+.add-food-search__act--ai {
+  background: var(--primary-container);
+  color: var(--on-primary-container);
+}
+
+.add-food-search__act svg {
+  width: var(--size-icon);
+  height: var(--size-icon);
+}
+
+.add-food-tools {
+  display: flex;
+  gap: var(--space-8);
+  margin-bottom: var(--space-12);
+}
+
+.add-food-tools[hidden] {
+  display: none;
+}
+
+.add-food-tool {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4);
+  min-width: 0;
+  height: 4rem;
+  padding: 0 var(--space-4);
+  border: 1px solid var(--outline-variant);
+  border-radius: var(--radius-md);
+  background: var(--surface-container-high);
+  color: var(--on-surface);
+  cursor: pointer;
+}
+
+.add-food-tool svg {
+  width: 1.375rem;
+  height: 1.375rem;
+  color: var(--primary);
+}
+
+.add-food-tool__label {
+  max-width: 100%;
+  overflow: hidden;
+  font: var(--t-label-sm);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.add-food-sec {
+  margin: 0 0 var(--space-8);
+  padding: var(--space-4) var(--space-4) 0;
+  font: var(--t-overline);
+  letter-spacing: var(--t-overline-tracking);
+  text-transform: uppercase;
+  color: var(--on-surface);
+}
+
+/* Quick add (mockup `.a-plus`): logs the row now, at the guessed meal. */
+.saved-row__add {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  min-width: var(--size-touch);
+  color: var(--primary);
+}
+
+.saved-row__add svg {
+  width: 1.625rem;
+  height: 1.625rem;
+}
+
+/* « View More »: the other ways to log, one row each. */
+.more-ways {
+  display: grid;
+  border: 1px solid var(--outline-variant);
+  border-radius: var(--radius-card);
+  background: var(--surface-container);
+  overflow: hidden;
+}
+
+.more-ways__row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  min-height: var(--size-row-suggestion);
+  padding: var(--space-8) var(--space-16);
+  border: 0;
+  background: transparent;
+  color: var(--on-surface);
+  font: var(--t-body);
+  text-align: start;
+  cursor: pointer;
+}
+
+.more-ways__row + .more-ways__row {
+  border-top: 1px solid var(--outline-variant);
+}
+
+.more-ways__icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.25rem;
+  height: 2.25rem;
   border-radius: var(--radius-full);
   background: var(--primary-container);
   color: var(--on-primary-container);
 }
 
-.add-food-tile--hero .add-food-tile__icon svg {
-  width: var(--size-icon-sm);
-  height: var(--size-icon-sm);
+.more-ways__icon svg {
+  width: 1.25rem;
+  height: 1.25rem;
 }
 
-.add-food-tile--hero .add-food-tile__label {
-  font-size: var(--t-label-size);
-  line-height: var(--t-label-line);
+.more-ways__label {
+  flex: 1;
+  min-width: 0;
 }
 
-.add-food-tile__sub {
-  font-size: var(--t-caption-size);
+.more-ways__row > .icon,
+.more-ways__row > svg:last-child {
   color: var(--on-surface-variant);
-  line-height: 1.25;
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  overflow: hidden;
 }
-
-/* Android “More ways to log” compact grid: 2 rows × 4 tiles */
-.add-food-grid {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-8);
-  margin-bottom: var(--space-8);
-}
-
-.add-food-grid .add-food-tile--spacer {
-  visibility: hidden;
-}
-
-.add-food-row {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--space-8);
-}
-
-.add-food-row .add-food-tile {
-  flex-direction: row;
-  justify-content: flex-start;
-  padding: var(--space-12) var(--space-12);
-  text-align: left;
-  gap: var(--space-12);
-  animation-delay: 100ms;
-}
-
-.add-food-row .add-food-tile:nth-child(2) { animation-delay: 130ms; }
 
 .add-food-section {
   margin: var(--space-8) 0 0;
@@ -5230,8 +5224,6 @@ button.add-food-section--action svg {
   color: var(--on-surface-variant);
 }
 
-
-
 @keyframes tile-pop {
   from {
     opacity: 0;
@@ -5249,10 +5241,6 @@ button.add-food-section--action svg {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .add-food-tile {
-    animation-name: tile-fade;
-    animation-delay: 0ms;
-  }
 }
 
 .food-item__menu,
@@ -5715,11 +5703,6 @@ body.camera-open {
 
 .analyze-overlay__cancel {
   margin-top: var(--space-8);
-}
-
-.add-food-tile--spacer {
-  visibility: hidden;
-  pointer-events: none;
 }
 
 .voice-capture {
@@ -6426,7 +6409,6 @@ body.camera-open {
   }
   .brand-mark__ring { stroke-dashoffset: 0 !important; }
 }
-
 
 /* —— Fixed bottom chrome (install banner, update toast) —— */
 /* Both persist until dismissed, so they reserve real layout space at the

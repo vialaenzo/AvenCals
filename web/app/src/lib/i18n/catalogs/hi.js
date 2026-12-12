@@ -76,6 +76,8 @@ export const hi = Object.freeze({
   "add_food.frequent": "बार-बार",
   "add_food.favorites": "पसंदीदा",
   "diary.view_more": "और देखें",
+  "add_food.search_placeholder": "जैसे ग्रीक दही, दूध, पनीर",
+  "add_food.analyze": "विश्लेषण करें",
   "diary.trackers_title": "ट्रैकर",
   "diary.todays_food": "आज का भोजन",
   "diary.prev_day": "पिछला दिन",

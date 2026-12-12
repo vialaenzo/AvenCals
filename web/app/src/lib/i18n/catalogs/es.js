@@ -73,6 +73,8 @@ export const es = Object.freeze({
   "add_food.frequent": "Frecuentes",
   "add_food.favorites": "Favoritos",
   "diary.view_more": "Ver más",
+  "add_food.search_placeholder": "p. ej. yogur griego, leche, quark",
+  "add_food.analyze": "Analizar",
   "diary.trackers_title": "Seguimiento",
   "diary.todays_food": "Comida de hoy",
   "diary.prev_day": "Día anterior",

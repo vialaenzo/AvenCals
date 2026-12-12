@@ -100,6 +100,8 @@ export const fr = Object.freeze({
   "add_food.frequent": "Fréquents",
   "add_food.favorites": "Favoris",
   "diary.view_more": "Voir plus",
+  "add_food.search_placeholder": "ex. yaourt grec, lait, quark",
+  "add_food.analyze": "Analyser",
   "diary.trackers_title": "Suivis",
   "diary.todays_food": "Aliments du jour",
   "diary.prev_day": "Jour précédent",

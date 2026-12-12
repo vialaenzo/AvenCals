@@ -86,6 +86,8 @@ export const tr = Object.freeze({
   "add_food.frequent": "Sık",
   "add_food.favorites": "Favoriler",
   "diary.view_more": "Daha fazla göster",
+  "add_food.search_placeholder": "ör. Yunan yoğurdu, süt, lor",
+  "add_food.analyze": "Analiz Et",
   "diary.trackers_title": "Takipçiler",
   "diary.todays_food": "Bugünün Yiyecekleri",
   "diary.prev_day": "Önceki gün",

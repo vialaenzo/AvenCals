@@ -76,6 +76,8 @@ export const ro = Object.freeze({
   "add_food.frequent": "Frecvente",
   "add_food.favorites": "Favorite",
   "diary.view_more": "Vezi mai mult",
+  "add_food.search_placeholder": "ex.: iaurt grecesc, lapte, quark",
+  "add_food.analyze": "Analizează",
   "diary.trackers_title": "Urmăriri",
   "diary.todays_food": "Mâncarea de azi",
   "diary.prev_day": "Ziua anterioară",

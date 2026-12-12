@@ -76,6 +76,8 @@ export const ru = Object.freeze({
   "add_food.frequent": "Частые",
   "add_food.favorites": "Избранное",
   "diary.view_more": "Подробнее",
+  "add_food.search_placeholder": "напр. греческий йогурт, Milch, quark",
+  "add_food.analyze": "Анализ",
   "diary.trackers_title": "Трекеры",
   "diary.todays_food": "Еда за сегодня",
   "diary.prev_day": "Предыдущий день",

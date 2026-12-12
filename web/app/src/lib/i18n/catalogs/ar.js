@@ -73,6 +73,8 @@ export const ar = Object.freeze({
   "add_food.frequent": "متكررة",
   "add_food.favorites": "المفضلة",
   "diary.view_more": "عرض المزيد",
+  "add_food.search_placeholder": "مثال: زبادي يوناني، حليب، جبن قريش",
+  "add_food.analyze": "تحليل",
   "diary.trackers_title": "المتتبعات",
   "diary.todays_food": "طعام اليوم",
   "diary.prev_day": "اليوم السابق",

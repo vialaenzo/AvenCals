@@ -76,6 +76,8 @@ export const ko = Object.freeze({
   "add_food.frequent": "자주 먹는",
   "add_food.favorites": "즐겨찾기",
   "diary.view_more": "더 보기",
+  "add_food.search_placeholder": "예: 그릭 요거트, 우유, 코티지치즈",
+  "add_food.analyze": "분석",
   "diary.trackers_title": "트래커",
   "diary.todays_food": "오늘의 음식",
   "diary.prev_day": "이전 날",

@@ -97,6 +97,8 @@ export const de = Object.freeze({
   "add_food.frequent": "Häufig",
   "add_food.favorites": "Favoriten",
   "diary.view_more": "Mehr anzeigen",
+  "add_food.search_placeholder": "z. B. griechischer Joghurt, Milch, Quark",
+  "add_food.analyze": "Analysieren",
   "diary.trackers_title": "Tracker",
   "diary.todays_food": "Das heutige Essen",
   "diary.prev_day": "Vorheriger Tag",
