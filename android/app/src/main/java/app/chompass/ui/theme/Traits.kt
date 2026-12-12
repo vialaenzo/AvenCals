@@ -59,43 +59,22 @@ enum class AmbientIntensity(
 }
 
 /**
- * How hard the ambient field reads against the background. BALANCED is the
- * shipped look, including the OLED dim that keeps true black close to off.
- * STRONG is the opt-in for a sharper, brighter field on that black.
+ * How hard the ambient halos read against the background. BALANCED is the
+ * mockup's look (`.amb-live`: halo opacity as authored, blur 48).
  */
 enum class AmbientContrast(
     val storage: String,
     @param:StringRes val labelRes: Int,
-    /** Multiplier on wax alpha, stacked with [AmbientIntensity]. 1 keeps today's brightness. */
+    /** Multiplier on the halos' opacity, stacked with [AmbientIntensity]. */
     val alphaScale: Float,
-    /** OLED dim. BALANCED is the shipped 0.55 so black stays black until the user asks. */
-    val oledAlphaScale: Float,
-    /** Metaball body smoothstep edges. BALANCED is the shipped 0.85–1.15. */
-    val bodyLo: Float,
-    val bodyHi: Float,
-    /** Halo smoothstep edges and gain. BALANCED is the shipped 0.3–0.9 at 0.3. */
-    val haloLo: Float,
-    val haloHi: Float,
-    val haloGain: Float,
-    /** Middle-band alpha floor. 0.75 is the shipped recess behind the primary card. */
-    val midFloor: Float,
-    /** Soft-oval fallback radius scale. 1 keeps the authored size. */
-    val softRadiusScale: Float,
+    /** Multiplier on the halos' blur: above 1 softer, below 1 sharper. */
+    val blurScale: Float,
     /** Dark-background value floor. 0 leaves authored brightness untouched. */
     val darkValueFloor: Float,
 ) {
-    SOFT(
-        "soft", R.string.ambient_contrast_soft,
-        0.72f, 0.40f, 0.70f, 1.35f, 0.15f, 1.05f, 0.42f, 0.55f, 1.12f, 0f,
-    ),
-    BALANCED(
-        "balanced", R.string.ambient_contrast_balanced,
-        1f, 0.55f, 0.85f, 1.15f, 0.3f, 0.9f, 0.3f, 0.75f, 1f, 0f,
-    ),
-    STRONG(
-        "strong", R.string.ambient_contrast_strong,
-        1.55f, 0.95f, 0.96f, 1.06f, 0.55f, 0.95f, 0.14f, 0.92f, 0.86f, 0.58f,
-    );
+    SOFT("soft", R.string.ambient_contrast_soft, 0.72f, 1.12f, 0f),
+    BALANCED("balanced", R.string.ambient_contrast_balanced, 1f, 1f, 0f),
+    STRONG("strong", R.string.ambient_contrast_strong, 1.55f, 0.86f, 0.58f);
 
     companion object {
         val DEFAULT = BALANCED
@@ -128,7 +107,7 @@ enum class AmbientSaturation(
     }
 }
 
-/** Drift speed of the ambient wax field. STANDARD is the shipped look. */
+/** Drift speed of the ambient halos. STANDARD is the mockup's 18 s / 23 s. */
 enum class AmbientSpeed(
     val storage: String,
     @param:StringRes val labelRes: Int,
@@ -145,14 +124,14 @@ enum class AmbientSpeed(
     }
 }
 
-/** Where the ambient field takes its three hues from. */
+/** Where the two ambient halos take their hues from. */
 enum class AmbientPalette(
     val storage: String,
     @param:StringRes val labelRes: Int,
 ) {
-    /** The theme accent plus two hue-rotated counterpoints. */
+    /** `primary` and `secondary`, as the mockup. */
     ACCENT("accent", R.string.ambient_palette_accent),
-    /** The protein / carbs / fat swatches. */
+    /** The protein and carbs swatches. */
     MACRO("macro", R.string.ambient_palette_macro);
 
     companion object {
@@ -175,7 +154,7 @@ data class ChompassTraits(
      * API < 31, in battery saver and with animations removed.
      */
     val glassBlur: Boolean = true,
-    /** Ambient drifting background behind every screen; OFF removes the layer entirely. */
+    /** Ambient drifting halos behind every screen; OFF removes the layer entirely (as does OLED). */
     val ambientMotion: Boolean = true,
     val glassStrength: GlassStrength = GlassStrength.DEFAULT,
     val ambientIntensity: AmbientIntensity = AmbientIntensity.DEFAULT,
@@ -185,7 +164,7 @@ data class ChompassTraits(
     val ambientPalette: AmbientPalette = AmbientPalette.DEFAULT,
     /** Gyro parallax on the ambient field; OFF keeps the sensor unregistered. */
     val ambientTilt: Boolean = true,
-    /** True-black neutrals. Balanced contrast dims the ambient field so black stays nearly off; Strong eases that dim. */
+    /** True-black neutrals. The ambient halos are off on OLED, as in the mockup. */
     val oled: Boolean = false,
 )
 

@@ -231,8 +231,11 @@ internal fun AvenButton(
 }
 
 /**
- * Floating action button (Fab): a 56 dp circle in `primary` / `on-primary`
- * by default; [shape] lets the extended "continue" chip keep its pill.
+ * Floating action button (Fab), the mockup's `.a-fab`: a 56 dp circle in
+ * `primary` / `on-primary` by default, its icon at 28 dp, lifted by
+ * `shadow-fab` plus the `shadow-glow` halo (the primary at the token's alpha)
+ * instead of Material's elevation. Another container keeps `shadow-fab` alone.
+ * [shape] lets the extended "continue" chip keep its pill (content as given).
  */
 @Composable
 internal fun AvenFab(
@@ -244,18 +247,43 @@ internal fun AvenFab(
     content: @Composable () -> Unit,
 ) {
     val source = remember { MutableInteractionSource() }
+    val shadows = AvenTheme.shadows
+    val primary = AvenTheme.colors.primary
+    // CSS draws the first box-shadow on top: `shadow-fab, shadow-glow`, so the
+    // glow goes down first.
+    val lifted = if (containerColor == primary) {
+        Modifier
+            .avenDropShadow(shape, shadows.glow, primary.copy(alpha = shadows.glow.color.alpha))
+            .avenDropShadow(shape, shadows.fab)
+    } else {
+        Modifier.avenDropShadow(shape, shadows.fab)
+    }
     FloatingActionButton(
         onClick = onClick,
         modifier = modifier
             .avenFocusRing(source)
-            .pressScale(source),
+            .pressScale(source)
+            .then(lifted),
         shape = shape,
         containerColor = containerColor,
         contentColor = contentColor,
+        elevation = androidx.compose.material3.FloatingActionButtonDefaults.elevation(0.dp, 0.dp, 0.dp, 0.dp),
         interactionSource = source,
-        content = content,
-    )
+    ) {
+        if (shape == CircleShape) {
+            // The 24 dp vector is stretched to the mockup's 28 (`.a-fab .ic`).
+            androidx.compose.foundation.layout.Box(
+                Modifier.size(AvenFabIconSize),
+                contentAlignment = androidx.compose.ui.Alignment.Center,
+                propagateMinConstraints = true,
+            ) { content() }
+        } else {
+            content()
+        }
+    }
 }
+
+private val AvenFabIconSize = 28.dp
 
 /**
  * Switch (Switch): off = `surface-container-highest` track with a 2 dp
