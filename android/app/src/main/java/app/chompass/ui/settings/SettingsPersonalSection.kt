@@ -1,7 +1,6 @@
 package app.chompass.ui.settings
 
 import app.chompass.ui.icons.AvenIcons
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
@@ -32,7 +31,7 @@ internal fun SettingsPersonalSection(
                     ),
                     icon = AvenIcons.Outlined.Straighten,
                 ) { onOpenSheet(SettingsSheet.UNITS) }
-                HorizontalDivider()
+                SettingsDivider()
                 SettingRow(
                     stringResource(R.string.settings_energy_unit),
                     stringResource(
@@ -41,26 +40,26 @@ internal fun SettingsPersonalSection(
                     ),
                     icon = AvenIcons.Outlined.LocalFireDepartment,
                 ) { onOpenSheet(SettingsSheet.ENERGY_UNIT) }
-                HorizontalDivider()
+                SettingsDivider()
                 profile?.let { p ->
                     SettingRow(stringResource(R.string.settings_gender), stringResource(p.gender.displayNameRes), icon = AvenIcons.Outlined.Person, inlineMenu = true) { onOpenSheet(SettingsSheet.GENDER) }
-                    HorizontalDivider()
+                    SettingsDivider()
                     SettingRow(stringResource(R.string.settings_birthday), birthdayDisplay(p), icon = AvenIcons.Outlined.Cake) { onOpenSheet(SettingsSheet.BIRTHDAY) }
-                    HorizontalDivider()
+                    SettingsDivider()
                     SettingRow(
                         stringResource(R.string.settings_height),
                         if (ui.heightMetric) stringResource(R.string.height_cm_format, p.heightCm.toInt())
                         else feetInchesLabel(p.heightCm.toInt()),
                         icon = AvenIcons.Outlined.Height
                     ) { onOpenSheet(SettingsSheet.HEIGHT) }
-                    HorizontalDivider()
+                    SettingsDivider()
                     SettingRow(
                         stringResource(R.string.settings_weight),
                         if (ui.weightMetric) stringResource(R.string.kg_value_format, p.weightKg)
                         else stringResource(R.string.lbs_value_format, UnitFormat.kgToLbs(p.weightKg)),
                         icon = AvenIcons.Outlined.MonitorWeight
                     ) { onOpenSheet(SettingsSheet.WEIGHT) }
-                    HorizontalDivider()
+                    SettingsDivider()
                     SettingRow(
                         stringResource(R.string.settings_body_fat),
                         p.bodyFatPercentage?.let { UnitFormat.percent(it * 100) } ?: stringResource(R.string.settings_not_set),
@@ -68,20 +67,20 @@ internal fun SettingsPersonalSection(
                     ) { onOpenSheet(SettingsSheet.BODY_FAT) }
 
                     if (p.bodyFatPercentage != null) {
-                        HorizontalDivider()
+                        SettingsDivider()
                         ToggleRow(
                             label = stringResource(R.string.settings_use_body_fat_bmr),
                             checked = p.useBodyFatInBMR != false,
                             onChange = onToggleUseBodyFatInBmr,
                         )
-                        HorizontalDivider()
+                        SettingsDivider()
                         SettingRow(
                             stringResource(R.string.settings_goal_body_fat),
                             p.goalBodyFatPercentage?.let { UnitFormat.percent(it * 100) } ?: stringResource(R.string.settings_not_set),
                             icon = AvenIcons.Outlined.TrackChanges
                         ) { onOpenSheet(SettingsSheet.GOAL_BODY_FAT) }
                     }
-                    HorizontalDivider()
+                    SettingsDivider()
                     // Optional tape-measure circumferences — extra signal for the AI goal calc +
                     // Coach. Never edits BMR / the body-fat field.
                     SettingRow(

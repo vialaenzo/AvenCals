@@ -196,6 +196,7 @@ fun ChompassTheme(
     ) {
         CompositionLocalProvider(
             LocalAvenColors provides aven,
+            LocalAvenShadows provides avenShadows(dark = dark, oled = oledTheme),
             LocalChompassTraits provides ChompassTraits(
                 glassBlur = glassBlur,
                 ambientMotion = ambientMotion,

@@ -1,9 +1,25 @@
 package app.chompass.ui.home
 
 import app.chompass.ui.icons.AvenIcons
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.withStyle
+import app.chompass.ui.components.AvenBubble
+import app.chompass.ui.components.AvenListCard
+import app.chompass.ui.components.AvenListRow
+import app.chompass.ui.components.MacroLetters
+import app.chompass.ui.components.avenListCardItem
+import app.chompass.ui.theme.AvenCardShape
+import app.chompass.ui.theme.tabular
+import kotlinx.coroutines.delay
 import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
@@ -14,9 +30,9 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.border
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.LocalIndication
+import androidx.compose.foundation.indication
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -48,7 +64,6 @@ import app.chompass.ui.theme.AvenSpace
 import app.chompass.ui.theme.AvenTheme
 import app.chompass.ui.theme.CapsuleShape
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -66,23 +81,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.RoundRect
-import androidx.compose.ui.geometry.toRect
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.PathMeasure
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
@@ -137,6 +143,8 @@ internal fun AddFoodQueryRow(
     aiFeaturesEnabled: Boolean,
     barcodeEnabled: Boolean,
     fieldModifier: Modifier = Modifier,
+    /** False while a query is typed: the tool tiles make way for the results. */
+    showTools: Boolean = true,
 ) {
     val submit: (String) -> Unit = { text ->
         if (text.isNotBlank() && aiFeaturesEnabled) onAnalyze(text.trim())
@@ -158,34 +166,28 @@ internal fun AddFoodQueryRow(
                 )
             },
             // The trailing slot carries whatever the field can do for you right
-            // now: dictate while it is empty, analyse once there is text. With
-            // AI off there is neither, so it falls back to clearing the field.
+            // now (`.a-search .act`, 40 in `primary`): Dictate while it is
+            // empty; once there is text, Analyze on a `primary-container`
+            // disc AND Clear side by side (prototype `addSheet`). With the AI
+            // features off, only Clear.
             trailingIcon = when {
-                // Three states (search field, R12): the microphone while the
-                // field is empty, Analyze on a `primary-container` disc once
-                // there is text, and Clear when the AI features are off.
                 query.isEmpty() && aiFeaturesEnabled -> {
                     {
-                        IconButton(onClick = onVoice) {
+                        SearchFieldAction(onClick = onVoice) {
                             Icon(
                                 AvenIcons.Filled.Mic,
                                 contentDescription = stringResource(R.string.home_menu_voice),
                                 tint = AvenTheme.colors.primary,
-                                modifier = Modifier.size(AvenSize.icon),
+                                modifier = Modifier.size(SearchMicIcon),
                             )
                         }
                     }
                 }
                 query.isEmpty() -> null
-                aiFeaturesEnabled -> {
+                else -> {
                     {
-                        IconButton(onClick = { submit(query) }) {
-                            Box(
-                                Modifier
-                                    .size(SearchActionDisc)
-                                    .background(AvenTheme.colors.primaryContainer, CircleShape),
-                                contentAlignment = Alignment.Center,
-                            ) {
+                        if (aiFeaturesEnabled) {
+                            SearchFieldAction(onClick = { submit(query) }, disc = true) {
                                 Icon(
                                     AvenIcons.Filled.AutoAwesome,
                                     contentDescription = stringResource(R.string.action_analyze),
@@ -194,15 +196,11 @@ internal fun AddFoodQueryRow(
                                 )
                             }
                         }
-                    }
-                }
-                else -> {
-                    {
-                        IconButton(onClick = { onQueryChange("") }) {
+                        SearchFieldAction(onClick = { onQueryChange("") }) {
                             Icon(
                                 AvenIcons.Filled.Close,
                                 contentDescription = stringResource(R.string.action_clear),
-                                tint = AvenTheme.colors.onSurfaceVariant,
+                                tint = AvenTheme.colors.primary,
                                 modifier = Modifier.size(AvenSize.iconSm),
                             )
                         }
@@ -211,45 +209,89 @@ internal fun AddFoodQueryRow(
             },
             modifier = fieldModifier,
         )
-        Spacer(Modifier.height(AvenSpace.s8))
-        // Labelled tiles under the field rather than bare glyphs beside it:
-        // these are the ways in that are not typing, and they read as choices
-        // instead of field decoration. Photo · More · Barcode (E11: the
-        // Trackers tile is gone). Each tile is as wide as its label, the rest
-        // of the row is shared, and the labels never wrap (R24).
-        AddFoodToolRow {
-            if (aiFeaturesEnabled) {
-                AddFoodToolTile(
-                    icon = AvenIcons.Filled.PhotoCamera,
-                    label = stringResource(R.string.add_food_hero_photo),
-                    onClick = onPhoto,
+        // The tools and the tabs make way while a query is typed (prototype
+        // `addSheet`: `D.q ? '' : tools + seg(…)`); they come back when the
+        // field is cleared.
+        if (showTools) {
+            Spacer(Modifier.height(AvenSpace.s16))
+            // Labelled tiles under the field rather than bare glyphs beside it:
+            // these are the ways in that are not typing, and they read as choices
+            // instead of field decoration. Photo · More · Barcode (E11: the
+            // Trackers tile is gone). Each tile is as wide as its label, the rest
+            // of the row is shared, and the labels never wrap (R24).
+            AddFoodToolRow {
+                if (aiFeaturesEnabled) {
+                    AddFoodToolTile(
+                        icon = AvenIcons.Filled.PhotoCamera,
+                        label = stringResource(R.string.add_food_hero_photo),
+                        onClick = onPhoto,
+                    )
+                }
+                AddFoodMoreButton(
+                    onNote = onNote,
+                    onSavedMeals = onSavedMeals,
+                    onManual = onManual,
+                    onCopyFromDay = onCopyFromDay,
+                    onManualActive = onManualActive,
+                    onQueue = onQueue,
+                    onGrounded = onGrounded,
+                    queuePendingCount = queuePendingCount,
+                    aiFeaturesEnabled = aiFeaturesEnabled,
+                    groundedEnabled = groundedEnabled,
+                    /** Meal planning mode: opens the week planner from the menu. */
+                    planningMode = planningMode,
+                    onPlanWeek = onPlanWeek,
                 )
-            }
-            AddFoodMoreButton(
-                onNote = onNote,
-                onSavedMeals = onSavedMeals,
-                onManual = onManual,
-                onCopyFromDay = onCopyFromDay,
-                onManualActive = onManualActive,
-                onQueue = onQueue,
-                onGrounded = onGrounded,
-                queuePendingCount = queuePendingCount,
-                aiFeaturesEnabled = aiFeaturesEnabled,
-                groundedEnabled = groundedEnabled,
-                /** Meal planning mode: opens the week planner from the menu. */
-                planningMode = planningMode,
-                onPlanWeek = onPlanWeek,
-            )
-            if (barcodeEnabled) {
-                AddFoodToolTile(
-                    icon = AvenIcons.Filled.QrCodeScanner,
-                    label = stringResource(R.string.home_menu_barcode),
-                    onClick = onBarcode,
-                )
+                if (barcodeEnabled) {
+                    AddFoodToolTile(
+                        icon = AvenIcons.Filled.QrCodeScanner,
+                        label = stringResource(R.string.home_menu_barcode),
+                        onClick = onBarcode,
+                    )
+                }
             }
         }
     }
 }
+
+/**
+ * One action inside the search field (`.a-search .act`): a 40 circle (on
+ * `primary-container` with [disc], the Analyze action), in a 48 touch target.
+ */
+@Composable
+private fun SearchFieldAction(
+    onClick: () -> Unit,
+    disc: Boolean = false,
+    icon: @Composable () -> Unit,
+) {
+    val source = remember { MutableInteractionSource() }
+    Box(
+        Modifier
+            .size(AvenSize.touch)
+            .clickable(
+                interactionSource = source,
+                indication = null,
+                role = Role.Button,
+                onClick = onClick,
+            ),
+        contentAlignment = Alignment.Center,
+    ) {
+        Box(
+            Modifier
+                .avenFocusRing(source)
+                .size(SearchActionDisc)
+                .clip(CircleShape)
+                .background(if (disc) AvenTheme.colors.primaryContainer else Color.Transparent)
+                .indication(source, LocalIndication.current),
+            contentAlignment = Alignment.Center,
+        ) {
+            icon()
+        }
+    }
+}
+
+/** Microphone of the empty search field (`mic`, 22). */
+private val SearchMicIcon = 22.dp
 
 /** Analyze action disc inside the search field (40, `primary-container`). */
 private val SearchActionDisc = 40.dp
@@ -267,7 +309,7 @@ private fun AddFoodToolRow(content: @Composable () -> Unit) {
         if (count == 0) {
             return@Layout layout(constraints.minWidth, constraints.minHeight) {}
         }
-        val gapPx = AvenSpace.s8.roundToPx()
+        val gapPx = ToolTileGap.roundToPx()
         val gaps = gapPx * (count - 1)
         val natural = measurables.map { it.maxIntrinsicWidth(Constraints.Infinity) }
         val rowWidth = if (constraints.hasBoundedWidth) constraints.maxWidth else natural.sum() + gaps
@@ -363,13 +405,18 @@ private fun AddFoodSearchField(
             Row(
                 Modifier
                     .fillMaxWidth()
-                    .padding(start = AvenSpace.s16, end = AvenSpace.s4, top = AvenSpace.s12, bottom = AvenSpace.s12),
+                    // `.a-search`: 14 before the glass, 4 after the last
+                    // action, 10 between the parts; 12 above and below keep
+                    // one line of `body-lg` at 48 as the field grows.
+                    .padding(start = SearchFieldStart, end = AvenSpace.s4),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(AvenSpace.s8),
+                horizontalArrangement = Arrangement.spacedBy(SearchFieldGap),
             ) {
                 leadingIcon()
                 Box(
-                    Modifier.weight(1f),
+                    Modifier
+                        .weight(1f)
+                        .padding(vertical = AvenSpace.s12),
                     contentAlignment = Alignment.CenterStart,
                 ) {
                     innerTextField()
@@ -383,14 +430,24 @@ private fun AddFoodSearchField(
                         )
                     }
                 }
-                trailingIcon?.invoke()
+                if (trailingIcon != null) {
+                    Row(verticalAlignment = Alignment.CenterVertically) { trailingIcon() }
+                }
             }
         },
     )
 }
 
+/** `.a-search`: 14 before the glass, 10 between the glass, the text and the actions. */
+private val SearchFieldStart = 14.dp
+private val SearchFieldGap = 10.dp
+
+/** `.a-tile`: 6 between the tiles and inside their sides, 22 icon. */
+private val ToolTileGap = 6.dp
+private val ToolTileIcon = 22.dp
+
 /**
- * One tool tile under the search field (Button tile): 64 high, a 24 icon in
+ * One tool tile under the search field (Button tile): 64 high, a 22 icon in
  * `primary` over a `label-sm` label on one line, `surface-container-high`
  * with a hairline `outline-variant`, `radius-md`. [AddFoodToolRow] sizes it.
  */
@@ -413,11 +470,11 @@ private fun AddFoodToolTile(
             .background(colors.surfaceContainerHigh)
             .border(AvenSize.hairline, colors.outlineVariant, shape)
             .clickable(interactionSource = toolInteraction, indication = LocalIndication.current, onClick = onClick, role = Role.Button)
-            .padding(horizontal = AvenSpace.s8, vertical = AvenSpace.s8),
+            .padding(horizontal = ToolTileGap, vertical = AvenSpace.s8),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(AvenSpace.s4, Alignment.CenterVertically),
     ) {
-        Icon(icon, contentDescription = null, tint = colors.primary, modifier = Modifier.size(AvenSize.icon))
+        Icon(icon, contentDescription = null, tint = colors.primary, modifier = Modifier.size(ToolTileIcon))
         Text(
             label,
             style = AvenType.labelSm,
@@ -533,8 +590,10 @@ internal fun AddFoodSuggestionList(
      */
     bottomSpace: Dp = 0.dp,
     modifier: Modifier = Modifier,
-    onPick: (FoodSuggestion) -> Unit,
+    /** Row tap: open the review sheet. */
     onReview: (FoodSuggestion) -> Unit,
+    /** The row's ⊕: add it now (saved foods and recipes). */
+    onQuickAdd: (FoodSuggestion) -> Unit,
 ) {
     val sections = remember(suggestions, searching) {
         if (searching) groupSuggestions(suggestions) else emptyList()
@@ -609,9 +668,10 @@ internal fun AddFoodSuggestionList(
             }
         }
         Box(modifier.fillMaxWidth()) {
-        // Everything lives inside the one lazy list, the Analyze row included:
-        // sitting it below the list clipped it under the sheet edge once the
-        // results filled the viewport (caught rendering the preview).
+        // Everything lives inside the one lazy list. Each source is ONE list
+        // card (`.a-list`): its rows are lazy items that paint their own slice
+        // of the card (avenListCardItem), hairlines between them; blocks
+        // (section title, card, note) sit 12 apart (prototype `addList`).
         ChompassSheetLazyColumn(
             listState = listState,
             // Fills whatever the fixed-height rows above and below leave over.
@@ -620,41 +680,43 @@ internal fun AddFoodSuggestionList(
             // the search results cannot resize the sheet.
             modifier = Modifier.fillMaxSize().hazeSource(paneHaze),
             contentPadding = PaddingValues(bottom = bottomSpace),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
+            var blocks = 0
+            // Space above the next block: none for the first one, 12 after.
+            fun nextGap(): Dp = if (blocks++ == 0) 0.dp else AddFoodBlockGap
+            fun LazyListScope.card(rows: List<FoodSuggestion>) {
+                val gap = nextGap()
+                itemsIndexed(rows, key = { _, row -> row.key }, contentType = { _, row -> row.kind }) { index, suggestion ->
+                    AddFoodSuggestionRow(
+                        suggestion = suggestion,
+                        first = index == 0,
+                        last = index == rows.lastIndex,
+                        modifier = if (index == 0) Modifier.padding(top = gap) else Modifier,
+                        onReview = { onReview(suggestion) },
+                        onQuickAdd = { onQuickAdd(suggestion) },
+                        planningMode = planningMode,
+                        onPlanSuggestion = onPlanSuggestion,
+                    )
+                }
+            }
             if (searching) {
                 localSections.forEach { section ->
+                    val gap = nextGap()
                     item(key = "section:${section.group.name}") {
-                        AddFoodSectionLabel(section.group)
+                        AddFoodSectionLabel(section.group, Modifier.padding(top = gap))
                     }
-                    items(section.rows, key = { it.key }, contentType = { it.kind }) { suggestion ->
-                        AddFoodSuggestionRow(
-                            suggestion = suggestion,
-                            onClick = { onPick(suggestion) },
-                            onLongClick = { onReview(suggestion) },
-                            planningMode = planningMode,
-                            onPlanSuggestion = onPlanSuggestion,
-                        )
-                    }
-                }
-                // Said before the databases block rather than after it, so the
-                // list reads "nothing of yours matched — here is another place
-                // to look" instead of trailing the verdict after the offer.
-                // Superseded by the unreachable note: "OFF is down" is not
-                // "nothing matched", so the generic no-match line would lie.
-                if (localSections.isEmpty() && databaseRows.isEmpty() &&
-                    !networkPending && !networkUnreachable
-                ) {
-                    item(key = "empty") { AddFoodEmptyLine(R.string.saved_meals_no_match) }
+                    card(section.rows)
                 }
                 // Always, matched or not. The label lands ahead of its rows so
                 // a wait has somewhere to show and the rows fill in underneath
                 // it. Either opt-in state stays on this one heading line (5.0.0
                 // MUST 4): off, a muted hint links to the setting; on, the
                 // Open Food Facts chip on the same line turns it back off.
+                val headingGap = nextGap()
                 item(key = "section:DATABASES") {
                     AddFoodSectionLabel(
                         AddFoodGroup.DATABASES,
+                        modifier = Modifier.padding(top = headingGap),
                         pending = networkPending,
                         trailing = if (packagedSearchEnabled) {
                             { PackagedSearchOffChip(onOff = { onPackagedSearchChange(false) }) }
@@ -666,19 +728,20 @@ internal fun AddFoodSuggestionList(
                                         .minimumInteractiveComponentSize()
                                         .pressScale(settingsInteraction)
                                         .clickable(interactionSource = settingsInteraction, indication = LocalIndication.current, onClick = onOpenFoodSettings, role = Role.Button)
-                                        .padding(4.dp),
+                                        .padding(AvenSpace.s4),
                                     verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(AvenSpace.s4),
                                 ) {
                                     Text(
                                         stringResource(R.string.food_search_source_off),
                                         style = AvenType.caption,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        color = AvenTheme.colors.onSurfaceVariant,
                                     )
                                     Icon(
                                         AvenIcons.Outlined.Settings,
                                         contentDescription = null,
-                                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        modifier = Modifier.size(14.dp),
+                                        tint = AvenTheme.colors.onSurfaceVariant,
+                                        modifier = Modifier.size(AvenSize.iconXs),
                                     )
                                 }
                             }
@@ -690,8 +753,9 @@ internal fun AddFoodSuggestionList(
                 // OFF did not answer, not that nothing matched (Codeberg #120
                 // facet).
                 if (networkUnreachable && !networkPending) {
+                    val gap = nextGap()
                     item(key = "off_unreachable") {
-                        AddFoodEmptyLine(R.string.add_food_off_unreachable)
+                        AddFoodNote(R.string.add_food_off_unreachable, Modifier.padding(top = gap))
                     }
                 }
                 // The quiet sibling of the unreachable note: Open Food Facts
@@ -699,31 +763,38 @@ internal fun AddFoodSuggestionList(
                 // there is. Without it the sheet reads as "the app only has
                 // USDA / Swiss data" whenever OFF's own index comes up empty.
                 if (packagedSearchEnabled && !networkPending && !networkUnreachable && networkEmpty) {
+                    val gap = nextGap()
                     item(key = "off_no_match") {
-                        AddFoodEmptyLine(R.string.add_food_off_no_match)
+                        AddFoodNote(R.string.add_food_off_no_match, Modifier.padding(top = gap))
                     }
                 }
-                items(databaseRows, key = { it.key }, contentType = { it.kind }) { suggestion ->
-                    AddFoodSuggestionRow(
-                        suggestion = suggestion,
-                        onClick = { onPick(suggestion) },
-                        onLongClick = { onReview(suggestion) },
-                        planningMode = planningMode,
-                        onPlanSuggestion = onPlanSuggestion,
-                    )
+                when {
+                    databaseRows.isNotEmpty() -> card(databaseRows)
+                    // Still waiting and nothing to show yet: two skeleton rows
+                    // in the card the results will fill (`.a-skel`).
+                    networkPending -> {
+                        val gap = nextGap()
+                        item(key = "skeleton") {
+                            AvenListCard(Modifier.padding(top = gap)) {
+                                repeat(SKELETON_ROWS) { AddFoodSkeletonRow() }
+                            }
+                        }
+                    }
+                    // Nothing of yours and nothing in the databases: the
+                    // empty card (`low`, 56 `search_off` bubble). Superseded
+                    // by the unreachable note: "OFF is down" is not "nothing
+                    // matched".
+                    localSections.isEmpty() && !networkUnreachable -> {
+                        val gap = nextGap()
+                        item(key = "empty") {
+                            AddFoodEmptyCard(Modifier.padding(top = gap))
+                        }
+                    }
                 }
             } else {
-                items(suggestions, key = { it.key }, contentType = { it.kind }) { suggestion ->
-                    AddFoodSuggestionRow(
-                        suggestion = suggestion,
-                        onClick = { onPick(suggestion) },
-                        onLongClick = { onReview(suggestion) },
-                        planningMode = planningMode,
-                        onPlanSuggestion = onPlanSuggestion,
-                    )
-                }
+                card(suggestions)
                 if (suggestions.isEmpty()) {
-                    item(key = "empty") { AddFoodEmptyLine(R.string.add_food_quick_relog_empty) }
+                    item(key = "empty") { AddFoodNote(R.string.add_food_quick_relog_empty) }
                 }
             }
         }
@@ -735,7 +806,7 @@ internal fun AddFoodSuggestionList(
                 // scroll 1:1 without recomposing per frame.
                 .graphicsLayer { alpha = bandAlpha.value }
                 .hazeGlassFill(
-                    tint = MaterialTheme.colorScheme.surfaceContainerLow,
+                    tint = AvenTheme.colors.surfaceContainerLow,
                     shape = RectangleShape,
                     haze = paneHaze,
                 ),
@@ -743,6 +814,12 @@ internal fun AddFoodSuggestionList(
         }
     }
 }
+
+/** Space between two blocks of the list (prototype `#addlist`, gap 12). */
+private val AddFoodBlockGap = AvenSpace.s12
+
+/** Skeleton rows shown while the databases are still answering. */
+private const val SKELETON_ROWS = 2
 
 /** What an armed scroll reading asks of the sheet. See [sheetGrowAction]. */
 internal enum class SheetGrow { EXPAND, COLLAPSE, KEEP }
@@ -766,281 +843,220 @@ internal fun sheetGrowAction(scrolled: Boolean, worthExpanding: Boolean): SheetG
     else -> SheetGrow.KEEP
 }
 
-/** The one-line "nothing here" note, in either of the list's two states. */
+
+/** A muted note of the list (`caption muted`, 4 from the card edge). */
 @Composable
-private fun AddFoodEmptyLine(@StringRes textRes: Int) {
+private fun AddFoodNote(@StringRes textRes: Int, modifier: Modifier = Modifier) {
     Text(
         stringResource(textRes),
-        style = AvenType.body,
+        style = AvenType.caption,
         color = AvenTheme.colors.onSurfaceVariant,
-        textAlign = TextAlign.Center,
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
-            .padding(vertical = AvenSpace.s8, horizontal = AvenSpace.s4),
+            .padding(horizontal = AvenSpace.s4),
     )
 }
 
 /**
- * Divider between two sources in the one list. A label, not a tab: the rows
- * below it are already on screen, so it says where they came from instead of
- * asking the user to pick a source before seeing anything.
+ * Nothing matched anywhere (prototype `addList`): a `low` card, centred, a
+ * 56 `search_off` bubble over the « no match » line.
+ */
+@Composable
+private fun AddFoodEmptyCard(modifier: Modifier = Modifier) {
+    val colors = AvenTheme.colors
+    Column(
+        modifier
+            .fillMaxWidth()
+            .clip(AvenCardShape)
+            .background(colors.surfaceContainerLow)
+            .border(AvenSize.hairline, colors.outlineVariant, AvenCardShape)
+            .padding(AvenSpace.s20),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(AvenSpace.s8),
+    ) {
+        AvenBubble(AvenIcons.Filled.SearchOff, size = EmptyBubble, iconSize = EmptyBubbleIcon)
+        Text(
+            stringResource(R.string.saved_meals_no_match),
+            style = AvenType.body,
+            color = colors.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+        )
+    }
+}
+
+/** Empty-state bubble (56) and its `search_off` glyph (28). */
+private val EmptyBubble = 56.dp
+private val EmptyBubbleIcon = 28.dp
+
+/** Skeleton row (`.a-skel`): a 44 square and two bars, pulsing. */
+@Composable
+private fun AddFoodSkeletonRow() {
+    val transition = rememberInfiniteTransition(label = "skeleton")
+    val pulse by transition.animateFloat(
+        initialValue = 1f,
+        targetValue = SKELETON_PULSE_LOW,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = SKELETON_PULSE_MS),
+            repeatMode = RepeatMode.Reverse,
+        ),
+        label = "skeletonPulse",
+    )
+    val fill = AvenTheme.colors.surfaceContainerHigh
+    AvenListRow(Modifier.graphicsLayer { alpha = pulse }) {
+        Box(
+            Modifier
+                .size(AvenSize.thumbSm)
+                .clip(MaterialTheme.shapes.small)
+                .background(fill),
+        )
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(SkeletonBarGap)) {
+            Box(
+                Modifier
+                    .fillMaxWidth(SKELETON_LONG)
+                    .height(SkeletonBarTall)
+                    .clip(MaterialTheme.shapes.small)
+                    .background(fill),
+            )
+            Box(
+                Modifier
+                    .fillMaxWidth(SKELETON_SHORT)
+                    .height(SkeletonBarShort)
+                    .clip(MaterialTheme.shapes.small)
+                    .background(fill),
+            )
+        }
+    }
+}
+
+/** `.a-skel`: bars of 12 and 10, 6 apart, 70 % and 45 % wide; 1.2 s pulse. */
+private val SkeletonBarTall = 12.dp
+private val SkeletonBarShort = 10.dp
+private val SkeletonBarGap = 6.dp
+private const val SKELETON_LONG = 0.7f
+private const val SKELETON_SHORT = 0.45f
+private const val SKELETON_PULSE_MS = 1200
+private const val SKELETON_PULSE_LOW = 0.5f
+
+/**
+ * Section title of the list (`.a-sec`, `overline` in capitals, `on-surface`,
+ * 4 from the card edge), left-aligned; [trailing] sits at the end of the
+ * same line (the Open Food Facts chip). While its rows are [pending], a 12
+ * spinner in `primary` follows the title.
  */
 @Composable
 private fun AddFoodSectionLabel(
     group: AddFoodGroup,
+    modifier: Modifier = Modifier,
     pending: Boolean = false,
     trailing: (@Composable () -> Unit)? = null,
 ) {
     Row(
-        // The clearance the track needs doubles as the label's own breathing
-        // room, which is why the row itself no longer adds any: the heading
-        // ends up a couple of dp taller than the padded text it replaces
-        // rather than the full inset taller. The weighted label keeps a
-        // narrow trailing element from shifting the heading.
-        Modifier.fillMaxWidth(),
+        modifier
+            .fillMaxWidth()
+            .padding(start = AvenSpace.s4, end = AvenSpace.s4, top = AvenSpace.s4),
         verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween,
     ) {
-        Box(
-            // The track is inset from the text on every label, pending or not,
-            // so the heading sits at the same place and the sections keep the
-            // same height whether or not something is circling them.
-            Modifier
-                .weight(1f)
-                .pendingOrbit(pending)
-                .padding(horizontal = ORBIT_INSET_X, vertical = ORBIT_INSET_Y),
-            contentAlignment = Alignment.Center,
+        Row(
+            Modifier.weight(1f, fill = false),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(SectionSpinnerGap),
         ) {
-            // Section heading of a sheet: `overline` in capitals, `on-surface`.
             Text(
                 stringResource(group.labelRes).uppercase(Locale.getDefault()),
                 style = AvenType.overline,
                 color = AvenTheme.colors.onSurface,
-                textAlign = TextAlign.Center,
+                modifier = Modifier.semantics { heading() },
             )
+            if (pending) {
+                CircularProgressIndicator(
+                    modifier = Modifier.size(SectionSpinner),
+                    color = AvenTheme.colors.primary,
+                    strokeWidth = SectionSpinnerStroke,
+                )
+            }
         }
         trailing?.invoke()
     }
 }
 
-/**
- * The clearance the orbit runs in, kept free of the label's text. Tight enough
- * that the track reads as belonging to these words rather than as a ring drawn
- * round the middle of the sheet — the ends clear the caps by about the width of
- * the comet itself, which is all the separation a moving stroke needs.
- */
-private val ORBIT_INSET_X = 8.dp
-private val ORBIT_INSET_Y = 3.dp
-
-/** How thick the comet's head is, and how much of the lap it trails behind it. */
-private val ORBIT_STROKE = 2.dp
-private const val ORBIT_TAIL_FRACTION = 0.3f
-
-/** Segments the tail is drawn in. Enough that the fade reads as a gradient. */
-private const val ORBIT_TAIL_STEPS = 16
-
-/** One lap, in milliseconds. Slow enough to read as travel, not as a spin. */
-private const val ORBIT_LAP_MILLIS = 1900
+/** The 12 spinner beside a pending section title (`.a-spin`), 6 after the title. */
+private val SectionSpinner = 12.dp
+private val SectionSpinnerStroke = 2.dp
+private val SectionSpinnerGap = 6.dp
 
 /**
- * How long the comet takes to arrive and to leave. It never blinks on or off:
- * a wait that begins and ends on a single frame reads as a glitch beside the
- * label, and the fade-out is the longer of the two so the results landing
- * underneath are what the eye goes to, not the signal clearing away.
- */
-private const val ORBIT_FADE_IN_MILLIS = 240
-private const val ORBIT_FADE_OUT_MILLIS = 420
-
-/**
- * The only "still working" signal in the sheet: a comet lapping the heading of
- * the section whose rows are still arriving. A spinner in a band of its own
- * cost 64dp of empty sheet and read as a blocking wait, and dots parked beside
- * the label only ever held one edge of it; circling the words ties the wait to
- * the thing being waited on from every side, leaves the rows already found as
- * the loudest thing on screen, and simply fades out when the network settles.
- */
-@Composable
-private fun Modifier.pendingOrbit(pending: Boolean): Modifier {
-    // Driven from a standing zero rather than from whatever `pending` says on
-    // the first frame, so the comet fades in even when the label enters the
-    // list already waiting — which is the common case, since the databases
-    // heading appears with its search already in flight.
-    val fadeIn = remember { Animatable(0f) }
-    LaunchedEffect(pending) {
-        fadeIn.animateTo(
-            targetValue = if (pending) 1f else 0f,
-            animationSpec = tween(
-                durationMillis = if (pending) ORBIT_FADE_IN_MILLIS else ORBIT_FADE_OUT_MILLIS,
-                easing = LinearEasing,
-            ),
-        )
-    }
-    val alpha = fadeIn.value
-    // Faded fully out is the same as never having been there: dropping the
-    // whole branch takes the infinite transition with it, so a settled sheet is
-    // not invalidating a draw every frame for something nobody can see.
-    if (alpha <= 0f) return this
-    val transition = rememberInfiniteTransition(label = "pendingOrbit")
-    // Linear, and restarting rather than reversing: an eased or reversing lap
-    // reads as something rocking back and forth, not as something going round.
-    val lap by transition.animateFloat(
-        initialValue = 0f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = ORBIT_LAP_MILLIS, easing = LinearEasing),
-            repeatMode = RepeatMode.Restart,
-        ),
-        label = "pendingOrbitLap",
-    )
-    val color = MaterialTheme.colorScheme.primary
-    val track = remember { Path() }
-    val arc = remember { Path() }
-    val measure = remember { PathMeasure() }
-    return drawBehind {
-        val stroke = ORBIT_STROKE.toPx()
-        val bounds = size.toRect().deflate(stroke / 2f)
-        if (bounds.width <= 0f || bounds.height <= 0f) return@drawBehind
-        track.rewind()
-        // Fully rounded ends, so the corners never catch the eye as corners and
-        // the comet keeps an even speed the whole way round the words.
-        track.addRoundRect(RoundRect(bounds, CornerRadius(bounds.height / 2f)))
-        measure.setPath(track, forceClosed = true)
-        val length = measure.length
-        if (length <= 0f) return@drawBehind
-        val head = lap * length
-        val tail = length * ORBIT_TAIL_FRACTION
-        // Drawn as a chain of short arcs rather than one stroke: each carries
-        // its own alpha and width, so the streak thins and fades out behind the
-        // head instead of ending on a hard edge.
-        repeat(ORBIT_TAIL_STEPS) { step ->
-            val fade = 1f - step.toFloat() / ORBIT_TAIL_STEPS
-            drawOrbitArc(
-                measure = measure,
-                arc = arc,
-                from = head - tail * (step + 1) / ORBIT_TAIL_STEPS,
-                to = head - tail * step / ORBIT_TAIL_STEPS,
-                length = length,
-                color = color.copy(alpha = fade * fade * alpha),
-                width = stroke * (0.4f + 0.6f * fade),
-            )
-        }
-    }
-}
-
-/**
- * One arc of the comet, wrapped onto the closed track: a tail that has run off
- * the start of the path is drawn in two pieces rather than clamped, which is
- * what keeps the streak whole as the head crosses the seam.
- */
-private fun DrawScope.drawOrbitArc(
-    measure: PathMeasure,
-    arc: Path,
-    from: Float,
-    to: Float,
-    length: Float,
-    color: Color,
-    width: Float,
-) {
-    val start = ((from % length) + length) % length
-    val stop = start + (to - from)
-    if (stop <= length) {
-        strokeOrbitSegment(measure, arc, start, stop, color, width)
-    } else {
-        strokeOrbitSegment(measure, arc, start, length, color, width)
-        strokeOrbitSegment(measure, arc, 0f, stop - length, color, width)
-    }
-}
-
-private fun DrawScope.strokeOrbitSegment(
-    measure: PathMeasure,
-    arc: Path,
-    start: Float,
-    stop: Float,
-    color: Color,
-    width: Float,
-) {
-    if (stop <= start) return
-    arc.rewind()
-    measure.getSegment(start, stop, arc, startWithMoveTo = true)
-    drawPath(arc, color, style = Stroke(width = width, cap = StrokeCap.Round))
-}
-
-/**
- * One suggestion. Tap logs it, long-press opens the review sheet — the same
- * contract the hub re-log chips have always had, so the gesture the user
- * already knows keeps working now that the chips have a list beside them.
+ * One suggestion (`sugRow`): a row of the list card. Tapping the row opens
+ * the review sheet; the ⊕ (bare `add_circle` 26 in `primary`, 48 target)
+ * adds it at once, turns into a `success` check for 1.2 s and the sheet says
+ * so in a snackbar (SuggestionRow). A database hit still needs its portion
+ * confirmed, so its ⊕ opens the review sheet too.
  */
 @Composable
 private fun AddFoodSuggestionRow(
     suggestion: FoodSuggestion,
-    onClick: () -> Unit,
-    onLongClick: () -> Unit,
+    first: Boolean,
+    last: Boolean,
+    onReview: () -> Unit,
+    onQuickAdd: () -> Unit,
+    modifier: Modifier = Modifier,
     /** Meal planning mode: saved rows carry a Plan-for-a-day action. */
     planningMode: Boolean = false,
     onPlanSuggestion: ((FoodSuggestion) -> Unit)? = null,
 ) {
-    // SuggestionRow (step 7): 64 high on the sheet's light glass row
-    // (`surface-container-high` at 72 %, hairline, `radius-lg`), 44 thumbnail,
-    // name in `body`, kcal in `num-sm` `kcal`, details in `caption`, and the
-    // "+" on a 32 `primary-container` disc in a 48 slot.
     val colors = AvenTheme.colors
-    val shape = MaterialTheme.shapes.large
-    val fill = colors.surfaceContainerHigh.copy(alpha = SheetPillFillAlpha)
     val reviewLabel = stringResource(R.string.sheet_review_food)
-    val rowInteraction = remember { MutableInteractionSource() }
+    var added by remember(suggestion.key) { mutableStateOf(false) }
+    LaunchedEffect(added) {
+        if (added) {
+            delay(QUICK_ADD_CHECK_MS)
+            added = false
+        }
+    }
     Row(
-        Modifier
+        modifier
             .fillMaxWidth()
-            .avenFocusRing(rowInteraction, cornerRadius = AvenRadius.lg)
+            .avenListCardItem(first = first, last = last)
             .heightIn(min = AvenSize.rowSuggestion)
-            .clip(shape)
-            .pressScale(rowInteraction)
-            .background(fill)
-            .border(AvenSize.hairline, colors.outlineVariant, shape)
-            .combinedClickable(
-                interactionSource = rowInteraction,
-                indication = LocalIndication.current,
-                onClick = onClick,
-                onLongClick = onLongClick,
-                onLongClickLabel = reviewLabel,
-            )
-            .padding(start = AvenSpace.s12, end = AvenSpace.s4, top = AvenSpace.s8, bottom = AvenSpace.s8),
+            .padding(end = AvenSpace.s4),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(AvenSpace.s12),
     ) {
-        SuggestionThumbnail(suggestion)
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(AvenSpace.s2)) {
-            Text(
-                suggestion.name,
-                style = AvenType.body,
-                color = colors.onSurface,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(AvenSpace.s8),
-            ) {
+        Row(
+            Modifier
+                .weight(1f)
+                .heightIn(min = AvenSize.rowSuggestion)
+                .clickable(onClickLabel = reviewLabel, role = Role.Button, onClick = onReview)
+                .padding(start = AvenSpace.s12, end = AvenSpace.s12, top = AvenSpace.s8, bottom = AvenSpace.s8),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(AvenSpace.s12),
+        ) {
+            SuggestionThumbnail(suggestion)
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(AvenSpace.s2)) {
                 Text(
-                    energyText(suggestionCalories(suggestion)),
-                    style = AvenType.numSm,
-                    color = colors.kcal,
+                    suggestion.name,
+                    style = AvenType.body,
+                    color = colors.onSurface,
                     maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
+                // « 320 kcal · Récents · 150 g »: the kcal in their tint.
+                val kcal = energyText(suggestionCalories(suggestion))
+                val subtitle = suggestionSubtitle(suggestion)
                 Text(
-                    suggestionSubtitle(suggestion),
-                    style = AvenType.caption,
+                    buildAnnotatedString {
+                        withStyle(SpanStyle(color = colors.kcal, fontWeight = FontWeight.SemiBold)) {
+                            append(kcal)
+                        }
+                        if (subtitle.isNotBlank()) append(" · $subtitle")
+                    },
+                    style = AvenType.caption.tabular(),
                     color = colors.onSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
-            }
-            suggestionMacros(suggestion)?.let { macros ->
-                Text(
-                    macros,
-                    style = AvenType.caption,
-                    color = colors.onSurfaceVariant,
-                    maxLines = 1,
-                )
+                suggestionMacroGrams(suggestion)?.let { (p, c, f) ->
+                    MacroLetters(protein = p, carbs = c, fat = f)
+                }
             }
         }
         // Plan action (meal planning mode): saved meals/recipes only — a
@@ -1055,28 +1071,36 @@ private fun AddFoodSuggestionRow(
                     tint = colors.primary,
                 )
             }
-        } else {
-            // Mirrors the re-log chip's affordance, so "tap adds it" reads the
-            // same in the list as it does in the chip row above. Decorative:
-            // the row itself is the action.
-            Box(Modifier.size(AvenSize.touch), contentAlignment = Alignment.Center) {
-                Box(
-                    Modifier
-                        .size(SuggestionAddDisc)
-                        .background(colors.primaryContainer, CircleShape),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(
-                        AvenIcons.Filled.Add,
-                        contentDescription = null,
-                        tint = colors.onPrimaryContainer,
-                        modifier = Modifier.size(AvenSize.iconSm),
-                    )
+        }
+        val quickAddLabel = stringResource(R.string.cd_quick_add_food, suggestion.name)
+        val plusInteraction = remember { MutableInteractionSource() }
+        IconButton(
+            onClick = {
+                if (suggestion is FoodSuggestion.DatabaseHit) {
+                    onReview()
+                } else {
+                    added = true
+                    onQuickAdd()
                 }
-            }
+            },
+            modifier = Modifier
+                .pressScale(plusInteraction)
+                .semantics { contentDescription = quickAddLabel },
+            interactionSource = plusInteraction,
+        ) {
+            Icon(
+                if (added) AvenIcons.Filled.CheckCircle else AvenIcons.Filled.AddCircle,
+                contentDescription = null,
+                tint = if (added) colors.success else colors.primary,
+                modifier = Modifier.size(QuickAddIcon),
+            )
         }
     }
 }
+
+/** The ⊕ of a suggestion row (`.a-plus`, `add_circle` 26) and its check time. */
+internal val QuickAddIcon = 26.dp
+private const val QUICK_ADD_CHECK_MS = 1_200L
 
 /**
  * Square emoji/glyph tile, matching the Saved Meals row thumbnail so one food
@@ -1084,7 +1108,7 @@ private fun AddFoodSuggestionRow(
  * own, so they show the search glyph rather than a generic plate.
  */
 @Composable
-private fun SuggestionThumbnail(suggestion: FoodSuggestion) {
+internal fun SuggestionThumbnail(suggestion: FoodSuggestion) {
     // `size-thumb-sm` (44), `radius-md`, `surface-container-high`.
     Box(
         Modifier
@@ -1106,9 +1130,6 @@ private fun SuggestionThumbnail(suggestion: FoodSuggestion) {
         }
     }
 }
-
-/** The 32 `primary-container` disc of a suggestion row's "+". */
-private val SuggestionAddDisc = 32.dp
 
 /**
  * "More options" as a pill beside the capture tools, opening the entries that
@@ -1256,9 +1277,20 @@ internal fun suggestionGrams(suggestion: FoodSuggestion): Double? = when (sugges
     is FoodSuggestion.DatabaseHit -> suggestion.result.servingGrams?.takeIf { it > 0 } ?: 100.0
 }
 
-private fun suggestionMacros(suggestion: FoodSuggestion): String? = when (suggestion) {
-    is FoodSuggestion.DatabaseHit -> resultMacroLine(suggestion.result)
-    else -> null
+/**
+ * Protein, carbs and fat (g) of a suggestion for its [MacroLetters], or null
+ * when a database hit lacks one of them (an Open Food Facts product often
+ * does): a missing macro must not read as 0 g.
+ */
+internal fun suggestionMacroGrams(suggestion: FoodSuggestion): Triple<Double, Double, Double>? = when (suggestion) {
+    is FoodSuggestion.SavedFood -> suggestion.template.let { Triple(it.protein, it.carbs, it.fat) }
+    is FoodSuggestion.SavedRecipe -> suggestion.recipe.let { Triple(it.totalProtein, it.totalCarbs, it.totalFat) }
+    is FoodSuggestion.DatabaseHit -> suggestion.result.let { r ->
+        val p = r.proteinPerServing
+        val c = r.carbsPerServing
+        val f = r.fatPerServing
+        if (p != null && c != null && f != null) Triple(p, c, f) else null
+    }
 }
 
 /*

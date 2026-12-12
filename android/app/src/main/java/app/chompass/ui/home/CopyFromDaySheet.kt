@@ -211,7 +211,7 @@ internal fun CopyFromDaySheet(
 
                 groups.forEach { group ->
                     item(key = "copy-header-${group.id}") {
-                        MealSectionHeader(meal = group.meal)
+                        MealSectionHeader(meal = group.meal, modifier = Modifier.padding(top = 8.dp))
                     }
                     item(key = "copy-meal-${group.id}") {
                         ChompassSurface(
@@ -246,7 +246,6 @@ internal fun CopyFromDaySheet(
                             Box(Modifier.clickable(enabled = !isSaving) { if (!isSaving) onCopy(listOf(entry), targetDate) }) {
                                 FoodRow(entry = entry, rowShape = rowShape)
                             }
-                            if (index != group.entries.lastIndex) Divider()
                         }
                     }
                 }

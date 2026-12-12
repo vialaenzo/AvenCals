@@ -75,13 +75,8 @@ object ChompassNavTransitions {
             fadeOut(tween(AppMotion.NavFadeShortMs, easing = AppMotion.EasingStandard))
     }
 
-    /** Wax-field pan per bottom-tab ordinal step, as a fraction of screen width. The
-     *  pages slide a quarter width per switch while the lamp moves one step of this
-     *  fraction, so it trails the content and reads as a plane behind them. */
+    /** Ambient-halo pan per bottom-tab ordinal step, as a fraction of screen width. The
+     *  pages slide a quarter width per switch while the halos move one step of this
+     *  fraction, so they trail the content and read as a plane behind them. */
     const val TabParallaxStepFraction = 0.09f
-
-    /** Uniform overscan for the wax field, sized to cover the ±(n−1)/2-step pan
-     *  (four tabs → ±13.5% width) plus the ±3% tilt pan with margin, so the field
-     *  never exposes an edge. Keep tilt ≤ (overscan − 1)/2 − 0.135. */
-    const val TabParallaxOverscan = 1.40f
 }

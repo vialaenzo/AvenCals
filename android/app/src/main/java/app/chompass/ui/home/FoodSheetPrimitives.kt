@@ -56,6 +56,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.pluralStringResource
@@ -109,6 +110,9 @@ import app.chompass.ui.theme.AvenRadius
 import app.chompass.ui.theme.AvenSize
 import app.chompass.ui.theme.AvenSpace
 import app.chompass.ui.theme.AvenTheme
+import app.chompass.ui.theme.AvenCardRadius
+import app.chompass.ui.theme.AvenCardShape
+import app.chompass.ui.theme.tabular
 
 // Shared visual primitives for the food review/edit sheets. Names are
 // `Sheet*`-prefixed so they don't collide with the look-alike privates in
@@ -489,12 +493,15 @@ internal fun SheetToolbarPill(
 
 @Composable
 internal fun SheetSectionHeader(title: String) {
-    // Sheet section heading (step 7): `overline` in capitals, `on-surface`.
+    // Sheet section heading (`.a-sec`): `overline` in capitals, `on-surface`,
+    // 4 from the edge of the cards below it.
     Text(
         title.uppercase(java.util.Locale.getDefault()),
         style = AvenType.overline,
         color = AvenTheme.colors.onSurface,
-        modifier = Modifier.padding(start = AvenSpace.s16, top = AvenSpace.s8, bottom = AvenSpace.s4)
+        modifier = Modifier
+            .padding(start = AvenSpace.s4, end = AvenSpace.s4, top = AvenSpace.s8, bottom = AvenSpace.s4)
+            .semantics { heading() },
     )
 }
 
@@ -721,9 +728,12 @@ internal fun ServingQuantityCard(
                 .padding(summaryPadding),
             verticalAlignment = Alignment.CenterVertically,
         ) {
+            // `.a-pillrow` of the mockup: label in `body` muted, value in
+            // `body` `on-surface`, muted chevron.
             Text(
                 stringResource(R.string.sheet_quantity),
-                style = AvenType.bodyLg,
+                style = AvenType.body,
+                color = AvenTheme.colors.onSurfaceVariant,
                 modifier = Modifier.weight(1f).padding(end = 8.dp),
             )
             if (isLoadingUnits && unitOptions.isEmpty()) {
@@ -736,9 +746,8 @@ internal fun ServingQuantityCard(
             } else {
                 Text(
                     summaryValue,
-                    style = AvenType.bodyLg,
-                    fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.primary,
+                    style = AvenType.body.tabular(),
+                    color = AvenTheme.colors.onSurface,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -763,8 +772,10 @@ internal fun ServingQuantityCard(
             Icon(
                 AvenIcons.Filled.KeyboardArrowDown,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f),
-                modifier = Modifier.graphicsLayer { rotationZ = rotation },
+                tint = AvenTheme.colors.onSurfaceVariant,
+                modifier = Modifier
+                    .size(AvenSize.iconSm)
+                    .graphicsLayer { rotationZ = rotation },
             )
         }
 
@@ -951,6 +962,180 @@ internal fun ServingQuantityCard(
         }
     }
 }
+
+/**
+ * The « Repas » row of the food sheets (`.a-pillrow` button of the mockup's
+ * `reviewSheet`): the label in `body` `on-surface-variant`, the meal's name
+ * in `body` `on-surface` and a muted `expand_more` 20; tapping opens the meal
+ * menu under the value. [enabled] false keeps the row inert (analysis still
+ * running).
+ */
+@Composable
+internal fun SheetMealPickerRow(
+    mealType: String,
+    onMealTypeChange: (String) -> Unit,
+    includeOther: Boolean = false,
+    enabled: Boolean = true,
+) {
+    val colors = AvenTheme.colors
+    var expanded by remember { mutableStateOf(false) }
+    SheetPillRow(
+        onClick = { if (enabled) expanded = true },
+        onClickLabel = stringResource(R.string.cd_change_meal_type),
+        stateDescription = stringResource(
+            if (expanded && enabled) R.string.cd_expanded else R.string.cd_collapsed,
+        ),
+    ) {
+        Text(
+            stringResource(R.string.sheet_meal),
+            style = AvenType.body,
+            color = colors.onSurfaceVariant,
+            modifier = Modifier.weight(1f).padding(end = AvenSpace.s12),
+        )
+        // The menu anchors on this cluster, so it opens under the value.
+        Box {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(AvenSpace.s4),
+            ) {
+                Text(
+                    mealLabel(mealType),
+                    style = AvenType.body,
+                    color = colors.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Icon(
+                    AvenIcons.Filled.KeyboardArrowDown,
+                    contentDescription = null,
+                    tint = colors.onSurfaceVariant,
+                    modifier = Modifier.size(AvenSize.iconSm),
+                )
+            }
+            SheetGlassDropdownMenu(
+                expanded = expanded && enabled,
+                onDismissRequest = { expanded = false },
+                menuWidth = MealMenuWidth,
+            ) {
+                for (m in pickerMealIds(includeOther = includeOther)) {
+                    SheetGlassDropdownMenuItem(
+                        label = mealLabel(m),
+                        leadingIcon = sheetMealIcon(m),
+                        selected = m == mealType,
+                        onClick = {
+                            onMealTypeChange(m)
+                            expanded = false
+                        },
+                    )
+                }
+            }
+        }
+    }
+}
+
+/**
+ * An error line of the food sheets: the `error` icon (20) then the message in
+ * `body`, both in the `error` role (never a raw red).
+ */
+@Composable
+internal fun SheetErrorLine(message: String, modifier: Modifier = Modifier) {
+    val colors = AvenTheme.colors
+    Row(
+        modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(AvenSpace.s8),
+        verticalAlignment = Alignment.Top,
+    ) {
+        Icon(
+            AvenIcons.Filled.Error,
+            contentDescription = null,
+            tint = colors.error,
+            modifier = Modifier.size(AvenSize.iconSm),
+        )
+        Text(message, style = AvenType.body, color = colors.error, modifier = Modifier.weight(1f))
+    }
+}
+
+/** Width of the meal menu of [SheetMealPickerRow]. */
+private val MealMenuWidth = 184.dp
+
+/**
+ * A label / value row of the food sheets (`.a-pillrow` of the mockup): the
+ * label in `body` `on-surface-variant`, the value in `body` `on-surface`
+ * (tabular figures) at the end. [onClick] makes it a button (time, date).
+ */
+@Composable
+internal fun SheetValueRow(
+    label: String,
+    value: String,
+    onClick: (() -> Unit)? = null,
+    onClickLabel: String? = null,
+) {
+    SheetPillRow(onClick = onClick, onClickLabel = onClickLabel) {
+        Text(
+            label,
+            style = AvenType.body,
+            color = AvenTheme.colors.onSurfaceVariant,
+            modifier = Modifier.weight(1f).padding(end = AvenSpace.s12),
+        )
+        Text(
+            value,
+            style = AvenType.body.tabular(),
+            color = AvenTheme.colors.onSurface,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
+}
+
+/**
+ * Flat card of the food sheets (`.a-card.flat`, nutrition and totals of the
+ * mockup): `surface-container`, 0.5 `outline-variant`, `radius-xl`, 14 / 16
+ * padding. [onClick] makes it a button (the review's card opens the editable
+ * values); [stateDescription] announces that state.
+ */
+@Composable
+internal fun SheetFlatCard(
+    modifier: Modifier = Modifier,
+    onClick: (() -> Unit)? = null,
+    stateDescription: String? = null,
+    content: @Composable RowScope.() -> Unit,
+) {
+    val colors = AvenTheme.colors
+    val interaction = remember { MutableInteractionSource() }
+    Row(
+        modifier
+            .fillMaxWidth()
+            .avenFocusRing(interaction, cornerRadius = AvenCardRadius)
+            .clip(AvenCardShape)
+            .background(colors.surfaceContainer)
+            .border(AvenSize.hairline, colors.outlineVariant, AvenCardShape)
+            .then(
+                if (stateDescription != null) {
+                    Modifier.semantics { this.stateDescription = stateDescription }
+                } else {
+                    Modifier
+                },
+            )
+            .then(
+                if (onClick != null) {
+                    Modifier.clickable(
+                        interactionSource = interaction,
+                        indication = LocalIndication.current,
+                        role = Role.Button,
+                        onClick = onClick,
+                    )
+                } else {
+                    Modifier
+                },
+            )
+            .padding(horizontal = AvenSpace.s16, vertical = FlatCardVerticalPadding),
+        verticalAlignment = Alignment.CenterVertically,
+        content = content,
+    )
+}
+
+/** `.a-card.flat` vertical padding in the food sheets (14). */
+private val FlatCardVerticalPadding = 14.dp
 
 @Composable
 internal fun SheetNutritionRow(

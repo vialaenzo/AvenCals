@@ -1,5 +1,6 @@
 package app.chompass.ui.settings
 
+import app.chompass.ui.components.AvenBubble
 import app.chompass.ui.icons.AvenIcons
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
@@ -8,7 +9,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -45,7 +45,7 @@ internal fun SettingsLocalBackupSection(
             checked = enabled,
             onChange = onEnabledChange,
         )
-        HorizontalDivider()
+        SettingsDivider()
         Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
             Row(
                 Modifier
@@ -54,7 +54,7 @@ internal fun SettingsLocalBackupSection(
                     .padding(vertical = 14.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                SettingsIconBubble(icon = AvenIcons.Outlined.FolderOpen)
+                AvenBubble(icon = AvenIcons.Outlined.FolderOpen)
                 Spacer(Modifier.width(SettingsIconGap))
                 Column {
                     Text(
@@ -70,7 +70,7 @@ internal fun SettingsLocalBackupSection(
                 }
             }
         }
-        HorizontalDivider()
+        SettingsDivider()
         ToggleRow(
             label = stringResource(R.string.settings_local_backup_auto),
             checked = autoBackup,
@@ -87,7 +87,7 @@ internal fun SettingsLocalBackupSection(
             },
             modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 10.dp),
         )
-        HorizontalDivider()
+        SettingsDivider()
         Row(
             Modifier
                 .fillMaxWidth()
@@ -95,7 +95,7 @@ internal fun SettingsLocalBackupSection(
                 .padding(horizontal = 16.dp, vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            SettingsIconBubble(
+            AvenBubble(
                 icon = AvenIcons.Outlined.Save,
                 tint = if (enabled) null else MaterialTheme.colorScheme.outline,
             )

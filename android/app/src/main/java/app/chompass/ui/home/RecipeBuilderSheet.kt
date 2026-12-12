@@ -1,5 +1,15 @@
 package app.chompass.ui.home
 
+import androidx.compose.runtime.key
+import app.chompass.ui.components.AvenField
+import app.chompass.ui.components.AvenListCard
+import app.chompass.ui.components.AvenButton
+import app.chompass.ui.components.AvenButtonVariant
+import app.chompass.ui.components.MacroLetters
+import app.chompass.ui.components.AvenSheetBody
+import app.chompass.ui.components.energyUnitLabel
+import app.chompass.ui.components.energyNumberText
+import app.chompass.ui.theme.tabular
 import androidx.compose.foundation.border
 import app.chompass.ui.theme.AvenCardShape
 import app.chompass.ui.theme.AvenSize
@@ -114,7 +124,6 @@ fun RecipeBuilderSheet(
     var confirmDelete by remember { mutableStateOf(false) }
     var name by remember(recipe.id) { mutableStateOf(recipe.name) }
     var mealType by remember(recipe.id) { mutableStateOf(recipe.mealType) }
-    var mealMenuExpanded by remember { mutableStateOf(false) }
     var ingredients by remember(recipe.id) { mutableStateOf(recipe.ingredients) }
     var showManualEntry by remember { mutableStateOf(false) }
     val allRecipes by container.recipeRepository.recipes.collectAsState(initial = emptyList())
@@ -174,83 +183,113 @@ fun RecipeBuilderSheet(
         onDismiss = onDismiss,
         sheetState = state,
     ) {
+        // Mockup `recipeSheet`: « Annuler · Nouvelle recette » on top,
+        // « Enregistrer » as the sticky pill (disabled until the recipe has a
+        // name), « Ajouter au journal » kept as its text action.
         SheetReviewToolbar(
             title = stringResource(if (isNew) R.string.recipe_builder_title_new else R.string.recipe_builder_title_edit),
-            primaryLabel = stringResource(R.string.recipe_builder_log_now),
-            secondaryLabel = stringResource(R.string.recipe_builder_save),
-            primaryEnabled = canLog,
             onCancel = onDismiss,
-            onPrimary = { if (canLog) onLogNow(current()) },
-            onSecondary = { if (canSave) onSave(current()) }
         )
 
-        // #84-class hardening: nothing follows this list today; the weight
-        // makes that explicit so a future trailing control cannot be pushed
-        // past the sheet clip.
+        // #84-class hardening: the weight keeps the sticky bar below on screen.
         LazyColumn(
-            modifier = Modifier.fillMaxWidth().weight(1f, fill = false).padding(bottom = 28.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
+            modifier = Modifier.fillMaxWidth().weight(1f, fill = false),
+            // `.a-sbody`: 20 on the sides, 16 between the blocks.
+            contentPadding = PaddingValues(
+                start = AvenSheetBody.horizontal,
+                end = AvenSheetBody.horizontal,
+                top = AvenSheetBody.top,
+                bottom = AvenSheetBody.bottom,
+            ),
+            verticalArrangement = AvenSheetBody.arrangement,
         ) {
             item {
-                Column(Modifier.padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedTextField(
+                Column(verticalArrangement = Arrangement.spacedBy(AvenSpace.s8)) {
+                    AvenField(
                         value = name,
                         onValueChange = { name = it },
-                        placeholder = { Text(stringResource(R.string.recipe_builder_name_placeholder)) },
-                        singleLine = true,
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = MaterialTheme.shapes.medium,
-                        colors = avenTextFieldColors(),
+                        label = stringResource(R.string.sheet_name),
+                        placeholder = stringResource(R.string.recipe_builder_name_placeholder),
                     )
+                    // Servings the source declared (Mealie); display-only.
                     recipe.servingsPerRecipe?.takeIf { it > 0 }?.let { servings ->
                         Text(
                             stringResource(R.string.recipe_servings_format, formatServings(servings)),
-                            style = AvenType.body,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            style = AvenType.caption,
+                            color = AvenTheme.colors.onSurfaceVariant,
+                            modifier = Modifier.padding(horizontal = AvenSpace.s4),
                         )
                     }
                 }
             }
 
-            item { SheetSectionHeader(stringResource(R.string.sheet_meal)) }
             item {
-                Box(Modifier.padding(horizontal = 20.dp)) {
-                    SheetPillRow(onClick = { mealMenuExpanded = true }) {
-                        Text(stringResource(R.string.sheet_meal_type), style = AvenType.bodyLg, modifier = Modifier.weight(1f))
-                        Box {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Icon(
-                                    sheetMealIcon(mealType),
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.primary,
-                                    modifier = Modifier.size(20.dp)
-                                )
-                                Spacer(Modifier.width(6.dp))
-                                Text(
-                                    mealLabel(mealType),
-                                    style = AvenType.bodyLg,
-                                    color = MaterialTheme.colorScheme.primary,
-                                    fontWeight = FontWeight.Medium
-                                )
-                            }
-                            SheetGlassDropdownMenu(
-                                expanded = mealMenuExpanded,
-                                onDismissRequest = { mealMenuExpanded = false },
-                                menuWidth = 184.dp
+                SheetMealPickerRow(
+                    mealType = mealType,
+                    onMealTypeChange = { mealType = it },
+                )
+            }
+
+            // Ingredients first, then the search that adds to them (mockup).
+            item { SheetSectionHeader(stringResource(R.string.sheet_constituents)) }
+            item {
+                RecipeIngredientList(
+                    ingredients = ingredients,
+                    emptyText = stringResource(R.string.recipe_builder_no_ingredients),
+                    onChange = { updated ->
+                        ingredients = ingredients.map { if (it.id == updated.id) updated else it }
+                    },
+                    onRemove = { removed ->
+                        ingredients = ingredients.filterNot { it.id == removed.id }
+                    },
+                )
+            }
+
+            // WP2 fill-missing: a `warning` line with its icon, the primary
+            // action under it; Save commits, dismiss discards (undo for free).
+            if (aiFeaturesEnabled && gappedIngredients.isNotEmpty()) {
+                item {
+                    Column(
+                        Modifier.fillMaxWidth().padding(horizontal = AvenSpace.s4),
+                        verticalArrangement = Arrangement.spacedBy(AvenSpace.s4),
+                    ) {
+                        val step = fillingStep
+                        if (step != null) {
+                            Text(
+                                stringResource(R.string.recipe_builder_filling, step + 1, fillTotal),
+                                style = AvenType.body,
+                                color = AvenTheme.colors.onSurfaceVariant,
+                            )
+                        } else {
+                            Row(
+                                horizontalArrangement = Arrangement.spacedBy(AvenSpace.s8),
+                                verticalAlignment = Alignment.Top,
                             ) {
-                                for (m in pickerMealIds()) {
-                                    SheetGlassDropdownMenuItem(
-                                        label = mealLabel(m),
-                                        leadingIcon = sheetMealIcon(m),
-                                        selected = m == mealType,
-                                        onClick = {
-                                            mealType = m
-                                            mealMenuExpanded = false
-                                        }
-                                    )
-                                }
+                                Icon(
+                                    AvenIcons.Filled.WarningAmber,
+                                    contentDescription = null,
+                                    tint = AvenTheme.colors.warning,
+                                    modifier = Modifier.size(AvenSize.iconSm),
+                                )
+                                Text(
+                                    pluralStringResource(
+                                        R.plurals.recipe_builder_fill_missing,
+                                        gappedIngredients.size,
+                                        gappedIngredients.size,
+                                    ),
+                                    style = AvenType.body,
+                                    color = AvenTheme.colors.warning,
+                                    modifier = Modifier.weight(1f),
+                                )
                             }
+                            AvenButton(
+                                text = stringResource(R.string.edit_ai_missing_action),
+                                onClick = { runFill() },
+                                variant = AvenButtonVariant.Text,
+                                compact = true,
+                            )
                         }
+                        fillError?.let { SheetErrorLine(it) }
                     }
                 }
             }
@@ -263,7 +302,6 @@ fun RecipeBuilderSheet(
                     container = container,
                     onAdd = { ingredient -> ingredients = ingredients + ingredient },
                     onManualEntry = { showManualEntry = true },
-                    modifier = Modifier.padding(horizontal = 20.dp),
                     // Other recipes as sub-recipes; never one that already
                     // uses this recipe (no cycles).
                     recipes = subRecipeCandidates,
@@ -271,128 +309,52 @@ fun RecipeBuilderSheet(
                 )
             }
 
-            if (ingredients.isEmpty()) {
-                item {
-                    Text(
-                        stringResource(R.string.recipe_builder_no_ingredients),
-                        style = AvenType.body,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(horizontal = 20.dp)
-                    )
-                }
-            } else {
-                items(ingredients, key = { it.id }) { ingredient ->
-                    IngredientRow(
-                        ingredient = ingredient,
-                        onChange = { updated ->
-                            ingredients = ingredients.map { if (it.id == updated.id) updated else it }
-                        },
-                        onRemove = {
-                            ingredients = ingredients.filterNot { it.id == ingredient.id }
-                        }
-                    )
-                }
-
-                // WP2 fill-missing: same note family as MissingValuesNote —
-                // muted scan line + primary action; Save commits, dismiss
-                // discards (undo for free).
-                if (aiFeaturesEnabled && gappedIngredients.isNotEmpty()) {
-                    item {
-                        Column(
-                            Modifier.fillMaxWidth().padding(horizontal = 20.dp),
-                            verticalArrangement = Arrangement.spacedBy(6.dp)
-                        ) {
-                            val step = fillingStep
-                            if (step != null) {
-                                Text(
-                                    stringResource(R.string.recipe_builder_filling, step + 1, fillTotal),
-                                    style = AvenType.body,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                            } else {
-                                Text(
-                                    pluralStringResource(
-                                        R.plurals.recipe_builder_fill_missing,
-                                        gappedIngredients.size,
-                                        gappedIngredients.size,
-                                    ),
-                                    style = AvenType.body,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                                Text(
-                                    stringResource(R.string.edit_ai_missing_action),
-                                    style = AvenType.body,
-                                    fontWeight = FontWeight.SemiBold,
-                                    color = MaterialTheme.colorScheme.primary,
-                                    modifier = Modifier.clickable { runFill() },
-                                )
-                            }
-                            fillError?.let {
-                                Text(it, color = Color.Red, style = AvenType.body)
-                            }
-                        }
-                    }
-                }
-
-                item {
-                    // Design v3 (mockup « Nouvelle recette »): the totals in a card,
-                    // kcal in `num-lg` in its tone, the macro chips under it.
-                    Column(
-                        Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 20.dp, vertical = 8.dp)
-                            .clip(AvenCardShape)
-                            .background(AvenTheme.colors.surfaceContainer)
-                            .border(AvenSize.hairline, AvenTheme.colors.outlineVariant, AvenCardShape)
-                            .padding(horizontal = AvenSpace.s16, vertical = 14.dp),
-                        verticalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        val total = current()
-                        Text(
-                            energyText(total.totalCalories),
-                            style = AvenType.numLg,
-                            color = AvenTheme.colors.kcal
-                        )
-                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            MacroChip(MacroKind.PROTEIN, total.totalProtein)
-                            MacroChip(MacroKind.CARBS, total.totalCarbs)
-                            MacroChip(MacroKind.FAT, total.totalFat)
-                        }
-                    }
-                }
+            if (ingredients.isNotEmpty()) {
+                item { RecipeTotalsCard(current()) }
             }
 
             if (!isNew && (onDelete != null || onDuplicate != null)) {
                 item {
                     Row(
-                        Modifier.fillMaxWidth().padding(horizontal = 8.dp),
+                        Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
                     ) {
                         if (onDuplicate != null) {
-                            TextButton(onClick = { if (canSave) onDuplicate(current()) }, enabled = canSave) {
-                                Icon(AvenIcons.Outlined.ContentCopy, contentDescription = null, modifier = Modifier.size(18.dp))
-                                Spacer(Modifier.width(6.dp))
-                                Text(stringResource(R.string.recipe_duplicate))
+                            AvenButton(
+                                onClick = { if (canSave) onDuplicate(current()) },
+                                variant = AvenButtonVariant.Text,
+                                enabled = canSave,
+                                hasIcon = true,
+                            ) {
+                                Icon(AvenIcons.Outlined.ContentCopy, contentDescription = null, modifier = Modifier.size(AvenSize.iconSm))
+                                Text(stringResource(R.string.recipe_duplicate), style = AvenType.label)
                             }
                         } else {
                             Spacer(Modifier.width(1.dp))
                         }
                         if (onDelete != null) {
-                            TextButton(
+                            AvenButton(
                                 onClick = { confirmDelete = true },
-                                colors = ButtonDefaults.textButtonColors(
-                                    contentColor = MaterialTheme.colorScheme.error,
-                                ),
+                                variant = AvenButtonVariant.DangerText,
+                                hasIcon = true,
                             ) {
-                                Icon(AvenIcons.Outlined.Delete, contentDescription = null, modifier = Modifier.size(18.dp))
-                                Spacer(Modifier.width(6.dp))
-                                Text(stringResource(R.string.recipe_delete))
+                                Icon(AvenIcons.Outlined.Delete, contentDescription = null, modifier = Modifier.size(AvenSize.iconSm))
+                                Text(stringResource(R.string.recipe_delete), style = AvenType.label)
                             }
                         }
                     }
                 }
             }
         }
+
+        SheetStickyPrimaryBar(
+            primaryLabel = stringResource(R.string.recipe_builder_save),
+            primaryEnabled = canSave,
+            onPrimary = { if (canSave) onSave(current()) },
+            textActionLabel = stringResource(R.string.recipe_builder_log_now),
+            onTextAction = { if (canLog) onLogNow(current()) },
+            textActionEnabled = canLog,
+        )
     }
 
     if (confirmDelete && onDelete != null) {
@@ -433,6 +395,97 @@ fun RecipeBuilderSheet(
     }
 }
 
+/**
+ * The recipe totals (`.a-card.flat`, mockup `recipeSheet`): the energy in
+ * `num-lg` in the `kcal` tone, its unit in a muted caption, the macro
+ * letters under it. Shared by the builder and the log sheet.
+ */
+@Composable
+internal fun RecipeTotalsCard(recipe: Recipe, modifier: Modifier = Modifier) {
+    val colors = AvenTheme.colors
+    Column(
+        modifier
+            .fillMaxWidth()
+            .clip(AvenCardShape)
+            .background(colors.surfaceContainer)
+            .border(AvenSize.hairline, colors.outlineVariant, AvenCardShape)
+            .padding(horizontal = AvenSpace.s16, vertical = RecipeTotalsVertical),
+        verticalArrangement = Arrangement.spacedBy(RecipeTotalsGap),
+    ) {
+        Row(
+            verticalAlignment = Alignment.Bottom,
+            horizontalArrangement = Arrangement.spacedBy(RecipeTotalsGap),
+        ) {
+            Text(
+                energyNumberText(recipe.totalCalories),
+                style = AvenType.numLg,
+                color = colors.kcal,
+                modifier = Modifier.alignByBaseline(),
+            )
+            Text(
+                energyUnitLabel(),
+                style = AvenType.caption,
+                color = colors.onSurfaceVariant,
+                modifier = Modifier.alignByBaseline(),
+            )
+        }
+        MacroLetters(
+            protein = recipe.totalProtein,
+            carbs = recipe.totalCarbs,
+            fat = recipe.totalFat,
+            style = AvenType.body,
+            spacing = AvenSpace.s12,
+        )
+    }
+}
+
+/** `.a-card.flat` padding: 14 above and below; 6 between its parts. */
+private val RecipeTotalsVertical = 14.dp
+private val RecipeTotalsGap = 6.dp
+
+/**
+ * The ingredients of a recipe in ONE list card (`.a-list`), one
+ * [IngredientRow] per ingredient split by hairlines; [emptyText] as a muted
+ * caption when there is none.
+ */
+@Composable
+internal fun RecipeIngredientList(
+    ingredients: List<RecipeIngredient>,
+    emptyText: String,
+    onChange: (RecipeIngredient) -> Unit,
+    onRemove: (RecipeIngredient) -> Unit,
+) {
+    if (ingredients.isEmpty()) {
+        Text(
+            emptyText,
+            style = AvenType.caption,
+            color = AvenTheme.colors.onSurfaceVariant,
+            modifier = Modifier.padding(horizontal = AvenSpace.s4),
+        )
+        return
+    }
+    AvenListCard {
+        for (ingredient in ingredients) {
+            // Keyed: the amount field's draft follows its ingredient when one
+            // above it is removed.
+            key(ingredient.id) {
+                IngredientRow(
+                    ingredient = ingredient,
+                    onChange = onChange,
+                    onRemove = { onRemove(ingredient) },
+                )
+            }
+        }
+    }
+}
+
+/**
+ * One ingredient (`.a-srow`): a 44 thumbnail, the name in `body`, a muted
+ * caption (« 1 tasse · sans grammage · 120 kcal » or just the energy when the
+ * weight is known), the macro letters, and ✕ in a 48 target. The amount
+ * editor sits under the text: grams / ml for a weighed ingredient, the ×0.25
+ * stepper otherwise (48 targets).
+ */
 @Composable
 internal fun IngredientRow(
     ingredient: RecipeIngredient,
@@ -440,40 +493,36 @@ internal fun IngredientRow(
     onRemove: () -> Unit
 ) {
     var askWeight by remember { mutableStateOf(false) }
-    val isDark = isDarkTheme()
-    val rowFill = AvenTheme.colors.surfaceContainerHigh.copy(alpha = SheetPillFillAlpha)
+    val colors = AvenTheme.colors
     Column(
         Modifier
             .fillMaxWidth()
-            .padding(horizontal = 20.dp)
-            .clip(MaterialTheme.shapes.large)
-            .background(rowFill)
-            .padding(horizontal = 14.dp, vertical = 10.dp),
-        verticalArrangement = Arrangement.spacedBy(6.dp)
+            .padding(start = AvenSpace.s12, end = AvenSpace.s4, top = AvenSpace.s8, bottom = AvenSpace.s8),
+        verticalArrangement = Arrangement.spacedBy(AvenSpace.s4),
     ) {
         Row(
             Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(10.dp)
+            horizontalArrangement = Arrangement.spacedBy(AvenSpace.s12),
         ) {
             Box(
                 Modifier
-                    .size(40.dp)
-                    .clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.06f)),
+                    .size(AvenSize.thumbSm)
+                    .clip(MaterialTheme.shapes.medium)
+                    .background(colors.surfaceContainerHigh),
                 contentAlignment = Alignment.Center
             ) {
                 if (ingredient.emoji != null) {
-                    Text(ingredient.emoji, fontSize = 20.sp)
+                    Text(ingredient.emoji, style = AvenType.titleSheet, maxLines = 1)
                 } else {
-                    Icon(AvenIcons.Filled.Restaurant, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
+                    Icon(AvenIcons.Filled.Restaurant, contentDescription = null, tint = colors.primary, modifier = Modifier.size(AvenSize.iconSm))
                 }
             }
 
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(ingredient.name, style = AvenType.body, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                // Weighted ingredients show their kcal only (the amount is the
-                // field on the right); legacy rows keep the imported text.
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(AvenSpace.s2)) {
+                Text(ingredient.name, style = AvenType.body, color = colors.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                // Weighted ingredients show their energy only (the amount is
+                // the field below); legacy rows keep the imported text.
                 val amountUnit = if (ingredient.hasWeight) {
                     null
                 } else {
@@ -483,61 +532,59 @@ internal fun IngredientRow(
                 }
                 Text(
                     listOfNotNull(
-                    amountUnit,
-                    // AvenCals: no weight known, so no grams to show.
-                    if (ingredient.hasWeight) null else stringResource(R.string.food_no_weight),
-                    energyText(ingredient.calories),
-                ).joinToString(" · "),
-                    style = AvenType.body,
-                    color = MaterialTheme.colorScheme.primary
+                        amountUnit,
+                        // AvenCals: no weight known, so no grams to show.
+                        if (ingredient.hasWeight) null else stringResource(R.string.food_no_weight),
+                        energyText(ingredient.calories),
+                    ).joinToString(" · "),
+                    style = AvenType.caption.tabular(),
+                    color = colors.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
+                // AvenCals: this ingredient's macros for its current amount.
+                MacroLetters(protein = ingredient.protein, carbs = ingredient.carbs, fat = ingredient.fat)
             }
 
+            IconButton(onClick = onRemove) {
+                Icon(
+                    AvenIcons.Filled.Close,
+                    contentDescription = stringResource(R.string.recipe_builder_remove_ingredient),
+                    tint = colors.onSurfaceVariant,
+                    modifier = Modifier.size(AvenSize.iconSm)
+                )
+            }
+        }
+        Row(
+            Modifier.padding(start = AvenSize.thumbSm + AvenSpace.s12),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
             if (ingredient.hasWeight) {
                 IngredientAmountField(ingredient = ingredient, onChange = onChange)
             } else {
-                // Unknown weight (older recipes, Mealie imports): the previous
-                // ×0.25 multiplier stays the only way to scale.
+                // Unknown weight (older recipes, Mealie imports): the ×0.25
+                // multiplier stays the only way to scale, until it is weighed.
                 IconButton(
                     onClick = { onChange(ingredient.copy(quantityScale = (ingredient.quantityScale - 0.25).coerceAtLeast(0.25))) },
-                    modifier = Modifier.minimumInteractiveComponentSize().size(28.dp)
-                ) { Icon(AvenIcons.Filled.Remove, contentDescription = stringResource(R.string.cd_ingredient_decrease), modifier = Modifier.size(16.dp)) }
+                ) { Icon(AvenIcons.Filled.Remove, contentDescription = stringResource(R.string.cd_ingredient_decrease), modifier = Modifier.size(AvenSize.iconSm)) }
 
                 Text(
                     stringResource(R.string.recipe_builder_scale_format, ingredient.quantityScale),
-                    style = AvenType.body,
-                    fontWeight = FontWeight.Medium,
-                    modifier = Modifier.padding(horizontal = 2.dp)
+                    style = AvenType.numSm,
+                    color = colors.onSurface,
                 )
 
                 IconButton(
                     onClick = { onChange(ingredient.copy(quantityScale = ingredient.quantityScale + 0.25)) },
-                    modifier = Modifier.minimumInteractiveComponentSize().size(28.dp)
-                ) { Icon(AvenIcons.Filled.Add, contentDescription = stringResource(R.string.cd_ingredient_increase), modifier = Modifier.size(16.dp)) }
-            }
+                ) { Icon(AvenIcons.Filled.Add, contentDescription = stringResource(R.string.cd_ingredient_increase), modifier = Modifier.size(AvenSize.iconSm)) }
 
-            IconButton(onClick = onRemove, modifier = Modifier.size(28.dp)) {
-                Icon(
-                    AvenIcons.Filled.Close,
-                    contentDescription = stringResource(R.string.recipe_builder_remove_ingredient),
-                    modifier = Modifier.size(16.dp)
+                // AvenCals: weigh a weightless ingredient once; it then edits by grams.
+                AvenButton(
+                    text = stringResource(R.string.recipe_set_weight),
+                    onClick = { askWeight = true },
+                    variant = AvenButtonVariant.Text,
+                    compact = true,
                 )
-            }
-        }
-        // AvenCals: this ingredient's macros for its current amount (the recipe
-        // totals below only gave the sum). Aligned under the name.
-        Row(
-            Modifier.padding(start = 50.dp),
-            horizontalArrangement = Arrangement.spacedBy(6.dp)
-        ) {
-            MacroChip(MacroKind.PROTEIN, ingredient.protein)
-            MacroChip(MacroKind.CARBS, ingredient.carbs)
-            MacroChip(MacroKind.FAT, ingredient.fat)
-        }
-        // AvenCals: weigh a weightless ingredient once; it then edits by grams.
-        if (!ingredient.hasWeight) {
-            TextButton(onClick = { askWeight = true }, modifier = Modifier.padding(start = 42.dp)) {
-                Text(stringResource(R.string.recipe_set_weight))
             }
         }
     }

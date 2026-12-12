@@ -24,48 +24,71 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.chompass.R
 
-data class BottomTab(val route: String, val icon: ImageVector, @get:StringRes val labelRes: Int)
+/**
+ * One bottom tab. As in the mockup (`.a-tab`), the icon is outlined at rest and
+ * filled ([selectedIcon]) on the current tab.
+ */
+data class BottomTab(
+    val route: String,
+    val icon: ImageVector,
+    val selectedIcon: ImageVector,
+    @get:StringRes val labelRes: Int,
+)
 
 val BottomTabs = listOf(
-    BottomTab(ChompassRoutes.HOME, AvenIcons.Filled.Home, R.string.nav_home),
-    BottomTab(ChompassRoutes.PROGRESS, AvenIcons.Filled.BarChart, R.string.nav_progress),
-    BottomTab(ChompassRoutes.SETTINGS, AvenIcons.Filled.Settings, R.string.nav_settings),
+    BottomTab(ChompassRoutes.HOME, AvenIcons.Outlined.Home, AvenIcons.Filled.Home, R.string.nav_home),
+    BottomTab(
+        ChompassRoutes.PROGRESS,
+        AvenIcons.AutoMirrored.Outlined.ShowChart,
+        AvenIcons.AutoMirrored.Filled.ShowChart,
+        R.string.nav_progress,
+    ),
+    BottomTab(ChompassRoutes.SETTINGS, AvenIcons.Outlined.Settings, AvenIcons.Filled.Settings, R.string.nav_settings),
 )
 
 /** AvenCals fork: the Coach tab is gone, so every tab always shows. */
 fun bottomTabs(): List<BottomTab> = BottomTabs
 
 /**
- * Content padding above the floating bottom pill: nav inset + 16 + 64 dp. The
- * pill takes the navigation-bar inset itself, so this must repeat it — a plain
- * constant left the last scroll item sitting `inset` low, its bottom corners
- * hidden behind the pill and its straight edges cut at the screen bottom.
+ * Bottom padding of a screen's scroll content: 120 dp above the navigation-bar
+ * inset, as the mockup's `.view` (`padding-bottom: 120px`). That is the pill's
+ * footprint (16 + 64) plus 40 dp of air, so the last row clears the pill at max
+ * scroll. The pill takes the navigation-bar inset itself, so this must repeat
+ * it — a plain constant left the last scroll item sitting `inset` low, its
+ * bottom corners hidden behind the pill. The classic bar (80 + inset) gets the
+ * same 120, i.e. 40 dp of air too.
  */
 val BottomNavScrollPadding: Dp
-    @Composable get() = 80.dp + with(LocalDensity.current) {
+    @Composable get() = 120.dp + with(LocalDensity.current) {
         WindowInsets.navigationBars.getBottom(this).toDp()
     }
 
-val BottomNavDockedControlPadding = 72.dp
+/** Height the bottom pill takes above the navigation-bar inset: 16 dp margin + 64 dp pill. */
+val BottomNavDockedControlPadding = 80.dp
 
-/** Docked overlays (FAB, chips, snackbar) sit this far above the bottom pill. */
+/**
+ * Docked overlays (FAB, chips, snackbar) sit this far above the navigation-bar
+ * inset: 96 dp, the mockup's `.fabs` (`bottom: calc(96px + inset)`), i.e. 16 dp
+ * above the pill.
+ */
 val BottomOverlayPadding = BottomNavDockedControlPadding + 16.dp
 
 /**
- * Extra scroll clearance for lists under a docked overlay (#156 — at max scroll
- * the Add button covered the last row's trailing chips): FAB 56dp tall, floating
- * 8dp above the pill top ([BottomOverlayPadding] 88 − pill's 16 + 64), plus 8dp
- * of air above the button — the same 8dp that separates the pill from the
- * button, so the last scrolled row keeps that gap too.
+ * Extra clearance for whatever must stay above a docked FAB: the 56 dp button
+ * plus 8 dp of air. The snackbar host sits [BottomOverlayPadding] + this, so an
+ * Undo tap never lands on the Add button (audit R2); the food log scrolls
+ * [BottomNavScrollPadding] + this, which leaves its last row 32 dp above the
+ * button at max scroll (#156: the button used to cover the row's trailing chips).
  */
-val BottomFabScrollClearance = 72.dp
+val BottomFabScrollClearance = 64.dp
 
 /**
  * Codeberg #158: the classic docked Material 3 navigation bar — the standard Android
  * bottom bar the floating pill replaced, driven by the same [FloatingPillItem]s as the
- * pill. [NavigationBar] consumes the navigation-bar inset itself, so its 80 dp height
- * plus the inset equals [BottomNavScrollPadding] and no content padding constant
- * changes with the style. The update badge mirrors the pill's 8 dp dot.
+ * pill (outlined icon at rest, filled when selected). [NavigationBar] consumes the
+ * navigation-bar inset itself, so its 80 dp height plus the inset equals the pill's
+ * footprint and no content padding constant changes with the style. The update badge
+ * mirrors the pill's 8 dp dot.
  */
 @Composable
 fun ChompassClassicBottomBar(items: List<FloatingPillItem>, modifier: Modifier = Modifier) {
@@ -87,10 +110,10 @@ fun ChompassClassicBottomBar(items: List<FloatingPillItem>, modifier: Modifier =
                                 )
                             },
                         ) {
-                            Icon(item.icon, contentDescription = null)
+                            Icon(item.iconFor(item.selected == true), contentDescription = null)
                         }
                     } else {
-                        Icon(item.icon, contentDescription = null)
+                        Icon(item.iconFor(item.selected == true), contentDescription = null)
                     }
                 },
                 label = { Text(item.label) },

@@ -1,7 +1,6 @@
 package app.chompass.ui.home
 
 import app.chompass.ui.icons.AvenIcons
-import app.chompass.ui.components.AnimatedNumberText
 import app.chompass.ui.components.ChompassPrimaryButton
 import app.chompass.ui.components.rememberChompassSheetState
 import app.chompass.ui.components.ChompassBottomSheet
@@ -86,15 +85,14 @@ fun WaterProgressRow(
             .clip(MaterialTheme.shapes.medium)
             .pressScale(headerInteraction)
             .clickable(interactionSource = headerInteraction, indication = LocalIndication.current, onClick = onClick)
-            .padding(vertical = 4.dp)
     } else {
-        modifier
-            .fillMaxWidth()
-            .padding(vertical = 4.dp)
+        modifier.fillMaxWidth()
     }
+    // Mockup `A.trackRow`: label + « auto » badge, value / goal, the bar, the hint.
+    val (value, goalPart) = splitTrackerProgress(waterProgressLabel(current, goal, useMetric))
     Column(
         modifier = rowModifier,
-        verticalArrangement = Arrangement.spacedBy(7.dp),
+        verticalArrangement = Arrangement.spacedBy(TrackerRowGap),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             if (showIcon) {
@@ -104,36 +102,16 @@ fun WaterProgressRow(
                     tint = MaterialTheme.colorScheme.water,
                     modifier = Modifier.size(17.dp),
                 )
+                Spacer(Modifier.size(6.dp))
             }
-            Text(
-                stringResource(R.string.water),
-                modifier = Modifier.padding(start = if (showIcon) 6.dp else 0.dp),
-                fontWeight = FontWeight.SemiBold,
-                style = AvenType.body,
-            )
-            if (auto) {
-                val badgeModifier = if (onAutoClick != null) {
-                    Modifier
-                        .padding(start = 6.dp)
-                        .clip(MaterialTheme.shapes.small)
-                        .clickable(onClick = onAutoClick)
-                        .padding(horizontal = 5.dp, vertical = 1.dp)
-                } else {
-                    Modifier.padding(start = 6.dp)
-                }
-                Text(
-                    stringResource(R.string.settings_water_auto_badge),
-                    modifier = badgeModifier,
-                    color = MaterialTheme.colorScheme.water,
-                    style = AvenType.overline,
-                    fontWeight = FontWeight.SemiBold,
-                )
-            }
-            Spacer(Modifier.weight(1f))
-            AnimatedNumberText(
-                value = waterProgressLabel(current, goal, useMetric),
-                color = MaterialTheme.colorScheme.water,
-                fontSize = AvenType.caption.fontSize,
+            TrackerRowHeader(
+                label = stringResource(R.string.water),
+                value = value,
+                goal = goalPart,
+                badge = if (auto) stringResource(R.string.settings_water_auto_badge) else null,
+                onBadgeClick = onAutoClick,
+                animateValue = true,
+                modifier = Modifier.weight(1f),
             )
         }
         AvenTrackerBar(
@@ -143,9 +121,8 @@ fun WaterProgressRow(
         if (nextDrinkLabel != null) {
             Text(
                 nextDrinkLabel,
-                color = MaterialTheme.colorScheme.water,
+                color = AvenTheme.colors.onSurfaceVariant,
                 style = AvenType.caption,
-                fontWeight = FontWeight.Medium,
             )
         }
     }

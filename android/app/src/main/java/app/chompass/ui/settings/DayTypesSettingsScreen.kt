@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -113,7 +112,7 @@ fun DayTypesSettingsScreen(
                 onChange = vm::setDayTypesEnabled,
             )
             plan?.profiles?.forEachIndexed { index, p ->
-                HorizontalDivider()
+                SettingsDivider()
                 DayTypeListRow(
                     profile = p,
                     first = index == 0,
@@ -135,7 +134,7 @@ fun DayTypesSettingsScreen(
                     },
                 )
             }
-            HorizontalDivider()
+            SettingsDivider()
             Row(
                 Modifier
                     .fillMaxWidth()
@@ -430,7 +429,7 @@ private fun DayTypesScheduleCard(
 
         val defaultName = plan.profileById(plan.defaultProfileId)?.name
             ?: stringResource(R.string.settings_not_set)
-        HorizontalDivider()
+        SettingsDivider()
         SettingRow(
             stringResource(R.string.settings_day_types_default),
             defaultName,
@@ -439,7 +438,7 @@ private fun DayTypesScheduleCard(
         when (plan.mode) {
             MacroPlanMode.WEEKDAYS -> {
                 DayOfWeek.entries.forEach { day ->
-                    HorizontalDivider()
+                    SettingsDivider()
                     val assigned = plan.weekdayProfileIds[day.name]
                         ?.let { plan.profileById(it)?.name }
                     SettingRow(
@@ -449,7 +448,7 @@ private fun DayTypesScheduleCard(
                 }
             }
             MacroPlanMode.CYCLE -> {
-                HorizontalDivider()
+                SettingsDivider()
                 Text(
                     stringResource(R.string.settings_day_types_pattern),
                     style = MaterialTheme.typography.labelMedium,
@@ -517,7 +516,7 @@ private fun DayTypesOverridesCard(
             )
         }
         (0L..6L).forEach { offset ->
-            if (offset > 0) HorizontalDivider()
+            if (offset > 0) SettingsDivider()
             val day = today.plusDays(offset)
             val resolved = profile?.let {
                 MacroPlanResolver.resolve(it.macroPlan, MacroPlanResolver.baseTargets(it), day)
@@ -571,7 +570,7 @@ private fun DayTypesOverridesCard(
     if (overrides.isNotEmpty()) {
         SectionCard(title = stringResource(R.string.settings_day_types_overrides)) {
             overrides.forEachIndexed { index, row ->
-                if (index > 0) HorizontalDivider()
+                if (index > 0) SettingsDivider()
                 Row(
                     Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
                     verticalAlignment = Alignment.CenterVertically,

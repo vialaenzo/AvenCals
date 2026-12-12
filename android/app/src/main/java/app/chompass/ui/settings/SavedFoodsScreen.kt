@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -144,7 +143,7 @@ fun SavedFoodsScreen(container: AppContainer, onBack: () -> Unit) {
         if (candidateGroups.isNotEmpty()) {
             SectionCard(title = stringResource(R.string.library_merge_section)) {
                 candidateGroups.forEachIndexed { i, group ->
-                    if (i > 0) HorizontalDivider()
+                    if (i > 0) SettingsDivider()
                     val newest = group.first()
                     Row(
                         Modifier
@@ -202,7 +201,7 @@ fun SavedFoodsScreen(container: AppContainer, onBack: () -> Unit) {
             SectionCard(title = stringResource(R.string.settings_saved_foods)) {
                 visible.forEachIndexed { i, entry ->
                     val key = entry.template.favoriteKey
-                    if (i > 0) HorizontalDivider()
+                    if (i > 0) SettingsDivider()
                     LibraryRow(
                         entry = entry,
                         isFavorite = key in favKeys,
@@ -247,7 +246,7 @@ fun SavedFoodsScreen(container: AppContainer, onBack: () -> Unit) {
             SectionCard(title = stringResource(R.string.library_hidden_section)) {
                 hidden.forEachIndexed { i, entry ->
                     val key = entry.template.favoriteKey
-                    if (i > 0) HorizontalDivider()
+                    if (i > 0) SettingsDivider()
                     LibraryRow(
                         entry = entry,
                         isFavorite = key in favKeys,

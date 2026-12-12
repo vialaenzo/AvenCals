@@ -556,7 +556,6 @@
     <string name="sheet_target_weight">目标体重</string>
     <string name="sheet_weight">体重</string>
     <string name="sheet_birthday">生日</string>
-    <string name="sheet_appearance">外观</string>
     <string name="sheet_week_starts">每周起始日</string>
     <string name="sheet_height">身高</string>
     <string name="sheet_body_fat_percent">体脂率 %</string>
@@ -720,10 +719,7 @@
     <string name="manual_active_name_hint">活动名称（可选）</string>
     <string name="manual_active_save">加入预算</string>
     <string name="manual_active_edit_title">编辑活动消耗</string>
-    <string name="manual_active_history_total">%1$s · %2$d 千卡 %3$s</string>
-    <string name="cd_delete_manual_active">删除活动消耗</string>
     <string name="manual_active_subtitle">添加步行、骑行或锻炼消耗的热量。开启“将活动消耗加入预算”时，会延长今日预算。</string>
-    <string name="manual_active_title">记录活动消耗</string>
     <string name="meal_photos_add_label">添加标签</string>
     <string name="meal_photos_confirm_back">继续编辑</string>
     <string name="meal_photos_confirm_continue">仍然分析</string>
@@ -1707,8 +1703,6 @@
     <string name="sheet_serving_unit_heuristics">自定义启发式</string>
     <string name="sheet_serving_unit_mode">份量单位推断</string>
     <string name="sheet_speech_language">语音语言</string>
-    <string name="sheet_theme_color">主题色</string>
-    <string name="sheet_theme_color_footer">更改按钮、图表和进度指示器的主强调色。</string>
     <string name="sort_latest_first">最新餐食在前</string>
     <string name="sort_standard">早餐 → 午餐 → 晚餐（最新在后）</string>
     <string name="speech_description_gemini">Gemini API 音频转录。使用批量音频理解，而非 Google Cloud 的实时语音转文字 API。</string>
@@ -2821,7 +2815,6 @@
     </string-array>
 
     <string name="settings_nav_bar">导航栏</string>
-    <string name="settings_nav_bar_subtitle">底部停靠的经典栏或浮动玻璃胶囊。</string>
     <string name="settings_nav_bar_pill">浮动胶囊</string>
     <string name="settings_nav_bar_classic">经典栏</string>
     <string name="export_settings_section">设置备份</string>

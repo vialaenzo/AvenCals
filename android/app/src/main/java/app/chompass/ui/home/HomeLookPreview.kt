@@ -26,8 +26,11 @@ import app.chompass.models.HomeTopNutrient
 import app.chompass.models.MealType
 import app.chompass.ui.components.ChompassSurface
 import app.chompass.ui.components.MacroCard
-import app.chompass.ui.components.StepsCard
 import app.chompass.ui.theme.nutrientAccentColor
+import androidx.compose.ui.text.style.TextAlign
+import app.chompass.ui.theme.AvenSpace
+import app.chompass.ui.theme.AvenType
+import app.chompass.ui.theme.AvenTheme
 import java.time.Instant
 import app.chompass.ui.theme.AvenCardRadius
 
@@ -78,11 +81,15 @@ internal fun HomeLookPreview(
                 modifier = Modifier.padding(start = 16.dp, top = 12.dp, end = 16.dp),
             )
             if (display.calorieHeroLayout != HomeCalorieHeroLayout.HIDDEN) {
+                // The date line's title (the chevrons are left out of the sample).
                 Text(
                     stringResource(R.string.home_today),
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(start = 16.dp, top = 10.dp),
+                    style = AvenType.titleSection,
+                    color = AvenTheme.colors.onSurface,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = AvenSpace.s12, bottom = AvenSpace.s4),
                 )
                 CalorieHero(
                     current = HomeLookSample.EATEN,
@@ -107,46 +114,67 @@ internal fun HomeLookPreview(
                     displayTarget = HomeLookSample.BASE_GOAL + if (addActive) HomeLookSample.ACTIVE else 0,
                 )
             }
-            if (display.showSteps) {
-                Spacer(Modifier.height(4.dp))
+            Spacer(Modifier.height(AvenSpace.s8))
+            // The Home's macro block: the v3 line card by default, the picked
+            // card layout (classic tubes, slim line) otherwise.
+            if (display.macroCardLayout == null) {
+                HomeMacroLinesCard(
+                    lines = display.homeTopNutrients.map { nutrient ->
+                        val (current, goal) = HomeLookSample.macro(nutrient)
+                        HomeMacroLine(
+                            label = stringResource(nutrient.displayNameRes),
+                            textColor = if (nutrient == HomeTopNutrient.CARBS) {
+                                AvenTheme.colors.macroCarbsText
+                            } else {
+                                nutrientAccentColor(nutrient)
+                            },
+                            barColor = nutrientAccentColor(nutrient),
+                            current = current,
+                            goal = goal.toDouble(),
+                            unit = stringResource(nutrient.unitRes),
+                            isFloor = nutrient == HomeTopNutrient.FAT,
+                        )
+                    },
+                    onViewMore = {},
+                    modifier = Modifier.padding(horizontal = 16.dp),
+                )
+            } else {
                 Row(
                     Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 16.dp),
-                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    StepsCard(
-                        steps = HomeLookSample.STEPS,
-                        goal = display.stepGoal,
-                        modifier = Modifier.weight(1f),
-                    )
+                    display.homeTopNutrients.forEach { nutrient ->
+                        val (current, goal) = HomeLookSample.macro(nutrient)
+                        MacroCard(
+                            label = stringResource(nutrient.displayNameRes),
+                            shortLabel = stringResource(display.cardLabelRes(nutrient)),
+                            current = current,
+                            goal = goal,
+                            unit = stringResource(nutrient.unitRes),
+                            modifier = Modifier.weight(1f),
+                            freezeProgress = true,
+                            planned = 0.0,
+                            fatFloor = nutrient == HomeTopNutrient.FAT,
+                            accentColor = nutrientAccentColor(nutrient),
+                            layout = display.macroCardLayout,
+                        )
+                    }
                 }
             }
-            Spacer(Modifier.height(if (display.showSteps) 4.dp else 12.dp))
-            Row(
-                Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp),
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
-            ) {
-                display.homeTopNutrients.forEach { nutrient ->
-                    val (current, goal) = HomeLookSample.macro(nutrient)
-                    MacroCard(
-                        label = stringResource(nutrient.displayNameRes),
-                        shortLabel = stringResource(display.cardLabelRes(nutrient)),
-                        current = current,
-                        goal = goal,
-                        unit = stringResource(nutrient.unitRes),
-                        modifier = Modifier.weight(1f),
-                        freezeProgress = true,
-                        planned = 0.0,
-                        fatFloor = nutrient == HomeTopNutrient.FAT,
-                        accentColor = nutrientAccentColor(nutrient),
-                        layout = display.macroCardLayout,
-                    )
-                }
+            if (display.showSteps) {
+                Spacer(Modifier.height(AvenSpace.s24))
+                HomeTrackersGroup(
+                    entries = listOf(
+                        HomeTrackerEntry("steps", HomeTrackerIcons.Steps, AvenTheme.colors.primary) {
+                            StepsTrackerRow(steps = HomeLookSample.STEPS, goal = display.stepGoal)
+                        },
+                    ),
+                    modifier = Modifier.padding(horizontal = 16.dp),
+                )
             }
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(AvenSpace.s24))
             MealSectionHeader(
                 meal = MealType.LUNCH.id,
                 totalCalories = foods.sumOf { it.calories },
@@ -157,19 +185,19 @@ internal fun HomeLookPreview(
                 totalSugar = foods.sumOf { it.sugar ?: 0.0 },
                 macroChips = display.foodLogMacroChips,
             )
-            Column(
-                Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 12.dp)
-                    .padding(bottom = 12.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                foods.forEach { entry ->
-                    FoodRow(
-                        entry = entry,
-                        macroChips = display.foodLogMacroChips,
-                        compact = display.foodLogLayout != HomeFoodLogLayout.CLASSIC,
-                    )
+            // One list card, as on Home.
+            Column(Modifier.fillMaxWidth().padding(bottom = 16.dp)) {
+                foods.forEachIndexed { index, entry ->
+                    val isFirst = index == 0
+                    val isLast = index == foods.lastIndex
+                    SectionCardWrapper(isFirst = isFirst, isLast = isLast, transparent = true) {
+                        FoodRow(
+                            entry = entry,
+                            rowShape = sectionCardShape(isFirst, isLast),
+                            macroChips = display.foodLogMacroChips,
+                            compact = display.foodLogLayout != HomeFoodLogLayout.CLASSIC,
+                        )
+                    }
                 }
             }
         }

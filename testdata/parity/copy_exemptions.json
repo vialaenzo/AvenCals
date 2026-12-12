@@ -43,6 +43,18 @@
       ]
     },
     {
+      "key": "ambient_palette_accent",
+      "locales": [
+        "fr"
+      ]
+    },
+    {
+      "key": "ambient_palette_macro",
+      "locales": [
+        "fr"
+      ]
+    },
+    {
       "key": "ambient_speed_standard",
       "locales": [
         "de"
@@ -659,6 +671,12 @@
       "key": "settings_ai_provider",
       "locales": [
         "nl"
+      ]
+    },
+    {
+      "key": "settings_ambient_saturation",
+      "locales": [
+        "fr"
       ]
     },
     {

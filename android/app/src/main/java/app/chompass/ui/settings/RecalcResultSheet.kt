@@ -14,7 +14,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -177,7 +176,7 @@ internal fun RecalcResultSheet(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            HorizontalDivider()
+            SettingsDivider()
             // 2. Who decided
             SheetSectionHeader(stringResource(R.string.recalc_sheet_who_decided))
             val provider = result.provider
@@ -199,7 +198,7 @@ internal fun RecalcResultSheet(
                     dim = true,
                 )
             }
-            HorizontalDivider()
+            SettingsDivider()
             // 3. How it decided
             SheetSectionHeader(stringResource(R.string.recalc_sheet_how_decided))
             val weighIns = report?.weighIns ?: 0
@@ -215,7 +214,7 @@ internal fun RecalcResultSheet(
                 else -> stringResource(R.string.recalc_sheet_tier_formula)
             }
             SheetInfoRow(tierLine)
-            HorizontalDivider()
+            SettingsDivider()
             // 4. Formula baseline (checkable chain)
             if (report != null) {
                 SheetSectionHeader(stringResource(R.string.recalc_sheet_formula_baseline))
@@ -254,7 +253,7 @@ internal fun RecalcResultSheet(
                         ),
                     )
                 }
-                HorizontalDivider()
+                SettingsDivider()
             }
             // 5. Data used
             if (report != null) {
@@ -281,7 +280,7 @@ internal fun RecalcResultSheet(
                         SheetInfoRow(stringResource(R.string.recalc_sheet_data_implied, LocaleFormat.integer(EnergyFormat.quantity(it, unit)), unitLabel))
                     }
                 }
-                HorizontalDivider()
+                SettingsDivider()
             }
             // 6. Before → after
             SheetSectionHeader(stringResource(R.string.recalc_sheet_change))
@@ -300,7 +299,7 @@ internal fun RecalcResultSheet(
             // day type and not just the base anchor.
             val afterPlan = after.macroPlan?.takeIf { it.enabled }
             if (afterPlan != null) {
-                HorizontalDivider()
+                SettingsDivider()
                 SheetSectionHeader(stringResource(R.string.recalc_sheet_day_types))
                 val today = java.time.LocalDate.now()
                 afterPlan.profiles.forEach { profile ->
@@ -356,7 +355,7 @@ internal fun RecalcResultSheet(
             }
             // 7. Model's full reason
             result.reason?.let { reason ->
-                HorizontalDivider()
+                SettingsDivider()
                 SheetSectionHeader(stringResource(R.string.recalc_sheet_reason))
                 Text(
                     reason,

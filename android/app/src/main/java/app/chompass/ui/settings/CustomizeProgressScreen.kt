@@ -92,13 +92,13 @@ fun CustomizeProgressScreen(
                     value = stringResource(ui.weekStartDay.displayNameRes),
                     onClick = { sheet = SettingsSheet.WEEK_START },
                 )
-                HorizontalDivider()
+                SettingsDivider()
                 SettingRow(
                     label = stringResource(R.string.settings_progress_default_range),
                     value = stringResource(TimeRange.fromStorageId(ui.progressDefaultRangeId).labelRes),
                     onClick = { sheet = SettingsSheet.PROGRESS_DEFAULT_RANGE },
                 )
-                HorizontalDivider()
+                SettingsDivider()
                 ToggleRow(label = stringResource(R.string.settings_progress_show_goal_rule), checked = ui.progressShowGoalRule, onChange = vm::setProgressShowGoalRule)
                 Text(
                     stringResource(R.string.settings_progress_show_goal_rule_subtitle),
@@ -106,7 +106,7 @@ fun CustomizeProgressScreen(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 10.dp),
                 )
-                HorizontalDivider()
+                SettingsDivider()
                 ToggleRow(
                     label = stringResource(R.string.settings_progress_nutrient_averages),
                     checked = ui.progressNutrientAverages,

@@ -646,7 +646,6 @@
     <string name="sheet_target_weight">Цільова вага</string>
     <string name="sheet_weight">Вага</string>
     <string name="sheet_birthday">День народження</string>
-    <string name="sheet_appearance">Зовнішній вигляд</string>
     <string name="sheet_week_starts">Початок тижня</string>
     <string name="sheet_height">Зріст</string>
     <string name="sheet_body_fat_percent">Жир у тілі, %</string>
@@ -757,14 +756,11 @@
     <string name="home_calorie_mode_add_active_hc_hint">Порада: увімкни Health Connect, щоб використовувати активні калорії з годинника/телефону замість оцінки за рівнем активності.</string>
     <string name="home_calorie_full_credit">Зарахувати повне тренування</string>
     <string name="home_calorie_full_credit_desc">Додає виміряні витрати сьогодні до повної цілі за калоріями. Вимкнено: шкала придержує витрати типового дня, щоб високе значення не з\'їли двічі.</string>
-    <string name="manual_active_title">Внести активні витрати</string>
     <string name="manual_active_subtitle">Додай спалені калорії з прогулянки, поїздки чи тренування. Вони розширюють сьогоднішній бюджет, коли ввімкнено «Додавати активні витрати».</string>
     <string name="manual_active_name_hint">Назва активності (необов\'язково)</string>
     <string name="manual_active_kcal_hint">Спалено калорій</string>
     <string name="manual_active_save">Додати до бюджету</string>
     <string name="manual_active_edit_title">Змінити активну витрату</string>
-    <string name="manual_active_history_total">%1$s · %2$d %3$s</string>
-    <string name="cd_delete_manual_active">Видалити активну витрату</string>
     <string name="home_menu_manual_active">Активні витрати</string>
     <string name="edit_icon_picker_title">Обери іконку</string>
     <string name="edit_icon_set_photo">Встановити фото</string>
@@ -1668,8 +1664,6 @@ LBM = вага × (1 − %жиру)</string>
     <string name="sheet_serving_unit_heuristics">Налаштувати евристику</string>
     <string name="sheet_serving_unit_mode">Визначення одиниці порції</string>
     <string name="sheet_speech_language">Мова розпізнавання</string>
-    <string name="sheet_theme_color">Колір теми</string>
-    <string name="sheet_theme_color_footer">Змінює основний акцент кнопок, графіків та індикаторів прогресу.</string>
     <string name="shortcut_barcode_short">Штрих-код</string>
     <string name="sort_latest_first">Спочатку новіші</string>
     <string name="sort_standard">Сніданок → Обід → Вечеря (новіші в кінці)</string>
@@ -2775,7 +2769,6 @@ LBM = вага × (1 − %жиру)</string>
     </string-array>
 
     <string name="settings_nav_bar">Панель навігації</string>
-    <string name="settings_nav_bar_subtitle">Класична панель унизу екрана або плаваюча скляна пігулка.</string>
     <string name="settings_nav_bar_pill">Плаваюча пігулка</string>
     <string name="settings_nav_bar_classic">Класична панель</string>
     <string name="export_settings_section">Резервна копія налаштувань</string>
