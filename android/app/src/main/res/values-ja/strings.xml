@@ -716,7 +716,6 @@
     <string name="manual_active_name_hint">活動名（任意）</string>
     <string name="manual_active_save">予算に追加</string>
     <string name="manual_active_edit_title">アクティブ消費を編集</string>
-    <string name="manual_active_subtitle">散歩、サイクリング、ワークアウトなどで消費したカロリーを追加。「アクティブ消費を予算に追加」がオンのとき、今日の予算が延長されます。</string>
     <string name="meal_photos_add_label">ラベルを追加</string>
     <string name="meal_photos_confirm_back">編集を続ける</string>
     <string name="meal_photos_confirm_continue">このまま分析</string>

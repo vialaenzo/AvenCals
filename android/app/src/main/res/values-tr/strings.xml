@@ -1556,7 +1556,6 @@
     <string name="home_calorie_budget_source_manual">Manuel eklediğin kaloriler</string>
     <string name="home_calorie_budget_info">Bugünün bütçesi nasıl hesaplanır</string>
     <string name="home_calorie_budget_a11y">Bütçe %1$d %4$s: %2$d %4$s hedef artı %3$d %4$s aktif yakım</string>
-    <string name="manual_active_subtitle">Yürüyüş, bisiklet veya antrenmandan yaktığın kalorileri ekle. “Aktif yakım ekle” açıkken bugünün bütçesini genişletir.</string>
     <string name="manual_active_name_hint">Aktivite adı (isteğe bağlı)</string>
     <string name="manual_active_kcal_hint">Yakılan kalori</string>
     <string name="manual_active_save">Bütçeye ekle</string>
