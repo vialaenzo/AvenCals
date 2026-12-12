@@ -38,6 +38,9 @@ import app.chompass.ui.components.AvenTrackerBar
 import app.chompass.ui.theme.AvenTheme
 import app.chompass.ui.theme.AppMotion
 import app.chompass.ui.theme.AvenType
+import app.chompass.ui.theme.AvenSpace
+import app.chompass.ui.components.AvenButtonVariant
+import app.chompass.ui.components.AvenButton
 import app.chompass.ui.theme.fasting
 import app.chompass.ui.util.formatClockMillis
 
@@ -70,20 +73,22 @@ fun FastingProgressRow(
     val eatWindowMillis = eatHours * FastingSession.MILLIS_PER_HOUR
     val context = LocalContext.current
 
-    val statusLabel: String
+    // Mockup `A.trackRow`: the elapsed time in `num-sm` against the goal
+    // (« 13 h 20 / 16 h »); the eating window keeps its own wording after the
+    // time; idle shows its status muted.
+    val value: String?
+    val goalPart: String?
+    var valueSuffix: String? = null
     val progress: Float
     val countdownHint: String?
     when (phase) {
         FastingPhase.FASTING -> {
-            statusLabel = if (goalReached) {
+            value = fastingDurationLabel(fastElapsedMillis)
+            goalPart = if (hasGoal) stringResource(R.string.fasting_duration_h, fastHours) else null
+            progress = if (hasGoal) (fastElapsedMillis.toFloat() / fastWindowMillis).coerceIn(0f, 1f) else 0f
+            countdownHint = if (goalReached) {
                 stringResource(R.string.fasting_goal_reached)
             } else if (hasGoal) {
-                stringResource(R.string.fasting_goal_progress, fastingDurationLabel(fastElapsedMillis), fastHours)
-            } else {
-                fastingDurationLabel(fastElapsedMillis)
-            }
-            progress = if (hasGoal) (fastElapsedMillis.toFloat() / fastWindowMillis).coerceIn(0f, 1f) else 0f
-            countdownHint = if (hasGoal && !goalReached) {
                 stringResource(R.string.fasting_window_opens_in, fastingDurationLabel(fastWindowMillis - fastElapsedMillis))
             } else {
                 null
@@ -91,11 +96,17 @@ fun FastingProgressRow(
         }
         FastingPhase.EATING -> {
             val remaining = (nextFastStartMillis ?: (nowMillis + eatWindowMillis)).let { (it - nowMillis).coerceAtLeast(0L) }
-            statusLabel = stringResource(
-                R.string.fasting_eating_progress,
-                fastingDurationLabel(eatElapsedMillis),
-                eatHours,
-            )
+            val eaten = fastingDurationLabel(eatElapsedMillis)
+            val template = stringResource(R.string.fasting_eating_progress, FastingValueSlot, eatHours)
+            goalPart = null
+            if (template.startsWith(FastingValueSlot)) {
+                value = eaten
+                valueSuffix = template.removePrefix(FastingValueSlot).ifEmpty { null }
+            } else {
+                // A locale that leads with words keeps the whole sentence muted.
+                value = null
+                valueSuffix = template.replace(FastingValueSlot, eaten)
+            }
             val denom = if (autoMode && nextFastStartMillis != null) {
                 (nextFastStartMillis - (nowMillis - eatElapsedMillis)).coerceAtLeast(1L)
             } else {
@@ -113,7 +124,9 @@ fun FastingProgressRow(
             }
         }
         FastingPhase.IDLE -> {
-            statusLabel = if (autoMode && nextFastStartMillis != null) {
+            value = null
+            goalPart = null
+            valueSuffix = if (autoMode && nextFastStartMillis != null) {
                 stringResource(R.string.fasting_next_fast_at, formatClockMillis(context, nextFastStartMillis))
             } else {
                 stringResource(R.string.fasting_idle)
@@ -124,8 +137,8 @@ fun FastingProgressRow(
     }
 
     Column(
-        modifier = modifier.fillMaxWidth().padding(vertical = 4.dp),
-        verticalArrangement = Arrangement.spacedBy(7.dp),
+        modifier = modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(TrackerRowGap),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             if (showIcon) {
@@ -137,25 +150,14 @@ fun FastingProgressRow(
                 )
                 Spacer(Modifier.padding(start = 6.dp))
             }
-            Text(
-                stringResource(R.string.fasting),
-                fontWeight = FontWeight.SemiBold,
-                style = AvenType.body,
-            )
-            if (autoStarted) {
-                Spacer(Modifier.padding(start = 6.dp))
-                Text(
-                    stringResource(R.string.fasting_auto_tag),
-                    color = MaterialTheme.colorScheme.fasting,
-                    style = AvenType.overline,
-                    fontWeight = FontWeight.Medium,
-                )
-            }
-            Spacer(Modifier.weight(1f))
-            AnimatedNumberText(
-                value = statusLabel,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                fontSize = AvenType.caption.fontSize,
+            TrackerRowHeader(
+                label = stringResource(R.string.fasting),
+                value = value.orEmpty(),
+                goal = goalPart,
+                badge = if (autoStarted) stringResource(R.string.fasting_auto_tag) else null,
+                valueSuffix = valueSuffix,
+                animateValue = true,
+                modifier = Modifier.weight(1f),
             )
         }
         if ((phase == FastingPhase.FASTING && hasGoal) || phase == FastingPhase.EATING) {
@@ -163,48 +165,46 @@ fun FastingProgressRow(
                 progress = progress,
                 color = AvenTheme.colors.fasting,
             )
-            if (countdownHint != null) {
-                AnimatedNumberText(
-                    value = countdownHint,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    fontSize = AvenType.overline.fontSize,
-                )
-            }
+        }
+        if (countdownHint != null) {
+            AnimatedNumberText(
+                value = countdownHint,
+                style = AvenType.caption,
+                color = AvenTheme.colors.onSurfaceVariant,
+            )
         }
         // Auto mode is self-driving: no Start while idle/eating, no Stop on an
         // auto-started fast. A fast the user started manually (launcher) still
         // shows Stop so it can be ended.
         // One Start/Stop slot so the label crossfades when the fast state
         // flips (Morphe label-swap) instead of two buttons hard-swapping.
+        // Mockup: a small secondary button under the row.
         val showStop = phase == FastingPhase.FASTING && !autoStarted
         val showStart = phase != FastingPhase.FASTING && !autoMode
         if (showStop || showStart) {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button(
-                    onClick = if (showStop) onStop else onStart,
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.fasting,
-                    ),
-                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp),
-                    modifier = Modifier
-                        .minimumInteractiveComponentSize()
-                        .heightIn(min = 48.dp),
-                ) {
-                    AnimatedContent(
-                        targetState = stringResource(if (showStop) R.string.fasting_stop else R.string.fasting_start),
-                        transitionSpec = {
-                            (fadeIn(tween(AppMotion.TweenDefaultMs, easing = AppMotion.EasingStandard)))
-                                .togetherWith(fadeOut(tween(AppMotion.TweenFastMs, easing = AppMotion.EasingStandard)))
-                        },
-                        label = "fastingActionLabel",
-                    ) { label ->
-                        Text(label, style = AvenType.body)
-                    }
+            AvenButton(
+                onClick = if (showStop) onStop else onStart,
+                variant = AvenButtonVariant.Secondary,
+                compact = true,
+                modifier = Modifier.padding(top = AvenSpace.s4),
+            ) {
+                AnimatedContent(
+                    targetState = stringResource(if (showStop) R.string.fasting_stop else R.string.fasting_start),
+                    transitionSpec = {
+                        (fadeIn(tween(AppMotion.TweenDefaultMs, easing = AppMotion.EasingStandard)))
+                            .togetherWith(fadeOut(tween(AppMotion.TweenFastMs, easing = AppMotion.EasingStandard)))
+                    },
+                    label = "fastingActionLabel",
+                ) { label ->
+                    Text(label, style = AvenType.labelSm)
                 }
             }
         }
     }
 }
+
+/** Placeholder the eating-window string is formatted with, then split on. */
+private const val FastingValueSlot = "\uE000"
 
 /**
  * Compact fasting control for the Add Food hub sheet — one status line plus

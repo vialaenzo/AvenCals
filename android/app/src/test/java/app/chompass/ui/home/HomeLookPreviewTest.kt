@@ -5,6 +5,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.chompass.models.FoodLogMacroChip
 import app.chompass.models.HomeCalorieDisplayMode
@@ -48,8 +49,9 @@ class HomeLookPreviewTest {
     fun defaultSampleShowsFixedGoalAndDefaultCards() {
         setPreview()
         assertDisplayed("Sample day")
-        assertDisplayed("P")
-        assertDisplayed("Fi")
+        // The Home's default macro block: the design v3 line card, full names.
+        assertDisplayed("Protein")
+        assertDisplayed("Fiber")
         assertDisplayed("of 2,000 kcal")
         assertAbsent("Steps")
         assertAbsent("380 active")
@@ -101,8 +103,9 @@ class HomeLookPreviewTest {
             display = HomeDisplayPreferences(foodLogMacroChips = listOf(FoodLogMacroChip.FAT)),
             sampleFoodCount = 2,
         )
-        assertDisplayed("F 6g")
-        assertAbsent("P 22g")
+        // The rows' macro letters speak « Fat 6 g » as one node.
+        composeRule.onNodeWithContentDescription("Fat 6", substring = true).assertExists()
+        composeRule.onNodeWithContentDescription("Protein 22", substring = true).assertDoesNotExist()
     }
 
     @Test

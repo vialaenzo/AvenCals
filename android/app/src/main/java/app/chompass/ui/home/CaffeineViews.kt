@@ -55,7 +55,6 @@ import app.chompass.ui.components.LocalPinnedToolbarHeight
 import app.chompass.ui.components.NumericWheelPicker
 import app.chompass.ui.components.rememberChompassSheetState
 import app.chompass.ui.theme.AvenType
-import app.chompass.ui.theme.tabular
 import app.chompass.ui.theme.caffeine
 import app.chompass.ui.util.clockTimePattern
 import java.time.LocalDate
@@ -92,32 +91,27 @@ fun CaffeineProgressRow(
             .clip(MaterialTheme.shapes.medium)
             .pressScale(headerInteraction)
             .clickable(interactionSource = headerInteraction, indication = LocalIndication.current, onClick = onClick)
-            .padding(vertical = 4.dp)
     } else {
-        modifier.fillMaxWidth().padding(vertical = 4.dp)
+        modifier.fillMaxWidth()
     }
+    val (value, goalPart) = splitTrackerProgress(
+        if (hasLimit) {
+            stringResource(R.string.caffeine_progress, formatMg(currentMg), limit)
+        } else {
+            stringResource(R.string.caffeine_total_today, formatMg(currentMg))
+        },
+    )
     Column(
         modifier = rowModifier,
-        verticalArrangement = Arrangement.spacedBy(7.dp),
+        verticalArrangement = Arrangement.spacedBy(TrackerRowGap),
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                stringResource(R.string.caffeine),
-                fontWeight = FontWeight.SemiBold,
-                style = AvenType.body,
-            )
-            Spacer(Modifier.weight(1f))
-            Text(
-                if (hasLimit) {
-                    stringResource(R.string.caffeine_progress, formatMg(currentMg), limit)
-                } else {
-                    stringResource(R.string.caffeine_total_today, formatMg(currentMg))
-                },
-                // `warning` past the limit (the bar hatches too).
-                color = if (hasLimit && currentMg > limit) AvenTheme.colors.warning else AvenTheme.colors.caffeine,
-                style = AvenType.caption.tabular(),
-            )
-        }
+        TrackerRowHeader(
+            label = stringResource(R.string.caffeine),
+            value = value,
+            goal = goalPart,
+            // `warning` past the limit (the bar hatches too).
+            valueColor = if (hasLimit && currentMg > limit) AvenTheme.colors.warning else AvenTheme.colors.onSurface,
+        )
         if (hasLimit) {
             AvenTrackerBar(
                 progress = progress,
