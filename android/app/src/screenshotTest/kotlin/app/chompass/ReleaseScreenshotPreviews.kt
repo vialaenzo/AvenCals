@@ -65,6 +65,7 @@ private fun ReleaseScreenshotFrame(
                         items = bottomTabs().map { tab ->
                             FloatingPillItem(
                                 icon = tab.icon,
+                                selectedIcon = tab.selectedIcon,
                                 label = stringResource(tab.labelRes),
                                 onClick = {},
                                 selected = tab.route == currentRoute,

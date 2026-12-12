@@ -1194,7 +1194,7 @@ fun HomeScreen(
                     .fillMaxWidth()
                     .align(Alignment.BottomEnd)
                     .navigationBarsPadding()
-                    .padding(start = 16.dp, end = 24.dp, bottom = BottomOverlayPadding),
+                    .padding(start = 16.dp, end = 16.dp, bottom = BottomOverlayPadding),
                 horizontalAlignment = Alignment.End,
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
@@ -1381,7 +1381,7 @@ fun HomeScreen(
                 modifier = Modifier
                     .align(Alignment.BottomEnd)
                     .navigationBarsPadding()
-                    .padding(end = 24.dp, bottom = BottomOverlayPadding),
+                    .padding(end = 16.dp, bottom = BottomOverlayPadding),
             ) {
                 Icon(
                     AvenIcons.Filled.Add,
@@ -2861,7 +2861,7 @@ internal fun HomeScreenPreviewContent(
                 modifier = Modifier
                     .align(Alignment.BottomEnd)
                     .navigationBarsPadding()
-                    .padding(end = 24.dp, bottom = BottomOverlayPadding),
+                    .padding(end = 16.dp, bottom = BottomOverlayPadding),
             ) {
                 Icon(
                     AvenIcons.Filled.Add,
