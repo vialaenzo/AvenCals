@@ -54,8 +54,9 @@ import {
   hasProgressiveMealItems,
 } from "../lib/progressive-meal.js";
 import { escapeHtml, escapeAttr } from "../lib/ui/html.js";
+import { nutritionSummaryHtml } from "../lib/ui/nutrition-summary.js";
 import { todayIso } from "../lib/date.js";
-import { chevronRight, closeIcon, expandMore } from "../lib/icons.js";
+import { chevronRight, closeIcon, expandMore, verified as verifiedIcon } from "../lib/icons.js";
 
 /**
  * Collapsible Open Food Facts product-information card for barcode entries
@@ -159,6 +160,7 @@ function missingFieldLabels(gaps) {
 /** Manual food entry review/edit form. Also the landing spot for AI/barcode
  * prefill — those flows populate the same fields; the user always confirms
  * before save (never auto-committed). Section order mirrors Android FoodResultSheet. */
+
 export class EntryForm extends HTMLElement {
   connectedCallback() {
     const params = new URLSearchParams(location.hash.split("?")[1] ?? "");
@@ -408,6 +410,17 @@ export class EntryForm extends HTMLElement {
           : ""
       }
       <form class="entry-form entry-form--review" novalidate>
+        <div class="entry-review-head">
+          <span class="entry-review-head__thumb" aria-hidden="true">${escapeHtml(String(e.emoji || "🍽"))}</span>
+          <div class="entry-review-head__text">
+            <span class="entry-review-head__name" data-review-name>${escapeHtml(e.name || "")}</span>
+            ${
+              offMeta || this.prefill?.source === "barcode"
+                ? `<span class="entry-review-badge">${verifiedIcon}${escapeHtml(t("entry.source_off"))}</span>`
+                : ""
+            }
+          </div>
+        </div>
         <section class="entry-section">
           <h2 class="entry-section__title">${escapeHtml(t("entry.food_details"))}</h2>
           <div class="field">
@@ -494,6 +507,15 @@ export class EntryForm extends HTMLElement {
               `<button type="button" class="btn btn--ghost btn--sm" data-toggle-lock>${escapeHtml(this.nutritionLocked ? t("entry.unlock") : t("entry.lock"))}</button>`
             }
           </div>
+          <details class="entry-values"${scaled.calories == null ? " open" : ""}>
+          <summary class="entry-nutrition-card"><span class="entry-nutrition-card__body" data-nutrition-summary>${nutritionSummaryHtml({
+            kcal: numVal(caloriesDisplay),
+            unit: energyUnitLabel(energyUnit),
+            protein: numVal(scaled.proteinG, true),
+            carbs: numVal(scaled.carbsG, true),
+            fat: numVal(scaled.fatG, true),
+            fiber: scaled.fiberG == null ? "" : numVal(scaled.fiberG, true),
+          })}</span>${expandMore}</summary>
           <div class="field-row">
             <div class="field">
               <label for="calories">${escapeHtml(t("diary.calories"))} (${escapeHtml(energyUnitLabel(energyUnit))})</label>
@@ -518,6 +540,7 @@ export class EntryForm extends HTMLElement {
               <input id="fiberG" name="fiberG" type="number" min="0" step="any" value="${scaled.fiberG == null ? "" : numVal(scaled.fiberG, true)}" ${lockAttr} data-nutrition />
             </div>
           </div>
+          </details>
         </section>
 
         ${isRecipe ? "" : this.renderConstituentsSection(appPrefs.optionalNutrientGoals)}
@@ -599,7 +622,20 @@ export class EntryForm extends HTMLElement {
     this.bindServingHandlers();
     this.bindConstituentHandlers();
     this.bindCorrectHandlers();
-    this.querySelector("form")?.addEventListener("submit", (ev) => this.onSubmit(ev));
+    this.querySelector("form")?.addEventListener("submit", (ev) => {
+      // The values sit in a folded card: open it when one is missing.
+      const kcal = /** @type {HTMLInputElement|null} */ (this.querySelector("#calories"));
+      if (kcal && kcal.value.trim() === "") this.querySelector(".entry-values")?.setAttribute("open", "");
+      this.onSubmit(ev);
+    });
+    this.querySelector("form")?.addEventListener("input", (ev) => {
+      const target = /** @type {HTMLElement} */ (ev.target);
+      if (target.id === "name") {
+        const head = this.querySelector("[data-review-name]");
+        if (head) head.textContent = /** @type {HTMLInputElement} */ (target).value;
+      }
+      if (target.hasAttribute("data-nutrition")) this.paintNutritionSummary();
+    });
     this.querySelector('[data-action="cancel"]')?.addEventListener("click", () => {
       location.hash = "#/home";
     });
@@ -1385,6 +1421,21 @@ export class EntryForm extends HTMLElement {
     }
   }
 
+  /** Repaint the review's nutrition card from the current field values. */
+  paintNutritionSummary() {
+    const box = this.querySelector("[data-nutrition-summary]");
+    if (!box) return;
+    const val = (name) => /** @type {HTMLInputElement|null} */ (this.querySelector(`[name="${name}"]`))?.value ?? "";
+    box.innerHTML = nutritionSummaryHtml({
+      kcal: val("calories"),
+      unit: energyUnitLabel(energyUnitFromPrefs(this._appPrefs)),
+      protein: val("proteinG"),
+      carbs: val("carbsG"),
+      fat: val("fatG"),
+      fiber: val("fiberG"),
+    });
+  }
+
   applyScaleToNutritionFields() {
     const unit = energyUnitFromPrefs(this._appPrefs);
     const scale = this.currentScale();
@@ -1416,6 +1467,7 @@ export class EntryForm extends HTMLElement {
     for (const [key] of MICRO_FIELDS) {
       setVal(key, scaled[key]);
     }
+    this.paintNutritionSummary();
 
     const scaledRows = scaleAllConstituents(this.constituents, scale);
     this.querySelectorAll("[data-constituent-index]").forEach((card) => {

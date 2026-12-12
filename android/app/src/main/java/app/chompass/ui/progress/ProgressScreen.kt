@@ -152,6 +152,14 @@ fun ProgressScreen(container: AppContainer, onOpenCustomize: (() -> Unit)? = nul
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             item {
+                Text(
+                    stringResource(R.string.nav_progress),
+                    style = AvenType.titleScreen,
+                    fontWeight = FontWeight.Bold,
+                    color = AvenTheme.colors.onSurface,
+                )
+            }
+            item {
                 // F6/B6 entry, condensed: the full-width glass row pushed real
                 // content below the fold. A trailing Tune glyph on the range row
                 // reads as "configure" — the 13sp text link B6 replaced read as a

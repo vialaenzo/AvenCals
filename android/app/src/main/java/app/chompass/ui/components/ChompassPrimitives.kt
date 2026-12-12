@@ -1,5 +1,9 @@
 package app.chompass.ui.components
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.draw.clip
+import app.chompass.ui.icons.AvenIcons
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -333,6 +337,25 @@ fun ChompassConfirmDialog(
     confirmEnabled: Boolean = true,
 ) {
     ChompassDialog(onDismissRequest = onDismissRequest) {
+        // Design v3 (mockup « Supprimer ? »): a destructive confirm opens on
+        // a 40 dp `error-container` bubble with the bin.
+        if (destructive) {
+            Box(
+                Modifier
+                    .size(40.dp)
+                    .clip(CircleShape)
+                    .background(AvenTheme.colors.errorContainer),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    AvenIcons.Outlined.Delete,
+                    contentDescription = null,
+                    tint = AvenTheme.colors.onErrorContainer,
+                    modifier = Modifier.size(22.dp),
+                )
+            }
+            Spacer(Modifier.height(AvenSpace.s12))
+        }
         ChompassDialogTitle(title)
         if (message != null) ChompassDialogMessage(message)
         ChompassDialogActions(

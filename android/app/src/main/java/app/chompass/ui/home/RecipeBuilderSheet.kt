@@ -1,5 +1,9 @@
 package app.chompass.ui.home
 
+import androidx.compose.foundation.border
+import app.chompass.ui.theme.AvenCardShape
+import app.chompass.ui.theme.AvenSize
+import app.chompass.ui.theme.AvenSpace
 import app.chompass.ui.icons.AvenIcons
 import app.chompass.ui.components.ChompassBottomSheet
 import app.chompass.ui.components.rememberChompassSheetState
@@ -330,16 +334,23 @@ fun RecipeBuilderSheet(
                 }
 
                 item {
+                    // Design v3 (mockup « Nouvelle recette »): the totals in a card,
+                    // kcal in `num-lg` in its tone, the macro chips under it.
                     Column(
-                        Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp),
+                        Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 20.dp, vertical = 8.dp)
+                            .clip(AvenCardShape)
+                            .background(AvenTheme.colors.surfaceContainer)
+                            .border(AvenSize.hairline, AvenTheme.colors.outlineVariant, AvenCardShape)
+                            .padding(horizontal = AvenSpace.s16, vertical = 14.dp),
                         verticalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
                         val total = current()
                         Text(
                             energyText(total.totalCalories),
-                            style = AvenType.numMd,
-                            fontWeight = FontWeight.SemiBold,
-                            color = MaterialTheme.colorScheme.primary
+                            style = AvenType.numLg,
+                            color = AvenTheme.colors.kcal
                         )
                         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             MacroChip(MacroKind.PROTEIN, total.totalProtein)

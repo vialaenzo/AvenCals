@@ -244,8 +244,26 @@ button, input, select, textarea {
 }
 
 /* Switch (52 × 32 track, 16 thumb off, 24 on): <input type="checkbox"
-   class="switch" role="switch">. The web settings keep their Yes / No lists
-   until E3 is decided; the class is ready for it (see dev/components.html). */
+   class="switch" role="switch">. E3 decided (design v3): the settings' on/off
+   lists are switches, in a `.field--switch` row (label left, switch right,
+   hint under both). */
+.field--switch {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: var(--space-12);
+}
+
+.field--switch > label {
+  margin: 0;
+  font: var(--t-body);
+  color: var(--on-surface);
+}
+
+.field--switch > :not(label):not(.switch) {
+  grid-column: 1 / -1;
+}
+
 .switch {
   appearance: none;
   -webkit-appearance: none;
@@ -966,6 +984,121 @@ main.view {
   background: color-mix(in srgb, var(--macro-protein) 14%, transparent);
   font-size: var(--t-label-size);
   font-weight: 600;
+}
+
+/* Design v3 « Dépense active » (mockup): the kcal wheel in a flat card, the
+   tonal « Ajouter au budget », then the day's total and its list card. */
+.manual-active-form {
+  display: grid;
+  gap: var(--space-12);
+}
+
+.manual-active-wheel {
+  padding: var(--space-8);
+  border: 1px solid var(--outline-variant);
+  border-radius: var(--radius-card);
+  background: var(--surface-container);
+}
+
+.manual-active-wheel .wheel {
+  margin-top: 0;
+}
+
+.manual-active-total {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-8);
+  margin: var(--space-16) 0 var(--space-8);
+  padding: 0 var(--space-4);
+}
+
+.manual-active-total__day {
+  font: var(--t-title-section);
+  color: var(--on-surface);
+}
+
+.manual-active-total__kcal {
+  font: var(--t-num-md);
+  font-variant-numeric: tabular-nums;
+  color: var(--energy-active);
+}
+
+.manual-active-list {
+  display: grid;
+  border: 1px solid var(--outline-variant);
+  border-radius: var(--radius-card);
+  background: var(--surface-container);
+  overflow: hidden;
+}
+
+.manual-active-row {
+  display: flex;
+  align-items: center;
+}
+
+.manual-active-row + .manual-active-row {
+  border-top: 1px solid var(--outline-variant);
+}
+
+.manual-active-row__edit {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--space-12);
+  min-width: 0;
+  min-height: var(--size-row-suggestion);
+  padding: var(--space-8) var(--space-8) var(--space-8) var(--space-16);
+  border: 0;
+  background: transparent;
+  color: var(--on-surface);
+  font: var(--t-body);
+  text-align: start;
+  cursor: pointer;
+}
+
+.manual-active-row__icon {
+  display: grid;
+  flex: none;
+  color: var(--energy-active);
+}
+
+.manual-active-row__icon svg {
+  width: 1.375rem;
+  height: 1.375rem;
+}
+
+.manual-active-row__name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.manual-active-row__kcal {
+  font: var(--t-num-sm);
+  font-variant-numeric: tabular-nums;
+  color: var(--energy-active);
+  white-space: nowrap;
+}
+
+.manual-active-row__del {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--size-touch);
+  height: var(--size-touch);
+  border: 0;
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--on-surface-variant);
+  cursor: pointer;
+}
+
+.manual-active-row__del svg {
+  width: 1.25rem;
+  height: 1.25rem;
 }
 
 .calorie-bar__tail {
@@ -1700,7 +1833,6 @@ main.view {
   font-size: var(--t-caption-size);
 }
 
-
 .analyze-mode--note .analyze-photo-field { opacity: 0.72; }
 .analyze-mode--photo .analyze-note-field label::after { content: none; }
 
@@ -2247,19 +2379,44 @@ diary-view {
    value num-md that never wraps, caption label in on-surface-variant
    (German: the label may wrap on two lines). */
 .stat-badge {
+  display: flex;
   flex: 1;
+  flex-direction: column;
+  gap: var(--space-2);
   min-width: 0;
-  padding: var(--space-8);
+  padding: var(--space-12);
   border-radius: var(--radius-md);
   background: var(--surface-container-high);
-  text-align: center;
+  text-align: start;
   font: var(--t-caption);
   color: var(--on-surface-variant);
 }
 
+/* Design v3 (mockup « Corps »): the weight change under the current value. */
+.stat-badge__delta {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font: var(--t-caption);
+  font-variant-numeric: tabular-nums;
+}
+
+.stat-badge__delta svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+.stat-badge__delta--good {
+  color: var(--success);
+}
+
+.stat-badge__delta--warn {
+  color: var(--warning);
+}
+
 .stat-badge strong {
   display: block;
-  font: var(--t-num-sm);
+  font: var(--t-num-md);
   font-variant-numeric: tabular-nums;
   color: var(--on-surface);
   white-space: nowrap;
@@ -2383,22 +2540,50 @@ diary-view {
   margin-top: var(--space-8);
 }
 
+/* Design v3 (mockup « Enregistrer le poids »): tonal small pill. */
 .progress-log-btn {
   display: inline-flex;
+  flex: none;
   align-items: center;
   gap: var(--space-4);
-  padding: 0;
+  min-height: 2.25rem;
+  padding: 0 var(--space-12) 0 var(--space-8);
   border: 0;
-  background: none;
-  color: var(--primary);
-  font-size: var(--t-label-size);
-  font-weight: 500;
+  border-radius: var(--radius-full);
+  background: var(--primary-container);
+  color: var(--on-primary-container);
+  font: var(--t-label);
   cursor: pointer;
 }
 
+.progress-adherence__pct {
+  font: var(--t-num-md);
+  font-variant-numeric: tabular-nums;
+  color: var(--on-surface);
+}
+
+.progress-adherence__bar {
+  height: 0.5rem;
+  border-radius: var(--radius-full);
+  background: var(--surface-container-highest);
+  overflow: hidden;
+}
+
+.progress-adherence__bar i {
+  display: block;
+  width: var(--pct);
+  height: 100%;
+  border-radius: inherit;
+  background: var(--success);
+}
+
+.progress-adherence .progress-subtitle {
+  margin: var(--space-8) 0 0;
+}
+
 .progress-log-btn svg {
-  width: 1rem;
-  height: 1rem;
+  width: 1.125rem;
+  height: 1.125rem;
 }
 
 .progress-empty {
@@ -3290,6 +3475,33 @@ form.entry-form > button.btn--primary,
 /* —— Selection cards: surface-container, outline-variant hairline, check
    circle at the end; selected = 2 px primary, primary-container at 40 %,
    filled check. —— */
+/* Design v3 (mockup « Objectif »): optional 40 round lead bubble. */
+.select-card__lead {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: var(--radius-full);
+  background: var(--surface-container-high);
+  color: var(--on-surface-variant);
+}
+
+.select-card__lead svg {
+  width: 1.375rem;
+  height: 1.375rem;
+}
+
+.select-card.is-selected .select-card__lead {
+  background: var(--primary-container);
+  color: var(--on-primary-container);
+}
+
+.select-card__text {
+  flex: 1;
+  min-width: 0;
+}
+
 .select-card {
   display: flex;
   align-items: center;
@@ -3494,8 +3706,8 @@ settings-view .chart-title {
   display: grid;
   margin-bottom: var(--space-16);
   border: 1px solid var(--outline-variant);
-  border-radius: var(--radius-lg);
-  background: color-mix(in srgb, var(--surface-container-high) 72%, transparent);
+  border-radius: var(--radius-card);
+  background: var(--surface-container);
   overflow: hidden;
 }
 
@@ -4143,27 +4355,27 @@ settings-view .chart-title {
   text-align: left;
 }
 
+/* Design v3 (mockup « Bienvenue »): plain rows, a 40 round bubble each. */
 .onboarding-features li {
   display: flex;
-  gap: var(--space-12);
-  align-items: flex-start;
-  padding: var(--space-12) var(--space-12);
-  border-radius: var(--radius-lg);
-  background: color-mix(in srgb, var(--surface-container-high) 88%, transparent);
-  border: 1px solid var(--outline-variant);
+  gap: var(--space-16);
+  align-items: center;
 }
 
 .onboarding-features__icon {
   display: grid;
   place-items: center;
-  width: 2rem;
-  height: 2rem;
-  border-radius: var(--radius-md);
-  background: color-mix(in srgb, var(--primary) 18%, var(--surface-container-high));
-  color: var(--primary);
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: var(--radius-full);
+  background: var(--primary-container);
+  color: var(--on-primary-container);
   flex-shrink: 0;
-  font-weight: 700;
-  font-size: 0.85rem; /* glyph: feature icon */
+}
+
+.onboarding-features__icon svg {
+  width: 1.25rem;
+  height: 1.25rem;
 }
 
 .onboarding-features strong {
@@ -4315,15 +4527,14 @@ settings-view .chart-title {
   font-weight: 800;
   line-height: 1;
   letter-spacing: -0.03em;
-  color: var(--primary);
+  color: var(--kcal);
   font-variant-numeric: tabular-nums;
 }
 
 .onboarding-plan-ready__unit {
-  margin: calc(-1 * var(--space-4)) 0 0;
+  margin: var(--space-4) 0 0;
   color: var(--on-surface-variant);
-  font-size: var(--t-label-size);
-  font-weight: 600;
+  font: var(--t-body);
 }
 
 .onboarding-plan-macros {
@@ -4342,9 +4553,13 @@ settings-view .chart-title {
 }
 
 .onboarding-plan-macro {
-  padding: var(--space-12) var(--space-8);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-16) var(--space-8);
   border-radius: var(--radius-lg);
-  background: color-mix(in srgb, var(--surface-container-high) 92%, transparent);
+  background: var(--surface-container);
   border: 1px solid var(--outline-variant);
   cursor: pointer;
   color: inherit;
@@ -4353,20 +4568,18 @@ settings-view .chart-title {
 
 .onboarding-plan-macro__value {
   display: block;
-  font-size: var(--t-num-md-size);
-  font-weight: 750;
+  font: var(--t-num-lg);
   font-variant-numeric: tabular-nums;
+  color: var(--on-surface);
 }
 
 .onboarding-plan-macro__label {
-  color: var(--on-surface-variant);
-  font-size: var(--t-label-sm-size);
-  font-weight: 600;
+  font: var(--t-label);
 }
 
-.onboarding-plan-macro--protein .onboarding-plan-macro__value { color: var(--macro-protein); }
-.onboarding-plan-macro--carbs .onboarding-plan-macro__value { color: var(--macro-carbs); }
-.onboarding-plan-macro--fat .onboarding-plan-macro__value { color: var(--macro-fat); }
+.onboarding-plan-macro--protein .onboarding-plan-macro__label { color: var(--macro-protein); }
+.onboarding-plan-macro--carbs .onboarding-plan-macro__label { color: var(--macro-carbs-text); }
+.onboarding-plan-macro--fat .onboarding-plan-macro__label { color: var(--macro-fat); }
 
 .onboarding-pace {
   display: grid;
@@ -4791,6 +5004,26 @@ body.dialog-open {
   flex-shrink: 0;
 }
 
+/* Design v3 (mockup « Supprimer ? »): leading bubble of a destructive confirm. */
+.dialog__bubble {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  margin-bottom: var(--space-12);
+  border-radius: var(--radius-full);
+}
+
+.dialog__bubble svg {
+  width: 1.375rem;
+  height: 1.375rem;
+}
+
+.dialog__bubble--danger {
+  background: var(--error-container);
+  color: var(--on-error-container);
+}
+
 .dialog__title {
   margin: 0;
   font: var(--t-title-sheet);
@@ -4886,6 +5119,64 @@ body.dialog-open {
   font-size: var(--t-caption-size);
   font-weight: 500;
 }
+/* Design v3 weight dialog (mockup « Enregistrer le poids »): two wheels under
+   one band, separator and unit between / after them. */
+.wheel-split {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4);
+  margin-top: var(--space-8);
+  padding: 0 var(--space-8);
+  border-radius: var(--radius-md);
+  background: var(--surface-container-high);
+}
+
+.wheel-split__band {
+  position: absolute;
+  z-index: 0;
+  left: var(--space-8);
+  right: var(--space-8);
+  top: 50%;
+  height: var(--wheel-row-h, 40px);
+  transform: translateY(-50%);
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--primary-container) 40%, transparent);
+  pointer-events: none;
+}
+
+.wheel-split .wheel__band {
+  display: none;
+}
+
+.wheel-split .wheel {
+  margin-top: 0;
+}
+
+.wheel-split__col {
+  flex: 0 1 6rem;
+  min-width: 0;
+}
+
+.wheel-split__col--tenth {
+  flex-basis: 3.5rem;
+}
+
+.wheel-split__sep,
+.wheel-split__unit {
+  position: relative;
+  z-index: 1;
+  font: var(--t-num-md);
+  color: var(--on-surface);
+}
+
+.wheel-split__unit {
+  min-width: 2.5rem;
+  font: var(--t-label);
+  color: var(--on-surface-variant);
+}
+
 .wheel__band {
   position: absolute;
   z-index: 0;
@@ -4937,12 +5228,6 @@ body.dialog-open {
   align-items: center;
   gap: var(--space-8);
   flex-wrap: wrap-reverse;
-}
-
-/* —— Add Food sheet tiles —— */
-.add-food-heroes {
-  display: flex;
-  gap: var(--space-8);
 }
 
 .add-food-hint {
@@ -4999,128 +5284,8 @@ body.dialog-open {
   margin: var(--space-8) 0 var(--space-16);
 }
 
-.add-food-relog-stack {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-8);
-  margin-bottom: var(--space-4);
-  overflow-x: auto;
-  padding-bottom: var(--space-2);
-  -webkit-overflow-scrolling: touch;
-}
-
-.add-food-relog {
-  display: flex;
-  gap: var(--space-8);
-  overflow: visible;
-  width: max-content;
-  min-width: 100%;
-  margin-bottom: 0;
-}
-
-.add-food-relog-chip {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-8);
-  flex: 0 0 auto;
-  max-width: 12rem;
-  min-height: var(--size-touch);
-  padding: var(--space-4) var(--space-8) var(--space-4) var(--space-12);
-  border: 0;
-  border-radius: var(--radius-full);
-  background-color: var(--surface-container-high);
-  color: var(--on-surface);
-  cursor: pointer;
-  text-align: left;
-}
-
-.add-food-relog-chip__emoji {
-  font-size: 1rem; /* glyph: emoji */
-  line-height: 1;
-}
-
-.add-food-relog-chip__text {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-
-.add-food-relog-chip__text strong {
-  font-size: var(--t-label-sm-size);
-  font-weight: 600;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.add-food-relog-chip__kcal {
-  font-size: var(--t-caption-size);
-  font-weight: 600;
-  color: var(--kcal);
-  font-variant-numeric: tabular-nums;
-}
-
-.add-food-relog-chip__add {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: var(--size-icon);
-  height: var(--size-icon);
-  border-radius: var(--radius-full);
-  background: var(--primary-container);
-  color: var(--on-primary-container);
-}
-
-.add-food-relog-chip__add svg {
-  width: var(--size-icon-xs);
-  height: var(--size-icon-xs);
-}
-
-.add-food-tile {
-  display: flex;
-  /* At most four a row (a fifth never fits a 25 % basis); a tile whose
-     label is longer takes more room and the row wraps instead of the label. */
-  flex: 1 1 calc(25% - var(--space-12));
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-4);
-  min-width: max-content;
-  min-height: var(--size-tile);
-  padding: var(--space-8) var(--space-4);
-  border: 1px solid var(--outline-variant);
-  border-radius: var(--radius-md);
-  background-color: var(--surface-container-high);
-  color: var(--on-surface);
-  cursor: pointer;
-  text-align: center;
-  animation: tile-pop var(--duration-slow) var(--easing-bounce) both;
-}
-
-.add-food-tile:nth-child(2) { animation-delay: 40ms; }
-.add-food-tile:nth-child(3) { animation-delay: 80ms; }
-
-.add-food-tile__icon {
-  display: grid;
-  place-items: center;
-  color: var(--primary);
-}
-
-.add-food-tile__icon svg {
-  width: var(--size-icon);
-  height: var(--size-icon);
-}
-
-.add-food-tile__label {
-  font-size: var(--t-label-sm-size);
-  font-weight: 600;
-  line-height: var(--t-label-sm-line);
-  white-space: nowrap;
-}
-
-/* Android AddFoodActionTile.Hero: bigger bubble, semibold label, subtitle */
-.add-food-tile--hero {
+/* Android AddFoodActionTile.Hero: bigger bubble,
+semibold label {
   flex-basis: 0;
   min-height: auto;
   gap: var(--space-4);
@@ -5128,62 +5293,183 @@ body.dialog-open {
   border-radius: var(--radius-lg);
 }
 
-.add-food-tile--hero .add-food-tile__icon {
-  width: var(--size-icon-bubble);
-  height: var(--size-icon-bubble);
+/* Design v3, Add food (mockup « Ajouter un aliment »): the search field
+   first, three tools, then the saved lists in the sheet. */
+.add-food-search {
+  min-height: 3rem;
+  margin-bottom: var(--space-12);
+  border: 1px solid var(--outline);
+  border-radius: var(--radius-full);
+  background: var(--surface-container-high);
+}
+
+.add-food-search:focus-within {
+  border-color: var(--primary);
+  box-shadow: inset 0 0 0 1px var(--primary);
+}
+
+.add-food-search > .search-field {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  font: var(--t-body-lg);
+  padding-inline: var(--space-40) var(--space-8);
+}
+
+.add-food-search > .search-field:focus-visible {
+  outline: none; /* focus: the field box draws the `primary` ring (:focus-within). */
+}
+
+.add-food-search > .search-box__clear {
+  position: static;
+}
+
+.add-food-search__act {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.5rem;
+  height: 2.5rem;
+  margin-inline-end: var(--space-4);
+  border: 0;
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--primary);
+  cursor: pointer;
+}
+
+.add-food-search__act[hidden] {
+  display: none;
+}
+
+.add-food-search__act--ai {
+  background: var(--primary-container);
+  color: var(--on-primary-container);
+}
+
+.add-food-search__act svg {
+  width: var(--size-icon);
+  height: var(--size-icon);
+}
+
+.add-food-tools {
+  display: flex;
+  gap: var(--space-8);
+  margin-bottom: var(--space-12);
+}
+
+.add-food-tools[hidden] {
+  display: none;
+}
+
+.add-food-tool {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4);
+  min-width: 0;
+  height: 4rem;
+  padding: 0 var(--space-4);
+  border: 1px solid var(--outline-variant);
+  border-radius: var(--radius-md);
+  background: var(--surface-container-high);
+  color: var(--on-surface);
+  cursor: pointer;
+}
+
+.add-food-tool svg {
+  width: 1.375rem;
+  height: 1.375rem;
+  color: var(--primary);
+}
+
+.add-food-tool__label {
+  max-width: 100%;
+  overflow: hidden;
+  font: var(--t-label-sm);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.add-food-sec {
+  margin: 0 0 var(--space-8);
+  padding: var(--space-4) var(--space-4) 0;
+  font: var(--t-overline);
+  letter-spacing: var(--t-overline-tracking);
+  text-transform: uppercase;
+  color: var(--on-surface);
+}
+
+/* Quick add (mockup `.a-plus`): logs the row now, at the guessed meal. */
+.saved-row__add {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  min-width: var(--size-touch);
+  color: var(--primary);
+}
+
+.saved-row__add svg {
+  width: 1.625rem;
+  height: 1.625rem;
+}
+
+/* « View More »: the other ways to log, one row each. */
+.more-ways {
+  display: grid;
+  border: 1px solid var(--outline-variant);
+  border-radius: var(--radius-card);
+  background: var(--surface-container);
+  overflow: hidden;
+}
+
+.more-ways__row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  min-height: var(--size-row-suggestion);
+  padding: var(--space-8) var(--space-16);
+  border: 0;
+  background: transparent;
+  color: var(--on-surface);
+  font: var(--t-body);
+  text-align: start;
+  cursor: pointer;
+}
+
+.more-ways__row + .more-ways__row {
+  border-top: 1px solid var(--outline-variant);
+}
+
+.more-ways__icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.25rem;
+  height: 2.25rem;
   border-radius: var(--radius-full);
   background: var(--primary-container);
   color: var(--on-primary-container);
 }
 
-.add-food-tile--hero .add-food-tile__icon svg {
-  width: var(--size-icon-sm);
-  height: var(--size-icon-sm);
+.more-ways__icon svg {
+  width: 1.25rem;
+  height: 1.25rem;
 }
 
-.add-food-tile--hero .add-food-tile__label {
-  font-size: var(--t-label-size);
-  line-height: var(--t-label-line);
+.more-ways__label {
+  flex: 1;
+  min-width: 0;
 }
 
-.add-food-tile__sub {
-  font-size: var(--t-caption-size);
+.more-ways__row > .icon,
+.more-ways__row > svg:last-child {
   color: var(--on-surface-variant);
-  line-height: 1.25;
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  overflow: hidden;
 }
-
-/* Android “More ways to log” compact grid: 2 rows × 4 tiles */
-.add-food-grid {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-8);
-  margin-bottom: var(--space-8);
-}
-
-.add-food-grid .add-food-tile--spacer {
-  visibility: hidden;
-}
-
-.add-food-row {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--space-8);
-}
-
-.add-food-row .add-food-tile {
-  flex-direction: row;
-  justify-content: flex-start;
-  padding: var(--space-12) var(--space-12);
-  text-align: left;
-  gap: var(--space-12);
-  animation-delay: 100ms;
-}
-
-.add-food-row .add-food-tile:nth-child(2) { animation-delay: 130ms; }
 
 .add-food-section {
   margin: var(--space-8) 0 0;
@@ -5230,8 +5516,6 @@ button.add-food-section--action svg {
   color: var(--on-surface-variant);
 }
 
-
-
 @keyframes tile-pop {
   from {
     opacity: 0;
@@ -5249,10 +5533,6 @@ button.add-food-section--action svg {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .add-food-tile {
-    animation-name: tile-fade;
-    animation-delay: 0ms;
-  }
 }
 
 .food-item__menu,
@@ -5717,11 +5997,6 @@ body.camera-open {
   margin-top: var(--space-8);
 }
 
-.add-food-tile--spacer {
-  visibility: hidden;
-  pointer-events: none;
-}
-
 .voice-capture {
   text-align: center;
   padding-bottom: var(--space-8);
@@ -5787,6 +6062,145 @@ body.camera-open {
 .entry-section {
   margin-bottom: var(--space-16);
 }
+
+/* Design v3 head of the food review (mockup « Vérifier l'aliment »): an 80
+   emoji tile, the name in `title-section`, the source badge. */
+.entry-review-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  margin-bottom: var(--space-16);
+}
+
+.entry-review-head__thumb {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 5rem;
+  height: 5rem;
+  border-radius: var(--radius-lg);
+  background: var(--surface-container-high);
+  font-size: 2.875rem; /* glyph: food emoji */
+  line-height: 1;
+}
+
+.entry-review-head__text {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.entry-review-head__name {
+  font: var(--t-title-section);
+  color: var(--on-surface);
+  overflow-wrap: anywhere;
+}
+
+.entry-review-head__name:empty {
+  display: none;
+}
+
+.entry-review-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-8);
+  border-radius: var(--radius-full);
+  background: var(--success-container);
+  color: var(--success);
+  font: var(--t-label-sm);
+}
+
+.entry-review-badge svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+/* The review's nutrition card: kcal large in its tone, the four macros. */
+/* The card is the summary of the editable values (Android: the macro pill
+   opens the rows); closed when the food already has values. */
+.entry-values {
+  margin-bottom: var(--space-4);
+}
+
+.entry-nutrition-card {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  list-style: none;
+  cursor: pointer;
+  margin-bottom: var(--space-12);
+  padding: var(--space-12) var(--space-16);
+  border: 1px solid var(--outline-variant);
+  border-radius: var(--radius-card);
+  background: var(--surface-container);
+}
+
+.entry-nutrition-card::-webkit-details-marker {
+  display: none;
+}
+
+.entry-nutrition-card__body {
+  display: grid;
+  flex: 1;
+  gap: var(--space-8);
+  min-width: 0;
+}
+
+.entry-nutrition-card > svg {
+  flex: none;
+  width: var(--size-icon);
+  height: var(--size-icon);
+  color: var(--on-surface-variant);
+  transition: transform var(--duration-fast) var(--easing-standard);
+}
+
+.entry-values[open] > .entry-nutrition-card > svg {
+  transform: rotate(180deg);
+}
+
+.entry-nutrition-card__kcal {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-4);
+}
+
+.entry-nutrition-card__num {
+  font: var(--t-num-lg);
+  font-variant-numeric: tabular-nums;
+  color: var(--kcal);
+}
+
+.entry-nutrition-card__unit {
+  font: var(--t-caption);
+  color: var(--on-surface-variant);
+}
+
+.entry-nutrition-card__macros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4) var(--space-16);
+}
+
+.entry-nutrition-card__macro {
+  display: grid;
+}
+
+.entry-nutrition-card__label {
+  font: var(--t-label-sm);
+}
+
+.entry-nutrition-card__value {
+  font: var(--t-num-sm);
+  font-variant-numeric: tabular-nums;
+  color: var(--on-surface);
+}
+
+.entry-nutrition-card__macro--protein .entry-nutrition-card__label { color: var(--macro-protein); }
+.entry-nutrition-card__macro--carbs .entry-nutrition-card__label { color: var(--macro-carbs-text); }
+.entry-nutrition-card__macro--fat .entry-nutrition-card__label { color: var(--macro-fat); }
+.entry-nutrition-card__macro--fiber .entry-nutrition-card__label { color: var(--macro-fiber); }
 
 .entry-section__title {
   margin: 0 0 var(--space-8);
@@ -6427,7 +6841,6 @@ body.camera-open {
   .brand-mark__ring { stroke-dashoffset: 0 !important; }
 }
 
-
 /* —— Fixed bottom chrome (install banner, update toast) —— */
 /* Both persist until dismissed, so they reserve real layout space at the
    end of <body> instead of covering the FAB zone, meal cards, or the first
@@ -6455,11 +6868,6 @@ body.install-banner-open.update-toast-open {
   display: flex;
   flex-direction: column;
   gap: var(--space-8);
-}
-
-.recipe-totals {
-  margin: 0;
-  font-weight: 600;
 }
 
 .recipe-ing {
@@ -6504,8 +6912,26 @@ body.install-banner-open.update-toast-open {
   align-items: center;
 }
 
-.recipe-barcode input {
+.recipe-barcode__input {
   flex: 1;
+  min-width: 0;
+  min-height: var(--size-touch);
+  padding: 0 var(--space-16);
+  border: 1px solid var(--outline);
+  border-radius: var(--radius-full);
+  background: var(--surface-container-high);
+  color: var(--on-surface);
+  font: var(--t-body-lg);
+}
+
+/* Design v3 (mockup « Nouvelle recette »): totals in the nutrition card,
+   Save full width at the bottom. */
+.entry-nutrition-card--static {
+  cursor: default;
+}
+
+.recipe-actions > .btn--primary {
+  flex: 1 1 100%;
 }
 
 .recipe-tab-actions {

@@ -9,14 +9,15 @@ import { openSheet } from "../lib/ui/sheet.js";
 import { openConfirm, openInput } from "../lib/ui/dialog.js";
 import { escapeHtml, escapeAttr } from "../lib/ui/html.js";
 import { showToast } from "../lib/ui/toast.js";
-import { t } from "../lib/i18n/index.js";
-import { energyUnitFromPrefs, formatEnergy } from "../lib/energy-format.js";
+import { formatNumber, t } from "../lib/i18n/index.js";
+import { energyQuantity, energyUnitFromPrefs, energyUnitLabel, formatEnergy } from "../lib/energy-format.js";
 import { mealLabel } from "../lib/meal-label.js";
 import { guessMealTypeFromPrefs } from "../lib/meal-schedule.js";
 import { formatQuantity, parseQuantity } from "../lib/chompass-core/serving-units.js";
 import { filterHistoryTemplates, historyTemplates, listFavorites } from "../lib/saved-meals.js";
 import { lookupBarcode } from "../lib/off-client.js";
 import { createOffSearch } from "../lib/ui/off-search.js";
+import { nutritionSummaryHtml } from "../lib/ui/nutrition-summary.js";
 import { bindSearchClear, paintSearchState, searchBoxHtml } from "../lib/ui/search-box.js";
 import {
   UNIT_GRAMS,
@@ -50,6 +51,21 @@ const MAX_RESULTS = 8;
 const clone = (v) => JSON.parse(JSON.stringify(v));
 
 /** @param {{calories: number, proteinG: number, carbsG: number, fatG: number}} n @param {any} unit */
+/**
+ * Design v3 totals card body (mockup « Nouvelle recette »).
+ * @param {{ calories: number, proteinG: number, carbsG: number, fatG: number }} n
+ * @param {any} unit
+ */
+function totalsCardHtml(n, unit) {
+  return nutritionSummaryHtml({
+    kcal: formatNumber(energyQuantity(Math.round(n.calories), unit)),
+    unit: energyUnitLabel(unit),
+    protein: String(Math.round(n.proteinG)),
+    carbs: String(Math.round(n.carbsG)),
+    fat: String(Math.round(n.fatG)),
+  });
+}
+
 function macroLine(n, unit) {
   return `${formatEnergy(Math.round(n.calories), unit)} · ${Math.round(n.proteinG)}P / ${Math.round(n.carbsG)}C / ${Math.round(n.fatG)}F`;
 }
@@ -203,16 +219,16 @@ export function openRecipeEditor(opts) {
           <label for="recipe-meal">${t("recipe.meal")}</label>
           <select id="recipe-meal" data-meal>${mealOptions(draft.mealType)}</select>
         </div>
-        <p class="recipe-totals" data-totals></p>
         <p class="add-food-section">${t("recipe.ingredients")}</p>
         <div data-rows></div>
         <p class="add-food-section">${t("recipe.add_ingredient")}</p>
         ${searchBoxHtml({ attrs: 'data-search autocomplete="off"', placeholder: t("recipe.search_placeholder"), extraClass: "saved-meals-search" })}
         <div class="recents-list sheet-recents" data-results></div>
         <div class="recipe-barcode">
-          <input type="text" inputmode="numeric" data-barcode placeholder="${escapeAttr(t("recipe.barcode_placeholder"))}" />
-          <button type="button" class="btn btn--ghost btn--sm" data-barcode-go>${t("recipe.barcode_add")}</button>
+          <input type="text" class="recipe-barcode__input" inputmode="numeric" data-barcode placeholder="${escapeAttr(t("recipe.barcode_placeholder"))}" aria-label="${escapeAttr(t("recipe.barcode_placeholder"))}" />
+          <button type="button" class="btn btn--tonal btn--sm" data-barcode-go>${t("recipe.barcode_add")}</button>
         </div>
+        <div class="entry-nutrition-card entry-nutrition-card--static"><span class="entry-nutrition-card__body" data-totals></span></div>
         <div class="recipe-actions">
           <button type="button" class="btn btn--primary" data-save>${t("action.save")}</button>
           <button type="button" class="btn btn--ghost" data-log>${t("recipe.log_add")}</button>
@@ -232,7 +248,7 @@ export function openRecipeEditor(opts) {
   const current = () => ({ ...draft, name: nameInput.value.trim(), mealType: /** @type {any} */ (/** @type {HTMLSelectElement} */ (q("[data-meal]")).value) });
 
   const updateTotals = () => {
-    q("[data-totals]").textContent = macroLine(recipeTotals(draft), unit);
+    q("[data-totals]").innerHTML = totalsCardHtml(recipeTotals(draft), unit);
     const canSave = nameInput.value.trim().length > 0;
     /** @type {HTMLButtonElement} */ (q("[data-save]")).disabled = !canSave;
     /** @type {HTMLButtonElement} */ (q("[data-log]")).disabled = !canSave || draft.ingredients.length === 0;
@@ -380,7 +396,7 @@ export function openRecipeReview(opts) {
     className: "recipe-sheet",
     body: `
       <div class="recipe-editor">
-        <p class="recipe-totals" data-totals></p>
+        <div class="entry-nutrition-card entry-nutrition-card--static"><span class="entry-nutrition-card__body" data-totals></span></div>
         <div class="field">
           <label for="recipe-log-meal">${t("recipe.meal")}</label>
           <select id="recipe-log-meal" data-meal>${mealOptions(meal)}</select>
@@ -399,7 +415,7 @@ export function openRecipeReview(opts) {
   const q = (/** @type {string} */ sel) => /** @type {HTMLElement} */ (root.querySelector(sel));
 
   const updateTotals = () => {
-    q("[data-totals]").textContent = macroLine(recipeTotals(draft), unit);
+    q("[data-totals]").innerHTML = totalsCardHtml(recipeTotals(draft), unit);
     const changed = JSON.stringify(draft.ingredients) !== original;
     q("[data-update-wrap]").hidden = !changed;
     /** @type {HTMLButtonElement} */ (q("[data-log]")).disabled = draft.ingredients.length === 0;
