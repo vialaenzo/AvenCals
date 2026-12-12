@@ -1588,19 +1588,12 @@ fun HomeScreen(
             packagedSearchEnabled = ui.addFoodPackagedSearchEnabled,
             onPackagedSearchChange = vm::setAddFoodPackagedSearch,
             onOpenFoodSettings = { onOpenFoodSettings?.invoke() },
-            onPickSuggestion = {
-                addFoodFlowActive = false
-                vm.pickSuggestion(it) { entry ->
-                    focusServingOnEdit = true
-                    editingEntry = entry
-                }
-                vm.clearAddFoodQuery()
-            },
             onReviewSuggestion = {
                 addFoodFlowActive = false
                 vm.reviewSuggestion(it)
                 vm.clearAddFoodQuery()
             },
+            onQuickAddSuggestion = vm::quickAddSuggestion,
             planningMode = ui.mealPlanningEnabled,
             onPlanSuggestion = {
                 addFoodFlowActive = false

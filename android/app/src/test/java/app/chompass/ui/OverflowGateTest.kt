@@ -481,8 +481,8 @@ class OverflowGateTest {
                             packagedSearchEnabled = true,
                             onPackagedSearchChange = {},
                             onOpenFoodSettings = {},
-                            onPick = {},
                             onReview = {},
+                            onQuickAdd = {},
                         )
                     }
                 }

@@ -46,8 +46,9 @@ private val CompactBarWidth = 300.dp
  *
  * Each segment is as wide as its label and the remaining width is shared, so
  * "Fréquents" or "Recettes" are never cut. When the labels do not fit, the
- * segments share the width equally and wrap on two lines. [fillWidth] false
- * wraps the bar around its labels (unit toggles).
+ * segments share the width equally and the labels end in an ellipsis on their
+ * one line (`.a-seg`: `nowrap`, 6 on the sides, 4 on a narrow bar).
+ * [fillWidth] false wraps the bar around its labels (unit toggles).
  */
 @Composable
 fun <T> ChompassSegmentedTabs(
@@ -62,7 +63,7 @@ fun <T> ChompassSegmentedTabs(
     BoxWithConstraints(modifier = if (fillWidth) modifier.fillMaxWidth() else modifier) {
         val compact = maxWidth < CompactBarWidth
         val textStyle = if (compact) AvenSegmentCompactLabel else AvenType.label
-        val sidePadding = if (compact) AvenSpace.s4 else AvenSpace.s12
+        val sidePadding = if (compact) AvenSpace.s4 else SegmentSidePadding
         SegmentedRow(
             // A caller-imposed width (fillMaxWidth, weight) is always filled.
             fillWidth = fillWidth || constraints.hasFixedWidth,
@@ -107,7 +108,7 @@ fun <T> ChompassSegmentedTabs(
                         style = textStyle,
                         color = content,
                         textAlign = TextAlign.Center,
-                        maxLines = 2,
+                        maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
@@ -115,6 +116,9 @@ fun <T> ChompassSegmentedTabs(
         }
     }
 }
+
+/** Side padding of a segment (`.av .a-seg > *`, 6). */
+private val SegmentSidePadding = 6.dp
 
 /**
  * Lays the segments out at their label width plus an equal share of the
