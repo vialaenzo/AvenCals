@@ -30,7 +30,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import app.chompass.ui.theme.AvenSpace
 import androidx.compose.ui.unit.dp
 import app.chompass.R
 import app.chompass.models.BodyFatEntry
@@ -144,25 +146,47 @@ internal fun CalorieSection(
             verticalArrangement = Arrangement.spacedBy(2.dp),
             modifier = Modifier.progressCollapseHeader(expanded) { expanded = !expanded },
         ) {
+            // Design v3 (mockup « Calories »): `title-section`, then the
+            // average as a muted caption whose number reads `on-surface`.
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(R.string.progress_calories_section), style = AvenType.bodyLg, fontWeight = FontWeight.SemiBold)
+                Text(
+                    stringResource(R.string.progress_calories_section),
+                    style = AvenType.titleSection,
+                    color = AvenTheme.colors.onSurface,
+                    maxLines = 1,
+                )
                 Spacer(Modifier.weight(1f))
                 if (calorieAverage != null) {
+                    val avgQuantity = EnergyFormat.quantity(calorieAverage, LocalEnergyUnit.current)
+                    val avgText = stringResource(R.string.progress_avg_format, avgQuantity, energyUnitLabel())
+                    val numberColor = AvenTheme.colors.onSurface
                     Text(
-                        stringResource(R.string.progress_avg_format, EnergyFormat.quantity(calorieAverage, LocalEnergyUnit.current), energyUnitLabel()),
-                        style = AvenType.body,
-                        fontWeight = FontWeight.Medium,
+                        remember(avgText, avgQuantity, numberColor) {
+                            buildAnnotatedString {
+                                append(avgText)
+                                val number = avgQuantity.toString()
+                                val at = avgText.indexOf(number)
+                                if (at >= 0) {
+                                    addStyle(
+                                        SpanStyle(color = numberColor, fontFeatureSettings = "tnum"),
+                                        at,
+                                        at + number.length,
+                                    )
+                                }
+                            }
+                        },
+                        style = AvenType.caption,
                         maxLines = 1,
                         color = AvenTheme.colors.onSurfaceVariant,
                     )
                 }
-                Spacer(Modifier.width(8.dp))
+                Spacer(Modifier.width(AvenSpace.s8))
                 CollapseChevron(expanded)
             }
             if (untrackedCount > 0) {
                 Text(
                     pluralStringResource(R.plurals.untracked_days_excluded, untrackedCount, untrackedCount),
-                    style = AvenType.body,
+                    style = AvenType.caption,
                     maxLines = 1,
                     color = AvenTheme.colors.onSurfaceVariant,
                 )

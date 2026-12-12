@@ -35,12 +35,17 @@ import app.chompass.ui.components.energyUnitLabel
 import app.chompass.ui.navigation.LocalEnergyUnit
 import app.chompass.ui.theme.AvenType
 import app.chompass.ui.theme.dayTypeColor
+import app.chompass.ui.theme.AvenSize
+import app.chompass.ui.theme.AvenSpace
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 
 /**
  * Adherence card (Progress v2): range intake vs journaled goals — headline,
  * net, on-target band, then per-day-type and per-phase rollups. Hidden by the
  * caller when the range has no complete logged days.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun ProgressAdherenceSection(
     adherence: AdherenceSummary,
@@ -55,6 +60,9 @@ internal fun ProgressAdherenceSection(
         UnitFormat.signedDelta(EnergyFormat.quantity(it.toInt(), unit).toDouble()) + " " + energyUnitLabel()
     }
 
+    // Design v3 (mockup « Assiduité »): title + share in `num-md`, a 6 dp
+    // `.a-bar` (`on-surface` 10 % track, `success` fill). The texts below are
+    // Android extras, kept quiet: `body` / `caption` in `on-surface-variant`.
     CardSection {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -71,9 +79,9 @@ internal fun ProgressAdherenceSection(
                 Box(
                     Modifier
                         .fillMaxWidth()
-                        .height(8.dp)
+                        .height(AvenSize.bar)
                         .clip(CapsuleShape)
-                        .background(AvenTheme.colors.surfaceContainerHighest),
+                        .background(AvenTheme.colors.onSurface.copy(alpha = BarTrackAlpha)),
                 ) {
                     Box(
                         Modifier
@@ -92,17 +100,13 @@ internal fun ProgressAdherenceSection(
                     deltaText,
                 ),
                 style = AvenType.body,
-                fontWeight = FontWeight.Medium,
+                color = AvenTheme.colors.onSurfaceVariant,
             )
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(AvenSpace.s8)) {
                 netText?.let { net ->
                     AdherenceFact(
                         text = stringResource(R.string.progress_adherence_net_format, net),
-                        color = if (adherence.avgDelta != null && adherence.avgDelta < 0) {
-                            AvenTheme.colors.primary
-                        } else {
-                            AvenTheme.colors.onSurface
-                        },
+                        color = AvenTheme.colors.onSurfaceVariant,
                     )
                 }
                 adherence.withinBandPct?.let { pct ->
@@ -113,14 +117,14 @@ internal fun ProgressAdherenceSection(
                             adherence.underDays,
                             adherence.overDays,
                         ),
-                        color = AvenTheme.colors.onSurface,
+                        color = AvenTheme.colors.onSurfaceVariant,
                     )
                 }
             }
             if (adherence.byDayType.isNotEmpty()) {
                 Text(
                     stringResource(R.string.progress_adherence_by_day_type),
-                    style = AvenType.body,
+                    style = AvenType.caption,
                     color = AvenTheme.colors.onSurfaceVariant,
                 )
                 adherence.byDayType.forEach { row ->
@@ -147,7 +151,7 @@ internal fun ProgressAdherenceSection(
             if (adherence.byPhase.any { it.overlapDays > 0 }) {
                 Text(
                     stringResource(R.string.progress_adherence_by_phase),
-                    style = AvenType.body,
+                    style = AvenType.caption,
                     color = AvenTheme.colors.onSurfaceVariant,
                 )
                 adherence.byPhase.filter { it.overlapDays > 0 }.forEach { row ->
@@ -167,7 +171,7 @@ internal fun ProgressAdherenceSection(
 private fun AdherenceFact(text: String, color: Color) {
     Text(
         text,
-        style = AvenType.body,
+        style = AvenType.caption,
         color = color,
     )
 }
@@ -184,7 +188,7 @@ private fun DayTypeAdherenceRow(color: Color, name: String, detail: String) {
         Spacer(Modifier.weight(1f))
         Text(
             detail,
-            style = AvenType.body,
+            style = AvenType.caption,
             color = AvenTheme.colors.onSurfaceVariant,
         )
     }
@@ -228,8 +232,11 @@ private fun PhaseAdherenceRow(
         }
         Text(
             detail,
-            style = AvenType.body,
+            style = AvenType.caption,
             color = AvenTheme.colors.onSurfaceVariant,
         )
     }
 }
+
+/** `.a-bar` track: `on-surface` at 10 %. */
+private const val BarTrackAlpha = 0.1f

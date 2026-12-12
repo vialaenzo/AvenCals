@@ -1053,6 +1053,8 @@
     <string name="progress_weight_history">Weight History</string>
     <string name="progress_body_fat_history">Body Fat History</string>
     <string name="progress_history_count_format">%1$d entries · tap to view or delete</string>
+    <string name="progress_history_delete_title">Delete “%1$s”?</string>
+    <string name="progress_history_delete_message">The entry from %1$s is removed from your history.</string>
 
     <string name="progress_calories_section">Calories</string>
     <string name="progress_avg_format">Avg: %1$d %2$s</string>

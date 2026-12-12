@@ -1,7 +1,9 @@
 package app.chompass.ui.progress
 
 import app.chompass.ui.theme.AvenTheme
-import androidx.compose.foundation.clickable
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
+import app.chompass.models.LocaleFormat
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -34,8 +36,9 @@ import app.chompass.ui.components.DateWheelPicker
 import app.chompass.ui.components.DecimalWheelPicker
 import app.chompass.ui.components.parseTypedDate
 import app.chompass.ui.components.ChompassDialog
-import app.chompass.ui.components.ChompassPrimaryButton
-import app.chompass.ui.components.ChompassTextButton
+import app.chompass.ui.components.ChompassDialogActions
+import app.chompass.ui.components.AvenButton
+import app.chompass.ui.components.AvenButtonVariant
 import app.chompass.ui.components.ChompassTextField
 import app.chompass.ui.components.MagnitudeDrafts
 import app.chompass.ui.components.SplitDecimalWheelPicker
@@ -66,8 +69,8 @@ internal fun AddWeightDialog(
     var minuteText by remember { mutableStateOf(LocalTime.now().minute.toString().padStart(2, '0')) }
     ChompassDialog(onDismissRequest = onDismiss, scrollable = true) {
         Text(stringResource(R.string.progress_log_weight_title), style = AvenType.titleSheet, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
-        Spacer(Modifier.height(10.dp))
-        UnitToggle(stringResource(R.string.unit_kg), stringResource(R.string.unit_lbs), metric, { metric = it; onUnitChange(it) }, Modifier.fillMaxWidth())
+        // kg / lb (Android extra): a small segmented control around its labels.
+        UnitToggle(stringResource(R.string.unit_kg), stringResource(R.string.unit_lbs), metric, { metric = it; onUnitChange(it) })
         if (metric) {
             SplitDecimalWheelPicker(
                 value = pickerKg.coerceIn(30.0, 250.0),
@@ -86,26 +89,7 @@ internal fun AddWeightDialog(
                 unit = stringResource(R.string.unit_lbs)
             )
         }
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clickable { advanced = !advanced }
-                .padding(top = 8.dp, bottom = if (advanced) 6.dp else 0.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                text = stringResource(R.string.action_advanced),
-                style = AvenType.body,
-                color = AvenTheme.colors.primary,
-                fontWeight = FontWeight.Medium
-            )
-            Spacer(Modifier.weight(1f))
-            Text(
-                text = if (advanced) stringResource(R.string.action_hide) else stringResource(R.string.action_show),
-                style = AvenType.body,
-                color = AvenTheme.colors.onSurfaceVariant
-            )
-        }
+        AdvancedDateRow(advanced = advanced, pickedDate = pickedDate, onToggle = { advanced = !advanced })
         AnimatedVisibility(
             visible = advanced,
             enter = expandVertically(expandFrom = Alignment.Top, animationSpec = AppMotion.spatialSpring()),
@@ -136,16 +120,13 @@ internal fun AddWeightDialog(
                 )
             }
         }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
-            ChompassTextButton(
-                text = stringResource(R.string.action_cancel),
-                onClick = onDismiss,
-                color = AvenTheme.colors.onSurfaceVariant
-            )
-            Spacer(Modifier.width(8.dp))
-            ChompassPrimaryButton(
-                text = stringResource(R.string.action_save),
-                onClick = {
+        // Design v3 (mockup `weightDlg`): Cancel as a `primary` text button,
+        // Save as a pill sized to its label.
+        ChompassDialogActions(
+            primaryText = stringResource(R.string.action_save),
+            dismissText = stringResource(R.string.action_cancel),
+            onDismiss = onDismiss,
+            onPrimary = {
                     // Typed mode keeps the draft until Done / flip-to-wheel; Save must flush it
                     // or type-then-Save writes the previous kg (Codeberg #63).
                     MagnitudeDrafts.commitAll()
@@ -159,10 +140,8 @@ internal fun AddWeightDialog(
                         Instant.now()
                     }
                     onSubmit(pickerKg, loggedAt)
-                },
-                modifier = Modifier.width(132.dp)
-            )
-        }
+            },
+        )
     }
 }
 
@@ -188,26 +167,7 @@ internal fun AddBodyFatDialog(
             step = 0.1,
             unit = stringResource(R.string.unit_percent)
         )
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clickable { advanced = !advanced }
-                .padding(top = 8.dp, bottom = if (advanced) 6.dp else 0.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                text = stringResource(R.string.action_advanced),
-                style = AvenType.body,
-                color = AvenTheme.colors.primary,
-                fontWeight = FontWeight.Medium
-            )
-            Spacer(Modifier.weight(1f))
-            Text(
-                text = if (advanced) stringResource(R.string.action_hide) else stringResource(R.string.action_show),
-                style = AvenType.body,
-                color = AvenTheme.colors.onSurfaceVariant
-            )
-        }
+        AdvancedDateRow(advanced = advanced, pickedDate = pickedDate, onToggle = { advanced = !advanced })
         AnimatedVisibility(
             visible = advanced,
             enter = expandVertically(expandFrom = Alignment.Top, animationSpec = AppMotion.spatialSpring()),
@@ -238,16 +198,11 @@ internal fun AddBodyFatDialog(
                 )
             }
         }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
-            ChompassTextButton(
-                text = stringResource(R.string.action_cancel),
-                onClick = onDismiss,
-                color = AvenTheme.colors.onSurfaceVariant
-            )
-            Spacer(Modifier.width(8.dp))
-            ChompassPrimaryButton(
-                text = stringResource(R.string.action_save),
-                onClick = {
+        ChompassDialogActions(
+            primaryText = stringResource(R.string.action_save),
+            dismissText = stringResource(R.string.action_cancel),
+            onDismiss = onDismiss,
+            onPrimary = {
                     MagnitudeDrafts.commitAll()
                     val hour = hourText.toIntOrNull()?.coerceIn(0, 23) ?: LocalTime.now().hour
                     val minute = minuteText.toIntOrNull()?.coerceIn(0, 59) ?: LocalTime.now().minute
@@ -259,10 +214,8 @@ internal fun AddBodyFatDialog(
                         Instant.now()
                     }
                     onSubmit(pct / 100.0, loggedAt)
-                },
-                modifier = Modifier.width(132.dp)
-            )
-        }
+            },
+        )
     }
 }
 
@@ -334,28 +287,47 @@ internal fun AddBodyCompositionDialog(
             )
             Spacer(Modifier.height(8.dp))
         }
-        Row(
-            Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.End,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            ChompassTextButton(
-                text = stringResource(R.string.action_cancel),
-                onClick = onDismiss,
-                color = AvenTheme.colors.onSurfaceVariant,
-            )
-            Spacer(Modifier.width(8.dp))
-            ChompassPrimaryButton(
-                text = stringResource(R.string.action_save),
-                onClick = {
-                    val entry = BodyCompositionEntry.CompositionMetric.entries.fold(
-                        BodyCompositionEntry()
-                    ) { acc, m -> acc.setting(m, parsed(m)) }
-                    // Empty submit is a no-op dismiss; the repo would reject it anyway.
-                    if (!entry.hasAnyValue) onDismiss() else onSubmit(entry)
-                },
-                modifier = Modifier.width(132.dp),
-            )
-        }
+        ChompassDialogActions(
+            primaryText = stringResource(R.string.action_save),
+            dismissText = stringResource(R.string.action_cancel),
+            onDismiss = onDismiss,
+            onPrimary = {
+                val entry = BodyCompositionEntry.CompositionMetric.entries.fold(
+                    BodyCompositionEntry()
+                ) { acc, m -> acc.setting(m, parsed(m)) }
+                // Empty submit is a no-op dismiss; the repo would reject it anyway.
+                if (!entry.hasAnyValue) onDismiss() else onSubmit(entry)
+            },
+        )
+    }
+}
+
+/**
+ * « Avancé » row of the log dialogs (mockup `weightDlg`): a text button that
+ * reveals the date and time fields, and on the right the muted caption of
+ * the date the entry goes to (« Aujourd’hui » until another day is picked).
+ */
+@Composable
+private fun AdvancedDateRow(advanced: Boolean, pickedDate: LocalDate, onToggle: () -> Unit) {
+    val expandedLabel = stringResource(R.string.cd_expanded)
+    val collapsedLabel = stringResource(R.string.cd_collapsed)
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        AvenButton(
+            text = stringResource(R.string.action_advanced),
+            onClick = onToggle,
+            modifier = Modifier.semantics { stateDescription = if (advanced) expandedLabel else collapsedLabel },
+            variant = AvenButtonVariant.Text,
+        )
+        Spacer(Modifier.weight(1f))
+        Text(
+            if (!advanced || pickedDate == LocalDate.now()) {
+                stringResource(R.string.home_today)
+            } else {
+                LocaleFormat.mediumDate().format(pickedDate)
+            },
+            style = AvenType.caption,
+            color = AvenTheme.colors.onSurfaceVariant,
+            maxLines = 1,
+        )
     }
 }
