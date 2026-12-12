@@ -251,6 +251,8 @@
     <string name="shortcut_barcode_short">Code-barres</string>
     <string name="shortcut_barcode_long">Scanner un code-barres</string>
     <string name="add_food_sheet_title">Ajouter un aliment</string>
+    <string name="add_food_quick_added">Aliment ajouté · %1$s</string>
+    <string name="cd_quick_add_food">Ajouter %1$s</string>
     <string name="add_food_hero_photo_sub">Appareil photo ou galerie</string>
     <string name="add_food_hero_note_sub">Décrivez ce que vous avez mangé</string>
     <string name="add_food_hero_saved">Enregistré</string>
@@ -732,15 +734,12 @@
     <string name="manual_active_name_hint">Nom de l\'activité (facultatif)</string>
     <string name="manual_active_save">Ajouter au budget</string>
     <string name="manual_active_edit_title">Modifier la dépense active</string>
-    <string name="manual_active_history_total">%1$s · %2$d %3$s</string>
-    <string name="cd_delete_manual_active">Supprimer la dépense active</string>
     <string name="manual_active_delete_title">Supprimer « %1$s » ?</string>
-    <string name="manual_active_delete_message">Cette dépense active sera retirée du jour et de son budget.</string>
     <string name="manual_active_deleted">« %1$s » supprimée</string>
-    <string name="manual_active_history_empty">Aucune dépense active enregistrée pour ce jour.</string>
+    <string name="manual_active_day_total">Total du jour</string>
+    <string name="cd_delete_manual_active_named">Supprimer %1$s</string>
     <string name="cd_open_manual_active">Voir la dépense active enregistrée ce jour</string>
     <string name="manual_active_subtitle">Ajoutez les calories brûlées d\'une marche, d\'un trajet ou d\'un entraînement. Elles étendent le budget du jour lorsque « Ajouter la dépense active » est activé.</string>
-    <string name="manual_active_title">Enregistrer la dépense active</string>
     <string name="meal_photos_add_label">Ajouter une étiquette</string>
     <string name="meal_photos_confirm_back">Continuer l\'édition</string>
     <string name="meal_photos_confirm_continue">Analyser quand même</string>
@@ -984,6 +983,9 @@
     <string name="cd_hold_to_record">Maintenir pour enregistrer, toucher pour verrouiller</string>
     <string name="cd_log">Journal</string>
     <string name="cd_log_water">Enregistrer l\'eau</string>
+    <string name="home_quick_add_water">Ajouter de l’eau (%1$s)</string>
+    <string name="home_quick_add_nicotine">Ajouter de la nicotine (%1$s)</string>
+    <string name="home_quick_add_caffeine">Ajouter de la caféine (%1$s)</string>
     <string name="cd_move_down">Descendre</string>
     <string name="cd_move_up">Monter</string>
     <string name="cd_new_recipe">Nouvelle recette</string>

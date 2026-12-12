@@ -692,10 +692,7 @@
     <string name="manual_active_name_hint">Nome da atividade (opcional)</string>
     <string name="manual_active_save">Adicionar ao orçamento</string>
     <string name="manual_active_edit_title">Editar queima ativa</string>
-    <string name="manual_active_history_total">%1$s · %2$d %3$s</string>
-    <string name="cd_delete_manual_active">Excluir queima ativa</string>
     <string name="manual_active_subtitle">Adicione calorias queimadas de uma caminhada, pedalada ou treino. Elas ampliam o orçamento de hoje quando «Adicionar queima ativa» está ativado.</string>
-    <string name="manual_active_title">Registrar queima ativa</string>
     <string name="meal_photos_add_label">Adicionar rótulo</string>
     <string name="meal_photos_confirm_back">Continuar editando</string>
     <string name="meal_photos_confirm_continue">Analisar mesmo assim</string>

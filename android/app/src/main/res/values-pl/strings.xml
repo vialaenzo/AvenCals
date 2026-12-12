@@ -1560,14 +1560,11 @@
     <string name="home_calorie_budget_source_manual">Kalorie dodane ręcznie</string>
     <string name="home_calorie_budget_info">Jak obliczany jest dzisiejszy budżet</string>
     <string name="home_calorie_budget_a11y">Budżet %1$d %4$s: cel %2$d %4$s plus %3$d %4$s aktywnych spalonych</string>
-    <string name="manual_active_title">Dodaj spalone kalorie</string>
     <string name="manual_active_subtitle">Dodaj spalone kalorie ze spaceru, jazdy lub treningu. Zwiększają dzisiejszy budżet, gdy włączona jest opcja „Dodawaj spalone kalorie”.</string>
     <string name="manual_active_name_hint">Nazwa aktywności (opcjonalnie)</string>
     <string name="manual_active_kcal_hint">Spalone kalorie</string>
     <string name="manual_active_save">Dodaj do budżetu</string>
     <string name="manual_active_edit_title">Edytuj spalone kalorie</string>
-    <string name="manual_active_history_total">%1$s · %2$d %3$s</string>
-    <string name="cd_delete_manual_active">Usuń spalone kalorie</string>
     <string name="home_menu_manual_active">Spalone kalorie</string>
     <string name="home_calories_active_burn">%1$d aktywnych spalonych</string>
     <string name="home_calories_goal_plus_active">Cel %1$s + %2$s aktywnych</string>

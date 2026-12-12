@@ -12,12 +12,12 @@ import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.heading
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -32,30 +32,35 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import app.chompass.ui.theme.tabular
+import app.chompass.models.MacroValueFormatter
+import app.chompass.ui.components.MacroLetters
+import app.chompass.ui.components.AvenMiniBadge
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.material3.IconButton
+import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.graphics.BlendMode
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -69,7 +74,6 @@ import app.chompass.models.FoodSource
 import app.chompass.models.FoodLogMacroChip
 import app.chompass.models.ServingUnitOption
 import app.chompass.ui.components.rememberFoodThumbnail
-import app.chompass.ui.components.isDarkTheme
 import app.chompass.ui.components.energyText
 import app.chompass.ui.components.gramsText
 import app.chompass.ui.components.culinaryUnitLabels
@@ -78,7 +82,6 @@ import app.chompass.ui.theme.AvenTheme
 import app.chompass.ui.theme.AvenSpace
 import app.chompass.ui.theme.AvenType
 import app.chompass.ui.util.clockTimePattern
-import app.chompass.ui.theme.AppSpacing
 import java.time.Instant
 import java.time.ZoneId
 import androidx.compose.ui.semantics.Role
@@ -94,14 +97,16 @@ import app.chompass.ui.theme.AvenSquareShape
 internal fun SectionHeader(title: String) {
     // iOS Section header in .insetGrouped List renders the title in sentence case
     // (no uppercase transform), bold, ~22sp on the iOS calorie/food page. Match that.
-    // Design v3: the mockup's group title (`.a-ghd`, `title-section`), 4 in from the cards.
+    // Design v3: the mockup's group title (`.a-ghd`, `title-section`), 4 in from the
+    // cards, 8 above them (`.a-grp` gap). The list puts the 24 between groups above it.
     Text(
         title,
         style = AvenType.titleSection,
-        fontWeight = FontWeight.Bold,
-        color = MaterialTheme.colorScheme.onBackground,
+        color = AvenTheme.colors.onSurface,
         maxLines = 2,
-        modifier = Modifier.padding(start = AvenSpace.s20, top = AppSpacing.Md, bottom = AppSpacing.Sm)
+        modifier = Modifier
+            .padding(start = AvenSpace.s20, end = AvenSpace.s20, bottom = AvenSpace.s8)
+            .semantics { heading() },
     )
 }
 
@@ -116,6 +121,7 @@ internal fun MealSectionHeader(
     totalSugar: Double = 0.0,
     macroChips: List<FoodLogMacroChip> = FoodLogMacroChip.DefaultSelection,
     onClick: (() -> Unit)? = null,
+    modifier: Modifier = Modifier,
 ) {
     // iOS layout: small dim icon + sentence-case label, regular weight ~17sp.
     val nutritionCd = stringResource(R.string.nutrition_details_title)
@@ -123,7 +129,7 @@ internal fun MealSectionHeader(
     val summaryOnOwnLine = calories != null && macroChips.size >= 4
     val headerInteraction = remember { MutableInteractionSource() }
     Column(
-        Modifier
+        modifier
             .fillMaxWidth()
             .pressScale(headerInteraction, enabled = onClick != null)
             .then(
@@ -134,10 +140,12 @@ internal fun MealSectionHeader(
                 },
             )
     ) {
+        // Mockup `.a-meal`: 4 in from the list card (20 from the screen), 4 above,
+        // 8 above the list.
         Row(
             Modifier
                 .fillMaxWidth()
-                .padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = if (summaryOnOwnLine) 0.dp else 6.dp),
+                .padding(start = AvenSpace.s20, end = AvenSpace.s20, top = AvenSpace.s4, bottom = if (summaryOnOwnLine) 0.dp else AvenSpace.s8),
             verticalAlignment = Alignment.CenterVertically
         ) {
             // Meal icon in a 32dp `surface-container-high` bubble, title in
@@ -182,7 +190,7 @@ internal fun MealSectionHeader(
                 mealMacroSummary(calories, macroChips, totalProtein, totalCarbs, totalFat, totalFiber, totalSugar),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(start = 58.dp, end = 16.dp, bottom = 6.dp),
+                    .padding(start = 62.dp, end = AvenSpace.s20, bottom = AvenSpace.s8),
                 style = AvenType.caption,
                 fontWeight = FontWeight.Medium,
                 maxLines = 2,
@@ -204,8 +212,10 @@ private fun mealMacroSummary(
     totalSugar: Double,
 ): androidx.compose.ui.text.AnnotatedString {
     val chipGlyphs = macroChips.associateWith { stringResource(it.glyphRes()) }
+    // Mockup `A.mealHeader`: kcal in `on-surface`, then the macro letters of
+    // `A.mac` (value in the muted caption, bold letter in the macro's tone).
     return buildAnnotatedString {
-        withStyle(SpanStyle(color = AvenTheme.colors.onSurface, fontWeight = FontWeight.SemiBold)) {
+        withStyle(SpanStyle(color = AvenTheme.colors.onSurface)) {
             append(energyText(totalCalories))
         }
         if (macroChips.isNotEmpty()) {
@@ -221,7 +231,9 @@ private fun mealMacroSummary(
                 ).roundToInt()
                 // R21: carbs letters read macro-carbs-text.
                 val color = chip.macroKind()?.textColor() ?: MaterialTheme.colorScheme.primary
-                withStyle(SpanStyle(color = color)) { append("${value}${chipGlyphs[chip]}") }
+                append(value.toString())
+                append('\u200A')
+                withStyle(SpanStyle(color = color, fontWeight = FontWeight.Bold)) { append(chipGlyphs[chip].orEmpty()) }
             }
         }
     }
@@ -336,6 +348,14 @@ internal fun sectionCardShape(isFirst: Boolean, isLast: Boolean): RoundedCornerS
     }
 }
 
+/**
+ * One row's slice of a list card that spans several LazyColumn items (mockup
+ * `.a-list.low`): the `surface-container-low` fill (none when [transparent]:
+ * the row paints its own), the card's 0.5 `outline-variant` border cut to
+ * this slice (top and its corners on the first row, bottom on the last), and
+ * a full-width hairline above every row but the first. One border around the
+ * whole list, not one per row.
+ */
 @Composable
 internal fun SectionCardWrapper(
     isFirst: Boolean,
@@ -344,24 +364,33 @@ internal fun SectionCardWrapper(
     content: @Composable () -> Unit
 ) {
     val shape = sectionCardShape(isFirst, isLast)
+    val line = AvenTheme.colors.outlineVariant
     Box(
         Modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp)
             .clip(shape)
-            .background(if (transparent) Color.Transparent else MaterialTheme.colorScheme.surfaceContainerLow)
+            .background(if (transparent) Color.Transparent else AvenTheme.colors.surfaceContainerLow)
+            .drawWithContent {
+                drawContent()
+                val stroke = AvenSize.hairline.toPx()
+                val radius = AvenCardRadius.toPx()
+                // The whole card's outline, pushed past this slice's open
+                // edges so only its own part lands inside the clip.
+                val above = if (isFirst) 0f else 2 * radius + stroke
+                val below = if (isLast) 0f else 2 * radius + stroke
+                drawRoundRect(
+                    color = line,
+                    topLeft = Offset(stroke / 2f, stroke / 2f - above),
+                    size = Size(size.width - stroke, size.height - stroke + above + below),
+                    cornerRadius = CornerRadius(radius),
+                    style = Stroke(width = stroke),
+                )
+                if (!isFirst) {
+                    drawRect(line, topLeft = Offset.Zero, size = Size(size.width, stroke))
+                }
+            }
     ) { content() }
-}
-
-@Composable
-internal fun Divider() {
-    Box(
-        Modifier
-            .padding(start = 102.dp, end = 14.dp)
-            .fillMaxWidth()
-            .height(0.5.dp)
-            .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f))
-    )
 }
 
 /** Shared Planned label for diary rows and the week-plan canvas. */
@@ -548,6 +577,14 @@ private fun BoxScope.SwipeBackground(
     }
 }
 
+/**
+ * One diary row (mockup `.a-food`): the thumbnail (56, or 72 in the classic
+ * layout), then four lines: the name in `body` with the favourite heart, the
+ * time in the muted caption (and « PLANNED » in planning mode), the kcal in
+ * `num-sm` `kcal` with the portion muted beside it, the macro letters. The
+ * row is opaque `surface-container-low` so the swipe reveal stays under it;
+ * its list card ([SectionCardWrapper]) draws the border and hairlines.
+ */
 @Composable
 internal fun FoodRow(
     entry: FoodEntry,
@@ -560,7 +597,7 @@ internal fun FoodRow(
     planningMode: Boolean = false,
     onLogNow: ((FoodEntry) -> Unit)? = null,
 ) {
-    val isDark = isDarkTheme()
+    val colors = AvenTheme.colors
     val ctx = LocalContext.current
     val timeFmt = remember(ctx) {
         DateTimeFormatter.ofPattern(clockTimePattern(ctx), Locale.getDefault())
@@ -568,32 +605,30 @@ internal fun FoodRow(
     }
     val container = (ctx.applicationContext as? app.chompass.ChompassApp)?.container
     val bitmap = rememberFoodThumbnail(entry.imageFilename, container?.imageStore)
-    // iOS layout: large 76dp square thumb · column with (Name + heart on left,
-    // time on right) · pink kcal · serving · macro tag pills row.
+    val rowFill = if (isSelected) {
+        // Mockup `.a-food.sel`: primary-container at 60 % over the row, 2 primary inside.
+        colors.primaryContainer.copy(alpha = 0.6f).compositeOver(colors.surfaceContainerLow)
+    } else {
+        colors.surfaceContainerLow
+    }
     Row(
         Modifier
             .fillMaxWidth()
             .clip(rowShape)
-            .background(
-                if (isSelected) MaterialTheme.colorScheme.primary.copy(alpha = if (isDark) 0.25f else 0.12f)
-                else MaterialTheme.colorScheme.surfaceContainerLow.copy(alpha = 0.92f)
+            .background(rowFill)
+            .then(
+                if (isSelected) Modifier.border(AvenSize.focus, colors.primary, rowShape) else Modifier,
             )
-            .border(
-                if (isSelected) 1.dp else 0.5.dp,
-                if (isSelected) MaterialTheme.colorScheme.primary.copy(alpha = 0.65f)
-                else MaterialTheme.colorScheme.outlineVariant,
-                rowShape
-            )
-            .padding(horizontal = 14.dp, vertical = if (compact) 8.dp else 12.dp),
-        verticalAlignment = Alignment.Top,
-        horizontalArrangement = Arrangement.spacedBy(if (compact) 10.dp else 12.dp)
+            .padding(horizontal = AvenSpace.s12, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(AvenSpace.s12)
     ) {
         Box(
             Modifier
-                // R10: 56 / 72 (`size-thumb-md` / `-lg`, were 57 / 76), radius-md.
+                // R10: 56 / 72 (`size-thumb-md` / `-lg`), radius-md.
                 .size(if (compact) AvenSize.thumbMd else AvenSize.thumbLg)
                 .clip(MaterialTheme.shapes.medium)
-                .background(AvenTheme.colors.surfaceContainerHigh),
+                .background(colors.surfaceContainerHigh),
             contentAlignment = Alignment.Center
         ) {
             when {
@@ -611,73 +646,51 @@ internal fun FoodRow(
                 else -> Icon(
                     AvenIcons.Filled.Restaurant,
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
+                    tint = colors.primary,
                     modifier = Modifier.size(if (compact) 22.dp else 28.dp)
                 )
             }
         }
 
         Column(
-            Modifier.weight(1f).padding(top = 2.dp),
-            verticalArrangement = Arrangement.spacedBy(if (compact) 2.dp else 6.dp)
+            Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(2.dp)
         ) {
-            // Name (+ heart) on the left, time on the top-right.
             Row(
-                verticalAlignment = Alignment.Top,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
-                Row(
-                    Modifier.weight(1f),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(4.dp)
-                ) {
-                    Text(
-                        entry.name,
-                        style = AvenType.bodyLg,
-                        fontWeight = FontWeight.SemiBold,
-                        maxLines = if (compact) 1 else 2,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f, fill = false)
+                Text(
+                    entry.name,
+                    style = AvenType.body,
+                    color = colors.onSurface,
+                    maxLines = if (compact) 1 else 2,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f, fill = false)
+                )
+                if (isFavorite) {
+                    Icon(
+                        AvenIcons.Filled.Favorite,
+                        contentDescription = stringResource(R.string.cd_favorited),
+                        tint = colors.primary,
+                        modifier = Modifier.size(AvenSize.iconXs)
                     )
-                    if (isFavorite) {
-                        Icon(
-                            AvenIcons.Filled.Favorite,
-                            contentDescription = stringResource(R.string.cd_favorited),
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(12.dp)
-                        )
-                    }
                 }
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(4.dp),
-                ) {
-                    if (planningMode && entry.planned) {
-                        DiaryPlannedChip()
-                    }
-                    Text(
-                        timeFmt.format(entry.timestamp).lowercase(Locale.getDefault()),
-                        style = AvenType.caption,
-                        color = MaterialTheme.colorScheme.outline,
-                    )
-                    if (planningMode && entry.planned && onLogNow != null) {
-                        Icon(
-                            AvenIcons.Filled.Check,
-                            contentDescription = stringResource(R.string.entry_log_now),
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier
-                                .minimumInteractiveComponentSize()
-                                .size(16.dp)
-                                .clickable { onLogNow(entry) },
-                        )
-                    }
+            }
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                Text(
+                    timeFmt.format(entry.timestamp).lowercase(Locale.getDefault()),
+                    style = AvenType.caption.tabular(),
+                    color = colors.onSurfaceVariant,
+                )
+                if (planningMode && entry.planned) {
+                    AvenMiniBadge(stringResource(R.string.diary_planned).uppercase(Locale.getDefault()))
                 }
             }
 
-            // Pink kcal · gray serving size. Compact macros sit on this same
-            // line, content-sized, pinned to the row's trailing edge. Chips
-            // measure first (unweighted); the serving echo gets whatever width
-            // is left and fades out at the tail, so 3 chips never wrap.
             val echo = ServingUnitOption.homeDisplaySelection(
                 entry.selectedServingUnit,
                 entry.selectedServingQuantity,
@@ -694,88 +707,83 @@ internal fun FoodRow(
                     culinaryUnitLabels(),
                 ) + (entry.servingSizeGrams?.takeIf { it > 0 }?.let { " (" + gramsText(it) + ")" } ?: "")
             } ?: entry.servingSizeGrams?.takeIf { it > 0 }?.let { gramsText(it) }
-            var servingLayout by remember { mutableStateOf<TextLayoutResult?>(null) }
             Row(
-                modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 Text(
                     energyText(entry.calories),
-                    style = AvenType.body,
-                    fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.primary,
+                    style = AvenType.numSm,
+                    color = colors.kcal,
                     maxLines = 1,
                     softWrap = false,
                 )
                 if (servingText != null) {
-                    Text("·", color = MaterialTheme.colorScheme.outline)
                     Text(
                         servingText,
-                        modifier = Modifier
-                            .weight(1f)
-                            .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
-                            .drawWithContent {
-                                drawContent()
-                                val fadePx = 18.dp.toPx()
-                                if (servingLayout?.hasVisualOverflow == true && size.width > fadePx) {
-                                    drawRect(
-                                        brush = Brush.horizontalGradient(
-                                            colors = listOf(Color.Black, Color.Transparent),
-                                            startX = size.width - fadePx,
-                                            endX = size.width,
-                                        ),
-                                        blendMode = BlendMode.DstIn,
-                                    )
-                                }
-                            },
                         style = AvenType.caption,
+                        color = colors.onSurfaceVariant,
                         maxLines = 1,
-                        softWrap = false,
-                        overflow = TextOverflow.Clip,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        onTextLayout = { servingLayout = it },
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f, fill = false),
                     )
-                } else {
-                    Spacer(Modifier.weight(1f))
-                }
-                if (compact && macroChips.size in 1..3) {
-                    FlowRow(
-                        horizontalArrangement = Arrangement.spacedBy(4.dp),
-                        verticalArrangement = Arrangement.spacedBy(4.dp),
-                    ) {
-                        macroChips.forEach { chip ->
-                            FoodLogMacroChipView(chip, chip.valueFrom(entry))
-                        }
-                    }
                 }
             }
-
-            if (compact && macroChips.size >= 4) {
-                FoodLogMacroChipLine(macroChips, entry, spacedBy = 4.dp)
+            if (macroChips.isNotEmpty()) {
+                FoodRowMacroLetters(macroChips, entry)
             }
+        }
 
-            if (!compact && macroChips.isNotEmpty()) {
-                FoodLogMacroChipLine(macroChips, entry, spacedBy = 6.dp)
+        if (planningMode && entry.planned && onLogNow != null) {
+            // Mockup `.a-plus`: check_circle 24 in `primary`, 48 target.
+            IconButton(onClick = { onLogNow(entry) }) {
+                Icon(
+                    AvenIcons.Outlined.CheckCircle,
+                    contentDescription = stringResource(R.string.entry_log_now),
+                    tint = colors.primary,
+                    modifier = Modifier.size(AvenSize.icon),
+                )
             }
         }
     }
 }
 
-/** Classic chips, content-sized and pinned to the trailing edge of the row. */
+/**
+ * The row's macro letters (mockup `A.mac`): the shared [MacroLetters] for the
+ * default protein / carbs / fat, the same look for any other pick of the
+ * Settings chips (fiber, sugar): value in the muted caption, bold letter in
+ * the nutrient's text tone.
+ */
 @Composable
-private fun FoodLogMacroChipLine(
-    chips: List<FoodLogMacroChip>,
-    entry: FoodEntry,
-    spacedBy: androidx.compose.ui.unit.Dp,
-) {
-    FlowRow(
-        Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(spacedBy, Alignment.End),
-        verticalArrangement = Arrangement.spacedBy(4.dp),
+private fun FoodRowMacroLetters(chips: List<FoodLogMacroChip>, entry: FoodEntry) {
+    if (chips == FoodLogMacroChip.DefaultSelection) {
+        MacroLetters(protein = entry.protein, carbs = entry.carbs, fat = entry.fat)
+        return
+    }
+    val colors = AvenTheme.colors
+    val glyphs = chips.map { stringResource(it.glyphRes()) }
+    val names = chips.map { stringResource(it.kindLabelRes()) }
+    val grams = chips.map { gramsText(it.valueFrom(entry)) }
+    val description = chips.indices.joinToString(", ") { i -> names[i] + " " + grams[i] }
+    Row(
+        Modifier.clearAndSetSemantics { contentDescription = description },
+        horizontalArrangement = Arrangement.spacedBy(AvenSpace.s8),
     ) {
-        chips.forEach { chip ->
-            FoodLogMacroChipView(chip, chip.valueFrom(entry), dense = chips.size > 3)
+        chips.forEachIndexed { i, chip ->
+            val letterColor = chip.macroKind()?.textColor() ?: colors.primary
+            Text(
+                buildAnnotatedString {
+                    append(MacroValueFormatter.string(chip.valueFrom(entry)))
+                    append('\u200A')
+                    withStyle(SpanStyle(fontWeight = FontWeight.Bold, color = letterColor)) {
+                        append(glyphs[i])
+                    }
+                },
+                style = AvenType.caption.tabular(),
+                color = colors.onSurfaceVariant,
+                maxLines = 1,
+                softWrap = false,
+            )
         }
     }
 }

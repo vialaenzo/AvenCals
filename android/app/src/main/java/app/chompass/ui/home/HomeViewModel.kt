@@ -2068,11 +2068,15 @@ class HomeViewModel(private val container: AppContainer) : ViewModel() {
         }
     }
 
+    /** Localized name of an active burn left unnamed (« Dépense active »). */
+    private fun manualActiveDefaultName(): String =
+        container.appContext.getString(R.string.home_menu_manual_active)
+
     fun addManualActive(name: String, calories: Int) {
         if (calories <= 0) return
         viewModelScope.launch {
             container.manualActiveRepository.add(
-                ManualActiveEntry.forDay(_selectedDate.value, name, calories),
+                ManualActiveEntry.forDay(_selectedDate.value, name, calories, manualActiveDefaultName()),
             )
             container.widgetSnapshotWriter.refresh()
         }
@@ -2081,14 +2085,29 @@ class HomeViewModel(private val container: AppContainer) : ViewModel() {
     fun updateManualActive(id: String, name: String, calories: Int) {
         if (calories <= 0) return
         viewModelScope.launch {
-            container.manualActiveRepository.update(id, name, calories)
+            container.manualActiveRepository.update(id, name, calories, manualActiveDefaultName())
             container.widgetSnapshotWriter.refresh()
         }
     }
 
+    /**
+     * Stored-list index of each recently deleted active burn, so
+     * [restoreManualActive] (« Défaire ») puts it back on its own row.
+     */
+    private val deletedManualActiveIndex = mutableMapOf<String, Int>()
+
     fun deleteManualActive(id: String) {
         viewModelScope.launch {
-            container.manualActiveRepository.delete(id)
+            val index = container.manualActiveRepository.delete(id)
+            if (index >= 0) deletedManualActiveIndex[id] = index
+            container.widgetSnapshotWriter.refresh()
+        }
+    }
+
+    /** Undo of [deleteManualActive]: re-inserts [entry] with its id, at its former index. */
+    fun restoreManualActive(entry: ManualActiveEntry) {
+        viewModelScope.launch {
+            container.manualActiveRepository.restore(entry, deletedManualActiveIndex.remove(entry.id))
             container.widgetSnapshotWriter.refresh()
         }
     }
@@ -2625,26 +2644,28 @@ class HomeViewModel(private val container: AppContainer) : ViewModel() {
     }
 
     /**
-     * Tap on a suggestion row. Saved foods log straight away (the chips have
-     * always behaved that way), then Home opens the edit sheet on the new row
-     * with its amount focused (Codeberg #159); recipes log every ingredient;
-     * database rows go through the review sheet because their portion still
-     * needs confirming. Only [onSavedFoodLogged] is passed for this sheet:
-     * the Saved Meals sheet calls [relogMeal] without it and keeps plain
-     * tap-to-log.
+     * The ⊕ of a suggestion row in Add Food (design v3 mockup): log it at
+     * once, in the meal the logging slot picks (as a re-log does), and report
+     * that meal through [onAdded] for the sheet's snackbar. Saved foods
+     * re-log their template, recipes log one named row. A database hit still
+     * needs its portion confirmed, so it opens the review sheet instead.
      */
-    fun pickSuggestion(
+    fun quickAddSuggestion(
         suggestion: FoodSuggestion,
-        onSavedFoodLogged: ((FoodEntry) -> Unit)? = null,
+        onAdded: (mealId: String) -> Unit = {},
     ) {
         when (suggestion) {
-            is FoodSuggestion.SavedFood -> relogMeal(suggestion.template, onSavedFoodLogged)
-            is FoodSuggestion.SavedRecipe -> reviewRecipe(suggestion.recipe)
+            is FoodSuggestion.SavedFood -> relogMeal(suggestion.template) { entry -> onAdded(entry.mealType) }
+            is FoodSuggestion.SavedRecipe -> {
+                val mealId = loggingMealId(suggestion.recipe.mealType)
+                logRecipe(suggestion.recipe, mealId)
+                onAdded(mealId)
+            }
             is FoodSuggestion.DatabaseHit -> selectFoodSearchResult(suggestion.result)
         }
     }
 
-    /** Long-press on a suggestion row: review before logging instead of logging. */
+    /** Tap on a suggestion row: review before logging (Vérifier l'aliment). */
     fun reviewSuggestion(suggestion: FoodSuggestion) {
         when (suggestion) {
             is FoodSuggestion.SavedFood -> reviewSavedMeal(suggestion.template)

@@ -1,5 +1,11 @@
 package app.chompass.ui.home
 
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.ui.semantics.Role
+import androidx.compose.material3.minimumInteractiveComponentSize
+import app.chompass.ui.components.AvenSheetBody
+import app.chompass.ui.theme.AvenTheme
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -55,7 +61,6 @@ fun RecipeLogSheet(
     var mealType by remember(recipe.id) {
         mutableStateOf(recipe.mealType.takeUnless { it == MealType.OTHER.id } ?: MealType.currentMealId)
     }
-    var mealMenuExpanded by remember { mutableStateOf(false) }
     var updateRecipe by remember(recipe.id) { mutableStateOf(false) }
 
     val adjusted = recipe.copy(ingredients = ingredients)
@@ -71,91 +76,36 @@ fun RecipeLogSheet(
         )
 
         LazyColumn(
-            modifier = Modifier.fillMaxWidth().weight(1f, fill = false).padding(bottom = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+            modifier = Modifier.fillMaxWidth().weight(1f, fill = false),
+            // `.a-sbody`: 20 on the sides, 16 between the blocks.
+            contentPadding = PaddingValues(
+                start = AvenSheetBody.horizontal,
+                end = AvenSheetBody.horizontal,
+                top = AvenSheetBody.top,
+                bottom = AvenSheetBody.bottom,
+            ),
+            verticalArrangement = AvenSheetBody.arrangement,
         ) {
-            item {
-                Column(
-                    Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 4.dp),
-                    verticalArrangement = Arrangement.spacedBy(6.dp),
-                ) {
-                    Text(
-                        energyText(adjusted.totalCalories),
-                        style = AvenType.titleSheet,
-                        fontWeight = FontWeight.SemiBold,
-                        color = MaterialTheme.colorScheme.primary,
-                    )
-                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        MacroChip(MacroKind.PROTEIN, adjusted.totalProtein)
-                        MacroChip(MacroKind.CARBS, adjusted.totalCarbs)
-                        MacroChip(MacroKind.FAT, adjusted.totalFat)
-                    }
-                }
-            }
+            // The same totals card as the recipe builder (mockup `recipeSheet`).
+            item { RecipeTotalsCard(adjusted) }
 
-            item { SheetSectionHeader(stringResource(R.string.sheet_meal)) }
             item {
-                Box(Modifier.padding(horizontal = 20.dp)) {
-                    SheetPillRow(onClick = { mealMenuExpanded = true }) {
-                        Text(stringResource(R.string.sheet_meal_type), style = AvenType.bodyLg, modifier = Modifier.weight(1f))
-                        Box {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Icon(
-                                    sheetMealIcon(mealType),
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.primary,
-                                    modifier = Modifier.size(20.dp),
-                                )
-                                Spacer(Modifier.width(6.dp))
-                                Text(
-                                    mealLabel(mealType),
-                                    style = AvenType.bodyLg,
-                                    color = MaterialTheme.colorScheme.primary,
-                                    fontWeight = FontWeight.Medium,
-                                )
-                            }
-                            SheetGlassDropdownMenu(
-                                expanded = mealMenuExpanded,
-                                onDismissRequest = { mealMenuExpanded = false },
-                                menuWidth = 184.dp,
-                            ) {
-                                for (m in pickerMealIds()) {
-                                    SheetGlassDropdownMenuItem(
-                                        label = mealLabel(m),
-                                        leadingIcon = sheetMealIcon(m),
-                                        selected = m == mealType,
-                                        onClick = {
-                                            mealType = m
-                                            mealMenuExpanded = false
-                                        },
-                                    )
-                                }
-                            }
-                        }
-                    }
-                }
+                SheetMealPickerRow(
+                    mealType = mealType,
+                    onMealTypeChange = { mealType = it },
+                )
             }
 
             item { SheetSectionHeader(stringResource(R.string.recipe_log_ingredients_header)) }
-            if (ingredients.isEmpty()) {
-                item {
-                    Text(
-                        stringResource(R.string.recipe_log_no_ingredients),
-                        style = AvenType.body,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(horizontal = 20.dp),
-                    )
-                }
-            } else {
-                items(ingredients, key = { it.id }) { ingredient ->
-                    IngredientRow(
-                        ingredient = ingredient,
-                        onChange = { updated ->
-                            ingredients = ingredients.map { if (it.id == updated.id) updated else it }
-                        },
-                        onRemove = { ingredients = ingredients.filterNot { it.id == ingredient.id } },
-                    )
-                }
+            item {
+                RecipeIngredientList(
+                    ingredients = ingredients,
+                    emptyText = stringResource(R.string.recipe_log_no_ingredients),
+                    onChange = { updated ->
+                        ingredients = ingredients.map { if (it.id == updated.id) updated else it }
+                    },
+                    onRemove = { removed -> ingredients = ingredients.filterNot { it.id == removed.id } },
+                )
             }
 
             if (changed) {
@@ -163,14 +113,18 @@ fun RecipeLogSheet(
                     Row(
                         Modifier
                             .fillMaxWidth()
-                            .clickable { updateRecipe = !updateRecipe }
-                            .padding(horizontal = 12.dp),
+                            .toggleable(
+                                value = updateRecipe,
+                                role = Role.Checkbox,
+                                onValueChange = { updateRecipe = it },
+                            ),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Checkbox(checked = updateRecipe, onCheckedChange = { updateRecipe = it })
+                        Checkbox(checked = updateRecipe, onCheckedChange = null, modifier = Modifier.minimumInteractiveComponentSize())
                         Text(
                             stringResource(R.string.recipe_log_update_recipe),
                             style = AvenType.body,
+                            color = AvenTheme.colors.onSurface,
                             modifier = Modifier.weight(1f),
                         )
                     }

@@ -25,6 +25,11 @@ internal fun energyText(kcal: Int): String {
     )
 }
 
+/** The energy number alone ("1 234"), in the user's unit; see [energyUnitLabel]. */
+@Composable
+internal fun energyNumberText(kcal: Int): String =
+    LocaleFormat.integer(EnergyFormat.quantity(kcal, LocalEnergyUnit.current))
+
 @Composable
 internal fun energyUnitLabel(): String =
     stringResource(if (LocalEnergyUnit.current == EnergyUnit.KJ) R.string.unit_kj else R.string.unit_kcal)

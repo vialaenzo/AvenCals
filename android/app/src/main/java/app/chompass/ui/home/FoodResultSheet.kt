@@ -1,5 +1,16 @@
 package app.chompass.ui.home
 
+import androidx.compose.ui.semantics.heading
+
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.ui.semantics.Role
+import app.chompass.ui.components.AvenSheetBody
+import app.chompass.ui.components.AvenField
+import app.chompass.ui.components.AvenBadge
+import app.chompass.ui.components.AvenBadgeTone
+import app.chompass.ui.theme.AvenSize
 import app.chompass.ui.theme.AvenTheme
 import app.chompass.ui.theme.AvenSpace
 import app.chompass.ui.theme.CapsuleShape
@@ -627,24 +638,23 @@ fun FoodResultSheet(
             WithoutOverscroll {
                 ChompassSheetLazyColumn(
                     listState = listState,
+                    // `.a-sbody` on the sheet's own glass (no opaque plane
+                    // over it): 20 on the sides, 16 between the blocks.
                     modifier = Modifier
                         .weight(1f)
                         .fillMaxWidth()
-                        // One reading plane for the review body: bare section
-                        // headers and the emoji composite over the Home arc
-                        // otherwise. The toolbar above stays on the glass lip.
-                        .background(ChompassSheetDefaults.containerColor.copy(alpha = 0.96f))
-                        .padding(horizontal = 20.dp)
+                        .padding(horizontal = AvenSheetBody.horizontal)
                         .onFocusChanged { inputFocused = it.isFocused },
                     // Codeberg #14: block bottom-edge overscroll vs sheet
                     // drag-to-dismiss (the layer-3 shake); the top edge is
                     // gated (Codeberg #30): blocked while editing, else
                     // drag-from-content dismissal stays (raised thresholds).
                     blockTopEdge = inputFocused || typedContentChanged,
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                    verticalArrangement = AvenSheetBody.arrangement,
+                    contentPadding = PaddingValues(top = AvenSheetBody.top, bottom = AvenSheetBody.bottom),
                 ) {
             // Status strip while AI runs — also announces when editing unlocks.
-            item {
+            if (!analysisReady || !wasReady) item {
                 Column(
                     Modifier
                         .fillMaxWidth()
@@ -696,51 +706,67 @@ fun FoodResultSheet(
                 }
             }
 
-            // Compact hero so name / serving / macros fit the first viewport.
-            // Barcode pack shots use Fit (letterbox): Crop zooms a jar/bottle
-            // into a 96dp square and clips the label. Camera plates stay Crop.
+            // Head (mockup `reviewSheet`): the 80 thumbnail (the photo when
+            // there is one; a barcode pack shot letterboxed and linked to its
+            // Open Food Facts page), the name, and where the values come from.
             item {
                 val packShot = source == FoodSource.BARCODE
                 val productUrl = effectiveAnalysis.productMetadata?.barcode
                     ?.takeIf { it.isNotEmpty() }
                     ?.let { "https://world.openfoodfacts.org/product/$it" }
                 val uriHandler = LocalUriHandler.current
-                val linkInteraction = remember { MutableInteractionSource() }
-                Box(
-                    Modifier.fillMaxWidth().padding(vertical = 2.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    if (bitmap != null) {
-                        androidx.compose.foundation.Image(
-                            bitmap = bitmap.asImageBitmap(),
-                            contentDescription = if (packShot) {
-                                stringResource(R.string.off_attribution)
-                            } else {
-                                null
-                            },
-                            contentScale = if (packShot) ContentScale.Fit else ContentScale.Crop,
-                            modifier = Modifier
-                                .then(
-                                    if (packShot) Modifier.fillMaxWidth().height(160.dp)
-                                    else Modifier.size(96.dp),
-                                )
-                                .clip(MaterialTheme.shapes.medium)
-                                .pressScale(linkInteraction, enabled = packShot && productUrl != null)
-                                .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.06f))
-                                .then(
-                                    if (packShot && productUrl != null) {
-                                        Modifier.clickable(interactionSource = linkInteraction, indication = LocalIndication.current) { uriHandler.openUri(productUrl) }
-                                    } else {
-                                        Modifier
-                                    },
-                                ),
-                        )
+                ReviewFoodHeader(
+                    emoji = effectiveAnalysis.emoji ?: "🍽",
+                    name = name,
+                    image = bitmap?.asImageBitmap(),
+                    imageFit = packShot,
+                    imageDescription = if (packShot && bitmap != null) {
+                        stringResource(R.string.off_attribution)
                     } else {
-                        ReviewFoodHeader(
-                            emoji = effectiveAnalysis.emoji ?: "🍽",
-                            name = name,
+                        null
+                    },
+                    onThumbnailClick = if (packShot && productUrl != null && bitmap != null) {
+                        { uriHandler.openUri(productUrl) }
+                    } else {
+                        null
+                    },
+                    badges = {
+                        ReviewSourceBadge(
+                            sourceKind = effectiveAnalysis.grounding?.sourceKind,
                             fromBarcode = source == FoodSource.BARCODE,
                         )
+                    },
+                )
+            }
+            // How sure the anchoring is, under the head (Android extra).
+            effectiveAnalysis.grounding?.let { grounding ->
+                val confidence = effectiveAnalysis.groundingConfidence
+                if (confidence != null || grounding.validationNotes.isNotEmpty()) {
+                    item {
+                        Column(verticalArrangement = Arrangement.spacedBy(AvenSpace.s4)) {
+                            confidence?.let { conf ->
+                                Text(
+                                    text = stringResource(
+                                        R.string.grounding_confidence_summary,
+                                        (conf.identity * 100).toInt(),
+                                        (conf.portion * 100).toInt(),
+                                        (conf.nutrientSource * 100).toInt(),
+                                    ),
+                                    style = AvenType.caption,
+                                    color = AvenTheme.colors.onSurfaceVariant,
+                                )
+                            }
+                            if (grounding.validationNotes.isNotEmpty()) {
+                                Text(
+                                    text = stringResource(
+                                        R.string.grounding_validation_notes,
+                                        grounding.validationNotes.joinToString(" · "),
+                                    ),
+                                    style = AvenType.caption,
+                                    color = AvenTheme.colors.onSurfaceVariant,
+                                )
+                            }
+                        }
                     }
                 }
             }
@@ -791,145 +817,19 @@ fun FoodResultSheet(
             }
 
             if (analysisReady || analysis != null || (partial?.hasAnyField == true)) {
+            // « Détails » (mockup): Name, Portion / Quantity (wheels), Meal,
+            // then the log time (Android extra).
             item { SheetSectionHeader(stringResource(R.string.sheet_food_details)) }
-            effectiveAnalysis.grounding?.let { grounding ->
-                item {
-                    Text(
-                        text = when (grounding.sourceKind) {
-                            app.chompass.models.NutrientSourceKind.USDA ->
-                                stringResource(R.string.grounding_badge_usda)
-                            app.chompass.models.NutrientSourceKind.OPEN_FOOD_FACTS ->
-                                stringResource(R.string.grounding_badge_off)
-                            app.chompass.models.NutrientSourceKind.SWISS ->
-                                stringResource(R.string.grounding_badge_swiss)
-                            app.chompass.models.NutrientSourceKind.HISTORY ->
-                                stringResource(R.string.grounding_badge_history)
-                            app.chompass.models.NutrientSourceKind.NUTRITION_LABEL ->
-                                stringResource(R.string.grounding_badge_label)
-                            app.chompass.models.NutrientSourceKind.MODEL_ESTIMATE ->
-                                stringResource(R.string.grounding_badge_estimate)
-                        },
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.padding(bottom = 4.dp),
-                    )
-                }
-                effectiveAnalysis.groundingConfidence?.let { conf ->
-                    item {
-                        Text(
-                            text = stringResource(
-                                R.string.grounding_confidence_summary,
-                                (conf.identity * 100).toInt(),
-                                (conf.portion * 100).toInt(),
-                                (conf.nutrientSource * 100).toInt(),
-                            ),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.padding(bottom = 4.dp),
-                        )
-                    }
-                }
-                if (grounding.validationNotes.isNotEmpty()) {
-                    item {
-                        Text(
-                            text = stringResource(
-                                R.string.grounding_validation_notes,
-                                grounding.validationNotes.joinToString(" · "),
-                            ),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.padding(bottom = 8.dp),
-                        )
-                    }
-                }
-            }
             item {
-                SheetPillRow {
-                    Text(stringResource(R.string.sheet_name), style = AvenType.bodyLg, modifier = Modifier.padding(end = 8.dp))
-                    Spacer(Modifier.weight(1f))
-                    androidx.compose.foundation.text.BasicTextField(
-                        value = name.ifEmpty { if (!analysisReady) placeholderName else "" },
-                        onValueChange = { if (analysisReady) { name = it; nameTouched = true } },
-                        singleLine = true,
-                        enabled = analysisReady,
-                        readOnly = !analysisReady,
-                        textStyle = androidx.compose.ui.text.TextStyle(
-                            color = MaterialTheme.colorScheme.onSurface.copy(
-                                alpha = if (analysisReady) 1f else 0.55f,
-                            ),
-                            fontSize = AvenType.bodyLg.fontSize,
-                            textAlign = androidx.compose.ui.text.style.TextAlign.End
-                        ),
-                        cursorBrush = androidx.compose.ui.graphics.SolidColor(MaterialTheme.colorScheme.primary),
-                        modifier = Modifier.weight(2f)
-                    )
-                }
+                AvenField(
+                    value = name,
+                    onValueChange = { if (analysisReady) { name = it; nameTouched = true } },
+                    label = stringResource(R.string.sheet_name),
+                    placeholder = if (!analysisReady) placeholderName else null,
+                    enabled = analysisReady,
+                    readOnly = !analysisReady,
+                )
             }
-
-            item { SheetSectionHeader(stringResource(R.string.sheet_meal)) }
-            item {
-                SheetPillRow(onClick = { if (analysisReady) mealMenuExpanded = true }) {
-                    Text(stringResource(R.string.sheet_meal_type), style = AvenType.bodyLg, modifier = Modifier.weight(1f))
-                    // Anchor the DropdownMenu inside the right-side cluster so
-                    // it pops open under the value, not the row's left edge.
-                    Box {
-                        androidx.compose.foundation.layout.Row(
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Icon(
-                                sheetMealIcon(mealType),
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.size(20.dp)
-                            )
-                            Spacer(Modifier.width(6.dp))
-                            Text(
-                                mealLabel(mealType),
-                                style = AvenType.bodyLg,
-                                color = MaterialTheme.colorScheme.primary,
-                                fontWeight = FontWeight.Medium
-                            )
-                            Spacer(Modifier.width(6.dp))
-                            Icon(
-                                AvenIcons.Filled.UnfoldMore,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary
-                            )
-                        }
-                        SheetGlassDropdownMenu(
-                            expanded = mealMenuExpanded && analysisReady,
-                            onDismissRequest = { mealMenuExpanded = false },
-                            menuWidth = 184.dp
-                        ) {
-                            for (m in pickerMealIds(includeOther = !mealTimesEnabled)) {
-                                SheetGlassDropdownMenuItem(
-                                    label = mealLabel(m),
-                                    leadingIcon = sheetMealIcon(m),
-                                    selected = m == mealType,
-                                    onClick = {
-                                        mealType = m
-                                        mealTypeTouched = true
-                                        mealMenuExpanded = false
-                                    }
-                                )
-                            }
-                        }
-                    }
-                }
-            }
-            item {
-                SheetPillRow(onClick = { if (analysisReady) showLogTimePicker = true }) {
-                    Text(stringResource(R.string.label_time), style = AvenType.bodyLg, modifier = Modifier.weight(1f))
-                    Text(
-                        logTime.format(logTimeFormatter),
-                        style = AvenType.bodyLg,
-                        color = MaterialTheme.colorScheme.primary,
-                        fontWeight = FontWeight.Medium,
-                    )
-                }
-            }
-
-            item { SheetSectionHeader(stringResource(R.string.sheet_serving)) }
             item {
                 ServingQuantityCard(
                     quantityText = servingQuantityText,
@@ -981,6 +881,25 @@ fun FoodResultSheet(
             }
 
             item {
+                SheetMealPickerRow(
+                    mealType = mealType,
+                    onMealTypeChange = { m ->
+                        mealType = m
+                        mealTypeTouched = true
+                    },
+                    includeOther = !mealTimesEnabled,
+                    enabled = analysisReady,
+                )
+            }
+            item {
+                SheetValueRow(
+                    label = stringResource(R.string.label_time),
+                    value = logTime.format(logTimeFormatter),
+                    onClick = { if (analysisReady) showLogTimePicker = true },
+                )
+            }
+
+            item {
                 SheetSectionHeaderWithLock(
                     title = stringResource(R.string.sheet_nutrition),
                     unlocked = nutritionUnlocked && analysisReady,
@@ -1022,19 +941,20 @@ fun FoodResultSheet(
                 val fiberSummary = math.displayD(math.scaledD(editableMicros.fiber))
                 val macrosRowsVisible = !analysisReady || macrosExpanded
                 Column {
-                    SheetPillRow(
+                    // `.a-card.flat` (mockup): kcal large in its tone, then
+                    // the four macros in theirs; tapping still opens the
+                    // editable rows (Android, like the web's card).
+                    SheetFlatCard(
                         onClick = {
-                            if (!analysisReady) return@SheetPillRow
-                            if (macrosExpanded) MagnitudeDrafts.commitAll()
-                            macrosExpanded = !macrosExpanded
+                            if (analysisReady) {
+                                if (macrosExpanded) MagnitudeDrafts.commitAll()
+                                macrosExpanded = !macrosExpanded
+                            }
                         },
                         stateDescription = stringResource(
                             if (macrosRowsVisible) R.string.cd_expanded else R.string.cd_collapsed,
                         ),
                     ) {
-                        // Design v3 (mockup « Vérifier l'aliment »): kcal large in its
-                        // tone, then the four macros in theirs; tapping still opens
-                        // the editable rows.
                         ReviewNutritionSummary(
                             kcal = kcalSummary,
                             energyUnit = energyUnitLabel(),
@@ -1048,7 +968,8 @@ fun FoodResultSheet(
                             if (macrosRowsVisible) AvenIcons.Filled.KeyboardArrowDown
                             else AvenIcons.AutoMirrored.Filled.KeyboardArrowRight,
                             contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            tint = AvenTheme.colors.onSurfaceVariant,
+                            modifier = Modifier.size(AvenSize.iconSm),
                         )
                     }
                     AnimatedVisibility(
@@ -1056,7 +977,7 @@ fun FoodResultSheet(
                         enter = expandVertically(expandFrom = Alignment.Top, animationSpec = AppMotion.spatialSpring()),
                         exit = shrinkVertically(shrinkTowards = Alignment.Top, animationSpec = AppMotion.spatialSpring()),
                     ) {
-                        Column(Modifier.padding(top = 18.dp)) {
+                        Column(Modifier.padding(top = AvenSpace.s16)) {
                             SheetPillCard {
                                 ReviewNutritionValueRow(
                                     label = stringResource(R.string.nutrition_label_calories),
@@ -1421,18 +1342,21 @@ internal fun SheetSectionHeaderWithLock(
     unlocked: Boolean,
     onToggle: () -> Unit
 ) {
+    // Same section title as [SheetSectionHeader] (`.a-sec`), the lock at the
+    // end of the line in its 48 target.
     Row(
         Modifier
             .fillMaxWidth()
-            .padding(start = 18.dp, end = 8.dp, top = 8.dp, bottom = 4.dp),
+            .padding(start = AvenSpace.s4),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(
-            title,
-            style = AvenType.body,
-            fontWeight = FontWeight.SemiBold,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.weight(1f)
+            title.uppercase(java.util.Locale.getDefault()),
+            style = AvenType.overline,
+            color = AvenTheme.colors.onSurface,
+            modifier = Modifier
+                .weight(1f)
+                .semantics { heading() },
         )
         IconButton(
             onClick = onToggle,
@@ -1805,18 +1729,30 @@ internal fun ResultSheetTipStripStressPreviewContent() {
 }
 
 /**
- * Design v3 head of the review sheet (mockup « Vérifier l'aliment »): an 80
- * emoji tile, the food's name in `title-section` (follows the Name field) and
- * the source badge when the values come from a packaged-food database.
+ * Design v3 head of the review and edit sheets (mockup `reviewSheet`): an 80
+ * thumbnail (`radius-lg`, `surface-container-high`) with the food's emoji, or
+ * its photo when there is one ([image]: cropped, or letterboxed with
+ * [imageFit] for a pack shot), then the name in `title-section` (it follows
+ * the Name field) over the [badges] row (6 apart). [onThumbnailClick] makes
+ * the thumbnail a button (open the product page, change the icon).
  */
 @Composable
 internal fun ReviewFoodHeader(
     emoji: String,
     name: String,
-    fromBarcode: Boolean,
     modifier: Modifier = Modifier,
+    image: androidx.compose.ui.graphics.ImageBitmap? = null,
+    imageFit: Boolean = false,
+    imageDescription: String? = null,
+    onThumbnailClick: (() -> Unit)? = null,
+    onThumbnailClickLabel: String? = null,
+    thumbnailEnabled: Boolean = true,
+    /** Drawn over the thumbnail (the edit sheet's « remove photo » ✕). */
+    thumbnailOverlay: (@Composable androidx.compose.foundation.layout.BoxScope.() -> Unit)? = null,
+    badges: (@Composable RowScope.() -> Unit)? = null,
 ) {
     val colors = AvenTheme.colors
+    val thumbInteraction = remember { MutableInteractionSource() }
     Row(
         modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
@@ -1824,12 +1760,37 @@ internal fun ReviewFoodHeader(
     ) {
         Box(
             Modifier
-                .size(80.dp)
+                .size(ReviewThumbnail)
+                .pressScale(thumbInteraction, enabled = onThumbnailClick != null && thumbnailEnabled)
                 .clip(MaterialTheme.shapes.large)
-                .background(colors.surfaceContainerHigh),
+                .background(colors.surfaceContainerHigh)
+                .then(
+                    if (onThumbnailClick != null) {
+                        Modifier.clickable(
+                            interactionSource = thumbInteraction,
+                            indication = LocalIndication.current,
+                            enabled = thumbnailEnabled,
+                            onClickLabel = onThumbnailClickLabel,
+                            role = Role.Button,
+                            onClick = onThumbnailClick,
+                        )
+                    } else {
+                        Modifier
+                    },
+                ),
             contentAlignment = Alignment.Center,
         ) {
-            Text(emoji, fontSize = 46.sp)
+            if (image != null) {
+                androidx.compose.foundation.Image(
+                    bitmap = image,
+                    contentDescription = imageDescription,
+                    contentScale = if (imageFit) ContentScale.Fit else ContentScale.Crop,
+                    modifier = Modifier.fillMaxSize(),
+                )
+            } else {
+                Text(emoji, fontSize = 46.sp)
+            }
+            thumbnailOverlay?.invoke(this)
         }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             if (name.isNotBlank()) {
@@ -1841,31 +1802,52 @@ internal fun ReviewFoodHeader(
                     overflow = TextOverflow.Ellipsis,
                 )
             }
-            if (fromBarcode) {
+            if (badges != null) {
                 Row(
-                    Modifier
-                        .clip(CapsuleShape)
-                        .background(colors.successContainer)
-                        .padding(horizontal = AvenSpace.s8, vertical = AvenSpace.s4),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(AvenSpace.s4),
-                ) {
-                    Icon(
-                        AvenIcons.Filled.Verified,
-                        contentDescription = null,
-                        tint = colors.success,
-                        modifier = Modifier.size(16.dp),
-                    )
-                    Text(
-                        stringResource(R.string.food_search_source_off),
-                        style = AvenType.labelSm,
-                        color = colors.success,
-                        maxLines = 1,
-                    )
-                }
+                    content = badges,
+                )
             }
         }
     }
+}
+
+/** Thumbnail of [ReviewFoodHeader] (80). */
+private val ReviewThumbnail = 80.dp
+
+/**
+ * Where a reviewed food's values come from, as a badge (`.a-badge`): `ok`
+ * « Ancré · USDA / Open Food Facts / … » (`verified`) for a food anchored in
+ * a database, the label or the user's history; `warn` for a model estimate
+ * that no database confirmed. A barcode product without grounding reads
+ * Open Food Facts. Nothing when the source is unknown.
+ */
+@Composable
+internal fun ReviewSourceBadge(
+    sourceKind: app.chompass.models.NutrientSourceKind?,
+    fromBarcode: Boolean,
+) {
+    val kind = sourceKind
+        ?: if (fromBarcode) app.chompass.models.NutrientSourceKind.OPEN_FOOD_FACTS else return
+    val text = stringResource(
+        when (kind) {
+            app.chompass.models.NutrientSourceKind.USDA -> R.string.grounding_badge_usda
+            app.chompass.models.NutrientSourceKind.OPEN_FOOD_FACTS -> R.string.grounding_badge_off
+            app.chompass.models.NutrientSourceKind.SWISS -> R.string.grounding_badge_swiss
+            app.chompass.models.NutrientSourceKind.HISTORY -> R.string.grounding_badge_history
+            app.chompass.models.NutrientSourceKind.NUTRITION_LABEL -> R.string.grounding_badge_label
+            app.chompass.models.NutrientSourceKind.MODEL_ESTIMATE -> R.string.grounding_badge_estimate
+        },
+    )
+    AvenBadge(
+        text = text,
+        tone = if (kind == app.chompass.models.NutrientSourceKind.MODEL_ESTIMATE) {
+            AvenBadgeTone.Warn
+        } else {
+            AvenBadgeTone.Ok
+        },
+    )
 }
 
 /** The review's nutrition card (mockup): kcal in `num-lg` and `kcal`, then the four macros. */

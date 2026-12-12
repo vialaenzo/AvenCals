@@ -526,6 +526,7 @@ fun EditFavoriteSheet(
                             EditFoodEntryHero(
                                 emoji = editableEmoji,
                                 imageFilename = editableImageFilename,
+                                name = name,
                                 onClick = {
                                     dismissKeyboard()
                                     showIconPicker = true
