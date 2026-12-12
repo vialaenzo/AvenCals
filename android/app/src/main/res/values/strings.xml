@@ -474,6 +474,7 @@
     <string name="add_food_relog_kcal">%1$d %2$s</string>
     <string name="cd_relog_meal">Log %1$s again</string>
     <string name="cd_open_logged_foods">Saved meals: recents, favorites, and recipes</string>
+    <string name="cd_sheet_drag_handle">Drag handle</string>
 
     <string name="water_amount_ml">%1$d ml</string>
     <string name="water_amount_fl_oz">%1$d fl oz</string>

@@ -65,6 +65,8 @@ import app.chompass.models.EnergyFormat
 import app.chompass.ui.components.energyUnitLabel
 import app.chompass.ui.navigation.LocalEnergyUnit
 import app.chompass.ui.components.ChompassDialog
+import app.chompass.ui.components.ChompassDialogBubble
+import app.chompass.ui.components.ChompassDialogTitle
 import app.chompass.ui.components.ChompassDialogActions
 import app.chompass.ui.components.ChompassTextField
 import app.chompass.ui.components.NumericWheelPicker
@@ -223,11 +225,8 @@ fun AnalysisQueueSheet(
 
     confirmDelete?.let { item ->
         ChompassDialog(onDismissRequest = { confirmDelete = null }) {
-            Text(
-                stringResource(R.string.analysis_queue_delete_confirm),
-                style = AvenType.bodyLg,
-                fontWeight = FontWeight.SemiBold,
-            )
+            ChompassDialogBubble()
+            ChompassDialogTitle(stringResource(R.string.analysis_queue_delete_confirm))
             ChompassDialogActions(
                 primaryText = stringResource(R.string.action_delete),
                 onPrimary = {
@@ -243,11 +242,8 @@ fun AnalysisQueueSheet(
 
     if (confirmClearHistory) {
         ChompassDialog(onDismissRequest = { confirmClearHistory = false }) {
-            Text(
-                stringResource(R.string.analysis_queue_clear_history_confirm),
-                style = AvenType.bodyLg,
-                fontWeight = FontWeight.SemiBold,
-            )
+            ChompassDialogBubble()
+            ChompassDialogTitle(stringResource(R.string.analysis_queue_clear_history_confirm))
             ChompassDialogActions(
                 primaryText = stringResource(R.string.analysis_queue_clear_history),
                 onPrimary = {
