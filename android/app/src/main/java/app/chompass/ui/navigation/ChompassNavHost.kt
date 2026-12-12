@@ -42,8 +42,6 @@ import app.chompass.data.NAV_BAR_STYLE_CLASSIC
 import app.chompass.data.NAV_BAR_STYLE_PILL
 import app.chompass.models.EnergyUnit
 import app.chompass.ui.components.AmbientBackground
-import app.chompass.ui.components.AmbientTouchState
-import app.chompass.ui.components.ambientTouchObserver
 import app.chompass.ui.components.LocalBackdropHaze
 import app.chompass.ui.components.LocalBottomBarHaze
 import app.chompass.ui.components.bottomBarHazeSource
@@ -218,26 +216,23 @@ fun ChompassNavHost(
 
     val energyUnitRaw by container.prefs.energyUnit.collectAsState(initial = "kcal")
     val bottomBarHaze = rememberHazeState()
-    // Passive touch feed for the wax field. Recorded on the root container in the
-    // Initial pass and never consumed, so content keeps every gesture.
-    val ambientTouch = remember { AmbientTouchState() }
-    // Source for the content panes' frost: the ambient wax field (see AmbientBackground
+    // Source for the content panes' frost: the ambient halos (see AmbientBackground
     // below). Panes are separate subtrees, so they never blur themselves.
     val backdropHaze = rememberHazeState()
-    // Wax-field parallax: every bottom tab rests the ambient lamp at its own camera
-    // position, so tab switches pan the field over the same 300 ms as the content slide
-    // but a fraction of the distance — depth without changing the look. The sign puts the
+    // Ambient parallax: every bottom tab rests the halos at its own camera position,
+    // so tab switches pan the field over the same 300 ms as the content slide but a
+    // fraction of the distance — depth without changing the look. The sign puts the
     // leftmost tab's camera rightmost so the field sweeps the same way the pages do.
     // Routes outside the tabs (pushed screens, onboarding) hold the last tab's camera.
     val tabCamera = remember { mutableStateOf(0) }
     val cameraIndex = ChompassRoutes.bottomTabs.indexOfFirst { it == currentRoute }
     if (cameraIndex >= 0) tabCamera.value = cameraIndex
-    val waxPanFraction by animateFloatAsState(
+    val ambientPanFraction by animateFloatAsState(
         targetValue =
             (ChompassRoutes.bottomTabs.lastIndex / 2f - tabCamera.value) *
                 ChompassNavTransitions.TabParallaxStepFraction,
         animationSpec = tween(AppMotion.TweenNavMs, easing = AppMotion.EasingDecelerate),
-        label = "waxParallax",
+        label = "ambientParallax",
     )
     CompositionLocalProvider(
         LocalLaunchFillEpoch provides launchFillEpoch,
@@ -255,6 +250,7 @@ fun ChompassNavHost(
                 val pillItems = bottomTabs().map { tab ->
                     FloatingPillItem(
                         icon = tab.icon,
+                        selectedIcon = tab.selectedIcon,
                         label = stringResource(tab.labelRes),
                         onClick = {
                             val target = tab.route
@@ -289,15 +285,13 @@ fun ChompassNavHost(
         Box(
             Modifier
                 .fillMaxSize()
-                .ambientTouchObserver(ambientTouch)
                 .bottomBarHazeSource(bottomBarHaze)
         ) {
             AmbientBackground(
                 Modifier
                     .fillMaxSize()
                     .hazeSource(backdropHaze),
-                panFraction = waxPanFraction,
-                touch = ambientTouch,
+                panFraction = ambientPanFraction,
             )
             NavHost(
                 navController = nav,

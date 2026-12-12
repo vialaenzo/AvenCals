@@ -526,6 +526,56 @@ internal object AvenMotion {{
 }}"""
 
 
+SHADOW = re.compile(
+    r"(?P<inset>inset\s+)?(?P<x>-?[0-9.]+)(?:px)?\s+(?P<y>-?[0-9.]+)(?:px)?\s+(?P<blur>[0-9.]+)(?:px)?\s+(?P<color>rgba\([^)]*\))"
+)
+
+
+def kotlin_shadows(resolved: dict) -> str:
+    """`shadow-*` per theme as [AvenShadowSpec]s (y offset, blur, color, inset)."""
+    names = list(resolved["dark"]["shadow"].keys())
+
+    def spec(theme: str, name: str) -> str:
+        value = resolved[theme]["shadow"][name].strip()
+        m = SHADOW.fullmatch(value)
+        if not m:
+            raise ValueError(f"unsupported shadow (inset? x y blur rgba): {name} = {value!r}")
+        if float(m.group("x")) != 0:
+            raise ValueError(f"{name}: a horizontal shadow offset is not supported on Android")
+        inset = ", inset = true" if m.group("inset") else ""
+        y, blur = float(m.group("y")), float(m.group("blur"))
+        return f"AvenShadowSpec({num(y)}.dp, {num(blur)}.dp, {kotlin_literal(m.group('color'))}{inset})"
+
+    fields = "\n".join(f"    val {camel(suffix(n, 'shadow-'))}: AvenShadowSpec," for n in names)
+
+    def theme_block(theme: str) -> str:
+        args = "\n".join(f"        {camel(suffix(n, 'shadow-'))} = {spec(theme, n)}," for n in names)
+        return f"    val {theme.capitalize()} = AvenShadows(\n{args}\n    )"
+
+    blocks = "\n\n".join(theme_block(t) for t in THEMES)
+    return f"""/**
+ * One `shadow-*` token: y offset and blur in dp (CSS blur radius) and the
+ * color of the theme. [inset] marks the 1 dp inner reflection of glass
+ * surfaces (`shadow-highlight`). `glow` is the primary at that color's alpha:
+ * draw it with the active primary, not the Prune value stored here.
+ */
+internal data class AvenShadowSpec(
+    val offsetY: Dp,
+    val blur: Dp,
+    val color: Color,
+    val inset: Boolean = false,
+)
+
+/** The shadows of one theme (section 2.7, `shadow-*`); OLED reuses the dark values. */
+internal data class AvenShadows(
+{fields}
+)
+
+internal object AvenShadowTokens {{
+{blocks}
+}}"""
+
+
 def css_block(selector: str, lines: list[str], indent: str = "") -> str:
     body = "\n".join(f"{indent}  {line}" for line in lines)
     return f"{indent}{selector} {{\n{body}\n{indent}}}"
@@ -625,6 +675,7 @@ import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
@@ -668,6 +719,8 @@ internal object AvenType {{
 }}
 
 {kotlin_dims(tokens)}
+
+{kotlin_shadows(resolved)}
 """
 
 

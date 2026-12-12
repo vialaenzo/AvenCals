@@ -5,6 +5,7 @@ import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
@@ -770,4 +771,52 @@ internal object AvenMotion {
     const val springPressDamping = 0.6f
     const val springPressStiffness = 800f
     const val springPressScale = 0.96f
+}
+
+/**
+ * One `shadow-*` token: y offset and blur in dp (CSS blur radius) and the
+ * color of the theme. [inset] marks the 1 dp inner reflection of glass
+ * surfaces (`shadow-highlight`). `glow` is the primary at that color's alpha:
+ * draw it with the active primary, not the Prune value stored here.
+ */
+internal data class AvenShadowSpec(
+    val offsetY: Dp,
+    val blur: Dp,
+    val color: Color,
+    val inset: Boolean = false,
+)
+
+/** The shadows of one theme (section 2.7, `shadow-*`); OLED reuses the dark values. */
+internal data class AvenShadows(
+    val card: AvenShadowSpec,
+    val fab: AvenShadowSpec,
+    val glow: AvenShadowSpec,
+    val highlight: AvenShadowSpec,
+    val sheet: AvenShadowSpec,
+)
+
+internal object AvenShadowTokens {
+    val Dark = AvenShadows(
+        card = AvenShadowSpec(1.dp, 2.dp, Color(0x4C000000)),
+        fab = AvenShadowSpec(8.dp, 20.dp, Color(0x73000000)),
+        glow = AvenShadowSpec(6.dp, 18.dp, Color(0x4CD6A2BE)),
+        highlight = AvenShadowSpec(1.dp, 0.dp, Color(0x0FFFFFFF), inset = true),
+        sheet = AvenShadowSpec(-8.dp, 32.dp, Color(0x66000000)),
+    )
+
+    val Light = AvenShadows(
+        card = AvenShadowSpec(1.dp, 2.dp, Color(0x141C131A)),
+        fab = AvenShadowSpec(8.dp, 20.dp, Color(0x2E1C131A)),
+        glow = AvenShadowSpec(6.dp, 18.dp, Color(0x478F4B78)),
+        highlight = AvenShadowSpec(1.dp, 0.dp, Color(0x99FFFFFF), inset = true),
+        sheet = AvenShadowSpec(-8.dp, 32.dp, Color(0x1F1C131A)),
+    )
+
+    val Oled = AvenShadows(
+        card = AvenShadowSpec(1.dp, 2.dp, Color(0x4C000000)),
+        fab = AvenShadowSpec(8.dp, 20.dp, Color(0x73000000)),
+        glow = AvenShadowSpec(6.dp, 18.dp, Color(0x4CD6A2BE)),
+        highlight = AvenShadowSpec(1.dp, 0.dp, Color(0x0FFFFFFF), inset = true),
+        sheet = AvenShadowSpec(-8.dp, 32.dp, Color(0x66000000)),
+    )
 }

@@ -67,31 +67,20 @@ class AmbientTuningTest {
     }
 
     @Test
-    fun contrast_balancedMatchesShippedShader() {
+    fun contrast_balancedMatchesTheMockup() {
         val balanced = AmbientContrast.BALANCED
         assertEquals(1f, balanced.alphaScale, 0f)
-        assertEquals(0.55f, balanced.oledAlphaScale, 0f)
-        assertEquals(0.85f, balanced.bodyLo, 0f)
-        assertEquals(1.15f, balanced.bodyHi, 0f)
-        assertEquals(0.3f, balanced.haloLo, 0f)
-        assertEquals(0.9f, balanced.haloHi, 0f)
-        assertEquals(0.3f, balanced.haloGain, 0f)
-        assertEquals(0.75f, balanced.midFloor, 0f)
-        assertEquals(1f, balanced.softRadiusScale, 0f)
+        assertEquals(1f, balanced.blurScale, 0f)
         assertEquals(0f, balanced.darkValueFloor, 0f)
     }
 
     @Test
-    fun contrast_isMonotonicAndEdgesStayOrdered() {
+    fun contrast_isMonotonic() {
         assertTrue(AmbientContrast.SOFT.alphaScale < AmbientContrast.BALANCED.alphaScale)
         assertTrue(AmbientContrast.BALANCED.alphaScale < AmbientContrast.STRONG.alphaScale)
-        assertTrue(AmbientContrast.SOFT.oledAlphaScale < AmbientContrast.BALANCED.oledAlphaScale)
-        assertTrue(AmbientContrast.BALANCED.oledAlphaScale < AmbientContrast.STRONG.oledAlphaScale)
-        AmbientContrast.entries.forEach { contrast ->
-            assertTrue(contrast.bodyLo < contrast.bodyHi)
-            assertTrue(contrast.haloLo < contrast.haloHi)
-            assertTrue(contrast.midFloor in 0f..1f)
-        }
+        // Sharper reads harder: Strong blurs less, Soft more.
+        assertTrue(AmbientContrast.SOFT.blurScale > AmbientContrast.BALANCED.blurScale)
+        assertTrue(AmbientContrast.BALANCED.blurScale > AmbientContrast.STRONG.blurScale)
     }
 
     @Test
