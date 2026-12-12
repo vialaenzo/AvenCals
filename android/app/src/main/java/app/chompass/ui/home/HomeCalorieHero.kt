@@ -5,6 +5,7 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationVector1D
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.background
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -39,6 +40,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
@@ -47,6 +49,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -90,6 +93,7 @@ import app.chompass.ui.components.AnimatedNumberText
 import app.chompass.ui.components.rememberHatchBrush
 import app.chompass.ui.theme.AppMotion
 import app.chompass.ui.theme.AvenSize
+import app.chompass.ui.theme.AvenSpace
 import app.chompass.ui.theme.AvenTheme
 import app.chompass.ui.theme.AvenType
 import app.chompass.ui.theme.CapsuleShape
@@ -376,6 +380,8 @@ private class HeroColors(
     val bonus: Color,
     val typical: Color,
     val liveBurn: Color,
+    /** Live burn on the arcs' outer ring: plain `hc-now` over the screen. */
+    val ringLive: Color,
     val success: Color,
     val muted: Color,
     val over: Color,
@@ -384,7 +390,8 @@ private class HeroColors(
 @Composable
 private fun heroColors(): HeroColors {
     val c = AvenTheme.colors
-    val track = c.surfaceContainerHighest
+    // Mockup track: `on-surface` at 10 % (the prototype wins over the README).
+    val track = c.onSurface.copy(alpha = 0.10f)
     return HeroColors(
         track = track,
         progress = c.kcal,
@@ -394,6 +401,7 @@ private fun heroColors(): HeroColors {
         typical = c.hcEstimate,
         // Opaque like the old live shade: the consumed re-pass reads over it.
         liveBurn = c.hcNow.compositeOver(track),
+        ringLive = c.hcNow,
         success = c.success,
         muted = c.onSurfaceVariant,
         over = c.error,
@@ -415,7 +423,7 @@ private fun remainingCaptionText(d: CalorieHeroDerived): String {
 @Composable
 private fun OverGoalIcon(size: Dp, modifier: Modifier = Modifier) {
     Icon(
-        AvenIcons.Filled.Error,
+        AvenIcons.Outlined.Error,
         contentDescription = null,
         tint = AvenTheme.colors.error,
         modifier = modifier.size(size),
@@ -433,13 +441,23 @@ private const val PlannedSegmentAlpha = 0.50f
 /** Animated bar bands below half a pixel are gone; the next stack may draw. */
 private const val BarBandMinPx = 0.5f
 
+/** Dash and gap of the arc's activity zone (mockup `stroke-dasharray="2 4"`). */
+private val ActiveZoneDash = 2.dp
+private val ActiveZoneGap = 4.dp
+
+/** Health Connect ring: 4 wide, centred 5 + 2 past the main stroke's outer edge. */
+private val HcRingStroke = 4.dp
+private val HcRingGap = 5.dp
+
 /**
  * The hero's 180° arc as one shared canvas: a circle at 2:1 or a shallow
  * ellipse on wider canvases. The oval spans the width minus the stroke and
  * exactly twice the height, so the diameter sits on the canvas's bottom edge.
- * Fills, the planned ghost, burn shades, and the ADD_ACTIVE bonus tail are
- * angle-based and identical for every variant; only
- * the canvas size and stroke differ.
+ * Fills, the planned ghost, the activity zone and the Health Connect ring are
+ * angle-based and identical for every variant; only the canvas size and
+ * stroke differ. Paint order follows the mockup (`A.gauge`): track, dashed
+ * activity zone, Health Connect ring (outside the stroke, so it may paint
+ * past the canvas edge), planned, eaten, hatched over-goal end.
  */
 @Composable
 private fun CalorieArcCanvas(
@@ -503,10 +521,7 @@ private fun CalorieArcCanvas(
         val inset = strokePx / 2f
         val arcSize = Size(size.width - strokePx, 2 * size.height - strokePx)
         val topLeft = Offset(inset, inset)
-        val cx = size.width / 2f
-        val cy = size.height
         val aMid = arcSize.width / 2f
-        val bMid = arcSize.height / 2f
         fun bandPx(fraction: Float) = (Math.PI * aMid * fraction).toFloat()
         drawArc(
             color = trackColor,
@@ -517,14 +532,65 @@ private fun CalorieArcCanvas(
             size = arcSize,
             style = Stroke(width = strokePx, cap = StrokeCap.Round)
         )
-        // Eaten fill first so live/typical shades (and the ADD_ACTIVE
-        // bonus tail) paint on top and stay readable when intake covers
-        // the active zone. The consumed stretch gets a translucent eaten
-        // pass back over the shades (below), so the burn still reads as
-        // partly eaten instead of one solid band.
+        // Activity-earned zone, base goal → arc end (mockup `A.gauge`):
+        // `energy-active-fill` at 35 %, dashed 2 / 4 with round ends. Drawn
+        // under planned and eaten, so intake covers it as it grows. With the
+        // round caps the dashes merge into one softly scalloped band, as in
+        // the mockup's SVG (one path, so the alpha is not stacked).
+        if (bandPx(baseFrac) > BarBandMinPx) {
+            val zoneStart = 180f * baseFrac
+            val zoneSweep = (180f - zoneStart).coerceAtLeast(0f)
+            if (zoneSweep > 0f) {
+                drawArc(
+                    color = bonusColor,
+                    startAngle = 180f + zoneStart,
+                    sweepAngle = zoneSweep,
+                    useCenter = false,
+                    topLeft = topLeft,
+                    size = arcSize,
+                    style = Stroke(
+                        width = strokePx,
+                        cap = StrokeCap.Round,
+                        pathEffect = PathEffect.dashPathEffect(
+                            floatArrayOf(ActiveZoneDash.toPx(), ActiveZoneGap.toPx()),
+                        ),
+                    ),
+                )
+            }
+        }
+        // Health Connect bands on a thin ring outside the stroke (mockup: 4
+        // wide, 5 past the stroke's outer edge), from the base goal: the live
+        // burn in `hc-now`, the rest of the projected burn in `hc-estimate`,
+        // any burn past the projection in `success`. Shade sweeps spring to
+        // zero instead of popping off.
+        if (bandPx(typicalFrac) > BarBandMinPx || bandPx(liveFrac) > BarBandMinPx) {
+            val ringOffset = strokePx / 2f + HcRingGap.toPx()
+            val ringTopLeft = Offset(topLeft.x - ringOffset, topLeft.y - ringOffset)
+            val ringSize = Size(arcSize.width + 2 * ringOffset, arcSize.height + 2 * ringOffset)
+            val ringStroke = Stroke(width = HcRingStroke.toPx(), cap = StrokeCap.Round)
+            fun ringArc(color: Color, from: Float, to: Float) {
+                val a = from.coerceIn(0f, 180f)
+                val b = to.coerceIn(0f, 180f)
+                if (b - a <= 0f) return
+                drawArc(
+                    color = color,
+                    startAngle = 180f + a,
+                    sweepAngle = b - a,
+                    useCenter = false,
+                    topLeft = ringTopLeft,
+                    size = ringSize,
+                    style = ringStroke,
+                )
+            }
+            val baseAngle = 180f * baseFrac
+            val typicalEnd = baseAngle + 180f * typicalFrac
+            val liveEnd = baseAngle + 180f * liveFrac
+            val liveWithin = minOf(liveEnd, typicalEnd)
+            ringArc(typicalColor, liveWithin, typicalEnd)
+            ringArc(liveBurnColor, baseAngle, liveWithin)
+            ringArc(successColor, typicalEnd, liveEnd)
+        }
         val eatenDegrees = 180f * eatenFrac
-        // Activity-zone start (the base boundary) for the consumed re-pass.
-        var zoneStartAngle: Float? = null
         if (plannedFrac > eatenFrac) {
             val plannedDraw = plannedFrac.coerceIn(0f, 1f)
             drawArc(
@@ -561,122 +627,6 @@ private fun CalorieArcCanvas(
             size = arcSize,
             style = Stroke(width = strokePx, cap = StrokeCap.Round)
         )
-        // Half the stroke expressed in ring degrees at the semi-major axis.
-        // Band joins tuck this much underneath the band that follows, so the
-        // edge between two bands is one flush boundary instead of two stacked
-        // caps pinching the ring; the consumed overlay below needs no cap
-        // angles at all.
-        val capExtension = if (aMid > 0f) {
-            Math.toDegrees((strokePx / 2.0) / aMid.toDouble()).toFloat()
-        } else {
-            0f
-        }
-        // Shade sweeps spring to zero instead of popping off. While either
-        // band is still visible, keep that stack and skip the activity tail
-        // so the shared base boundary glides across the swap.
-        val shadeVisible = bandPx(typicalFrac) > BarBandMinPx || bandPx(liveFrac) > BarBandMinPx
-        if (shadeVisible) {
-            val baseAngle = 180f * baseFrac
-            val typicalSweep = 180f * typicalFrac
-            val liveSweep = 180f * liveFrac
-            val liveMaxSweep = (180f - baseAngle).coerceAtLeast(0f)
-            val withinTypicalSweep = liveSweep.coerceAtMost(typicalSweep)
-            val overTypicalSweep = (liveSweep - typicalSweep).coerceAtLeast(0f)
-            if (typicalSweep > 0f) {
-                val sweep = (typicalSweep + if (overTypicalSweep > 0f) capExtension else 0f)
-                    .coerceAtMost(180f - baseAngle)
-                drawArc(
-                    color = typicalColor,
-                    startAngle = 180f + baseAngle,
-                    sweepAngle = sweep,
-                    useCenter = false,
-                    topLeft = topLeft,
-                    size = arcSize,
-                    style = Stroke(width = strokePx, cap = StrokeCap.Round)
-                )
-            }
-            if (withinTypicalSweep > 0f) {
-                val sweep = withinTypicalSweep.coerceAtMost(liveMaxSweep)
-                drawArc(
-                    color = liveBurnColor,
-                    startAngle = 180f + baseAngle,
-                    sweepAngle = sweep,
-                    useCenter = false,
-                    topLeft = topLeft,
-                    size = arcSize,
-                    style = Stroke(width = strokePx, cap = StrokeCap.Round)
-                )
-            }
-            if (overTypicalSweep > 0f) {
-                val start = 180f + baseAngle + typicalSweep
-                val sweep = overTypicalSweep.coerceAtMost((liveMaxSweep - typicalSweep).coerceAtLeast(0f))
-                if (typicalSweep > 0f) {
-                    drawArc(
-                        color = successColor,
-                        startAngle = start,
-                        sweepAngle = sweep,
-                        useCenter = false,
-                        topLeft = topLeft,
-                        size = arcSize,
-                        style = Stroke(width = strokePx)
-                    )
-                    val capAngle = Math.toRadians((start + sweep).toDouble())
-                    drawCircle(
-                        successColor,
-                        radius = strokePx / 2f,
-                        center = Offset(
-                            cx + (aMid * Math.cos(capAngle)).toFloat(),
-                            cy + (bMid * Math.sin(capAngle)).toFloat(),
-                        ),
-                    )
-                } else {
-                    drawArc(
-                        color = successColor,
-                        startAngle = start,
-                        sweepAngle = sweep,
-                        useCenter = false,
-                        topLeft = topLeft,
-                        size = arcSize,
-                        style = Stroke(width = strokePx, cap = StrokeCap.Round)
-                    )
-                }
-            }
-            zoneStartAngle = 180f + baseAngle
-        } else if (bandPx(baseFrac) > BarBandMinPx) {
-            val baseSweep = 180f * baseFrac
-            val tailSweep = (180f - baseSweep).coerceAtLeast(0f)
-            if (tailSweep > 0f) {
-                val start = 180f + baseSweep
-                drawArc(
-                    color = bonusColor,
-                    startAngle = start,
-                    sweepAngle = tailSweep,
-                    useCenter = false,
-                    topLeft = topLeft,
-                    size = arcSize,
-                    style = Stroke(width = strokePx, cap = StrokeCap.Round)
-                )
-                zoneStartAngle = start
-            }
-        }
-        zoneStartAngle?.let { zoneStart ->
-            val span = consumedShadeOverlaySpan(
-                zoneStart = zoneStart,
-                eatenEnd = 180f + eatenDegrees,
-                arcEnd = 360f,
-            )
-            if (span != null) {
-                drawArc(
-                    color = progressColor.copy(alpha = 0.55f),
-                    startAngle = span.start,
-                    sweepAngle = span.sweep,
-                    useCenter = false,
-                    topLeft = topLeft,
-                    size = arcSize,
-                    style = Stroke(width = strokePx, cap = StrokeCap.Round),
-                )
-            }
-        }
         // Past the target the arc is full: its last over/eaten share turns
         // into hatched `error` (R8), growing with the eaten spring.
         if (overFraction > 0f && eatenFrac > 0f) {
@@ -749,6 +699,9 @@ private fun HeroFigureText(
 /**
  * "of <goal>" + ⓘ on one compact line. The whole line is the touch target so
  * the slim bowl stack keeps a sane tap area without a 48dp icon slot.
+ *
+ * @param large the default arc's line (mockup): `body` text and an 18dp ⓘ
+ *   in a 40dp box; the compact layouts keep `caption` and a 16dp ⓘ.
  */
 @Composable
 private fun BudgetGoalLine(
@@ -761,6 +714,7 @@ private fun BudgetGoalLine(
     maxTextWidth: Dp = Dp.Unspecified,
     animateNumbers: Boolean = false,
     classLabel: String? = null,
+    large: Boolean = false,
 ) {
     val onClickLabel = stringResource(R.string.home_calorie_budget_info)
     val src = remember { MutableInteractionSource() }
@@ -769,9 +723,10 @@ private fun BudgetGoalLine(
     } else {
         Modifier.widthIn(max = maxTextWidth)
     }
+    val goalStyle = if (large) AvenType.body else AvenType.caption
     val goalAutoSize = TextAutoSize.StepBased(
         minFontSize = 8.sp,
-        maxFontSize = 12.sp,
+        maxFontSize = goalStyle.fontSize,
         stepSize = 0.5.sp,
     )
     Column(
@@ -789,15 +744,14 @@ private fun BudgetGoalLine(
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(3.dp),
+            horizontalArrangement = Arrangement.spacedBy(if (large) 2.dp else 3.dp),
         ) {
             if (animateNumbers) {
                 HeroFigureText(
                     text = goalText,
                     animate = true,
                     modifier = textModifier,
-                    fontSize = AvenType.caption.fontSize,
-                    fontWeight = FontWeight.Medium,
+                    style = goalStyle,
                     color = color,
                     maxLines = 1,
                     autoSize = goalAutoSize,
@@ -805,20 +759,30 @@ private fun BudgetGoalLine(
             } else {
                 Text(
                     goalText,
-                    style = AvenType.caption,
-                    fontWeight = FontWeight.Medium,
+                    style = goalStyle,
                     color = color,
                     maxLines = 1,
                     autoSize = goalAutoSize,
                     modifier = textModifier,
                 )
             }
-            Icon(
-                AvenIcons.Filled.Info,
-                contentDescription = null,
-                tint = tint,
-                modifier = Modifier.size(16.dp),
-            )
+            if (large) {
+                Box(Modifier.size(40.dp), contentAlignment = Alignment.Center) {
+                    Icon(
+                        AvenIcons.Outlined.Info,
+                        contentDescription = null,
+                        tint = tint,
+                        modifier = Modifier.size(18.dp),
+                    )
+                }
+            } else {
+                Icon(
+                    AvenIcons.Outlined.Info,
+                    contentDescription = null,
+                    tint = tint,
+                    modifier = Modifier.size(16.dp),
+                )
+            }
         }
         if (!classLabel.isNullOrBlank()) {
             Text(
@@ -969,7 +933,12 @@ private fun calorieArcContextDescription(input: CalorieHeroInput, d: CalorieHero
     return parts.joinToString(". ").ifEmpty { null }
 }
 
-/** Burn caption: live against the projection when classifying, else the shade or the bare count. */
+/**
+ * Burn caption: live against the projection when classifying, else the shade or the bare count.
+ *
+ * @param pill the default arc's legend (mockup `.a-act`): a full-radius pill of
+ *   `energy-active` at 12 %, 44 high, flame 18 and `label` text.
+ */
 @Composable
 private fun CalorieBurnCaption(
     input: CalorieHeroInput,
@@ -977,12 +946,22 @@ private fun CalorieBurnCaption(
     modifier: Modifier = Modifier,
     maxWidth: Dp = Dp.Unspecified,
     animateNumbers: Boolean = false,
+    pill: Boolean = false,
 ) {
     val bounded = if (maxWidth == Dp.Unspecified) modifier else modifier.widthIn(max = maxWidth)
     val openLabel = stringResource(R.string.cd_open_manual_active)
-    val capped = input.onActiveCaloriesClick?.let { open ->
-        bounded.clickable(onClickLabel = openLabel, role = Role.Button, onClick = open)
-    } ?: bounded
+    val chrome = if (pill) {
+        bounded
+            .heightIn(min = BurnPillMinHeight)
+            .clip(CapsuleShape)
+            .background(AvenTheme.colors.energyActive.copy(alpha = 0.12f))
+    } else {
+        bounded
+    }
+    val clickable = input.onActiveCaloriesClick?.let { open ->
+        chrome.clickable(onClickLabel = openLabel, role = Role.Button, onClick = open)
+    } ?: chrome
+    val capped = if (pill) clickable.padding(horizontal = AvenSpace.s8) else clickable
     with(input) {
         val shade = burnShade
         val cue = budgetClass
@@ -992,6 +971,7 @@ private fun CalorieBurnCaption(
                 modifier = capped,
                 center = maxWidth != Dp.Unspecified,
                 animateNumbers = animateNumbers,
+                pill = pill,
             )
         } else if (shadesActive && shade != null) {
             BurnShadeCaption(
@@ -999,12 +979,14 @@ private fun CalorieBurnCaption(
                 modifier = capped,
                 center = maxWidth != Dp.Unspecified,
                 animateNumbers = animateNumbers,
+                pill = pill,
             )
         } else if (showActiveCalories && liveActiveBurn > 0) {
             BurnCaption(
                 active = liveActiveBurn,
                 modifier = capped,
                 animateNumbers = animateNumbers,
+                pill = pill,
             )
         }
     }
@@ -1016,12 +998,17 @@ private fun CalorieBurnCaption(
  * here. 200dp sits inside the 260dp arc's chord; 156dp inside the 200dp arc.
  */
 private val DefaultArcBurnCaptionBudget = 200.dp
+
+/** Height of the default arc's active-burn pill (mockup `.a-act`, 44). */
+private val BurnPillMinHeight = 44.dp
 private val CompactArcBurnCaptionBudget = 156.dp
 
 /**
- * Default centered arc: 260dp circle with the eaten number in the bowl, the goal
- * and burn captions under it, the chips in the top-left wedge and the
- * calories-left caption in the top-right one.
+ * Default centered arc (mockup `home()`): a row above the arc with the day-type
+ * chip on the left and « N left » on the right, then the 260dp arc with the
+ * eaten number 52 below its top and « of N kcal ⓘ » under it near the arc
+ * base, then the `1fr · auto · 1fr` legend: the active-burn pill on the kcal
+ * axis, « +X planned » in the right column.
  */
 @Composable
 private fun DefaultCalorieHero(input: CalorieHeroInput, modifier: Modifier = Modifier) {
@@ -1039,117 +1026,116 @@ private fun DefaultCalorieHero(input: CalorieHeroInput, modifier: Modifier = Mod
         // (ghost + 0.50 fill-end→planned-end), never its own.
         val hc = heroColors()
         val muted = hc.muted
+        val showDayTypeChip = dayTypeLabel != null && onDayTypeClick != null
+        val showUntrackedChip = onUntrackedClick != null
+        val eatenA11y = stringResource(R.string.home_calories_eaten_a11y, energyText(current))
+        val goalText = stringResource(
+            R.string.home_calorie_of_goal,
+            LocaleFormat.integer(EnergyFormat.quantity(d.target, unit)),
+            unitLabel,
+        )
 
-        BoxWithConstraints(
+        Column(
             modifier = modifier
                 .fillMaxWidth()
                 .padding(top = 4.dp, bottom = 4.dp),
-            contentAlignment = Alignment.TopCenter,
+            horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            // The half-circle leaves an empty wedge at each top corner: the chips
-            // sit in the left one, the calories-left caption in the right one.
-            val sideMargin = ((maxWidth - 260.dp) / 2).coerceIn(0.dp, 200.dp)
-            val cornerWidth = sideMargin + 48.dp
-            val showDayTypeChip = dayTypeLabel != null && onDayTypeClick != null
-            val showUntrackedChip = onUntrackedClick != null
-            val showsChips = showDayTypeChip || showUntrackedChip
-            // Exactly one chip: hang its 48dp touch target into the empty wedge
-            // (topBand) so the pill's top stays level with the remaining text
-            // without growing the arc box. Two chips stack at natural height.
-            val singleChip = showDayTypeChip != showUntrackedChip
-            val eatenA11y = stringResource(R.string.home_calories_eaten_a11y, energyText(current))
-
-            CalorieArcCanvas(
+            // Chip(s) on the left, « N left » on the right, tops aligned.
+            Row(
                 modifier = Modifier
-                    .width(260.dp)
-                    .aspectRatio(2f),
-                stroke = AvenSize.gaugeStroke,
-                fillRatio = d.fillRatio,
-                plannedFillRatio = d.plannedFillRatio,
-                freezeProgress = freezeProgress,
-                trackColor = hc.track,
-                progressColor = hc.progress,
-                progressEndColor = hc.progressEnd,
-                plannedColor = hc.planned,
-                bonusColor = hc.bonus,
-                typicalColor = hc.typical,
-                liveBurnColor = hc.liveBurn,
-                successColor = hc.success,
-                overColor = hc.over,
-                shadesActive = d.shadesActive,
-                shade = burnShade,
-                baseGoal = baseGoal,
-                effectiveGoal = d.effectiveGoal,
-                displayMode = displayMode,
-                semanticsDescription = ringA11y,
-                overFraction = d.overFraction,
-            )
-
-            // Chips sit under the section's "Today" label, in the empty wedge at
-            // the arc's top left. Stacked, not side by side: the wedge narrows
-            // downward, so each chip is capped to its width.
-            if (showsChips) {
-                Column(
-                    modifier = Modifier
-                        .align(Alignment.TopStart)
-                        .padding(start = 16.dp)
-                        .widthIn(max = (cornerWidth - 16.dp).coerceAtLeast(48.dp))
-                        .then(if (singleChip) Modifier.topBand(24.dp) else Modifier),
-                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp),
+                verticalAlignment = Alignment.Top,
+            ) {
+                Row(
+                    modifier = Modifier.weight(1f),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
                     if (dayTypeLabel != null && onDayTypeClick != null) {
                         DayTypeChip(
                             label = dayTypeLabel,
                             color = dayTypeColor,
                             onClick = onDayTypeClick,
-                            modifier = if (showUntrackedChip) Modifier
-                            else Modifier.minimumInteractiveComponentSize(),
+                            height = DefaultHeroChipHeight,
+                            modifier = Modifier.weight(1f, fill = false),
                         )
                     }
                     if (onUntrackedClick != null) {
                         UntrackedChip(
                             untracked = untracked,
                             onClick = onUntrackedClick,
-                            modifier = if (showDayTypeChip) Modifier
-                            else Modifier.minimumInteractiveComponentSize(),
+                            height = DefaultHeroChipHeight,
+                            modifier = Modifier.weight(1f, fill = false),
                         )
                     }
                 }
+                if (showDayTypeChip || showUntrackedChip) Spacer(Modifier.width(12.dp))
+                RemainingLabel(
+                    d = d,
+                    animate = !freezeProgress,
+                    // Level with the 32dp chip's label when a chip is there.
+                    modifier = if (showDayTypeChip || showUntrackedChip) {
+                        Modifier.heightIn(min = DefaultHeroChipHeight)
+                    } else {
+                        Modifier
+                    },
+                )
             }
 
-            // Bowl stack inside the fixed 130dp canvas: 28dp above the number
-            // when the burn caption is off, 20dp when it is on (its own 4dp pad
-            // sits under the goal box), so both states clear the lower stroke.
-            val burnCaptionVisible = d.shadesActive || (showActiveCalories && liveActiveBurn > 0)
-            Column(
+            Box(
                 modifier = Modifier
-                    .align(Alignment.TopCenter)
-                    .padding(top = if (burnCaptionVisible) 20.dp else 28.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
+                    .padding(top = 4.dp)
+                    .width(DefaultArcWidth),
+                contentAlignment = Alignment.TopCenter,
             ) {
-                HeroFigureText(
-                    text = LocaleFormat.integer(EnergyFormat.quantity(current, unit)),
-                    animate = !freezeProgress,
-                    modifier = Modifier.widthIn(max = 140.dp),
-                    contentDescription = eatenA11y,
-                    style = AvenType.numHero,
-                    color = hc.progress,
-                    maxLines = 1,
-                    autoSize = TextAutoSize.StepBased(minFontSize = 30.sp, maxFontSize = AvenType.numHero.fontSize, stepSize = 1.sp),
+                CalorieArcCanvas(
+                    modifier = Modifier
+                        .width(DefaultArcWidth)
+                        .aspectRatio(2f),
+                    stroke = AvenSize.gaugeStroke,
+                    fillRatio = d.fillRatio,
+                    plannedFillRatio = d.plannedFillRatio,
+                    freezeProgress = freezeProgress,
+                    trackColor = hc.track,
+                    progressColor = hc.progress,
+                    progressEndColor = hc.progressEnd,
+                    plannedColor = hc.planned,
+                    bonusColor = hc.bonus,
+                    typicalColor = hc.typical,
+                    liveBurnColor = hc.ringLive,
+                    successColor = hc.success,
+                    overColor = hc.over,
+                    shadesActive = d.shadesActive,
+                    shade = burnShade,
+                    baseGoal = baseGoal,
+                    effectiveGoal = d.effectiveGoal,
+                    displayMode = displayMode,
+                    semanticsDescription = ringA11y,
+                    overFraction = d.overFraction,
                 )
-                // Goal caption directly under the eaten number; the burn caption
-                // follows it (see CalorieBurnCaption below).
-                Box(
-                    modifier = Modifier.heightIn(min = 24.dp),
-                    contentAlignment = Alignment.Center,
+                // Bowl stack (mockup `.ctr`, top 52): the eaten number, then the
+                // goal line whose 40dp ⓘ target brings it down to the arc base.
+                Column(
+                    modifier = Modifier.padding(top = 52.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
+                    HeroFigureText(
+                        text = LocaleFormat.integer(EnergyFormat.quantity(current, unit)),
+                        animate = !freezeProgress,
+                        modifier = Modifier.widthIn(max = 160.dp),
+                        contentDescription = eatenA11y,
+                        style = AvenType.numHero,
+                        // Over the goal the number turns neutral; the hatch and
+                        // the « over » label carry the state.
+                        color = if (d.over > 0) AvenTheme.colors.onSurface else hc.progress,
+                        maxLines = 1,
+                        autoSize = TextAutoSize.StepBased(minFontSize = 30.sp, maxFontSize = AvenType.numHero.fontSize, stepSize = 1.sp),
+                    )
                     if (budgetDescription != null) {
                         BudgetGoalLine(
-                            goalText = stringResource(
-                                R.string.home_calorie_of_goal,
-                                LocaleFormat.integer(EnergyFormat.quantity(d.target, unit)),
-                                unitLabel,
-                            ),
+                            goalText = goalText,
                             color = muted,
                             tint = muted,
                             onOpen = { if (!preview) showBudgetSheet = true },
@@ -1157,75 +1143,63 @@ private fun DefaultCalorieHero(input: CalorieHeroInput, modifier: Modifier = Mod
                             maxTextWidth = 180.dp,
                             animateNumbers = !freezeProgress,
                             classLabel = budgetClassLabel(budgetClass),
+                            large = true,
                         )
                     } else {
-                        HeroFigureText(
-                            text = stringResource(
-                                R.string.home_calorie_of_goal,
-                                LocaleFormat.integer(EnergyFormat.quantity(d.target, unit)),
-                                unitLabel,
-                            ),
-                            animate = !freezeProgress,
-                            modifier = Modifier.widthIn(max = 200.dp),
-                            fontSize = AvenType.caption.fontSize,
-                            fontWeight = FontWeight.Medium,
-                            color = muted,
-                            maxLines = 1,
-                            autoSize = TextAutoSize.StepBased(
-                                minFontSize = 8.sp,
-                                maxFontSize = AvenType.caption.fontSize,
-                                stepSize = 0.5.sp,
-                            ),
-                        )
+                        Box(
+                            modifier = Modifier.heightIn(min = DefaultGoalLineHeight),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            HeroFigureText(
+                                text = goalText,
+                                animate = !freezeProgress,
+                                modifier = Modifier.widthIn(max = 200.dp),
+                                style = AvenType.body,
+                                color = muted,
+                                maxLines = 1,
+                                autoSize = TextAutoSize.StepBased(
+                                    minFontSize = 8.sp,
+                                    maxFontSize = AvenType.body.fontSize,
+                                    stepSize = 0.5.sp,
+                                ),
+                            )
+                        }
                     }
                 }
-                CalorieBurnCaption(
-                    input = input,
-                    shadesActive = d.shadesActive,
-                    modifier = Modifier.padding(top = 4.dp),
-                    maxWidth = DefaultArcBurnCaptionBudget,
-                    animateNumbers = !freezeProgress,
-                )
             }
 
-            // Calories left, top-right wedge. Planned caption stacks under it;
-            // the column is no longer pinned to 48dp — the wedge is taller than
-            // the two lines need.
-            Column(
-                modifier = Modifier
-                    .align(Alignment.TopEnd)
-                    .padding(end = 16.dp),
-                horizontalAlignment = Alignment.End,
-                verticalArrangement = Arrangement.spacedBy(4.dp),
-            ) {
+            // Legend (mockup `.a-legend3`, 1fr · auto · 1fr): the active pill on
+            // the kcal axis, « +X planned » at the start of the right column.
+            val burnCaptionVisible = d.shadesActive || (showActiveCalories && liveActiveBurn > 0)
+            if (burnCaptionVisible || plannedCaption != null) {
                 Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 4.dp, start = 16.dp, end = 16.dp),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(2.dp),
                 ) {
-                    if (d.over > 0) OverGoalIcon(14.dp)
-                    HeroFigureText(
-                        text = remainingCaptionText(d),
-                        animate = !freezeProgress,
-                        modifier = Modifier.widthIn(max = (cornerWidth - 16.dp).coerceAtLeast(48.dp)),
-                        fontSize = AvenType.caption.fontSize,
-                        fontWeight = FontWeight.SemiBold,
-                        color = if (d.over > 0) hc.over else hc.progress,
-                        maxLines = 1,
-                        autoSize = TextAutoSize.StepBased(
-                            minFontSize = 8.sp,
-                            maxFontSize = AvenType.caption.fontSize,
-                            stepSize = 0.5.sp,
-                        ),
-                    )
-                }
-                plannedCaption?.let { caption ->
-                    PlannedCaptionText(
-                        text = caption,
-                        color = muted,
-                        fontSize = AvenType.caption.fontSize,
-                        maxTextWidth = (cornerWidth - 16.dp).coerceAtLeast(48.dp),
-                        animate = !freezeProgress,
-                    )
+                    Spacer(Modifier.weight(1f))
+                    if (burnCaptionVisible) {
+                        CalorieBurnCaption(
+                            input = input,
+                            shadesActive = d.shadesActive,
+                            maxWidth = DefaultArcBurnCaptionBudget,
+                            animateNumbers = !freezeProgress,
+                            pill = true,
+                        )
+                    }
+                    Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
+                        plannedCaption?.let { caption ->
+                            PlannedCaptionText(
+                                text = caption,
+                                color = muted,
+                                fontSize = AvenType.caption.fontSize,
+                                maxTextWidth = 120.dp,
+                                animate = !freezeProgress,
+                            )
+                        }
+                    }
                 }
             }
         }
@@ -1249,6 +1223,67 @@ private fun DefaultCalorieHero(input: CalorieHeroInput, modifier: Modifier = Mod
         }
     }
 }
+
+/** Width of the default arc (mockup `size: 260`). */
+private val DefaultArcWidth = 260.dp
+
+/** Day-type chip of the default hero (mockup `.a-chip`, 32). */
+private val DefaultHeroChipHeight = 32.dp
+
+/** Goal line under the number: the 40dp ⓘ target (mockup `.a-hit` 40). */
+private val DefaultGoalLineHeight = 40.dp
+
+/**
+ * « 766 left » (mockup: `label` in `on-surface-variant`, the number in
+ * `on-surface`), or the error icon and « 120 over » in `error` past the
+ * target. The number sits where the string puts its placeholder, so locales
+ * that lead with the word keep their order.
+ */
+@Composable
+private fun RemainingLabel(
+    d: CalorieHeroDerived,
+    animate: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    val unit = LocalEnergyUnit.current
+    val over = d.over > 0
+    val number = LocaleFormat.integer(EnergyFormat.quantity(if (over) d.over else d.remaining, unit))
+    val template = stringResource(
+        if (over) R.string.home_calories_over else R.string.home_calories_left,
+        RemainingNumberSlot,
+    )
+    val prefix = template.substringBefore(RemainingNumberSlot)
+    val suffix = template.substringAfter(RemainingNumberSlot, missingDelimiterValue = "")
+    val colors = AvenTheme.colors
+    val wordColor = if (over) colors.error else colors.onSurfaceVariant
+    val numberColor = if (over) colors.error else colors.onSurface
+    val spoken = template.replace(RemainingNumberSlot, number)
+    Row(
+        modifier = modifier.semantics(mergeDescendants = true) { contentDescription = spoken },
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (over) {
+            OverGoalIcon(18.dp)
+            Spacer(Modifier.width(4.dp))
+        }
+        if (prefix.isNotEmpty()) {
+            Text(prefix, style = AvenType.label, color = wordColor, maxLines = 1)
+        }
+        HeroFigureText(
+            text = number,
+            animate = animate,
+            style = AvenType.label,
+            color = numberColor,
+            maxLines = 1,
+        )
+        if (suffix.isNotEmpty()) {
+            Text(suffix, style = AvenType.label, color = wordColor, maxLines = 1)
+        }
+    }
+}
+
+/** Placeholder the remaining string is formatted with, then split on. */
+private const val RemainingNumberSlot = "\uE000"
 
 /** Side-gauge hero: half-arc bowl on the left, numbers and captions on the right. */
 @Composable
@@ -1290,7 +1325,7 @@ private fun SideGaugeCalorieHero(input: CalorieHeroInput, modifier: Modifier = M
                     plannedColor = hc.planned,
                     bonusColor = hc.bonus,
                     typicalColor = hc.typical,
-                    liveBurnColor = hc.liveBurn,
+                    liveBurnColor = hc.ringLive,
                     successColor = hc.success,
                     overColor = hc.over,
                     shadesActive = d.shadesActive,
@@ -1471,7 +1506,7 @@ private fun CompactArcCalorieHero(input: CalorieHeroInput, modifier: Modifier = 
                 plannedColor = hc.planned,
                 bonusColor = hc.bonus,
                 typicalColor = hc.typical,
-                liveBurnColor = hc.liveBurn,
+                liveBurnColor = hc.ringLive,
                 successColor = hc.success,
                 overColor = hc.over,
                 shadesActive = d.shadesActive,
@@ -2046,113 +2081,137 @@ private fun Modifier.topBand(height: Dp): Modifier = layout { measurable, constr
     layout(placeable.width, height.roundToPx()) { placeable.place(0, 0) }
 }
 
-/** Compact tappable pill beside the hero's remaining caption: today's day type (#60). */
+/**
+ * Day chips of the heroes (mockup `.a-chip.fill`): a full-radius
+ * `surface-container-high` pill, `label-sm` in `on-surface`, a leading mark
+ * and, for the day type, a trailing `arrow_drop_down`. The default arc passes
+ * [height] 32 (the mockup); the compact layouts keep a slimmer pill in their
+ * wedges. No minimumInteractiveComponentSize: it would center the pill in a
+ * 48dp slot and drop it below the remaining caption; Compose still widens the
+ * touch target to 48dp.
+ */
+@Composable
+private fun HeroChip(
+    label: String,
+    a11y: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    height: Dp = Dp.Unspecified,
+    maxWidth: Dp = 140.dp,
+    leading: (@Composable () -> Unit)? = null,
+    dropDown: Boolean = false,
+) {
+    val colors = AvenTheme.colors
+    val chipInteraction = remember { MutableInteractionSource() }
+    val compact = height == Dp.Unspecified
+    Surface(
+        onClick = onClick,
+        shape = CapsuleShape,
+        color = colors.surfaceContainerHigh,
+        contentColor = colors.onSurface,
+        interactionSource = chipInteraction,
+        modifier = modifier
+            .pressScale(chipInteraction)
+            .widthIn(max = maxWidth)
+            .then(if (compact) Modifier else Modifier.height(height))
+            .semantics { contentDescription = a11y },
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(if (compact) 4.dp else 6.dp),
+            modifier = Modifier.padding(
+                start = if (compact) 8.dp else 12.dp,
+                end = if (dropDown) {
+                    if (compact) 4.dp else 8.dp
+                } else {
+                    if (compact) 8.dp else 12.dp
+                },
+                top = if (compact) 3.dp else 0.dp,
+                bottom = if (compact) 3.dp else 0.dp,
+            ),
+        ) {
+            leading?.invoke()
+            Text(
+                label,
+                style = AvenType.labelSm,
+                color = colors.onSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                // Wedge-capped in the compact arcs: shrink the label instead of
+                // ellipsizing it at 1.3x.
+                autoSize = TextAutoSize.StepBased(
+                    minFontSize = 8.sp,
+                    maxFontSize = AvenType.labelSm.fontSize,
+                    stepSize = 0.5.sp,
+                ),
+                modifier = Modifier.weight(1f, fill = false),
+            )
+            if (dropDown) {
+                Icon(
+                    AvenIcons.Filled.ArrowDropDown,
+                    contentDescription = null,
+                    tint = colors.onSurfaceVariant,
+                    modifier = Modifier.size(if (compact) 16.dp else 18.dp),
+                )
+            }
+        }
+    }
+}
+
+/** « Not tracked » / « Mark day » chip; a tracked-off day leads with the `untracked` dash. */
 @Composable
 private fun UntrackedChip(
     untracked: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    height: Dp = Dp.Unspecified,
 ) {
-    val label = stringResource(
-        if (untracked) R.string.home_untracked_chip else R.string.home_mark_untracked_chip,
-    )
-    val a11y = stringResource(
-        if (untracked) R.string.home_untracked_chip_a11y else R.string.home_mark_untracked_chip_a11y,
-    )
-    val chipInteraction = remember { MutableInteractionSource() }
-    Surface(
+    val untrackedColor = AvenTheme.colors.untracked
+    HeroChip(
+        label = stringResource(
+            if (untracked) R.string.home_untracked_chip else R.string.home_mark_untracked_chip,
+        ),
+        a11y = stringResource(
+            if (untracked) R.string.home_untracked_chip_a11y else R.string.home_mark_untracked_chip_a11y,
+        ),
         onClick = onClick,
-        shape = CapsuleShape,
-        color = if (untracked) MaterialTheme.colorScheme.tertiaryContainer
-            else MaterialTheme.colorScheme.surfaceVariant,
-        interactionSource = chipInteraction,
-        // No minimumInteractiveComponentSize here: it centers the pill in a
-        // 48dp slot, dropping it below the remaining-caption baseline. The
-        // arc heroes restore the 48dp touch via topBand on the single chip.
-        modifier = modifier
-            .pressScale(chipInteraction)
-            .widthIn(max = 140.dp)
-            .semantics { contentDescription = a11y },
-    ) {
-        Text(
-            label,
-            style = AvenType.overline,
-            fontWeight = FontWeight.SemiBold,
-            color = if (untracked) MaterialTheme.colorScheme.onTertiaryContainer
-                else MaterialTheme.colorScheme.onSurfaceVariant,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            // Wedge-capped in the arc layouts: shrink the label instead of
-            // ellipsizing it at 1.3x.
-            autoSize = TextAutoSize.StepBased(
-                minFontSize = 8.sp,
-                maxFontSize = AvenType.overline.fontSize,
-                stepSize = 0.5.sp,
-            ),
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
-        )
-    }
+        modifier = modifier,
+        height = height,
+        leading = if (untracked) {
+            {
+                Box(
+                    Modifier
+                        .size(width = 10.dp, height = 2.dp)
+                        .background(untrackedColor, CapsuleShape),
+                )
+            }
+        } else {
+            null
+        },
+    )
 }
 
+/** Today's day type (#60): its color as an 8dp dot, the name, a drop-down arrow. */
 @Composable
 private fun DayTypeChip(
     label: String,
     color: Color? = null,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    height: Dp = Dp.Unspecified,
 ) {
-    val a11y = stringResource(R.string.home_day_type_chip_a11y, label)
-    // Pinned color wins over the tonal container; light colors flip text dark.
-    val container = color ?: MaterialTheme.colorScheme.secondaryContainer
-    val content = if (color != null) {
-        if (container.luminance() > 0.5f) Color.Black else Color.White
-    } else {
-        MaterialTheme.colorScheme.onSecondaryContainer
-    }
-    val chipInteraction = remember { MutableInteractionSource() }
-    Surface(
+    HeroChip(
+        label = label,
+        a11y = stringResource(R.string.home_day_type_chip_a11y, label),
         onClick = onClick,
-        shape = CapsuleShape,
-        color = container,
-        interactionSource = chipInteraction,
-        // Same reasoning as UntrackedChip: no 48dp slot, the pill aligns with
-        // the remaining caption; topBand restores the touch where it fits.
-        modifier = modifier
-            .pressScale(chipInteraction)
-            // The chip shares the remaining-caption line: cap it so a long
-            // day-type name ellipsizes instead of pushing the caption around.
-            .widthIn(max = 140.dp)
-            .semantics { contentDescription = a11y },
-    ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(2.dp),
-            modifier = Modifier.padding(start = 10.dp, end = 6.dp, top = 4.dp, bottom = 4.dp),
-        ) {
-            Text(
-                label,
-                style = AvenType.overline,
-                fontWeight = FontWeight.SemiBold,
-                color = content,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                // Wedge-capped in the arc layouts: shrink the label instead of
-                // ellipsizing it at 1.3x.
-                autoSize = TextAutoSize.StepBased(
-                    minFontSize = 8.sp,
-                    maxFontSize = AvenType.overline.fontSize,
-                    stepSize = 0.5.sp,
-                ),
-                modifier = Modifier.weight(1f, fill = false),
-            )
-            Icon(
-                AvenIcons.Filled.KeyboardArrowDown,
-                contentDescription = null,
-                tint = content,
-                modifier = Modifier.size(13.dp),
-            )
-        }
-    }
+        modifier = modifier,
+        height = height,
+        maxWidth = if (height == Dp.Unspecified) 140.dp else 220.dp,
+        leading = color?.let { dot ->
+            { Box(Modifier.size(8.dp).background(dot, CapsuleShape)) }
+        },
+        dropDown = true,
+    )
 }
 
 @Composable
@@ -2160,37 +2219,37 @@ private fun BurnCaption(
     active: Int,
     modifier: Modifier = Modifier,
     animateNumbers: Boolean = false,
+    pill: Boolean = false,
 ) {
     // Active burn reads `energy-active` (peach) with its flame (C8, R8).
     val burnColor = AvenTheme.colors.energyActive
     val activeQ = EnergyFormat.quantity(active, LocalEnergyUnit.current)
     val a11y = stringResource(R.string.home_active_burn_a11y, activeQ)
     val caption = stringResource(R.string.home_active_burn_caption, activeQ)
+    val textStyle = if (pill) AvenType.label else AvenType.caption.copy(fontWeight = FontWeight.SemiBold)
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(5.dp),
+        horizontalArrangement = Arrangement.spacedBy(if (pill) 4.dp else 5.dp),
         modifier = modifier.semantics { contentDescription = a11y }
     ) {
         Icon(
-            AvenIcons.Filled.LocalFireDepartment,
+            AvenIcons.Outlined.LocalFireDepartment,
             contentDescription = null,
             tint = burnColor,
-            modifier = Modifier.size(14.dp)
+            modifier = Modifier.size(if (pill) 18.dp else 14.dp)
         )
         if (animateNumbers) {
             HeroFigureText(
                 text = caption,
                 animate = true,
-                fontSize = AvenType.caption.fontSize,
-                fontWeight = FontWeight.SemiBold,
+                style = textStyle,
                 color = burnColor,
                 maxLines = Int.MAX_VALUE,
             )
         } else {
             Text(
                 caption,
-                style = AvenType.caption,
-                fontWeight = FontWeight.SemiBold,
+                style = textStyle,
                 color = burnColor,
             )
         }
@@ -2204,6 +2263,7 @@ private fun BurnShadeCaption(
     modifier: Modifier = Modifier,
     center: Boolean = false,
     animateNumbers: Boolean = false,
+    pill: Boolean = false,
 ) {
     // Active burn reads `energy-active` (peach) with its flame (C8, R8).
     val burnColor = AvenTheme.colors.energyActive
@@ -2220,9 +2280,10 @@ private fun BurnShadeCaption(
     } else {
         stringResource(R.string.home_active_burn_caption_progress, liveQ, typicalQ)
     }
+    val textStyle = if (pill) AvenType.label else AvenType.caption.copy(fontWeight = FontWeight.SemiBold)
     val progressAutoSize = TextAutoSize.StepBased(
         minFontSize = 8.sp,
-        maxFontSize = 12.sp,
+        maxFontSize = textStyle.fontSize,
         stepSize = 0.5.sp,
     )
     // weight needs a finite max. The arc passes widthIn; the side gauge and
@@ -2231,24 +2292,23 @@ private fun BurnShadeCaption(
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(
-            5.dp,
+            if (pill) 4.dp else 5.dp,
             if (center) Alignment.CenterHorizontally else Alignment.Start,
         ),
         modifier = modifier.semantics { contentDescription = a11y },
     ) {
         Icon(
-            AvenIcons.Filled.LocalFireDepartment,
+            AvenIcons.Outlined.LocalFireDepartment,
             contentDescription = null,
             tint = burnColor,
-            modifier = Modifier.size(14.dp),
+            modifier = Modifier.size(if (pill) 18.dp else 14.dp),
         )
         if (animateNumbers) {
             HeroFigureText(
                 text = progressText,
                 animate = true,
                 modifier = Modifier.weight(1f, fill = false),
-                fontSize = AvenType.caption.fontSize,
-                fontWeight = FontWeight.SemiBold,
+                style = textStyle,
                 color = burnColor,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -2258,8 +2318,7 @@ private fun BurnShadeCaption(
         } else {
             Text(
                 progressText,
-                style = AvenType.caption,
-                fontWeight = FontWeight.SemiBold,
+                style = textStyle,
                 color = burnColor,
                 maxLines = 1,
                 softWrap = false,
