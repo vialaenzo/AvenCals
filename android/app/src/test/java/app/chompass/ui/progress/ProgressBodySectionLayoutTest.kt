@@ -3,6 +3,8 @@ package app.chompass.ui.progress
 import android.app.Application
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -22,9 +24,11 @@ import org.robolectric.annotation.GraphicsMode
 /**
  * Layout gate for the Progress body card (2026-10-19): the verbose chips
  * (`Gewicht` / `Körperfett` / site names) wrapped the toggle row and the long
- * `Gewicht eintragen` / `Körperfett erfassen` pills crowded the `Körper`
- * title. Weight and body fat now use symbol chips, sites use short labels, and
- * the two add actions stay right-aligned with their full names announced.
+ * add pills crowded the `Körper` title. Weight and body fat use symbol chips,
+ * sites use short labels. Design v3 (mockup « Corps »): the weight action
+ * carries its full name (`Gewicht eintragen`), body fat keeps the short one;
+ * both stay right of the title, the second one wrapping under the first when
+ * they do not fit on one line.
  */
 @RunWith(AndroidJUnit4::class)
 @Config(sdk = [34], application = Application::class, qualifiers = "de-w411dp-h941dp")
@@ -66,24 +70,36 @@ class ProgressBodySectionLayoutTest {
         composeRule.onNodeWithText(text).fetchSemanticsNode()
 
     @Test
-    fun addActionsUseShortLabelsAndStayRightAligned() {
+    fun addActionsStayRightOfTheTitle() {
         setBodySection()
 
         val title = boundsOf("Körper")
-        val weightAction = boundsOf("Gewicht")
-        val bodyFatAction = boundsOf("Körperfett")
+        // The tiles repeat the series names: pick the clickable action nodes.
+        val weightAction = composeRule.onNode(hasText("Gewicht eintragen") and hasClickAction()).fetchSemanticsNode()
+        val bodyFatAction = composeRule.onNode(hasText("Körperfett") and hasClickAction()).fetchSemanticsNode()
 
-        composeRule.onNodeWithText("Gewicht eintragen").assertDoesNotExist()
         composeRule.onNodeWithText("Körperfett erfassen").assertDoesNotExist()
-        composeRule.onNodeWithText("Gewicht").assertIsDisplayed()
-        composeRule.onNodeWithText("Körperfett").assertIsDisplayed()
 
         assert(weightAction.boundsInRoot.left > title.boundsInRoot.right) {
             "weight action starts at ${weightAction.boundsInRoot.left}, title ends at ${title.boundsInRoot.right}"
         }
-        assert(bodyFatAction.boundsInRoot.left > weightAction.boundsInRoot.right) {
-            "body-fat action is not to the right of the weight action"
+        assert(bodyFatAction.boundsInRoot.left > title.boundsInRoot.right) {
+            "body-fat action starts at ${bodyFatAction.boundsInRoot.left}, title ends at ${title.boundsInRoot.right}"
         }
+        val sameLine = bodyFatAction.boundsInRoot.top < weightAction.boundsInRoot.bottom
+        assert(if (sameLine) bodyFatAction.boundsInRoot.left > weightAction.boundsInRoot.right else true) {
+            "body-fat action overlaps the weight action"
+        }
+    }
+
+    @Test
+    fun weightTilesFollowTheMockup() {
+        setBodySection()
+
+        // Weight / Goal / Body fat tiles (mockup « Corps »), no Current / Average.
+        composeRule.onNodeWithText("Ziel").assertIsDisplayed()
+        composeRule.onNodeWithText("Aktuell").assertDoesNotExist()
+        composeRule.onNode(hasText("Gewicht") and !hasClickAction()).assertIsDisplayed()
     }
 
     @Test

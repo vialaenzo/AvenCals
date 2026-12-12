@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
@@ -51,6 +52,8 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.PathMeasure
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.platform.LocalDensity
@@ -64,6 +67,7 @@ import app.chompass.models.WeightEntry
 import app.chompass.ui.navigation.LocalEnergyUnit
 import app.chompass.ui.theme.AvenTheme
 import app.chompass.ui.theme.AvenType
+import app.chompass.ui.theme.tabular
 import app.chompass.ui.components.rememberHatchBrush
 import androidx.compose.ui.graphics.Brush
 import java.time.DayOfWeek
@@ -271,13 +275,16 @@ private fun DrawScope.drawUntrackedBands(
     tStart: Long,
     tRange: Long,
     brush: Brush,
+    /** Plot area inside the canvas (a Y-label gutter may sit on the left). */
+    left: Float = 0f,
+    width: Float = size.width,
 ) {
     if (tRange <= 0L) return
     val dayMs = 86_400_000L
     bands.forEach { band ->
-        val x0 = ((band.range.start - tStart).toFloat() / tRange * size.width).coerceIn(0f, size.width)
-        val x1 = ((band.range.endInclusive + dayMs - tStart).toFloat() / tRange * size.width)
-            .coerceIn(0f, size.width)
+        val x0 = left + ((band.range.start - tStart).toFloat() / tRange * width).coerceIn(0f, width)
+        val x1 = left + ((band.range.endInclusive + dayMs - tStart).toFloat() / tRange * width)
+            .coerceIn(0f, width)
         if (x1 > x0) {
             drawRect(
                 brush = brush,
@@ -613,6 +620,22 @@ internal data class OverlayScale(val min: Double, val max: Double) {
 }
 
 /**
+ * Y axis of a single-series body chart (design v3, mockup `progress()`): the
+ * scale widens to whole units around the data and goal (`floor(min − 0.5)` to
+ * `ceil(max + 0.5)`) and a labelled grid line sits every
+ * `max(1, round(span / 4))` units from the bottom.
+ */
+internal data class OverlayAxis(val scale: OverlayScale, val ticks: List<Double>)
+
+internal fun overlayAxis(base: OverlayScale): OverlayAxis {
+    val lo = kotlin.math.floor(base.min - 0.5)
+    val hi = kotlin.math.ceil(base.max + 0.5)
+    val step = maxOf(1.0, kotlin.math.round((hi - lo) / 4.0))
+    val ticks = generateSequence(lo) { it + step }.takeWhile { it <= hi + 1e-9 }.toList()
+    return OverlayAxis(OverlayScale(lo, hi), ticks)
+}
+
+/**
  * Builds the unified body overlay model: one series per source that has data
  * in range (empty-after-filter sources are dropped; an all-empty result yields
  * an empty model the caller renders as a placeholder). Pure so the
@@ -758,6 +781,13 @@ internal fun TrendXAxisLabels(
  * — real values live in the legend chips and the tap inspection tag, which
  * lists every series' value for the tapped day ("–" when a series has no
  * reading that day). The legend itself is the chip row in the body section.
+ *
+ * Design v3 (mockup « Corps », `progress()`): horizontal `outline-variant`
+ * hairlines only, the series line at 2.5 dp with no area under it, the
+ * latest reading as a 5 dp dot ringed in `surface-container`, no x axis.
+ * A single series gets the mockup's whole-unit Y labels on the left
+ * ([overlayAxis]); several series keep unlabelled quarter lines, since each
+ * has its own scale.
  */
 @Composable
 internal fun OverlayChartCanvas(
@@ -773,6 +803,7 @@ internal fun OverlayChartCanvas(
     val bandBrush = rememberUntrackedBrush()
     val gridColor = AvenTheme.colors.outlineVariant
     val secondaryColor = AvenTheme.colors.onSurfaceVariant
+    val ringColor = AvenTheme.colors.surfaceContainer
     val reveal = remember(model, immediate) { Animatable(if (immediate) 1f else 0f) }
     LaunchedEffect(model, immediate) {
         if (!immediate) reveal.animateTo(1f, tween(durationMillis = 450, easing = FastOutSlowInEasing))
@@ -781,13 +812,24 @@ internal fun OverlayChartCanvas(
     val pathMeasure = remember { PathMeasure() }
     val trimDst = remember { Path() }
 
+    // One series: the mockup's whole-unit axis with labelled grid lines.
+    val axis = remember(model, showGoalRules) {
+        model.series.singleOrNull()?.let { s ->
+            overlayAxis(
+                OverlayScale.of(
+                    values = s.trendPoints.map { it.value } + s.points.map { it.value },
+                    goal = chartGoal(s.goalDisplayValue, showGoalRules),
+                )
+            )
+        }
+    }
     // Per-series draw scales (min–max ∪ goal clamp), keyed for O(1) lookups.
-    val scales = remember(model, showGoalRules) {
+    val scales = remember(model, showGoalRules, axis) {
         model.series.associate { s ->
-            s.key to OverlayScale.of(
+            s.key to (axis?.scale ?: OverlayScale.of(
                 values = s.trendPoints.map { it.value } + s.points.map { it.value },
                 goal = chartGoal(s.goalDisplayValue, showGoalRules),
-            )
+            ))
         }
     }
     // Tap hit-testing runs on the merged day buckets of every series, so days
@@ -805,6 +847,17 @@ internal fun OverlayChartCanvas(
         Instant.ofEpochMilli(model.xFromMs).atZone(zone).year !=
         Instant.ofEpochMilli(model.xToMs).atZone(zone).year
     val xLabelFmt = remember(showsYear, zone) { LocaleFormat.monthOrDayZoned(showsYear, zone) }
+    val density = LocalDensity.current
+    // Y labels: chart text of the mockup (11, medium, tabular, muted).
+    val axisLabelStyle = AvenType.overline.copy(fontWeight = FontWeight.Medium, color = secondaryColor).tabular()
+    val axisLabels = remember(axis, axisLabelStyle, textMeasurer) {
+        axis?.ticks?.map { it to textMeasurer.measure(formatTick(it), axisLabelStyle) }.orEmpty()
+    }
+    // Left gutter = widest label + 6 dp (8 dp without labels); the plot
+    // keeps 8 dp on the right too, so end points are never clipped.
+    val gutter = if (axisLabels.isEmpty()) ChartPlotInset
+        else with(density) { axisLabels.maxOf { it.second.size.width }.toDp() } + ChartAxisGap
+    val plotEndInset = ChartPlotInset
 
     val inspectedTime = inspectedIndex?.let { hitTimes.getOrNull(it) }
     val inspectedDayIso = inspectedTime
@@ -842,153 +895,171 @@ internal fun OverlayChartCanvas(
                 .toFloat() / model.tRange).coerceIn(0f, 1f)
         }
     }
-    Row(Modifier.fillMaxWidth().height(180.dp)) {
-        Canvas(
-            Modifier
-                .weight(1f)
-                .fillMaxSize()
-                .semantics { contentDescription = chartDescription }
-                .pointerInput(model) {
-                    detectTapGestures { tap ->
-                        if (hitTimes.isEmpty()) return@detectTapGestures
-                        val index = if (model.singleEntry || hitTimes.size == 1) {
-                            0
-                        } else {
-                            var best = 0
-                            var bestDx = Float.MAX_VALUE
-                            for ((index, time) in hitTimes.withIndex()) {
-                                val px = ((time - model.xFromMs).toDouble() / model.tRange * size.width).toFloat()
-                                val dx = abs(px - tap.x)
-                                if (dx < bestDx) {
-                                    bestDx = dx
-                                    best = index
-                                }
+    Canvas(
+        Modifier
+            .fillMaxWidth()
+            .height(OverlayChartHeight)
+            .semantics { contentDescription = chartDescription }
+            .pointerInput(model, gutter) {
+                val left = gutter.toPx()
+                val plotW = (size.width - left - plotEndInset.toPx()).coerceAtLeast(1f)
+                detectTapGestures { tap ->
+                    if (hitTimes.isEmpty()) return@detectTapGestures
+                    val index = if (model.singleEntry || hitTimes.size == 1) {
+                        0
+                    } else {
+                        var best = 0
+                        var bestDx = Float.MAX_VALUE
+                        for ((index, time) in hitTimes.withIndex()) {
+                            val px = left + ((time - model.xFromMs).toDouble() / model.tRange * plotW).toFloat()
+                            val dx = abs(px - tap.x)
+                            if (dx < bestDx) {
+                                bestDx = dx
+                                best = index
                             }
-                            best
                         }
-                        inspectedIndex = if (inspectedIndex == index) null else index
+                        best
                     }
+                    inspectedIndex = if (inspectedIndex == index) null else index
                 }
-        ) {
-            val w = size.width; val h = size.height
-            fun xOf(timeMs: Long): Float =
-                if (model.singleEntry) w / 2f
-                else ((timeMs - model.xFromMs).toDouble() / model.tRange * w).toFloat()
-            fun yOf(series: OverlaySeries, value: Double): Float =
-                h - (scales.getValue(series.key).fraction(value) * h)
-            fun offsetOf(series: OverlaySeries, p: TrendPoint): Offset =
-                Offset(xOf(p.timeMs), yOf(series, p.value))
-            // Structure: 5 horizontal divisions + dashed quarter columns
-            // (no y tick labels — per-series scales make shared labels wrong;
-            // the legend chips carry the real values).
+            }
+    ) {
+        val left = gutter.toPx()
+        val right = size.width - plotEndInset.toPx()
+        val plotW = (right - left).coerceAtLeast(1f)
+        // Vertical inset keeps the ringed end point and the labels inside.
+        val top = ChartPlotInset.toPx()
+        val plotH = (size.height - 2 * top).coerceAtLeast(1f)
+        fun xOf(timeMs: Long): Float =
+            if (model.singleEntry) left + plotW / 2f
+            else left + ((timeMs - model.xFromMs).toDouble() / model.tRange * plotW).toFloat()
+        fun yOf(series: OverlaySeries, value: Double): Float =
+            top + plotH - (scales.getValue(series.key).fraction(value) * plotH)
+        fun offsetOf(series: OverlaySeries, p: TrendPoint): Offset =
+            Offset(xOf(p.timeMs), yOf(series, p.value))
+        val hairline = ChartHairline.toPx()
+        // Grid: horizontal hairlines only. One series: a labelled line per
+        // axis tick; several series: unlabelled quarters (per-series scales
+        // make shared labels wrong; the legend carries the real values).
+        val firstSeries = model.series.firstOrNull()
+        if (axis != null && firstSeries != null) {
+            axisLabels.forEach { (tick, layout) ->
+                val y = yOf(firstSeries, tick)
+                drawLine(gridColor, Offset(left, y), Offset(size.width, y), strokeWidth = hairline)
+                drawText(layout, topLeft = Offset(0f, y - layout.size.height / 2f))
+            }
+        } else {
             for (i in 0..4) {
-                val y = (i.toFloat() / 4f) * h
-                drawLine(gridColor, Offset(0f, y), Offset(w, y), strokeWidth = 1f)
+                val y = top + (i.toFloat() / 4f) * plotH
+                drawLine(gridColor, Offset(left, y), Offset(size.width, y), strokeWidth = hairline)
             }
-            for (i in 0..4) {
-                val x = (i.toFloat() / 4f) * w
-                drawLine(
-                    color = gridColor,
-                    start = Offset(x, 0f), end = Offset(x, h),
-                    strokeWidth = 1f,
-                    pathEffect = PathEffect.dashPathEffect(floatArrayOf(4f, 6f)),
-                )
-            }
-            // Untracked bands sit behind every plot layer (#106).
-            drawUntrackedBands(untrackedSpans, model.xFromMs, model.tRange, bandBrush)
-            // Per-series goal rules, right above the data.
-            for (s in model.series) {
-                val goal = chartGoal(s.goalDisplayValue, showGoalRules) ?: continue
-                val y = yOf(s, goal)
-                drawLine(
-                    color = s.color.copy(alpha = 0.7f),
-                    start = Offset(0f, y), end = Offset(w, y),
-                    strokeWidth = 3f,
-                    pathEffect = PathEffect.dashPathEffect(floatArrayOf(18f, 12f)),
-                )
-            }
-            clipRect {
-                model.series.forEachIndexed { seriesIndex, s ->
-                    val seriesDash = overlaySeriesPathEffect(seriesIndex)
-                    // Smoothed trend is the line; when the series is too sparse
-                    // for the moving average, fall back to the raw path so the
-                    // series still reads.
-                    val segments = s.trendSegments.ifEmpty {
-                        if (s.points.size >= 2) listOf(s.points) else emptyList()
-                    }
-                    for (segment in segments) {
-                        val offsets = segment.map { offsetOf(s, it) }
+        }
+        // Untracked bands sit behind every plot layer (#106).
+        drawUntrackedBands(untrackedSpans, model.xFromMs, model.tRange, bandBrush, left, plotW)
+        // Per-series goal rules (Android extra), right above the data.
+        for (s in model.series) {
+            val goal = chartGoal(s.goalDisplayValue, showGoalRules) ?: continue
+            val y = yOf(s, goal)
+            drawLine(
+                color = s.color.copy(alpha = 0.7f),
+                start = Offset(left, y), end = Offset(right, y),
+                strokeWidth = 1.5.dp.toPx(),
+                pathEffect = PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 4.dp.toPx())),
+            )
+        }
+        clipRect {
+            model.series.forEachIndexed { seriesIndex, s ->
+                val seriesDash = overlaySeriesPathEffect(seriesIndex)
+                // Smoothed trend is the line; when the series is too sparse
+                // for the moving average, fall back to the raw path so the
+                // series still reads.
+                val segments = s.trendSegments.ifEmpty {
+                    if (s.points.size >= 2) listOf(s.points) else emptyList()
+                }
+                for (segment in segments) {
+                    val offsets = segment.map { offsetOf(s, it) }
+                    if (offsets.size == 1) {
+                        drawCircle(s.color, radius = 3.dp.toPx(), center = offsets.first())
+                    } else {
                         drawPath(
-                            trendFillPath(offsets, h),
-                            s.color.copy(alpha = 0.08f * reveal.value),
+                            trimmedStraightPath(offsets, reveal.value, pathMeasure, trimDst),
+                            s.color,
+                            style = Stroke(
+                                width = OverlayLineWidth.toPx(),
+                                cap = StrokeCap.Round,
+                                join = StrokeJoin.Round,
+                                pathEffect = seriesDash,
+                            ),
                         )
-                        if (offsets.size == 1) {
-                            drawCircle(s.color, radius = 3.dp.toPx(), center = offsets.first())
-                        } else {
-                            drawPath(
-                                trimmedStraightPath(offsets, reveal.value, pathMeasure, trimDst),
-                                s.color,
-                                style = Stroke(width = 3.dp.toPx(), pathEffect = seriesDash),
-                            )
-                        }
-                    }
-                    if (s.showsDots && tailAlpha > 0f) {
-                        s.points.forEach { p ->
-                            drawCircle(
-                                s.color.copy(alpha = 0.55f * tailAlpha),
-                                radius = 3.dp.toPx(),
-                                center = offsetOf(s, p),
-                            )
-                        }
                     }
                 }
-            }
-            // Tap inspection: guide line + per-series halos at the tapped day.
-            if (inspectedTime != null) {
-                val x = xOf(inspectedTime)
-                drawLine(
-                    color = guideColor,
-                    start = Offset(x, 0f), end = Offset(x, h),
-                    strokeWidth = 1f,
-                )
-                for (s in model.series) {
-                    val p = s.points.firstOrNull { it.timeMs == inspectedTime } ?: continue
-                    val center = offsetOf(s, p)
-                    drawCircle(s.color.copy(alpha = 0.25f), radius = 16f, center = center)
-                    drawCircle(s.color, radius = 7f, center = center)
+                if (s.showsDots && tailAlpha > 0f) {
+                    s.points.forEach { p ->
+                        drawCircle(
+                            s.color.copy(alpha = 0.55f * tailAlpha),
+                            radius = 3.dp.toPx(),
+                            center = offsetOf(s, p),
+                        )
+                    }
                 }
-                if (inspectedLabel != null) {
-                    drawInspectionTag(
-                        inspectedLabel,
-                        textMeasurer,
-                        Offset(x, h / 2f),
-                        w,
-                        chipBackground,
-                        chipForeground,
-                    )
+                // Latest reading: 5 dp dot ringed in the card color.
+                s.points.lastOrNull()?.takeIf { tailAlpha > 0f }?.let { last ->
+                    val center = offsetOf(s, last)
+                    drawCircle(ringColor.copy(alpha = tailAlpha), radius = (5.dp + 2.dp / 2).toPx(), center = center)
+                    drawCircle(s.color.copy(alpha = tailAlpha), radius = 5.dp.toPx() - 1.dp.toPx(), center = center)
                 }
             }
         }
+        // Tap inspection: guide line + per-series halos at the tapped day.
+        if (inspectedTime != null) {
+            val x = xOf(inspectedTime)
+            drawLine(
+                color = guideColor,
+                start = Offset(x, 0f), end = Offset(x, size.height),
+                strokeWidth = 1f,
+            )
+            for (s in model.series) {
+                val p = s.points.firstOrNull { it.timeMs == inspectedTime } ?: continue
+                val center = offsetOf(s, p)
+                drawCircle(s.color.copy(alpha = 0.25f), radius = 16f, center = center)
+                drawCircle(s.color, radius = 7f, center = center)
+            }
+            if (inspectedLabel != null) {
+                drawInspectionTag(
+                    inspectedLabel,
+                    textMeasurer,
+                    Offset(x, size.height / 2f),
+                    size.width,
+                    chipBackground,
+                    chipForeground,
+                )
+            }
+        }
     }
-    Row(Modifier.fillMaxWidth()) {
+    // Day-type / untracked marker lane (Android extra), under the plot area.
+    Row(Modifier.fillMaxWidth().padding(start = gutter, end = plotEndInset)) {
         MarkerLane(
             markers = laneMarkers,
             xFraction = laneXFraction,
             modifier = Modifier.weight(1f),
         )
     }
-    Box(Modifier.alpha(tailAlpha)) {
-        TrendXAxisLabels(
-            model.xFromMs,
-            model.xToMs,
-            showsYear,
-            model.singleEntry,
-            xLabelFmt,
-            secondaryColor,
-            endPadding = 4.dp,
-        )
-    }
 }
+
+/** Body curve height (mockup: 150 with the bottom margin). */
+private val OverlayChartHeight = 140.dp
+
+/** Series line of the body curve (mockup: 2.5). */
+private val OverlayLineWidth = 2.5.dp
+
+/** Grid line of the progress charts: the 0.5 hairline in `outline-variant`. */
+private val ChartHairline = 0.5.dp
+
+/** Gap between the Y labels and the plot. */
+private val ChartAxisGap = 6.dp
+
+/** Plot inset that keeps the ringed end point inside the canvas. */
+private val ChartPlotInset = 8.dp
 
 /** Y-axis / time-range model for a body-measurement trend plot. Reuses the
  *  weight chart model shape. Series values are plain cm (or inches once
@@ -1233,9 +1304,12 @@ internal fun MeasurementChartCanvas(
  * Calendar-day calorie bars against a goal rule line (#60 phase 3): [goal] is
  * the range average (MACRO-CYCLE-D); each bar colors over/under against its
  * own day's target from [dailyGoals] (journal-first; days without a journal
- * entry fall back to [goal]). Untracked days draw a baseline dash; days with
- * nothing logged leave a real gap on the axis. Daily at every range — long
- * ranges shrink the bar pitch instead of rolling up to weekly sums.
+ * entry fall back to [goal]); a bar turns `error` past its target plus the
+ * on-target band ([ProgressAdherence.TARGET_BAND_KCAL]). Untracked days draw a
+ * hatched bar at 55 % of the scale; days with nothing logged leave a real gap
+ * on the axis. Daily at every range — long ranges shrink the bar pitch
+ * instead of rolling up to weekly sums. Design v3 (mockup `progress()`): 140
+ * high, 3 dp corners, past days at .85, goal rule dashed 4 / 4.
  */
 @Composable
 internal fun CalorieBarChart(
@@ -1253,11 +1327,12 @@ internal fun CalorieBarChart(
     val maxValue = slots.mapNotNull { it.kcal }.maxOrNull()?.coerceAtLeast(goal)?.toDouble()
         ?: goal.toDouble()
     val barColor = AvenTheme.colors.kcal
-    // Over-goal bars are flat error (no gradient — restyle D1/D10).
-    // Over goal: hatched `error` (design system v2, 2.2: pattern + color).
-    val overBrush = rememberHatchBrush(AvenTheme.colors.error)
-    val dashColor = AvenTheme.colors.untracked.copy(alpha = 0.5f)
-    val untrackedBrush = rememberUntrackedBrush()
+    // Design v3 (mockup `progress()`): a day past its goal by more than the
+    // on-target band is a plain `error` bar; an untracked day is a hatched
+    // `untracked` bar at 55 % of the scale (stripes at 50 %).
+    val overColor = AvenTheme.colors.error
+    val untrackedBrush = rememberHatchBrush(AvenTheme.colors.untracked.copy(alpha = 0.5f))
+    val today = remember { LocalDate.now() }
     val goalColor = AvenTheme.colors.onSurfaceVariant
     val gridColor = AvenTheme.colors.outlineVariant
     val secondaryColor = AvenTheme.colors.onSurfaceVariant
@@ -1265,6 +1340,13 @@ internal fun CalorieBarChart(
     val ticks = niceAxisTicks(0.0, maxValue, count = 5)
     val yTop = ticks.last().coerceAtLeast(maxValue)
     val xLabelFmt = LocaleFormat.shortDate()
+    val energyUnitNow = LocalEnergyUnit.current
+    val axisTextMeasurer = rememberTextMeasurer()
+    val axisStyle = AvenType.overline.copy(fontWeight = FontWeight.Medium, color = secondaryColor).tabular()
+    // Goal in thousands, one decimal, localized separator (« 2,2k »).
+    val goalText = LocaleFormat.decimal(EnergyFormat.quantity(goal, energyUnitNow) / 1000.0, 1) + "k"
+    val goalLabel = remember(goalText, axisStyle) { axisTextMeasurer.measure(goalText, axisStyle) }
+    val zeroLabel = remember(axisStyle) { axisTextMeasurer.measure("0", axisStyle) }
     // Same 450ms draw-in as the trend charts: bars grow from the baseline,
     // untracked dashes and x labels fade at the end; `immediate` (screenshot
     // path) starts fully drawn for deterministic goldens.
@@ -1296,6 +1378,9 @@ internal fun CalorieBarChart(
             "${LocaleFormat.integer(EnergyFormat.quantity(inspectedNow.kcal ?: 0, energyUnit))} " +
                 "${energyUnitLabel()}${overlaySuffixFor(inspectedNow.day)}",
         )
+    } else if (slots.isNotEmpty()) {
+        // No x axis on screen: the description carries the date span.
+        "$inspectedTitle, ${xLabelFmt.format(slots.first().day)} – ${xLabelFmt.format(slots.last().day)}"
     } else {
         inspectedTitle
     }
@@ -1341,7 +1426,18 @@ internal fun CalorieBarChart(
             Triple(data, startMs, maxOf(startMs + 1, endMs))
         }
     Column {
-        Row(Modifier.fillMaxWidth().height(180.dp)) {
+        Row(Modifier.fillMaxWidth().height(CalorieChartHeight)) {
+            // Mockup `progress()`: a 30 gutter on the left holding only the
+            // goal (« 2,2k », beside the dashed rule) and « 0 » at the base.
+            Canvas(Modifier.width(CalorieAxisGutter).fillMaxHeight()) {
+                val pxH = size.height
+                val goalY = pxH - ((goal / yTop).toFloat() * pxH)
+                val zeroH = zeroLabel.size.height.toFloat()
+                val goalTop = (goalY - goalLabel.size.height / 2f)
+                    .coerceIn(0f, (pxH - zeroH - goalLabel.size.height).coerceAtLeast(0f))
+                drawText(goalLabel, topLeft = Offset(0f, goalTop))
+                drawText(zeroLabel, topLeft = Offset(0f, pxH - zeroH))
+            }
             BoxWithConstraints(Modifier.weight(1f).fillMaxSize()) {
                 val barAreaWidthPx = with(density) { maxWidth.toPx() }
                 val n = slots.size
@@ -1367,26 +1463,16 @@ internal fun CalorieBarChart(
                         }
                 ) {
                     val pxW = size.width; val pxH = size.height
-                    ticks.forEach { tick ->
-                        val y = pxH - ((tick / yTop).toFloat() * pxH)
-                        drawLine(gridColor, Offset(0f, y), Offset(pxW, y), strokeWidth = 1f)
-                    }
-                    for (i in 0 until n) {
-                        val cx = startX + i * (barWidth + gap) + barWidth / 2f
-                        drawLine(
-                            color = gridColor,
-                            start = Offset(cx, 0f), end = Offset(cx, pxH),
-                            strokeWidth = 1f,
-                            pathEffect = PathEffect.dashPathEffect(floatArrayOf(4f, 6f))
-                        )
-                    }
+                    // No grid (mockup): the goal rule is the only line.
                     val goalY = pxH - ((goal / yTop).toFloat() * pxH)
+                    // Goal rule: 1 dp `on-surface-variant`, dashed 4 / 4.
                     drawLine(
                         color = goalColor,
                         start = Offset(0f, goalY), end = Offset(pxW, goalY),
-                        strokeWidth = 2f,
-                        pathEffect = PathEffect.dashPathEffect(floatArrayOf(10f, 6f))
+                        strokeWidth = 1.dp.toPx(),
+                        pathEffect = PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 4.dp.toPx()))
                     )
+                    val corner = CornerRadius(CalorieBarCorner.toPx(), CalorieBarCorner.toPx())
                     slots.forEachIndexed { i, slot ->
                         val x = startX + i * (barWidth + gap)
                         val kcal = slot.kcal
@@ -1395,38 +1481,28 @@ internal fun CalorieBarChart(
                                 val barH = ((kcal / yTop).toFloat() * pxH) * reveal.value
                                 if (barH > 0f) {
                                     val y = pxH - barH
-                                    val overGoal = kcal > (dailyGoals[slot.day] ?: goal)
-                                    if (overGoal) {
-                                        drawRoundRect(
-                                            brush = overBrush,
-                                            topLeft = Offset(x, y),
-                                            size = Size(barWidth, barH),
-                                            cornerRadius = CornerRadius(4f, 4f)
-                                        )
-                                    } else {
-                                        drawRoundRect(
-                                            color = barColor,
-                                            topLeft = Offset(x, y),
-                                            size = Size(barWidth, barH),
-                                            cornerRadius = CornerRadius(4f, 4f)
-                                        )
-                                    }
+                                    val target = dailyGoals[slot.day] ?: goal
+                                    val overGoal = kcal > target + ProgressAdherence.TARGET_BAND_KCAL
+                                    drawRoundRect(
+                                        color = if (overGoal) overColor else barColor,
+                                        topLeft = Offset(x, y),
+                                        size = Size(barWidth, barH),
+                                        cornerRadius = corner,
+                                        // Past days at .85, today full.
+                                        alpha = if (slot.day == today) 1f else PastDayBarAlpha,
+                                    )
                                 }
                             }
-                            // Untracked day: baseline dash, never a zero bar.
+                            // Untracked day: a hatched bar at 55 % of the
+                            // scale, never a zero bar.
                             slot.untracked && tailAlpha > 0f -> {
-                                drawRect(
+                                val barH = (pxH * UntrackedBarFraction) * reveal.value
+                                drawRoundRect(
                                     brush = untrackedBrush,
-                                    topLeft = Offset(x, 0f),
-                                    size = Size(barWidth, pxH),
+                                    topLeft = Offset(x, pxH - barH),
+                                    size = Size(barWidth, barH),
+                                    cornerRadius = corner,
                                     alpha = tailAlpha,
-                                )
-                                val cx = x + barWidth / 2f
-                                drawLine(
-                                    color = dashColor.copy(alpha = 0.5f * tailAlpha),
-                                    start = Offset(cx - 3.dp.toPx(), pxH - 2.dp.toPx()),
-                                    end = Offset(cx + 3.dp.toPx(), pxH - 2.dp.toPx()),
-                                    strokeWidth = 2.dp.toPx(),
                                 )
                             }
                         }
@@ -1490,16 +1566,9 @@ internal fun CalorieBarChart(
                     }
                 }
             }
-            Column(
-                Modifier.width(44.dp).fillMaxSize().padding(start = 4.dp),
-                verticalArrangement = Arrangement.SpaceBetween
-            ) {
-                ticks.reversed().forEach { tick ->
-                    Text(formatTick(EnergyFormat.quantity(tick.toInt(), LocalEnergyUnit.current).toDouble()), style = AvenType.overline, color = secondaryColor)
-                }
-            }
         }
         Row(Modifier.fillMaxWidth()) {
+            Spacer(Modifier.width(CalorieAxisGutter))
             BoxWithConstraints(Modifier.weight(1f)) {
                 val areaWidthPx = with(density) { maxWidth.toPx() }
                 val geometry = calorieBarGeometry(areaWidthPx, slots.size, density)
@@ -1517,56 +1586,26 @@ internal fun CalorieBarChart(
                     },
                 )
             }
-            Spacer(Modifier.width(44.dp))
         }
-        Row(Modifier.fillMaxWidth().padding(top = 4.dp)) {
-            BoxWithConstraints(Modifier.weight(1f)) {
-                val areaWidthDp = maxWidth
-                val areaWidthPx = with(density) { areaWidthDp.toPx() }
-                val n = slots.size
-                val geometry = calorieBarGeometry(areaWidthPx, n, density)
-                val gap = geometry.gap
-                val barWidth = geometry.barWidth
-                val startX = geometry.startX
-                val slotPx = barWidth + gap
-                val slotDp = with(density) { slotPx.toDp() }
-                val minLabelDp = 40.dp
-                val slotStep = if (slotDp >= minLabelDp) 1
-                    else Math.ceil((minLabelDp.value / slotDp.value).toDouble()).toInt().coerceAtLeast(1)
-                val pickedIndices = calorieLabelIndices(n, slotStep)
-                // Boxes tile the slot pitch exactly: adjacent labels meet at
-                // their box edges without overlapping, and clamping the
-                // first/last box inward keeps every date fully visible.
-                val labelBoxWidth = slotDp * slotStep
-                pickedIndices.forEach { i ->
-                    val cxPx = startX + i * (barWidth + gap) + barWidth / 2f
-                    val cxDp = with(density) { cxPx.toDp() }
-                    // Keep the box inside the chart area — the first/last slot
-                    // centers sit within half a box of the edges.
-                    val offsetX = (cxDp - labelBoxWidth / 2).coerceIn(
-                        0.dp,
-                        (areaWidthDp - labelBoxWidth).coerceAtLeast(0.dp),
-                    )
-                    Box(
-                        Modifier
-                            .width(labelBoxWidth)
-                            .offset(x = offsetX)
-                            .alpha(tailAlpha),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            xLabelFmt.format(slots[i].day),
-                            style = AvenType.overline,
-                            color = secondaryColor,
-                            maxLines = 1
-                        )
-                    }
-                }
-            }
-            Spacer(Modifier.width(44.dp))
-        }
+        // No x axis (mockup): the dates live in the description and the tap
+        // inspection tag.
     }
 }
+
+/** Left gutter of the calorie bars (mockup: 30). */
+private val CalorieAxisGutter = 30.dp
+
+/** Calorie bars height (mockup: 140). */
+private val CalorieChartHeight = 140.dp
+
+/** Bar corner radius (mockup: `rx="3"`). */
+private val CalorieBarCorner = 3.dp
+
+/** Opacity of the bars before today (mockup: .85). */
+private const val PastDayBarAlpha = 0.85f
+
+/** Height of an untracked day's hatched bar, as a fraction of the scale. */
+private const val UntrackedBarFraction = 0.55f
 
 @Composable
 internal fun DeferredChart(immediate: Boolean = false, content: @Composable () -> Unit) {

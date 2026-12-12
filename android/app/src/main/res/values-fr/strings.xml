@@ -387,6 +387,8 @@
     <string name="progress_weight_history">Historique du poids</string>
     <string name="progress_body_fat_history">Historique de la masse grasse</string>
     <string name="progress_history_count_format">%1$d entrées · touchez pour voir ou supprimer</string>
+    <string name="progress_history_delete_title">Supprimer « %1$s » ?</string>
+    <string name="progress_history_delete_message">L’entrée du %1$s est retirée de l’historique.</string>
 
     <string name="progress_avg_format">Moy. : %1$d %2$s</string>
     <string name="progress_no_food">Aucun aliment enregistré pour le moment</string>
