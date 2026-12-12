@@ -76,6 +76,8 @@ export const zh_CN = Object.freeze({
   "add_food.frequent": "常吃",
   "add_food.favorites": "收藏",
   "diary.view_more": "查看更多",
+  "progress.adherence_title": "坚持度",
+  "progress.adherence_band": "{p1}% 在目标内 · 偏低 {p2} 天 · 偏高 {p3} 天",
   "entry.source_off": "Open Food Facts",
   "entry.label_protein": "蛋白质",
   "entry.label_carbs": "碳水",

@@ -86,6 +86,8 @@ export const tr = Object.freeze({
   "add_food.frequent": "Sık",
   "add_food.favorites": "Favoriler",
   "diary.view_more": "Daha fazla göster",
+  "progress.adherence_title": "Uyum",
+  "progress.adherence_band": "{p1} % hedefte · {p2} altında · {p3} üzerinde",
   "entry.source_off": "Open Food Facts",
   "entry.label_protein": "Protein",
   "entry.label_carbs": "Karbonhidrat",

@@ -221,6 +221,8 @@ Les pages de Réglages et l'onboarding lisent les rôles réels pour leurs ligne
 
 **Design v3, Dépense active et dialogues** : la fiche Dépense active pose la roue des kcal dans une carte plate (le web quitte son champ numérique pour la même roue qu'Android), « Ajouter au budget » en tonal pleine largeur, puis le total du jour (date en `title-section`, kcal en `num-md` `energy-active`) au-dessus d'une carte liste à filets (icône course, nom, kcal, corbeille). Une confirmation destructive s'ouvre sur une bulle de 40 en `error-container` avec la corbeille (`ChompassConfirmDialog(destructive = true)`, `openConfirm({ danger: true })`).
 
+**Design v3, Progrès** : l'écran s'ouvre sur son titre (`title-screen`). Les tuiles de stats posent la légende en haut, la valeur en `num-md` dessous ; celle du poids actuel porte la variation sur la période (flèche, `success` quand elle va vers l'objectif, `warning` sinon), qui remplace la tuile « Variation nette » quand un objectif existe. « Enregistrer le poids » devient une pastille tonale. La carte Assiduité affiche la part de jours dans ±100 kcal de l'objectif (en `num-md` à droite, barre `success`) ; le web, qui ne l'avait pas, la calcule comme Android. Le poids se saisit sur deux roues (entiers et dixièmes sous une seule bande) sur le web comme sur Android ; les roues du web se mesurent en `offsetHeight` pour ne plus se décaler pendant l'animation d'ouverture.
+
 **En attente de décision** (rien n'est implémenté, le comportement actuel reste) :
 
 | Id | Sujet | État actuel |

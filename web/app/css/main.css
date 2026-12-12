@@ -2361,19 +2361,44 @@ diary-view {
    value num-md that never wraps, caption label in on-surface-variant
    (German: the label may wrap on two lines). */
 .stat-badge {
+  display: flex;
   flex: 1;
+  flex-direction: column;
+  gap: var(--space-2);
   min-width: 0;
-  padding: var(--space-8);
+  padding: var(--space-12);
   border-radius: var(--radius-md);
   background: var(--surface-container-high);
-  text-align: center;
+  text-align: start;
   font: var(--t-caption);
   color: var(--on-surface-variant);
 }
 
+/* Design v3 (mockup « Corps »): the weight change under the current value. */
+.stat-badge__delta {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font: var(--t-caption);
+  font-variant-numeric: tabular-nums;
+}
+
+.stat-badge__delta svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+.stat-badge__delta--good {
+  color: var(--success);
+}
+
+.stat-badge__delta--warn {
+  color: var(--warning);
+}
+
 .stat-badge strong {
   display: block;
-  font: var(--t-num-sm);
+  font: var(--t-num-md);
   font-variant-numeric: tabular-nums;
   color: var(--on-surface);
   white-space: nowrap;
@@ -2497,22 +2522,50 @@ diary-view {
   margin-top: var(--space-8);
 }
 
+/* Design v3 (mockup « Enregistrer le poids »): tonal small pill. */
 .progress-log-btn {
   display: inline-flex;
+  flex: none;
   align-items: center;
   gap: var(--space-4);
-  padding: 0;
+  min-height: 2.25rem;
+  padding: 0 var(--space-12) 0 var(--space-8);
   border: 0;
-  background: none;
-  color: var(--primary);
-  font-size: var(--t-label-size);
-  font-weight: 500;
+  border-radius: var(--radius-full);
+  background: var(--primary-container);
+  color: var(--on-primary-container);
+  font: var(--t-label);
   cursor: pointer;
 }
 
+.progress-adherence__pct {
+  font: var(--t-num-md);
+  font-variant-numeric: tabular-nums;
+  color: var(--on-surface);
+}
+
+.progress-adherence__bar {
+  height: 0.5rem;
+  border-radius: var(--radius-full);
+  background: var(--surface-container-highest);
+  overflow: hidden;
+}
+
+.progress-adherence__bar i {
+  display: block;
+  width: var(--pct);
+  height: 100%;
+  border-radius: inherit;
+  background: var(--success);
+}
+
+.progress-adherence .progress-subtitle {
+  margin: var(--space-8) 0 0;
+}
+
 .progress-log-btn svg {
-  width: 1rem;
-  height: 1rem;
+  width: 1.125rem;
+  height: 1.125rem;
 }
 
 .progress-empty {
@@ -5020,6 +5073,64 @@ body.dialog-open {
   font-size: var(--t-caption-size);
   font-weight: 500;
 }
+/* Design v3 weight dialog (mockup « Enregistrer le poids »): two wheels under
+   one band, separator and unit between / after them. */
+.wheel-split {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4);
+  margin-top: var(--space-8);
+  padding: 0 var(--space-8);
+  border-radius: var(--radius-md);
+  background: var(--surface-container-high);
+}
+
+.wheel-split__band {
+  position: absolute;
+  z-index: 0;
+  left: var(--space-8);
+  right: var(--space-8);
+  top: 50%;
+  height: var(--wheel-row-h, 40px);
+  transform: translateY(-50%);
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--primary-container) 40%, transparent);
+  pointer-events: none;
+}
+
+.wheel-split .wheel__band {
+  display: none;
+}
+
+.wheel-split .wheel {
+  margin-top: 0;
+}
+
+.wheel-split__col {
+  flex: 0 1 6rem;
+  min-width: 0;
+}
+
+.wheel-split__col--tenth {
+  flex-basis: 3.5rem;
+}
+
+.wheel-split__sep,
+.wheel-split__unit {
+  position: relative;
+  z-index: 1;
+  font: var(--t-num-md);
+  color: var(--on-surface);
+}
+
+.wheel-split__unit {
+  min-width: 2.5rem;
+  font: var(--t-label);
+  color: var(--on-surface-variant);
+}
+
 .wheel__band {
   position: absolute;
   z-index: 0;

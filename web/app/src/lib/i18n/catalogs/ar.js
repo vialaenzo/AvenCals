@@ -73,6 +73,8 @@ export const ar = Object.freeze({
   "add_food.frequent": "متكررة",
   "add_food.favorites": "المفضلة",
   "diary.view_more": "عرض المزيد",
+  "progress.adherence_title": "الالتزام",
+  "progress.adherence_band": "{p1}% ضمن الهدف · {p2} أقل · {p3} أعلى",
   "entry.source_off": "Open Food Facts",
   "entry.label_protein": "البروتين",
   "entry.label_carbs": "الكربوهيدرات",

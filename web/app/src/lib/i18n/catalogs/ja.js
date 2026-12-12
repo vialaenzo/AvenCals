@@ -76,6 +76,8 @@ export const ja = Object.freeze({
   "add_food.frequent": "よく食べる",
   "add_food.favorites": "お気に入り",
   "diary.view_more": "詳細を見る",
+  "progress.adherence_title": "達成度",
+  "progress.adherence_band": "目標内 {p1}% · 不足 {p2} · 超過 {p3}",
   "entry.source_off": "Open Food Facts",
   "entry.label_protein": "タンパク質",
   "entry.label_carbs": "炭水化物",

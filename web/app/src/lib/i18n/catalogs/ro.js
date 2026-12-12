@@ -76,6 +76,8 @@ export const ro = Object.freeze({
   "add_food.frequent": "Frecvente",
   "add_food.favorites": "Favorite",
   "diary.view_more": "Vezi mai mult",
+  "progress.adherence_title": "Aderență",
+  "progress.adherence_band": "{p1}% în obiectiv · {p2} sub · {p3} peste",
   "entry.source_off": "Open Food Facts",
   "entry.label_protein": "Proteine",
   "entry.label_carbs": "Carbohidrați",

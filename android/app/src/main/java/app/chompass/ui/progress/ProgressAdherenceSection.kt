@@ -1,5 +1,11 @@
 package app.chompass.ui.progress
 
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.height
+import androidx.compose.ui.draw.clip
+import app.chompass.ui.theme.CapsuleShape
+import app.chompass.ui.theme.tabular
 import app.chompass.ui.theme.AvenTheme
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -51,11 +57,33 @@ internal fun ProgressAdherenceSection(
 
     CardSection {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text(
-                stringResource(R.string.progress_adherence_title),
-                style = AvenType.bodyLg,
-                fontWeight = FontWeight.SemiBold,
-            )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    stringResource(R.string.progress_adherence_title),
+                    style = AvenType.titleSection,
+                    modifier = Modifier.weight(1f),
+                )
+                adherence.withinBandPct?.let { pct ->
+                    Text("$pct %", style = AvenType.numMd.tabular(), color = AvenTheme.colors.onSurface)
+                }
+            }
+            adherence.withinBandPct?.let { pct ->
+                Box(
+                    Modifier
+                        .fillMaxWidth()
+                        .height(8.dp)
+                        .clip(CapsuleShape)
+                        .background(AvenTheme.colors.surfaceContainerHighest),
+                ) {
+                    Box(
+                        Modifier
+                            .fillMaxWidth(pct.coerceIn(0, 100) / 100f)
+                            .fillMaxHeight()
+                            .clip(CapsuleShape)
+                            .background(AvenTheme.colors.success),
+                    )
+                }
+            }
             Text(
                 stringResource(
                     R.string.progress_adherence_headline_format,

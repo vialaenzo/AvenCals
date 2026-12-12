@@ -86,6 +86,8 @@ export const uk = Object.freeze({
   "add_food.frequent": "Часте",
   "add_food.favorites": "Улюблене",
   "diary.view_more": "Показати більше",
+  "progress.adherence_title": "Дотримання",
+  "progress.adherence_band": "{p1} % у цілі · {p2} нижче · {p3} вище",
   "entry.source_off": "Open Food Facts",
   "entry.label_protein": "Білок",
   "entry.label_carbs": "Вуглеводи",

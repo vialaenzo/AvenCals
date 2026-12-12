@@ -76,6 +76,8 @@ export const az = Object.freeze({
   "add_food.frequent": "Tez-tez",
   "add_food.favorites": "Seçilmişlər",
   "diary.view_more": "Daha çox göstər",
+  "progress.adherence_title": "Uyğunluq",
+  "progress.adherence_band": "{p1}% həddində · {p2} aşağı · {p3} yuxarı",
   "entry.source_off": "Open Food Facts",
   "entry.label_protein": "Protein",
   "entry.label_carbs": "Karbohidrat",
