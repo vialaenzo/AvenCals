@@ -1401,7 +1401,6 @@
     <string name="manual_active_name_hint">Название активности (необязательно)</string>
     <string name="manual_active_save">Добавить к бюджету</string>
     <string name="manual_active_edit_title">Изменить активный расход</string>
-    <string name="manual_active_subtitle">Добавь сожжённые калории с прогулки, поездки или тренировки. Они расширяют сегодняшний бюджет, когда включено «Добавлять активный расход».</string>
     <string name="meal_photos_add_label">Добавить этикетку</string>
     <string name="meal_photos_confirm_back">Продолжить редактирование</string>
     <string name="meal_photos_confirm_continue">Всё равно анализировать</string>

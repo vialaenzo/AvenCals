@@ -62,7 +62,7 @@ import kotlinx.coroutines.delay
 
 /**
  * « Dépense active » sheet (design v3 mockup `activeSheet()`): pinned
- * « Annuler » · title toolbar, then the subtitle, the optional name, the kcal
+ * « Annuler » · title toolbar, then the optional name, the kcal
  * wheel, the tonal « Ajouter au budget » button, the day's total and the day's
  * entries. Adding keeps the sheet open (the name is cleared, the list
  * updates); deleting asks first, then shows a 3 s in-sheet note with
@@ -123,11 +123,6 @@ fun ManualActiveSheet(
                 .avenSheetBodyPadding(),
             verticalArrangement = AvenSheetBody.arrangement,
         ) {
-            Text(
-                stringResource(R.string.manual_active_subtitle),
-                style = AvenType.caption,
-                color = AvenTheme.colors.onSurfaceVariant,
-            )
             AvenField(
                 value = name,
                 onValueChange = { name = it },

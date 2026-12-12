@@ -718,7 +718,6 @@
     <string name="manual_active_name_hint">गतिविधि का नाम (वैकल्पिक)</string>
     <string name="manual_active_save">बजट में जोड़ें</string>
     <string name="manual_active_edit_title">सक्रिय बर्न संपादित करें</string>
-    <string name="manual_active_subtitle">चलने, सवारी या वर्कआउट से जली कैलोरी जोड़ें। "सक्रिय बर्न बजट में जोड़ें" चालू होने पर ये आज का बजट बढ़ाती हैं।</string>
     <string name="meal_photos_add_label">लेबल जोड़ें</string>
     <string name="meal_photos_confirm_back">संपादन जारी रखें</string>
     <string name="meal_photos_confirm_continue">फिर भी विश्लेषण करें</string>
