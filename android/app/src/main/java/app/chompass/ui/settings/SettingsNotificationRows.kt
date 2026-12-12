@@ -4,7 +4,6 @@ import app.chompass.ui.icons.AvenIcons
 import androidx.annotation.StringRes
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -48,7 +47,7 @@ internal fun NotificationTypeRows(
             minute = ui.streakReminderMinute,
         ) { onOpenSheet(SettingsSheet.FOOD_REMINDER_TIME) }
     }
-    HorizontalDivider()
+    SettingsDivider()
     ToggleRow(
         stringResource(R.string.settings_notif_daily_summary),
         ui.dailySummaryEnabled,
@@ -79,7 +78,7 @@ internal fun NotificationTypeRows(
                 .clickable(onClick = onOpenHealth),
         )
     }
-    HorizontalDivider()
+    SettingsDivider()
     ToggleRow(
         stringResource(R.string.settings_notif_ongoing),
         ui.ongoingSummaryEnabled,
@@ -87,7 +86,7 @@ internal fun NotificationTypeRows(
         description = stringResource(R.string.notif_channel_ongoing_desc),
         onChange = vm::setOngoingSummaryEnabled
     )
-    HorizontalDivider()
+    SettingsDivider()
     ToggleRow(
         stringResource(R.string.settings_notif_weight_reminder),
         ui.weightReminderEnabled,
@@ -101,7 +100,7 @@ internal fun NotificationTypeRows(
             minute = ui.weightReminderMinute,
         ) { onOpenSheet(SettingsSheet.WEIGHT_REMINDER_TIME) }
     }
-    HorizontalDivider()
+    SettingsDivider()
     ToggleRow(
         stringResource(R.string.settings_notif_body_fat_reminder),
         ui.bodyFatReminderEnabled,
@@ -115,7 +114,7 @@ internal fun NotificationTypeRows(
             minute = ui.bodyFatReminderMinute,
         ) { onOpenSheet(SettingsSheet.BODY_FAT_REMINDER_TIME) }
     }
-    HorizontalDivider()
+    SettingsDivider()
     // Always visible: when water tracking is off this is disabled with a link to
     // the Water screen instead of being hidden (cross-link rule: never hide a
     // dependency — disable it and point at its owner).
@@ -136,14 +135,14 @@ internal fun NotificationTypeRows(
                 .clickable(onClick = onOpenWater),
         )
     }
-    HorizontalDivider()
+    SettingsDivider()
     if (ui.waterReminderEnabled) {
         SettingRow(
             stringResource(R.string.settings_water_drinking_window),
             drinkingWindowSummary(ui, context),
             icon = AvenIcons.Outlined.Schedule,
         ) { onOpenSheet(SettingsSheet.WATER_REMINDER_PLAN) }
-        HorizontalDivider()
+        SettingsDivider()
     }
     ToggleRow(
         stringResource(R.string.settings_notif_goal_alerts),
@@ -151,7 +150,7 @@ internal fun NotificationTypeRows(
         icon = AvenIcons.Outlined.TrackChanges,
         onChange = vm::setGoalReachedNotificationsEnabled
     )
-    HorizontalDivider()
+    SettingsDivider()
     ToggleRow(
         stringResource(R.string.settings_notif_app_updates),
         ui.appUpdateNotificationsEnabled,

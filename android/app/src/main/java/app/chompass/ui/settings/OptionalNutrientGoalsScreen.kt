@@ -1,5 +1,6 @@
 package app.chompass.ui.settings
 
+import app.chompass.ui.components.AvenBubble
 import app.chompass.ui.icons.AvenIcons
 import androidx.navigation.NavHostController
 import androidx.compose.foundation.clickable
@@ -93,7 +94,7 @@ fun OptionalNutrientGoalsScreen(
                                 .padding(horizontal = 16.dp, vertical = 14.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            SettingsIconBubble(icon = AvenIcons.Outlined.AutoAwesome)
+                            AvenBubble(icon = AvenIcons.Outlined.AutoAwesome)
                             Spacer(Modifier.width(SettingsIconGap))
                             Column(Modifier.weight(1f)) {
                                 Text(

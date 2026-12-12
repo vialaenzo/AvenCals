@@ -559,7 +559,6 @@
     <string name="sheet_target_weight">الوزن المستهدف</string>
     <string name="sheet_weight">الوزن</string>
     <string name="sheet_birthday">تاريخ الميلاد</string>
-    <string name="sheet_appearance">المظهر</string>
     <string name="sheet_week_starts">يبدأ الأسبوع يوم</string>
     <string name="sheet_height">الطول</string>
     <string name="sheet_body_fat_percent">نسبة الدهون %</string>
@@ -1728,8 +1727,6 @@
     <string name="sheet_serving_unit_heuristics">تخصيص الاستدلالات</string>
     <string name="sheet_serving_unit_mode">استدلال وحدة الحصة</string>
     <string name="sheet_speech_language">لغة الكلام</string>
-    <string name="sheet_theme_color">لون السمة</string>
-    <string name="sheet_theme_color_footer">يغير اللون المميز الرئيسي للأزرار والرسوم ومؤشرات التقدم.</string>
     <string name="sort_latest_first">أحدث الوجبات أولًا</string>
     <string name="sort_standard">الإفطار ← الغداء ← العشاء (الأحدث أخيرًا)</string>
     <string name="speech_description_gemini">نسخ صوتي عبر Gemini API. يستخدم فهم الصوت المجمّع، وليس واجهة Speech-to-Text الفورية من Google Cloud.</string>
@@ -2876,7 +2873,6 @@
     </string-array>
 
     <string name="settings_nav_bar">شريط التنقل</string>
-    <string name="settings_nav_bar_subtitle">شريط كلاسيكي مثبت أسفل الشاشة أو كبسولة زجاجية عائمة.</string>
     <string name="settings_nav_bar_pill">كبسولة عائمة</string>
     <string name="settings_nav_bar_classic">الشريط الكلاسيكي</string>
     <string name="export_settings_section">النسخ الاحتياطي للإعدادات</string>

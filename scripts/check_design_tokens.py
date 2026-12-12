@@ -152,7 +152,6 @@ KOTLIN_FONT_SIZE_BASELINE = {
 # Android files allowed to keep color literals, with their count at step 1.
 KOTLIN_LITERAL_BASELINE = {
     "app/chompass/ui/components/ChompassMark.kt": 2,  # brand mark
-    "app/chompass/ui/settings/SettingsPrimitives.kt": 6,  # icon bubbles, step 9 (R18)
     "app/chompass/widget/WidgetTheme.kt": 2,  # snapshot accent hex -> Color (R20)
     "com/health/openscale/core/data/Enums.kt": 4,  # vendored openScale code
 }
@@ -717,7 +716,7 @@ TOKENS_CSS = WEB / "css/tokens.css"
 # Material compatibility reads still left in Settings / Onboarding (step 9 moved
 # the shared rows, bubbles, danger zone and selection cards to AvenTheme.colors).
 # The counts may only go down.
-SETTINGS_MATERIAL_BASELINE = {SETTINGS_KT: 323, ONBOARDING_KT: 108}
+SETTINGS_MATERIAL_BASELINE = {SETTINGS_KT: 303, ONBOARDING_KT: 108}
 
 
 def check_settings() -> None:
@@ -739,12 +738,12 @@ def check_settings() -> None:
         failures.append("src/components/settings-view.js: the accent picker no longer offers Indigo (E5)")
     if not ACCENT_JS.exists() or 'indigo: "purple"' not in ACCENT_JS.read_text():
         failures.append('src/lib/accent.js: a saved "indigo" accent must migrate to "purple" (E5)')
-    # R18: settings bubbles are the primary-container SettingsIconBubble.
+    # R18: settings bubbles are the primary-container AvenBubble.
     for path in sorted(SETTINGS_KT.glob("*.kt")):
         text = path.read_text()
         for match in re.finditer(r"ChompassIconBubble\(", text):
             line = text.count("\n", 0, match.start()) + 1
-            failures.append(f"{path.relative_to(ROOT)}:{line}: settings rows use SettingsIconBubble (R18)")
+            failures.append(f"{path.relative_to(ROOT)}:{line}: settings rows use AvenBubble (R18)")
     health = (SETTINGS_KT / "SettingsHealthDataSection.kt").read_text()
     if "DangerSectionCard(title = stringResource(R.string.settings_danger_zone))" not in health:
         failures.append("SettingsHealthDataSection.kt: the danger zone is a DangerSectionCard (error-container)")

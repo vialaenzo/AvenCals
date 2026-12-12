@@ -556,7 +556,6 @@
     <string name="sheet_target_weight">目标体重</string>
     <string name="sheet_weight">体重</string>
     <string name="sheet_birthday">生日</string>
-    <string name="sheet_appearance">外观</string>
     <string name="sheet_week_starts">每周起始日</string>
     <string name="sheet_height">身高</string>
     <string name="sheet_body_fat_percent">体脂率 %</string>
@@ -1707,8 +1706,6 @@
     <string name="sheet_serving_unit_heuristics">自定义启发式</string>
     <string name="sheet_serving_unit_mode">份量单位推断</string>
     <string name="sheet_speech_language">语音语言</string>
-    <string name="sheet_theme_color">主题色</string>
-    <string name="sheet_theme_color_footer">更改按钮、图表和进度指示器的主强调色。</string>
     <string name="sort_latest_first">最新餐食在前</string>
     <string name="sort_standard">早餐 → 午餐 → 晚餐（最新在后）</string>
     <string name="speech_description_gemini">Gemini API 音频转录。使用批量音频理解，而非 Google Cloud 的实时语音转文字 API。</string>
@@ -2821,7 +2818,6 @@
     </string-array>
 
     <string name="settings_nav_bar">导航栏</string>
-    <string name="settings_nav_bar_subtitle">底部停靠的经典栏或浮动玻璃胶囊。</string>
     <string name="settings_nav_bar_pill">浮动胶囊</string>
     <string name="settings_nav_bar_classic">经典栏</string>
     <string name="export_settings_section">设置备份</string>

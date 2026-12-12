@@ -10,7 +10,6 @@ import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -118,7 +117,7 @@ fun NotificationsSettingsScreen(
                 onChange = ::onNotificationsToggle,
             )
             if (ui.notificationsEnabled) {
-                HorizontalDivider()
+                SettingsDivider()
                 NotificationTypeRows(
                     ui = ui,
                     vm = vm,
@@ -126,7 +125,7 @@ fun NotificationsSettingsScreen(
                     onOpenWater = { nav.navigate(ChompassRoutes.waterRoute("notifications")) },
                     onOpenHealth = { nav.navigate(ChompassRoutes.SETTINGS_HEALTH) },
                 )
-                HorizontalDivider()
+                SettingsDivider()
                 SettingRow(
                     stringResource(R.string.settings_battery_opt),
                     stringResource(R.string.settings_battery_opt_value),

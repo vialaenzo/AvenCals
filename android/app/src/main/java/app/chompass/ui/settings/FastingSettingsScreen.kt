@@ -2,7 +2,6 @@ package app.chompass.ui.settings
 
 import app.chompass.ui.icons.AvenIcons
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -66,13 +65,13 @@ fun FastingSettingsScreen(
                 onChange = vm::setFastingEnabled,
             )
             if (ui.fastingEnabled) {
-                HorizontalDivider()
+                SettingsDivider()
                 SettingRow(
                     stringResource(R.string.settings_fasting_goal),
                     fastingGoalSummary(ui),
                     icon = AvenIcons.Outlined.Schedule,
                 ) { sheet = SettingsSheet.FASTING_GOAL }
-                HorizontalDivider()
+                SettingsDivider()
                 SettingRow(
                     stringResource(R.string.settings_fasting_start_time),
                     startReminderTime,
@@ -91,7 +90,7 @@ fun FastingSettingsScreen(
                     onChange = vm::setFastingGoalNotificationEnabled,
                 )
                 if (ui.fastingGoalNotificationEnabled && ui.fastingGoalHours > 0) {
-                    HorizontalDivider()
+                    SettingsDivider()
                     SettingRow(
                         stringResource(R.string.settings_fasting_reminder_lead_end),
                         reminderLeadSummary(ui.fastingEndReminderLeadMinutes),
@@ -99,7 +98,7 @@ fun FastingSettingsScreen(
                     ) { sheet = SettingsSheet.FASTING_END_LEAD }
                 }
                 if (ui.fastingGoalHours > 0) {
-                    HorizontalDivider()
+                    SettingsDivider()
                     ToggleRow(
                         stringResource(R.string.settings_fasting_auto_windows),
                         ui.fastingAutoWindows,
@@ -109,7 +108,7 @@ fun FastingSettingsScreen(
                     SettingFootnote(stringResource(R.string.settings_fasting_auto_windows_help))
                 }
                 if (ui.fastingGoalHours > 0 && (ui.fastingEatHours > 0 || ui.fastingAutoWindows)) {
-                    HorizontalDivider()
+                    SettingsDivider()
                     ToggleRow(
                         stringResource(R.string.settings_fasting_start_reminder),
                         ui.fastingStartReminderEnabled,
@@ -117,7 +116,7 @@ fun FastingSettingsScreen(
                         onChange = vm::setFastingStartReminderEnabled,
                     )
                     if (ui.fastingStartReminderEnabled) {
-                        HorizontalDivider()
+                        SettingsDivider()
                         SettingRow(
                             stringResource(R.string.settings_fasting_reminder_lead_start),
                             reminderLeadSummary(ui.fastingStartReminderLeadMinutes),

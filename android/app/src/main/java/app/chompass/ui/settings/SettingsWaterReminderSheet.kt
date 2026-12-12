@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -85,12 +84,12 @@ internal fun WaterReminderPlanSheet(
                     label = stringResource(R.string.settings_water_drinking_starts),
                     value = formattedTime(startMinutes),
                 ) { editing = WaterReminderField.START }
-                HorizontalDivider()
+                SettingsDivider()
                 SettingRow(
                     label = stringResource(R.string.settings_water_drinking_ends),
                     value = formattedTime(endMinutes),
                 ) { editing = WaterReminderField.END }
-                HorizontalDivider()
+                SettingsDivider()
                 SettingRow(
                     label = stringResource(R.string.settings_water_cup_size),
                     value = stringResource(R.string.settings_water_cup_size_summary, cupMl),

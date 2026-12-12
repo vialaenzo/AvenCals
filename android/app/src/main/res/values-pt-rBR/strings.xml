@@ -531,7 +531,6 @@
     <string name="sheet_target_weight">Peso-meta</string>
     <string name="sheet_weight">Peso</string>
     <string name="sheet_birthday">Data de nascimento</string>
-    <string name="sheet_appearance">Aparência</string>
     <string name="sheet_week_starts">Semana começa em</string>
     <string name="sheet_height">Altura</string>
     <string name="sheet_body_fat_percent">Gordura corporal %</string>
@@ -1690,8 +1689,6 @@
     <string name="sheet_serving_unit_heuristics">Personalizar heurísticas</string>
     <string name="sheet_serving_unit_mode">Inferência de unidade de porção</string>
     <string name="sheet_speech_language">Idioma de fala</string>
-    <string name="sheet_theme_color">Cor do tema</string>
-    <string name="sheet_theme_color_footer">Muda o acento principal usado em botões, gráficos e indicadores de progresso.</string>
     <string name="sort_latest_first">Refeições recentes primeiro</string>
     <string name="sort_standard">Café da manhã → Almoço → Jantar (recentes por último)</string>
     <string name="speech_description_gemini">Transcrição de áudio com Gemini API. Usa compreensão de áudio em lote, não a API Speech-to-Text em tempo real do Google Cloud.</string>
@@ -2826,7 +2823,6 @@ macros reequilibradas ao novo total calórico</string>
     </string-array>
 
     <string name="settings_nav_bar">Barra de navegação</string>
-    <string name="settings_nav_bar_subtitle">Barra clássica fixa na parte inferior ou pílula de vidro flutuante.</string>
     <string name="settings_nav_bar_pill">Pílula flutuante</string>
     <string name="settings_nav_bar_classic">Barra clássica</string>
     <string name="export_settings_section">Backup das configurações</string>

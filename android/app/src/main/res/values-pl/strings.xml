@@ -975,8 +975,6 @@
     <string name="add_food_log_time_now">Teraz</string>
     <string name="cd_clear_log_time">Użyj bieżącej godziny</string>
     <string name="edit_food_apply_time">Zastosuj też do innych pozycji %1$s</string>
-    <string name="sheet_theme_color">Kolor motywu</string>
-    <string name="sheet_theme_color_footer">Zmienia główny kolor akcentu używany do przycisków, wykresów i wskaźników postępu.</string>
     <string name="theme_color_system">Systemowy</string>
     <string name="theme_color_plum">Śliwka</string>
     <string name="theme_color_peach">Brzoskwinia</string>
@@ -1283,7 +1281,6 @@
     <string name="sheet_target_weight">Waga docelowa</string>
     <string name="sheet_weight">Waga</string>
     <string name="sheet_birthday">Data urodzenia</string>
-    <string name="sheet_appearance">Wygląd</string>
     <string name="sheet_language">Język</string>
     <string name="sheet_week_starts">Tydzień zaczyna się od</string>
     <string name="sheet_height">Wzrost</string>
@@ -2869,7 +2866,6 @@ makro rebalansowane do nowej sumy kalorii</string>
     </string-array>
 
     <string name="settings_nav_bar">Pasek nawigacji</string>
-    <string name="settings_nav_bar_subtitle">Klasyczny pasek przyczepiony do dołu albo unosząca się szklana pigułka.</string>
     <string name="settings_nav_bar_pill">Unosząca się pigułka</string>
     <string name="settings_nav_bar_classic">Klasyczny pasek</string>
     <string name="export_settings_section">Kopia zapasowa ustawień</string>

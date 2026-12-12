@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -185,7 +184,7 @@ internal fun OnDeviceModelSheet(
             }
         }
         Spacer(Modifier.height(12.dp))
-        HorizontalDivider()
+        SettingsDivider()
         Spacer(Modifier.height(8.dp))
         val context = LocalContext.current
         val headroomPercent by container.prefs.onDeviceHeadroomPercent.collectAsState(initial = 0)
@@ -230,7 +229,7 @@ internal fun OnDeviceModelSheet(
 
         if (isLoaded || occupiedBytes > 0L) {
             Spacer(Modifier.height(12.dp))
-            HorizontalDivider()
+            SettingsDivider()
             Spacer(Modifier.height(8.dp))
             if (isLoaded) {
                 TextButton(onClick = onUnload, modifier = Modifier.fillMaxWidth()) {
