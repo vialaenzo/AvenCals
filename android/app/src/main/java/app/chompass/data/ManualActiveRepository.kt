@@ -17,28 +17,51 @@ class ManualActiveRepository(private val prefs: PreferencesStore) {
             .sumOf { it.calories }
 
     suspend fun add(entry: ManualActiveEntry) {
-        val normalized = entry.copy(
-            name = entry.name.trim().ifEmpty { "Activity" },
-            calories = entry.calories.coerceAtLeast(0),
-        )
+        val normalized = normalize(entry)
         prefs.editListPref(Keys.MANUAL_ACTIVE_ENTRIES, ManualActiveEntry.serializer()) { it + normalized }
     }
 
-    suspend fun update(id: String, name: String, calories: Int) {
+    /**
+     * Puts a deleted [entry] back (the sheet's « Défaire »): same id, at
+     * [index] in the stored list when known (so it returns to its row), at the
+     * end otherwise. A no-op when an entry with that id is already there.
+     */
+    suspend fun restore(entry: ManualActiveEntry, index: Int? = null) {
+        val normalized = normalize(entry)
+        prefs.editListPref(Keys.MANUAL_ACTIVE_ENTRIES, ManualActiveEntry.serializer()) { current ->
+            if (current.any { it.id == entry.id }) {
+                current
+            } else {
+                val at = (index ?: current.size).coerceIn(0, current.size)
+                current.toMutableList().apply { add(at, normalized) }
+            }
+        }
+    }
+
+    suspend fun update(id: String, name: String, calories: Int, defaultName: String = ManualActiveEntry.FALLBACK_NAME) {
         prefs.editListPref(Keys.MANUAL_ACTIVE_ENTRIES, ManualActiveEntry.serializer()) { current ->
             current.map { entry ->
                 if (entry.id != id) entry
                 else entry.copy(
-                    name = name.trim().ifEmpty { "Activity" },
+                    name = ManualActiveEntry.normalizedName(name, defaultName),
                     calories = calories.coerceAtLeast(0),
                 )
             }
         }
     }
 
-    suspend fun delete(id: String) {
+    /** Removes the entry [id]; returns its index in the stored list (for [restore]), or -1. */
+    suspend fun delete(id: String): Int {
+        var removedAt = -1
         prefs.editListPref(Keys.MANUAL_ACTIVE_ENTRIES, ManualActiveEntry.serializer()) { current ->
+            removedAt = current.indexOfFirst { it.id == id }
             current.filterNot { it.id == id }
         }
+        return removedAt
     }
+
+    private fun normalize(entry: ManualActiveEntry): ManualActiveEntry = entry.copy(
+        name = ManualActiveEntry.normalizedName(entry.name),
+        calories = entry.calories.coerceAtLeast(0),
+    )
 }

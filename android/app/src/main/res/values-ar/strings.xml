@@ -723,10 +723,6 @@
     <string name="manual_active_name_hint">اسم النشاط (اختياري)</string>
     <string name="manual_active_save">إضافة إلى الميزانية</string>
     <string name="manual_active_edit_title">تعديل الحرق النشط</string>
-    <string name="manual_active_history_total">%1$s · %2$d سعرة %3$s</string>
-    <string name="cd_delete_manual_active">حذف الحرق النشط</string>
-    <string name="manual_active_subtitle">أضِف السعرات المحروقة من مشي أو ركوب أو تمرين. تمتد ميزانية اليوم عند تفعيل «إضافة الحرق النشط».</string>
-    <string name="manual_active_title">تسجيل الحرق النشط</string>
     <string name="meal_photos_add_label">إضافة ملصق</string>
     <string name="meal_photos_confirm_back">متابعة التعديل</string>
     <string name="meal_photos_confirm_continue">التحليل على أي حال</string>
