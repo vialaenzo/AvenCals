@@ -86,6 +86,8 @@ export const uk = Object.freeze({
   "add_food.frequent": "Часте",
   "add_food.favorites": "Улюблене",
   "diary.view_more": "Показати більше",
+  "diary.trackers_title": "Трекери",
+  "diary.todays_food": "Їжа сьогодні",
   "diary.prev_day": "Попередній день",
   "diary.next_day": "Наступний день",
   "diary.today": "Сьогодні",

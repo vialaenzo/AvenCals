@@ -99,6 +99,10 @@ import {
   mic,
   moreVert,
   photoCamera,
+  coffee as coffeeIcon,
+  smokingRooms,
+  timer as timerIcon,
+  waterDrop,
 } from "../lib/icons.js";
 import { bindSearchClear, paintSearchState, searchBoxHtml } from "../lib/ui/search-box.js";
 import { showToast, showUndoToast } from "../lib/ui/toast.js";
@@ -165,7 +169,7 @@ function fastingCard(p) {
         : t("diary.fasting_fast_starts_in", { remaining })
     }</div>`;
   }
-  return `<div class="card card--glass water-row fasting-row">
+  return `<div class="water-row fasting-row">
       <div class="water-row__top">
         <div class="water-row__meta"><strong>${t("diary.fasting")}${autoStarted && phase === FastingPhase.FASTING ? ` <span class="fasting-auto-tag">${t("diary.fasting_auto")}</span>` : ""}</strong><br/><span class="water-row__meta-sub">${status}</span></div>
         <div class="water-presets">
@@ -186,6 +190,17 @@ function fastingCard(p) {
           : ""
       }
     </div>`;
+}
+
+/**
+ * One row of the « Suivis » list (design v3, mockup `A.trackRow`, E2): a 36
+ * bubble in the tracker's tone at 18 %, then the tracker's own row.
+ * @param {string} kind water | nicotine | caffeine | fasting
+ * @param {string} icon
+ * @param {string} body
+ */
+function trackRow(kind, icon, body) {
+  return `<div class="track-row track-row--${kind}"><span class="track-row__bubble" aria-hidden="true">${icon}</span><div class="track-row__body">${body}</div></div>`;
 }
 
 /** "14h 20m" / "45m" / "2h" — elapsed label shared by the fasting card. */
@@ -511,21 +526,7 @@ function macroLineParts(key, value, target, unit) {
   };
 }
 
-/** Vertical macro tube — Android MacroCard (mobile): value, then "/ goal", the tube, the name, the status. */
-function macroTube(key, label, value, target, unit = "g") {
-  const m = macroLineParts(key, value, target, unit);
-  return `
-    <div class="macro-tube macro-tube--${key}${m.cls}" style="--over-from:${m.overFrom}">
-      <span class="macro-line__amounts">${m.value}${m.goal}</span>
-      <div class="macro-tube__track" aria-hidden="true">
-        <span class="macro-tube__fill" data-height="${m.pct.toFixed(1)}%"></span>
-      </div>
-      <span class="macro-tube__label">${label}</span>
-      <span class="macro-line__status">${m.status}</span>
-    </div>`;
-}
-
-/** Horizontal macro line (desktop, R23): name, then "consumed / goal"; the bar; the status under it. */
+/** Macro line (R23, mockup `A.macroLine`): name, then "consumed / goal"; the bar; the status under it. */
 function macroRow(key, label, value, target, unit = "g") {
   const m = macroLineParts(key, value, target, unit);
   return `
@@ -546,7 +547,7 @@ function macroRow(key, label, value, target, unit = "g") {
  * @param {import('../lib/chompass-core/models.js').FoodEntry[]} entries
  * @param {ReturnType<typeof dailyTargets>|null} targets
  * @param {import('../lib/db.js').OptionalNutrientGoals} optionalGoals
- * @param {"tube" | "row"} style
+ * @param {"row"} style
  * @param {number} [trackerCaffeineMg]
  */
 function renderMacros(tubeKeys, entries, targets, optionalGoals, style, trackerCaffeineMg = 0) {
@@ -558,9 +559,7 @@ function renderMacros(tubeKeys, entries, targets, optionalGoals, style, trackerC
         ? sumNutrient(entries, key) + trackerCaffeineMg
         : sumNutrient(entries, key);
       const goal = nutrientGoal(key, targets, optionalGoals);
-      return style === "row"
-        ? macroRow(def.tubeCss, def.label, value, goal, def.unit)
-        : macroTube(def.tubeCss, def.label, value, goal, def.unit);
+      return macroRow(def.tubeCss, def.label, value, goal, def.unit);
     })
     .join("");
 }
@@ -837,10 +836,12 @@ export class DiaryView extends HTMLElement {
 
     const nextDisabled = this.date >= shiftDate(today, DIARY_FUTURE_WEEKS * 7) ? "disabled" : "";
     const macrosMobile = targets
-      ? `<div class="macro-tubes macro-tubes--${tubeKeys.length}">
-          ${renderMacros(tubeKeys, entries, macroTargets, optionalGoals, "tube", trackerCaffeineMg)}
-        </div>
-        <button type="button" class="home-hero__more" data-nutrition-detail>${t("diary.view_more")}${chevronRight}</button>`
+      ? `<div class="macro-card">
+          <div class="macro-rows macro-rows--${tubeKeys.length}">
+            ${renderMacros(tubeKeys, entries, macroTargets, optionalGoals, "row", trackerCaffeineMg)}
+          </div>
+          <button type="button" class="home-hero__more" data-nutrition-detail>${t("diary.view_more")}${chevronRight}</button>
+        </div>`
       : "";
     const macrosDesktop = targets
       ? `<div class="macro-rows macro-rows--${tubeKeys.length}">
@@ -913,6 +914,7 @@ export class DiaryView extends HTMLElement {
 
       <div class="home-hero" data-day-swipe>
         <div class="home-hero--mobile">
+          <div class="home-hero__top">${dayTypeChip}</div>
           <div class="home-hero__day-nav">
             <button type="button" class="day-nav-btn" data-day-delta="-1" aria-label="${t("diary.prev_day")}">${chevronLeft}</button>
             <div class="home-hero__gauge-wrap">
@@ -924,7 +926,6 @@ export class DiaryView extends HTMLElement {
             <button type="button" class="day-nav-btn" data-day-delta="1" aria-label="${t("diary.next_day")}" ${nextDisabled}>${chevronRight}</button>
           </div>
           ${gaugeLegendMobile}
-          <div class="day-type-chip-row">${dayTypeChip}</div>
           ${macrosMobile}
         </div>
         <div class="home-hero--desktop">
@@ -943,10 +944,10 @@ export class DiaryView extends HTMLElement {
         </div>
       </div>
 
-      ${showWater || showNicotine || showCaffeine || showFasting ? `<section class="home-group">` : ""}
+      ${showWater || showNicotine || showCaffeine || showFasting ? `<section class="home-group" aria-labelledby="home-trackers-title"><h2 class="home-group__title" id="home-trackers-title">${t("diary.trackers_title")}</h2><div class="track-list">` : ""}
       ${
         showWater
-          ? `<div class="card card--glass water-row">
+          ? trackRow("water", waterDrop, `<div class="water-row">
               <div class="water-row__top">
                 <div class="water-row__meta">${t("diary.water_intake_line", { count: `<strong>${waterMl} ml</strong>`, goal: waterGoal })}</div>
                 <div class="water-presets">
@@ -958,13 +959,13 @@ export class DiaryView extends HTMLElement {
               <div class="water-bar" role="progressbar" aria-valuemin="0" aria-valuemax="${waterGoal}" aria-valuenow="${waterMl}" aria-label="${t("diary.water_intake_aria")}">
                 <span data-width="${waterPct.toFixed(1)}%"></span>
               </div>
-            </div>`
+            </div>`)
           : ""
       }
 
       ${
         showNicotine
-          ? `<div class="card card--glass water-row nicotine-row${nicotineOver > 0 ? " is-over" : ""}" style="--over-from:${((1 - nicotineOver) * 100).toFixed(1)}%">
+          ? trackRow("nicotine", smokingRooms, `<div class="water-row nicotine-row${nicotineOver > 0 ? " is-over" : ""}" style="--over-from:${((1 - nicotineOver) * 100).toFixed(1)}%">
               <div class="water-row__top">
                 <div class="water-row__meta">${
                   nicotineLimit > 0
@@ -984,13 +985,13 @@ export class DiaryView extends HTMLElement {
                     </div>`
                   : ""
               }
-            </div>`
+            </div>`)
           : ""
       }
 
       ${
         showCaffeine
-          ? `<div class="card card--glass water-row caffeine-row${caffeineOver > 0 ? " is-over" : ""}" style="--over-from:${((1 - caffeineOver) * 100).toFixed(1)}%">
+          ? trackRow("caffeine", coffeeIcon, `<div class="water-row caffeine-row${caffeineOver > 0 ? " is-over" : ""}" style="--over-from:${((1 - caffeineOver) * 100).toFixed(1)}%">
               <div class="water-row__top">
                 <div class="water-row__meta">${
                   caffeineLimit > 0
@@ -1010,12 +1011,12 @@ export class DiaryView extends HTMLElement {
                     </div>`
                   : ""
               }
-            </div>`
+            </div>`)
           : ""
       }
 
-      ${showFasting ? fastingCard(appPrefs) : ""}
-      ${showWater || showNicotine || showCaffeine || showFasting ? `</section>` : ""}
+      ${showFasting ? trackRow("fasting", timerIcon, fastingCard(appPrefs)) : ""}
+      ${showWater || showNicotine || showCaffeine || showFasting ? `</div></section>` : ""}
 
       ${progressiveChip ? `<div class="progressive-meal-bar">${progressiveChip}</div>` : ""}
 
@@ -1032,14 +1033,14 @@ export class DiaryView extends HTMLElement {
                 <button type="button" class="chip" data-note-save>${t("diary.note_save")}</button>
               </div>
             </div></section>`
-            : `<section class="home-group"><button type="button" class="note-row__empty" data-note-empty>${ICONS.note}<span>${t("diary.note_empty")}</span></button></section>`
+            : `<section class="home-group"><button type="button" class="note-row__empty note-card" data-note-empty>${ICONS.note}<span>${t("diary.note_empty")}</span></button></section>`
           : ""
       }
 
       ${
         entries.length === 0
           ? `<p class="empty-state">${t("diary.empty")}</p>`
-          : `<section class="home-group">${mealOrderFor(entries)
+          : `<section class="home-group" aria-labelledby="home-food-title"><h2 class="home-group__title" id="home-food-title">${t("diary.todays_food")}</h2>${mealOrderFor(entries)
               .map((mealType) => mealCard(mealType, entries.filter((e) => e.mealType === mealType), chipKeys, energyUnit))
               .join("")}</section>`
       }

@@ -75,6 +75,7 @@ import app.chompass.ui.components.gramsText
 import app.chompass.ui.components.culinaryUnitLabels
 import app.chompass.ui.theme.AvenSize
 import app.chompass.ui.theme.AvenTheme
+import app.chompass.ui.theme.AvenSpace
 import app.chompass.ui.theme.AvenType
 import app.chompass.ui.util.clockTimePattern
 import app.chompass.ui.theme.AppSpacing
@@ -93,12 +94,14 @@ import app.chompass.ui.theme.AvenSquareShape
 internal fun SectionHeader(title: String) {
     // iOS Section header in .insetGrouped List renders the title in sentence case
     // (no uppercase transform), bold, ~22sp on the iOS calorie/food page. Match that.
+    // Design v3: the mockup's group title (`.a-ghd`, `title-section`), 4 in from the cards.
     Text(
         title,
-        style = AvenType.titleSheet,
+        style = AvenType.titleSection,
         fontWeight = FontWeight.Bold,
         color = MaterialTheme.colorScheme.onBackground,
-        modifier = Modifier.padding(start = AppSpacing.Xxl, top = AppSpacing.Md, bottom = AppSpacing.Sm)
+        maxLines = 2,
+        modifier = Modifier.padding(start = AvenSpace.s20, top = AppSpacing.Md, bottom = AppSpacing.Sm)
     )
 }
 

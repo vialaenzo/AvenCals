@@ -86,6 +86,8 @@ export const tr = Object.freeze({
   "add_food.frequent": "Sık",
   "add_food.favorites": "Favoriler",
   "diary.view_more": "Daha fazla göster",
+  "diary.trackers_title": "Takipçiler",
+  "diary.todays_food": "Bugünün Yiyecekleri",
   "diary.prev_day": "Önceki gün",
   "diary.next_day": "Sonraki gün",
   "diary.today": "Bugün",

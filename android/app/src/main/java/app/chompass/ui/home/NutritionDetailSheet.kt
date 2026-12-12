@@ -438,7 +438,7 @@ internal fun nutritionLineStatus(value: Double, goal: Double, isFloor: Boolean =
 
 /** "12 g left" / "8 g over" / "Goal reached" / "Minimum met", in `caption`. */
 @Composable
-private fun NutritionStatusLine(status: NutritionLineStatus, unit: String) {
+internal fun NutritionStatusLine(status: NutritionLineStatus, unit: String) {
     val colors = AvenTheme.colors
     val text: String
     val color: Color

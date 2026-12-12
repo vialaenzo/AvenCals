@@ -75,6 +75,8 @@ fun WaterProgressRow(
     /** When set, the whole row becomes tappable (opens the day's water history). */
     onClick: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
+    /** False inside the « Suivis » group, whose bubble already shows the drop. */
+    showIcon: Boolean = true,
 ) {
     val progress = if (goal > 0) (current.toFloat() / goal).coerceIn(0f, 1f) else 0f
     val headerInteraction = remember { MutableInteractionSource() }
@@ -95,15 +97,17 @@ fun WaterProgressRow(
         verticalArrangement = Arrangement.spacedBy(7.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(
-                AvenIcons.Filled.WaterDrop,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.water,
-                modifier = Modifier.size(17.dp),
-            )
+            if (showIcon) {
+                Icon(
+                    AvenIcons.Filled.WaterDrop,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.water,
+                    modifier = Modifier.size(17.dp),
+                )
+            }
             Text(
                 stringResource(R.string.water),
-                modifier = Modifier.padding(start = 6.dp),
+                modifier = Modifier.padding(start = if (showIcon) 6.dp else 0.dp),
                 fontWeight = FontWeight.SemiBold,
                 style = AvenType.body,
             )

@@ -62,6 +62,8 @@ fun FastingProgressRow(
     onStart: () -> Unit,
     onStop: () -> Unit,
     modifier: Modifier = Modifier,
+    /** False inside the « Suivis » group, whose bubble already shows the timer. */
+    showIcon: Boolean = true,
 ) {
     val hasGoal = fastHours > 0
     val fastWindowMillis = fastHours * FastingSession.MILLIS_PER_HOUR
@@ -126,13 +128,15 @@ fun FastingProgressRow(
         verticalArrangement = Arrangement.spacedBy(7.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(
-                AvenIcons.Outlined.Schedule,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.fasting,
-                modifier = Modifier.height(17.dp),
-            )
-            Spacer(Modifier.padding(start = 6.dp))
+            if (showIcon) {
+                Icon(
+                    AvenIcons.Outlined.Schedule,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.fasting,
+                    modifier = Modifier.height(17.dp),
+                )
+                Spacer(Modifier.padding(start = 6.dp))
+            }
             Text(
                 stringResource(R.string.fasting),
                 fontWeight = FontWeight.SemiBold,

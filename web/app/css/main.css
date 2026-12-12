@@ -729,27 +729,6 @@ main.view {
   justify-self: start;
 }
 
-.macro-tubes {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: var(--space-12);
-  padding: var(--space-4) var(--space-4) var(--space-2);
-}
-
-.macro-tubes--1 { grid-template-columns: 1fr; }
-.macro-tubes--2 { grid-template-columns: repeat(2, 1fr); }
-.macro-tubes--3 { grid-template-columns: repeat(3, 1fr); }
-.macro-tubes--4 { grid-template-columns: repeat(4, 1fr); gap: var(--space-8); }
-
-.macro-tube {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-8);
-  text-align: center;
-  min-width: 0;
-}
-
 /* Macro line (R23): consumed in `num-sm`, then "/ goal" muted; under the bar
    "X g left", or "X g over" in `error` with its icon, or a `success` check. */
 .macro-line__amounts {
@@ -788,56 +767,6 @@ main.view {
 
 .is-over > .macro-line__status { color: var(--error); }
 .is-met > .macro-line__status { color: var(--success); }
-
-/* In tubes the consumed value and its goal stack under each other. */
-.macro-tube > .macro-line__amounts {
-  flex-direction: column;
-  align-items: center;
-  gap: 0;
-}
-
-.macro-tube > .macro-line__status {
-  justify-content: center;
-  flex-wrap: wrap;
-  max-width: 100%;
-  line-height: 1.15;
-}
-
-.macro-tube__track {
-  width: 1rem;
-  height: 4.6rem;
-  border-radius: var(--radius-full);
-  background: var(--surface-container-highest);
-  overflow: hidden;
-  display: flex;
-  align-items: flex-end;
-}
-
-.macro-tube.is-nogoal .macro-tube__track { visibility: hidden; }
-
-.macro-tube__fill {
-  display: block;
-  width: 100%;
-  height: 0;
-  min-height: 0;
-  border-radius: inherit;
-  background: var(--tube-color, var(--primary));
-  transition: height var(--duration-slow) var(--easing-exit);
-}
-
-.macro-tube__label {
-  font-size: var(--t-label-sm-size);
-  font-weight: var(--t-label-sm-weight);
-  line-height: 1.1;
-  max-width: 100%;
-  color: var(--tube-text, var(--tube-color, var(--on-surface)));
-}
-
-/* Past the goal the bar is full and its overflow share is hatched `error`. */
-.macro-tube.is-over .macro-tube__fill {
-  --hatch: var(--error);
-  background: linear-gradient(to top, var(--tube-color) 0 var(--over-from), transparent 0), repeating-linear-gradient(-45deg, var(--hatch) 0 3px, color-mix(in srgb, var(--hatch) 45%, transparent) 3px 6px);
-}
 
 .home-hero__more {
   display: block;
@@ -914,31 +843,6 @@ main.view {
   gap: var(--space-4);
   margin-top: var(--space-8);
 }
-
-.macro-tube--protein { --tube-color: var(--macro-protein); }
-.macro-tube--carbs { --tube-color: var(--macro-carbs); --tube-text: var(--macro-carbs-text); }
-.macro-tube--fat { --tube-color: var(--macro-fat); }
-.macro-tube--fiber { --tube-color: var(--macro-fiber); }
-.macro-tube--sugar,
-.macro-tube--added-sugar { --tube-color: var(--sugar); }
-.macro-tube--sat-fat,
-.macro-tube--trans-fat,
-.macro-tube--cholesterol { --tube-color: var(--macro-fat); }
-.macro-tube--sodium,
-.macro-tube--potassium { --tube-color: var(--water); }
-.macro-tube--calcium,
-.macro-tube--iron,
-.macro-tube--magnesium,
-.macro-tube--zinc { --tube-color: var(--on-surface-variant); }
-.macro-tube--vit-a,
-.macro-tube--vit-c,
-.macro-tube--vit-d,
-.macro-tube--b12,
-.macro-tube--vit-e,
-.macro-tube--vit-k,
-.macro-tube--folate,
-.macro-tube--omega { --tube-color: var(--on-surface-variant); }
-.macro-tube--caffeine { --tube-color: var(--caffeine); }
 
 /* Desktop horizontal calorie + macro rows (default hidden; shown ≥900px) */
 /* Desktop horizontal calorie + macro rows (default hidden; shown ≥900px) */
@@ -1481,6 +1385,99 @@ main.view {
 
 .home-group > .card {
   margin: 0;
+}
+
+/* Design v3: a Home group's title (mockup `.a-ghd`), 4 in from the cards. */
+.home-group__title {
+  margin: 0;
+  padding: 0 var(--space-4);
+  font: var(--t-title-section);
+  color: var(--on-surface);
+}
+
+/* The macro lines in one card under the gauge, « Voir plus » inside it (mockup `bars()`). */
+.macro-card {
+  display: grid;
+  gap: var(--space-4);
+  margin-top: var(--space-8);
+  padding: var(--space-16) var(--space-16) var(--space-4);
+  border: 1px solid var(--outline-variant);
+  border-radius: var(--radius-card);
+  background: var(--surface-container);
+}
+
+.macro-card > .macro-rows {
+  gap: var(--space-12);
+}
+
+.macro-card > .home-hero__more {
+  justify-self: end;
+  margin: 0;
+}
+
+/* « Suivis » (E2, mockup `A.trackRow`): one list card, hairlines between rows,
+   each row led by a 36 bubble in its tracker's tone at 18 %. */
+.track-list {
+  display: grid;
+  border: 1px solid var(--outline-variant);
+  border-radius: var(--radius-card);
+  background: var(--surface-container-low);
+  overflow: hidden;
+}
+
+.track-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-12);
+  padding: var(--space-12) var(--space-16);
+}
+
+.track-row + .track-row {
+  border-top: 1px solid var(--outline-variant);
+}
+
+.track-row__bubble {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: var(--radius-full);
+  color: var(--track-color);
+  background: color-mix(in srgb, var(--track-color) 18%, transparent);
+}
+
+.track-row__bubble svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.track-row__body {
+  min-width: 0;
+}
+
+.track-row--water { --track-color: var(--water); }
+.track-row--fasting { --track-color: var(--fasting); }
+.track-row--nicotine { --track-color: var(--nicotine); }
+.track-row--caffeine { --track-color: var(--caffeine); }
+
+/* The day note is a card in both states (mockup `.a-card.low`). */
+.note-row__empty.note-card {
+  padding: var(--space-12) var(--space-16);
+  border: 1px solid var(--outline-variant);
+  border-radius: var(--radius-card);
+  background: var(--surface-container-low);
+}
+
+/* The day-type chip sits above the gauge, at its top left (mockup `.a-gaugeTop`). */
+.home-hero__top {
+  display: flex;
+  justify-content: flex-start;
+  margin: 0;
+}
+
+.home-hero__top:empty {
+  display: none;
 }
 
 .water-presets {
@@ -6412,7 +6409,6 @@ body.camera-open {
   }
 
   .macro-bar > span,
-  .macro-tube__fill,
   .macro-row__fill,
   .water-bar > span,
   .calorie-bar > span,

@@ -97,6 +97,8 @@ export const de = Object.freeze({
   "add_food.frequent": "Häufig",
   "add_food.favorites": "Favoriten",
   "diary.view_more": "Mehr anzeigen",
+  "diary.trackers_title": "Tracker",
+  "diary.todays_food": "Das heutige Essen",
   "diary.prev_day": "Vorheriger Tag",
   "diary.next_day": "Nächster Tag",
   "diary.today": "Heute",
