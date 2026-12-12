@@ -28,6 +28,7 @@ import app.chompass.export.DiaryArchiveReader
 import app.chompass.export.DiaryImportResult
 import app.chompass.export.DiaryImporter
 import app.chompass.ui.components.ChompassDialog
+import app.chompass.ui.components.ChompassDialogBubble
 import app.chompass.ui.components.ChompassDialogActions
 import app.chompass.ui.navigation.ChompassRoutes
 import app.chompass.models.CurrentMealCatalog
@@ -286,6 +287,7 @@ fun DataSettingsScreen(
 
     if (showClearFoodDialog) {
         ChompassDialog(onDismissRequest = { showClearFoodDialog = false }) {
+            ChompassDialogBubble()
             Text(stringResource(R.string.settings_clear_food_title), style = AvenType.titleSheet, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
             Text(
                 stringResource(R.string.settings_clear_food_message),
@@ -307,6 +309,7 @@ fun DataSettingsScreen(
     if (showDeleteDialog) {
         val context = LocalContext.current
         ChompassDialog(onDismissRequest = { showDeleteDialog = false }) {
+            ChompassDialogBubble()
             Text(stringResource(R.string.settings_delete_all_title), style = AvenType.titleSheet, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
             Text(
                 stringResource(R.string.settings_delete_all_message),

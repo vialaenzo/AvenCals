@@ -682,6 +682,7 @@
     <string name="saved_meals_sort_name">A–Z</string>
     <string name="saved_meals_sort_size">Taille</string>
     <string name="cd_open_logged_foods">Repas enregistrés : récents, favoris et recettes</string>
+    <string name="cd_sheet_drag_handle">Poignée de la fiche</string>
 
     <string name="add_food_quick_relog_empty">Ajoutez un repas aux favoris ou enregistrez-le une fois. Il apparaîtra ici pour une ré-enregistrement en un tap.</string>
     <string name="ai_provider_on_device_subtitle">Privé et hors ligne. Moins précis que l\'IA cloud ; ~2-4 Go de téléchargement</string>

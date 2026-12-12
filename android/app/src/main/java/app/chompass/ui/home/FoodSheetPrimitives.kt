@@ -64,6 +64,8 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
@@ -92,7 +94,7 @@ import app.chompass.ui.components.MagnitudeDrafts
 import app.chompass.models.MacroValueFormatter
 import app.chompass.ui.components.SplitDecimalWheelPicker
 import app.chompass.ui.components.UnitWheelPicker
-import app.chompass.ui.components.WheelSelectionHighlight
+import app.chompass.ui.components.WheelFrame
 import app.chompass.ui.components.culinaryUnitLabels
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.heightIn
@@ -113,9 +115,14 @@ import app.chompass.ui.theme.AvenTheme
 // HomeScreen.kt and NutritionDetailSheet.kt.
 
 /**
- * Top chrome for review/edit sheets. Pass [primaryLabel]/[onPrimary] to keep
- * the primary action in the toolbar (utility sheets). Food review/edit sheets
- * omit primary here and use [SheetStickyPrimaryBar] instead.
+ * Top chrome for review/edit sheets (`.a-stb` of the design v3 mockup): 56
+ * high, « Annuler » as a text button on the left, the `title-sheet` title
+ * centred, and an empty end slot as wide as Cancel (the mockup's 48 spacer)
+ * so the title stays centred. Pass [primaryLabel]/[onPrimary] to keep the
+ * primary action in the toolbar (utility sheets). Food review/edit sheets
+ * omit primary here and use [SheetStickyPrimaryBar] instead. [pinned] draws
+ * the `outline-variant` hairline under the bar (`.a-stb.pinned`, or once the
+ * body has scrolled under it).
  */
 @Composable
 internal fun SheetReviewToolbar(
@@ -128,6 +135,8 @@ internal fun SheetReviewToolbar(
     onSecondary: (() -> Unit)? = null,
     /** Action in progress: 20 dp spinner in the action, the other actions stay. */
     primaryLoading: Boolean = false,
+    /** Hairline under the bar: a pinned header, or a body scrolled under it. */
+    pinned: Boolean = false,
 ) {
     // SheetReviewToolbar (design system step 5): 56 high, Cancel as a text
     // button on the left, the `title-sheet` title centred (two lines then an
@@ -206,6 +215,7 @@ internal fun SheetReviewToolbar(
         },
         modifier = Modifier
             .fillMaxWidth()
+            .then(if (pinned) Modifier.sheetBottomHairline(AvenTheme.colors.outlineVariant) else Modifier)
             .heightIn(min = SheetToolbarHeight)
             .padding(horizontal = outerPadding),
     ) { measurables, constraints ->
@@ -237,6 +247,13 @@ internal fun SheetReviewToolbar(
             end.placeRelative(width - end.width, (height - end.height) / 2)
         }
     }
+}
+
+/** `outline-variant` hairline along the bottom edge (pinned toolbar). */
+private fun Modifier.sheetBottomHairline(color: Color): Modifier = drawWithContent {
+    drawContent()
+    val stroke = AvenSize.hairline.toPx()
+    drawRect(color, topLeft = Offset(0f, size.height - stroke), size = Size(size.width, stroke))
 }
 
 private const val ToolbarStartId = "start"
@@ -311,8 +328,11 @@ internal fun MissingValuesNote(
 }
 
 /**
- * Sticky primary CTA for [FoodResultSheet] / [EditFoodEntrySheet].
+ * Sticky primary CTA for [FoodResultSheet] / [EditFoodEntrySheet] (`.a-spb`).
  * Sits below the scroll body so Log/Save stays visible with the IME open.
+ * Left of the pill: an optional destructive text action in `error`
+ * ([destructiveLabel], « Supprimer » of the edit mode in the mockup's
+ * `reviewSheet`), then an optional neutral text action.
  */
 @Composable
 internal fun SheetStickyPrimaryBar(
@@ -324,6 +344,9 @@ internal fun SheetStickyPrimaryBar(
     textActionEnabled: Boolean = true,
     /** Action in progress: 20 dp spinner in the pill, label kept, clicks ignored. */
     primaryLoading: Boolean = false,
+    /** Destructive text action on the far left, in `error` (« Supprimer »). */
+    destructiveLabel: String? = null,
+    onDestructive: (() -> Unit)? = null,
 ) {
     // SheetStickyPrimaryBar (design system step 5): `glass-sheet` ground, a
     // hairline on top, 16 margins; the text action on the left and the
@@ -345,10 +368,31 @@ internal fun SheetStickyPrimaryBar(
         Row(
             Modifier
                 .fillMaxWidth()
-                .padding(horizontal = AvenSpace.s16, vertical = AvenSpace.s12),
+                .padding(
+                    start = AvenSpace.s16,
+                    end = AvenSpace.s16,
+                    top = AvenSpace.s12,
+                    bottom = AvenSpace.s16,
+                ),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(AvenSpace.s8),
         ) {
+            if (destructiveLabel != null && onDestructive != null) {
+                AvenButton(
+                    onClick = onDestructive,
+                    modifier = Modifier.widthIn(max = StickyBarTextActionMaxWidth),
+                    variant = AvenButtonVariant.DangerText,
+                    enabled = !primaryLoading,
+                ) {
+                    Text(
+                        destructiveLabel,
+                        style = AvenType.label,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        textAlign = TextAlign.Center,
+                    )
+                }
+            }
             if (textActionLabel != null && onTextAction != null) {
                 AvenButton(
                     onClick = {
@@ -736,35 +780,41 @@ internal fun ServingQuantityCard(
                         .padding(start = summaryStart, end = summaryEnd, bottom = 12.dp),
                     contentAlignment = Alignment.Center,
                 ) {
-                    if (showUnitWheel) {
-                        WheelSelectionHighlight(Modifier.align(Alignment.Center))
+                    val quantityValue = currentQty.coerceIn(0.1, maxQuantity)
+                    val onQuantityValue: (Double) -> Unit = { newVal ->
+                        onQuantityChange(ServingUnitOption.formatQuantity(newVal))
                     }
-                    Row(
-                        Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        SplitDecimalWheelPicker(
-                            value = currentQty.coerceIn(0.1, maxQuantity),
-                            onValueChange = { newVal ->
-                                val formatted = ServingUnitOption.formatQuantity(newVal)
-                                onQuantityChange(formatted)
-                            },
-                            min = 0,
-                            max = maxQuantity.toInt(),
-                            unit = if (showUnitWheel) null else selectedUnitLabel,
-                            showSelectionHighlight = !showUnitWheel,
-                            initialTyped = focusAmountOnOpen,
-                            modifier = if (showUnitWheel) Modifier.weight(1.4f) else Modifier.fillMaxWidth(),
-                        )
-                        if (showUnitWheel) {
+                    if (showUnitWheel) {
+                        // Quantity and unit wheels under ONE band (design v3).
+                        WheelFrame {
+                            SplitDecimalWheelPicker(
+                                value = quantityValue,
+                                onValueChange = onQuantityValue,
+                                min = 0,
+                                max = maxQuantity.toInt(),
+                                unit = null,
+                                showSelectionHighlight = false,
+                                initialTyped = focusAmountOnOpen,
+                                modifier = Modifier.weight(1f, fill = false),
+                            )
                             UnitWheelPicker(
                                 options = unitOptions,
                                 selectedId = selectedUnitId,
                                 onSelect = onSelectedUnitChange,
                                 showSelectionHighlight = false,
-                                modifier = Modifier.weight(1f),
+                                modifier = Modifier.weight(1f, fill = false),
                             )
                         }
+                    } else {
+                        SplitDecimalWheelPicker(
+                            value = quantityValue,
+                            onValueChange = onQuantityValue,
+                            min = 0,
+                            max = maxQuantity.toInt(),
+                            unit = selectedUnitLabel,
+                            initialTyped = focusAmountOnOpen,
+                            modifier = Modifier.fillMaxWidth(),
+                        )
                     }
                 }
 

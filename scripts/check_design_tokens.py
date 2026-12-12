@@ -137,8 +137,6 @@ KOTLIN_RADIUS_BASELINE: dict[str, int] = {}
 # Android files allowed to keep a literal font size, with their count at step 2.
 KOTLIN_FONT_SIZE_BASELINE = {
     "app/chompass/ui/components/ChompassMark.kt": 1,  # wordmark (brand)
-    "app/chompass/ui/components/MagnitudePicker.kt": 1,  # wheel input, step 4
-    "app/chompass/ui/components/WheelPicker.kt": 4,  # wheel rows and input, step 4
     "app/chompass/ui/home/ConstituentsSection.kt": 2,  # emoji glyph
     "app/chompass/ui/home/EditFoodEntrySheet.kt": 2,  # emoji glyphs
     "app/chompass/ui/home/FoodResultSheet.kt": 1,  # emoji glyph
@@ -445,7 +443,6 @@ KT_TITLE_STYLE = re.compile(r"style\s*=\s*(?:AvenType\.titleSheet|MaterialTheme\
 # titleSheet / titleLarge texts that are not sheet or dialog titles (wheel
 # rows, numbers, food names in a list), pinned at step 5.
 KOTLIN_TITLE_BASELINE = {
-    "app/chompass/ui/components/WheelPicker.kt": 1,  # wheel separator
     "app/chompass/ui/home/AddFoodSearchSection.kt": 1,
     "app/chompass/ui/home/HighlightScreenshotContent.kt": 1,
     "app/chompass/ui/home/HomeFoodLog.kt": 1,

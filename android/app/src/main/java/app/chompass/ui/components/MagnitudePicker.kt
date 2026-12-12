@@ -53,6 +53,8 @@ import androidx.compose.ui.unit.sp
 import app.chompass.ChompassApp
 import app.chompass.R
 import app.chompass.ui.theme.AvenTheme
+import app.chompass.ui.theme.AvenSpace
+import app.chompass.ui.theme.AvenType
 import kotlinx.coroutines.launch
 
 internal const val PICKER_MODE_WHEEL = "wheel"
@@ -106,21 +108,6 @@ internal fun MagnitudeHintIcon(typedMode: Boolean, modifier: Modifier = Modifier
 }
 
 @Composable
-internal fun MagnitudeUnitLabel(unit: String?, compact: Boolean = false) {
-    if (unit == null) return
-    val compactUnit = compact || unit.length <= 2
-    Spacer(Modifier.width(if (compactUnit) 4.dp else 8.dp))
-    Text(
-        unit,
-        style = MaterialTheme.typography.titleMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.width(if (compactUnit) 30.dp else 48.dp).padding(start = 4.dp),
-        maxLines = 1,
-        softWrap = false,
-    )
-}
-
-@Composable
 internal fun MagnitudeTypeField(
     display: String,
     decimal: Boolean,
@@ -129,6 +116,8 @@ internal fun MagnitudeTypeField(
     unit: String?,
     contentDescription: String,
     modifier: Modifier = Modifier,
+    /** False inside a parent [WheelFrame], whose band already sits behind the field. */
+    showBand: Boolean = true,
 ) {
     var draft by remember(display) {
         mutableStateOf(TextFieldValue(display, TextRange(display.length)))
@@ -160,18 +149,18 @@ internal fun MagnitudeTypeField(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .height(ITEM_HEIGHT),
+            .height(TYPE_FIELD_HEIGHT),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Center,
     ) {
         Box(
             modifier = Modifier
                 .weight(1f)
-                .height(ITEM_HEIGHT)
+                .height(TYPE_FIELD_HEIGHT)
                 .semantics { this.contentDescription = contentDescription },
             contentAlignment = Alignment.Center,
         ) {
-            WheelSelectionHighlight(Modifier.align(Alignment.Center))
+            if (showBand) WheelSelectionHighlight(Modifier.align(Alignment.Center))
             Row(
                 Modifier
                     .fillMaxWidth()
@@ -182,9 +171,7 @@ internal fun MagnitudeTypeField(
                     value = draft,
                     onValueChange = { draft = it },
                     singleLine = true,
-                    textStyle = MaterialTheme.typography.titleLarge.copy(
-                        fontSize = 24.sp,
-                        fontWeight = FontWeight.SemiBold,
+                    textStyle = AvenType.numMd.copy(
                         color = AvenTheme.colors.onSurface,
                         textAlign = TextAlign.Center,
                     ),
@@ -215,7 +202,10 @@ internal fun MagnitudeTypeField(
                 }
             }
         }
-        MagnitudeUnitLabel(unit)
+        if (unit != null) {
+            Spacer(Modifier.width(AvenSpace.s4))
+            WheelUnitLabel(unit)
+        }
     }
 }
 

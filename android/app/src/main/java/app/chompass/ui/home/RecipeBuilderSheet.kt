@@ -76,6 +76,7 @@ import app.chompass.services.ai.toFoodEntry
 import app.chompass.services.ai.userMessage
 import app.chompass.services.grounding.DatabaseSearchResult
 import app.chompass.ui.components.ChompassDialog
+import app.chompass.ui.components.ChompassDialogBubble
 import app.chompass.ui.components.ChompassDialogActions
 import app.chompass.ui.components.MacroChip
 import app.chompass.ui.components.isDarkTheme
@@ -659,6 +660,7 @@ internal fun RecipeDeleteConfirmDialog(
     onDismiss: () -> Unit,
 ) {
     ChompassDialog(onDismissRequest = onDismiss) {
+        ChompassDialogBubble()
         Text(
             stringResource(R.string.recipe_delete_title, recipeName),
             style = AvenType.titleSheet,
