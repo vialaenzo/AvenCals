@@ -23,9 +23,9 @@
   --opacity-muted: 60%;
   --opacity-faint: 45%;
   --opacity-strong: 85%;
-  /* Manrope (fonts/fonts.css, E1 decided); scripts it lacks use the system stack. */
-  --font-display: "Manrope", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
-  --font-body: "Manrope", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  /* System font stack (Roboto on Android): Manrope (E1) was reverted. */
+  --font-display: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --font-body: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
   --nav-h: 5rem;
   --content-max: 32rem;
   --rail-w: 0px;
