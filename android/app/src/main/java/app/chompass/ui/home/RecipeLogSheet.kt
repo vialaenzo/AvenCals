@@ -63,16 +63,15 @@ fun RecipeLogSheet(
     val canLog = ingredients.isNotEmpty()
 
     ChompassBottomSheet(onDismiss = onDismiss, sheetState = state) {
+        // « Ajouter au journal » sits in the sticky bar at the bottom, as on the
+        // food review, not in the toolbar's end slot.
         SheetReviewToolbar(
             title = recipe.name,
-            primaryLabel = stringResource(R.string.recipe_log_add),
-            primaryEnabled = canLog,
             onCancel = onDismiss,
-            onPrimary = { if (canLog) onLog(adjusted, mealType, updateRecipe && changed) },
         )
 
         LazyColumn(
-            modifier = Modifier.fillMaxWidth().weight(1f, fill = false).padding(bottom = 28.dp),
+            modifier = Modifier.fillMaxWidth().weight(1f, fill = false).padding(bottom = 8.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             item {
@@ -178,5 +177,11 @@ fun RecipeLogSheet(
                 }
             }
         }
+
+        SheetStickyPrimaryBar(
+            primaryLabel = stringResource(R.string.recipe_log_add),
+            primaryEnabled = canLog,
+            onPrimary = { if (canLog) onLog(adjusted, mealType, updateRecipe && changed) },
+        )
     }
 }
