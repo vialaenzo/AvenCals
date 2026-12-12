@@ -6,7 +6,7 @@ import { displayUnit, entryServingEcho, formatQuantity } from "../lib/chompass-c
 import { computeFastingState, nextFastStartMillis, FastingPhase } from "../lib/chompass-core/fasting-state.js";
 import { microOrNull } from "../lib/chompass-core/constituents.js";
 import { openSheet } from "../lib/ui/sheet.js";
-import { openConfirm, openInfo, openInput, openWheelDialog } from "../lib/ui/dialog.js";
+import { initWheel, openConfirm, openInfo, openInput, openWheelDialog, readWheelValue, setWheelValue, wheelColumnHtml } from "../lib/ui/dialog.js";
 import {
   historyTemplates,
   frequentFoodGroups,
@@ -1692,45 +1692,59 @@ export class DiaryView extends HTMLElement {
     const unit = energyUnitFromPrefs(await prefs.load());
     const all = await loadManualActiveEntries();
     const today = all.filter((e) => e.date === this.date);
+    // Design v3 (mockup « Dépense active »): name, the kcal wheel in a card,
+    // « Ajouter au budget » tonal, then the day's total and its list card.
+    const wheel = wheelColumnHtml({
+      label: t("manual_active.kcal_hint"),
+      min: energyQuantity(10, unit),
+      max: energyQuantity(2000, unit),
+      step: Math.max(1, Math.round(energyQuantity(10, unit) / 10) * 10),
+      value: energyQuantity(100, unit),
+      unit: energyUnitLabel(unit),
+    });
+    const total = today.reduce((sum, e) => sum + e.calories, 0);
+    const dayLabel = new Date(`${this.date}T00:00:00`).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
     const rows = today
       .map(
         (e) => `
       <div class="manual-active-row" data-id="${escapeHtml(e.id)}">
         <button type="button" class="manual-active-row__edit" data-edit="${escapeHtml(e.id)}">
-          ${escapeHtml(e.name)} · ${formatEnergy(e.calories, unit)}
+          <span class="manual-active-row__icon" aria-hidden="true">${directionsRun}</span>
+          <span class="manual-active-row__name">${escapeHtml(e.name)}</span>
+          <span class="manual-active-row__kcal">${formatEnergy(e.calories, unit)}</span>
         </button>
-        <button type="button" class="manual-active-row__del" data-del="${escapeHtml(e.id)}" aria-label="${escapeHtml(t("manual_active.delete"))}">${closeIcon}</button>
+        <button type="button" class="manual-active-row__del" data-del="${escapeHtml(e.id)}" aria-label="${escapeHtml(t("manual_active.delete"))}">${deleteIcon}</button>
       </div>`
       )
       .join("");
     const sheet = openSheet({
-      title: t("manual_active.title"),
+      title: t("manual_active.title_short"),
       body: `
         ${opts.deletedName ? `<p class="manual-active-deleted" role="status">${escapeHtml(t("manual_active.deleted", { name: opts.deletedName }))}</p>` : ""}
         <p class="add-food-hint">${escapeHtml(t("manual_active.subtitle"))}</p>
-        <form class="entry-form" id="manual-active-form">
+        <form class="entry-form manual-active-form" id="manual-active-form">
           <div class="field">
             <label for="active-name">${escapeHtml(t("manual_active.name_hint"))}</label>
             <input id="active-name" name="name" type="text" autocomplete="off" />
           </div>
-          <div class="field">
-            <label for="active-kcal">${escapeHtml(t("manual_active.kcal_hint"))} (${energyUnitLabel(unit)})</label>
-            <input id="active-kcal" name="calories" type="number" min="1" max="999999" inputmode="numeric" required />
-          </div>
-          <div class="btn-row">
-            <button type="submit" class="btn btn--primary">${escapeHtml(t("manual_active.save"))}</button>
-          </div>
+          <div class="manual-active-wheel">${wheel.html}</div>
+          <button type="submit" class="btn btn--tonal btn--block">${addIcon}${escapeHtml(t("manual_active.save"))}</button>
         </form>
-        ${today.length
-          ? `<div class="manual-active-list">${rows}</div>`
-          : `<p class="add-food-hint">${escapeHtml(t("manual_active.history_empty"))}</p>`}
+        ${
+          today.length
+            ? `<div class="manual-active-total"><span class="manual-active-total__day">${escapeHtml(dayLabel)}</span><span class="manual-active-total__kcal">${formatEnergy(total, unit)}</span></div>
+               <div class="manual-active-list">${rows}</div>`
+            : `<p class="add-food-hint">${escapeHtml(t("manual_active.history_empty"))}</p>`
+        }
       `,
     });
+    const list = /** @type {HTMLElement|null} */ (sheet.body.querySelector("[data-wheel]"));
+    if (list) requestAnimationFrame(() => initWheel(list, wheel.start));
     let editingId = null;
     sheet.body.querySelector("#manual-active-form")?.addEventListener("submit", async (ev) => {
       ev.preventDefault();
       const fd = new FormData(/** @type {HTMLFormElement} */ (ev.target));
-      const kcal = energyToKcal(Number(fd.get("calories")), unit);
+      const kcal = energyToKcal(list ? readWheelValue(list) : 0, unit);
       if (!(kcal > 0)) return;
       const name = String(fd.get("name") || "");
       if (editingId) await updateManualActiveEntry(editingId, name, kcal);
@@ -1767,9 +1781,8 @@ export class DiaryView extends HTMLElement {
         if (!entry) return;
         editingId = id;
         const nameEl = sheet.body.querySelector("#active-name");
-        const kcalEl = sheet.body.querySelector("#active-kcal");
         if (nameEl instanceof HTMLInputElement) nameEl.value = entry.name;
-        if (kcalEl instanceof HTMLInputElement) kcalEl.value = String(energyQuantity(entry.calories, unit));
+        if (list) setWheelValue(list, energyQuantity(entry.calories, unit));
       });
     });
   }

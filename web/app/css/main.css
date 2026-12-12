@@ -968,6 +968,121 @@ main.view {
   font-weight: 600;
 }
 
+/* Design v3 « Dépense active » (mockup): the kcal wheel in a flat card, the
+   tonal « Ajouter au budget », then the day's total and its list card. */
+.manual-active-form {
+  display: grid;
+  gap: var(--space-12);
+}
+
+.manual-active-wheel {
+  padding: var(--space-8);
+  border: 1px solid var(--outline-variant);
+  border-radius: var(--radius-card);
+  background: var(--surface-container);
+}
+
+.manual-active-wheel .wheel {
+  margin-top: 0;
+}
+
+.manual-active-total {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-8);
+  margin: var(--space-16) 0 var(--space-8);
+  padding: 0 var(--space-4);
+}
+
+.manual-active-total__day {
+  font: var(--t-title-section);
+  color: var(--on-surface);
+}
+
+.manual-active-total__kcal {
+  font: var(--t-num-md);
+  font-variant-numeric: tabular-nums;
+  color: var(--energy-active);
+}
+
+.manual-active-list {
+  display: grid;
+  border: 1px solid var(--outline-variant);
+  border-radius: var(--radius-card);
+  background: var(--surface-container);
+  overflow: hidden;
+}
+
+.manual-active-row {
+  display: flex;
+  align-items: center;
+}
+
+.manual-active-row + .manual-active-row {
+  border-top: 1px solid var(--outline-variant);
+}
+
+.manual-active-row__edit {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--space-12);
+  min-width: 0;
+  min-height: var(--size-row-suggestion);
+  padding: var(--space-8) var(--space-8) var(--space-8) var(--space-16);
+  border: 0;
+  background: transparent;
+  color: var(--on-surface);
+  font: var(--t-body);
+  text-align: start;
+  cursor: pointer;
+}
+
+.manual-active-row__icon {
+  display: grid;
+  flex: none;
+  color: var(--energy-active);
+}
+
+.manual-active-row__icon svg {
+  width: 1.375rem;
+  height: 1.375rem;
+}
+
+.manual-active-row__name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.manual-active-row__kcal {
+  font: var(--t-num-sm);
+  font-variant-numeric: tabular-nums;
+  color: var(--energy-active);
+  white-space: nowrap;
+}
+
+.manual-active-row__del {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--size-touch);
+  height: var(--size-touch);
+  border: 0;
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--on-surface-variant);
+  cursor: pointer;
+}
+
+.manual-active-row__del svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
 .calorie-bar__tail {
   position: absolute;
   top: 0;
@@ -4788,6 +4903,26 @@ body.dialog-open {
 
 .dialog__panel > * {
   flex-shrink: 0;
+}
+
+/* Design v3 (mockup « Supprimer ? »): leading bubble of a destructive confirm. */
+.dialog__bubble {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  margin-bottom: var(--space-12);
+  border-radius: var(--radius-full);
+}
+
+.dialog__bubble svg {
+  width: 1.375rem;
+  height: 1.375rem;
+}
+
+.dialog__bubble--danger {
+  background: var(--error-container);
+  color: var(--on-error-container);
 }
 
 .dialog__title {

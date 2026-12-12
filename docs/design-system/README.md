@@ -219,6 +219,8 @@ Les pages de Réglages et l'onboarding lisent les rôles réels pour leurs ligne
 
 **Design v3, Vérifier / Modifier et Recette** : la revue d'un aliment s'ouvre sur une tête (vignette de 80, nom en `title-section` qui suit le champ Nom, badge « Open Food Facts » en `success` pour un produit à code-barres) ; ses valeurs se résument dans une carte nutrition (kcal en `num-lg` dans sa teinte, protéines / glucides / lipides / fibres dans les leurs). Android et le web déplient les champs éditables depuis cette carte (fermée quand l'aliment a déjà des valeurs). La recette montre ses totaux dans la même carte, Enregistrer passe en pleine largeur sur le web ; `lib/ui/nutrition-summary.js` porte le corps de carte commun.
 
+**Design v3, Dépense active et dialogues** : la fiche Dépense active pose la roue des kcal dans une carte plate (le web quitte son champ numérique pour la même roue qu'Android), « Ajouter au budget » en tonal pleine largeur, puis le total du jour (date en `title-section`, kcal en `num-md` `energy-active`) au-dessus d'une carte liste à filets (icône course, nom, kcal, corbeille). Une confirmation destructive s'ouvre sur une bulle de 40 en `error-container` avec la corbeille (`ChompassConfirmDialog(destructive = true)`, `openConfirm({ danger: true })`).
+
 **En attente de décision** (rien n'est implémenté, le comportement actuel reste) :
 
 | Id | Sujet | État actuel |
