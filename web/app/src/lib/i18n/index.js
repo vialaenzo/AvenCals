@@ -159,7 +159,7 @@ export async function catalogDiff(localeId) {
   // Phrase-level verbatim English copies: identical to EN and likely untranslated.
   // Single words (loanwords), formats, URLs, and unit-like strings are allowed.
   // Proper nouns kept verbatim in every locale (official score names).
-  const PROPER_NOUN_VALUES = new Set(["Nutri-Score", "Eco-Score"]);
+  const PROPER_NOUN_VALUES = new Set(["Nutri-Score", "Eco-Score", "Open Food Facts"]);
   const copies = [...keys].filter((k) => {
     const v = cat[k];
     if (typeof v !== "string" || v !== base.get(k)) return false;

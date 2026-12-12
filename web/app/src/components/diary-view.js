@@ -11,7 +11,6 @@ import {
   historyTemplates,
   frequentFoodGroups,
   listFavorites,
-  quickRelogRows,
   filterHistoryTemplates,
   sortHistoryTemplates,
   toggleFavorite,
@@ -99,7 +98,12 @@ import {
   mic,
   moreVert,
   photoCamera,
+  addCircle,
+  autoAwesome,
   coffee as coffeeIcon,
+  moreHoriz,
+  qrCodeScanner,
+  searchIcon,
   smokingRooms,
   timer as timerIcon,
   waterDrop,
@@ -567,15 +571,6 @@ function renderMacros(tubeKeys, entries, targets, optionalGoals, style, trackerC
 /** Food thumbnail of a suggestion row: the food's emoji on a 44 tile (SuggestionRow). */
 function foodThumb(emoji) {
   return `<span class="food-thumb" aria-hidden="true">${escapeHtml(String(emoji || "🍽"))}</span>`;
-}
-
-function tile(action, label, sub, icon, hero = false) {
-  return `
-    <button type="button" class="add-food-tile${hero ? " add-food-tile--hero" : ""}" data-add="${action}">
-      <span class="add-food-tile__icon">${icon}</span>
-      <span class="add-food-tile__label">${label}</span>
-      ${sub ? `<span class="add-food-tile__sub">${sub}</span>` : ""}
-    </button>`;
 }
 
 /**
@@ -1551,65 +1546,35 @@ export class DiaryView extends HTMLElement {
       return;
     }
 
-    const unit = energyUnitFromPrefs(appPrefs);
     this.fabOpen = true;
     this.querySelector(".fab")?.setAttribute("aria-expanded", "true");
 
-    // E11 (decided): no trackers zone here any more. Water, nicotine,
-    // caffeine and fasting are logged from their Home cards (presets, Custom,
-    // Undo), which carry every amount this sheet used to offer.
+    // Design v3 (mockup « Ajouter un aliment »), as on Android: one search
+    // field first (saved foods, then Open Food Facts), three tools under it
+    // (Photo, View More, Barcode), then the Recents / Frequent / Favorites /
+    // Recipes lists in the sheet itself. E11 (decided): no trackers zone here;
+    // they are logged from their Home rows.
     const speech = createSpeechCapture();
-    const relogRows = await quickRelogRows(10);
-    const relogChip = (e, key) => `
-               <button type="button" class="add-food-relog-chip" data-relog="${key}" role="listitem">
-                 <span class="add-food-relog-chip__emoji" aria-hidden="true">${e.emoji ? escapeHtml(String(e.emoji)) : "🍽"}</span>
-                 <span class="add-food-relog-chip__text">
-                   <strong>${escapeHtml(e.name)}</strong>
-                   <span class="add-food-relog-chip__kcal">${formatEnergy(Math.round(e.calories), unit)}</span>
-                 </span>
-                 <span class="add-food-relog-chip__add" aria-hidden="true">${addIcon}</span>
-               </button>`;
-    const relogRow = (entries, prefix) =>
-      entries.length === 0
-        ? ""
-        : `<div class="add-food-relog" role="list">
-             ${entries.map((e, i) => relogChip(e, `${prefix}-${i}`)).join("")}
-           </div>`;
-    const hasRelog = relogRows.recents.length > 0 || relogRows.frequents.length > 0;
-    const quickRelogBlock = `
-      <button type="button" class="add-food-section--action sheet-row" data-add="log-again" aria-label="${t("add_food.open_logged_foods")}">
-        <span class="add-food-section__text">
-          <strong>${t("diary.saved_meals")}</strong>
-          <span class="add-food-section__sub">${t("add_food.saved_meals_sub")}</span>
-        </span>
-        ${chevronRight}
-      </button>
-      ${
-        hasRelog
-          ? `<div class="add-food-relog-stack">
-             ${relogRow(relogRows.recents, "r")}
-             ${relogRow(relogRows.frequents, "f")}
-           </div>`
-          : `<p class="add-food-hint add-food-hint--empty">${t("add_food.quick_relog_empty")}</p>`
-      }`;
+    const placeholder = t("add_food.search_placeholder");
+    const tool = (action, label, icon) => `
+      <button type="button" class="add-food-tool" data-add="${action}">
+        ${icon}
+        <span class="add-food-tool__label">${label}</span>
+      </button>`;
     const body = `
-      <div class="add-food-heroes">
-        ${tile("photo", t("add_food.hero_photo"), t("add_food.hero_photo_sub"), ICONS.photo, true)}
-        ${tile("note", t("add_food.hero_note"), t("add_food.hero_note_sub"), ICONS.note, true)}
+      <div class="search-box add-food-search" data-search-box>
+        <span class="search-box__icon" aria-hidden="true">${searchIcon}</span>
+        <input type="search" class="search-field" data-add-search autocomplete="off" placeholder="${escapeAttr(placeholder)}" aria-label="${escapeAttr(placeholder)}" />
+        <button type="button" class="add-food-search__act add-food-search__act--ai" data-add="analyze" aria-label="${escapeAttr(t("add_food.analyze"))}" hidden>${autoAwesome}</button>
+        <button type="button" class="search-box__clear" data-search-clear aria-label="${escapeAttr(t("diary.note_clear"))}" hidden>${closeIcon}</button>
+        ${speech.supported ? `<button type="button" class="add-food-search__act" data-add="voice" aria-label="${escapeAttr(t("add_food.voice"))}">${mic}</button>` : ""}
       </div>
-      ${quickRelogBlock}
-
-      <p class="add-food-section">${t("add_food.more_section")}</p>
-      <div class="add-food-grid">
-        ${speech.supported ? tile("voice", t("add_food.voice"), "", ICONS.voice) : `<span class="add-food-tile add-food-tile--spacer" aria-hidden="true"></span>`}
-        ${tile("scan", t("add_food.barcode"), "", ICONS.barcode)}
-        ${tile("manual", t("add_food.manual"), "", ICONS.manual)}
-        ${tile("copy", t("add_food.copy"), "", ICONS.copy)}
-        ${tile("frequent", t("add_food.frequent"), "", ICONS.frequent)}
-        ${tile("favorites", t("add_food.favorites"), "", ICONS.favorites)}
-        ${tile("active", t("manual_active.title_short"), "", ICONS.active)}
-        ${tile("recipes", t("diary.tab_recipes"), "", ICONS.recipe)}
+      <div class="add-food-tools" data-add-tools>
+        ${tool("photo", t("add_food.hero_photo"), photoCamera)}
+        ${tool("more", t("diary.view_more"), moreHoriz)}
+        ${tool("scan", t("add_food.barcode"), qrCodeScanner)}
       </div>
+      <div class="saved-meals add-food-lists" data-saved-root><p class="empty-state">${t("diary.loading")}</p></div>
     `;
 
     const sheet = openSheet({
@@ -1627,11 +1592,35 @@ export class DiaryView extends HTMLElement {
       sheet.close();
       location.hash = hash;
     };
+    const input = /** @type {HTMLInputElement|null} */ (sheet.body.querySelector("[data-add-search]"));
+    const tools = /** @type {HTMLElement|null} */ (sheet.body.querySelector("[data-add-tools]"));
+    const analyzeBtn = /** @type {HTMLElement|null} */ (sheet.body.querySelector('[data-add="analyze"]'));
+    const voiceBtn = /** @type {HTMLElement|null} */ (sheet.body.querySelector('[data-add="voice"]'));
 
-    const openSaved = (segment) => {
-      this.openSavedMealsSheet(sheet, appPrefs, segment);
+    const lists = await this.openSavedMealsSheet(null, appPrefs, undefined, {
+      sheet,
+      root: /** @type {HTMLElement} */ (sheet.body.querySelector("[data-saved-root]")),
+    });
+    const onQuery = () => {
+      const q = input?.value ?? "";
+      const searching = q.trim() !== "";
+      if (tools) tools.hidden = searching;
+      if (analyzeBtn) analyzeBtn.hidden = !searching;
+      if (voiceBtn) voiceBtn.hidden = searching;
+      lists?.setQuery(q);
     };
+    input?.addEventListener("input", onQuery);
+    bindSearchClear(sheet.body, onQuery);
 
+    analyzeBtn?.addEventListener("click", () => {
+      const q = (input?.value ?? "").trim();
+      if (!q) return;
+      go(`#/analyze?date=${this.date}&mode=note&prefill=${encodeURIComponent(q)}`);
+    });
+    voiceBtn?.addEventListener("click", () => {
+      sheet.close();
+      this.startVoiceNote();
+    });
     sheet.body.querySelector('[data-add="photo"]')?.addEventListener("click", () => {
       sheet.close();
       if (DEMO) {
@@ -1641,49 +1630,57 @@ export class DiaryView extends HTMLElement {
       }
       openPhotoAiFlow(this.date);
     });
-    sheet.body.querySelector('[data-add="note"]')?.addEventListener("click", () => go(`#/analyze?date=${this.date}&mode=note`));
-    sheet.body.querySelector('[data-add="recents"]')?.addEventListener("click", () => openSaved("RECENTS"));
-    sheet.body.querySelector('[data-add="log-again"]')?.addEventListener("click", () => openSaved("RECENTS"));
-    sheet.body.querySelector('[data-add="frequent"]')?.addEventListener("click", () => openSaved("FREQUENT"));
-    sheet.body.querySelector('[data-add="favorites"]')?.addEventListener("click", () => openSaved("FAVORITES"));
-    sheet.body.querySelector('[data-add="recipes"]')?.addEventListener("click", () => openSaved("RECIPES"));
-    sheet.body.querySelector('[data-add="manual"]')?.addEventListener("click", () => go(`#/entry/new?date=${this.date}`));
-    sheet.body.querySelector('[data-add="active"]')?.addEventListener("click", () => {
-      sheet.close();
-      this.openManualActiveSheet();
-    });
     sheet.body.querySelector('[data-add="scan"]')?.addEventListener("click", () => go(`#/scan?date=${this.date}`));
-    sheet.body.querySelector('[data-add="copy"]')?.addEventListener("click", () => {
-      this.openCopyFromDaySheet(sheet);
+    sheet.body.querySelector('[data-add="more"]')?.addEventListener("click", () => this.openMoreWaysSheet(sheet, speech.supported));
+  }
+
+  /**
+   * « View More » of the Add food sheet: the ways to log that are not in its
+   * tool row (note, voice, manual entry, copy from a day, active burn).
+   * @param {ReturnType<typeof openSheet>} parentSheet
+   * @param {boolean} voiceSupported
+   */
+  openMoreWaysSheet(parentSheet, voiceSupported) {
+    const row = (action, label, icon) => `
+      <button type="button" class="more-ways__row" data-more="${action}">
+        <span class="more-ways__icon" aria-hidden="true">${icon}</span>
+        <span class="more-ways__label">${label}</span>
+        ${chevronRight}
+      </button>`;
+    const sheet = openSheet({
+      title: t("add_food.more_section"),
+      body: `<div class="more-ways">
+        ${row("note", t("add_food.hero_note"), ICONS.note)}
+        ${voiceSupported ? row("voice", t("add_food.voice"), ICONS.voice) : ""}
+        ${row("manual", t("add_food.manual"), ICONS.manual)}
+        ${row("copy", t("add_food.copy"), ICONS.copy)}
+        ${row("active", t("manual_active.title_short"), ICONS.active)}
+      </div>`,
     });
-    sheet.body.querySelector('[data-add="voice"]')?.addEventListener("click", () => {
+    const closeBoth = () => {
       sheet.close();
+      parentSheet?.close();
+    };
+    const on = (action, fn) => sheet.body.querySelector(`[data-more="${action}"]`)?.addEventListener("click", fn);
+    on("note", () => {
+      closeBoth();
+      location.hash = `#/analyze?date=${this.date}&mode=note`;
+    });
+    on("voice", () => {
+      closeBoth();
       this.startVoiceNote();
     });
-
-    sheet.body.querySelectorAll("[data-relog]").forEach((btn) => {
-      btn.addEventListener("click", async () => {
-        const key = btn.getAttribute("data-relog") || "";
-        const dash = key.indexOf("-");
-        const prefix = dash >= 0 ? key.slice(0, dash) : "";
-        const idx = Number(dash >= 0 ? key.slice(dash + 1) : key);
-        const list = prefix === "f" ? relogRows.frequents : relogRows.recents;
-        const entry = list[idx];
-        if (!entry) return;
-        sheet.close();
-        // AvenCals: an entry logged from a still-saved recipe opens that
-        // recipe's review (grams per ingredient) instead of re-logging as is.
-        const recipe = entry.recipeId ? (await listRecipes()).find((r) => r.id === entry.recipeId) : null;
-        if (recipe) {
-          openRecipeReview({ recipe, appPrefs, date: this.date, onLogged: () => this.render() });
-          return;
-        }
-        const mealType = guessMealTypeFromPrefs(appPrefs);
-        const now = new Date();
-        const time = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
-        await foodEntries.put(duplicatedForLogging(entry, this.date, time, mealType));
-        this.render();
-      });
+    on("manual", () => {
+      closeBoth();
+      location.hash = `#/entry/new?date=${this.date}`;
+    });
+    on("copy", () => {
+      sheet.close();
+      this.openCopyFromDaySheet(parentSheet);
+    });
+    on("active", () => {
+      closeBoth();
+      this.openManualActiveSheet();
     });
   }
 
@@ -1924,7 +1921,18 @@ export class DiaryView extends HTMLElement {
    * @param {Awaited<ReturnType<typeof prefs.load>>} appPrefs
    * @param {"RECENTS"|"FREQUENT"|"FAVORITES"|"RECIPES"} [initialSegment]
    */
-  async openSavedMealsSheet(parentSheet, appPrefs, initialSegment) {
+  /**
+   * The saved-food lists (Recents with its search, Frequent, Favorites,
+   * Recipes). Opens its own sheet, or with `embed` paints into `embed.root`
+   * of a host sheet (the Add food sheet): the host owns the search field and
+   * drives it through the returned `setQuery`.
+   * @param {ReturnType<typeof openSheet>|null} parentSheet
+   * @param {any} appPrefs
+   * @param {string} [initialSegment]
+   * @param {{ sheet: ReturnType<typeof openSheet>, root: HTMLElement }} [embed]
+   * @returns {Promise<{ setQuery: (q: string) => void }>}
+   */
+  async openSavedMealsSheet(parentSheet, appPrefs, initialSegment, embed) {
     const unit = energyUnitFromPrefs(appPrefs);
     let segment = initialSegment || appPrefs.lastSavedMealsSegment || "RECENTS";
     const sortPref = appPrefs.lastSavedMealsSort;
@@ -1933,10 +1941,13 @@ export class DiaryView extends HTMLElement {
     let recentsQuery = "";
     /** @type {import('../lib/chompass-core/models.js').FoodEntry[] | null} */
     let recentsCache = null;
-    const sheet = openSheet({
-      title: t("diary.saved_meals"),
-      body: `<div class="saved-meals" data-saved-root><p class="empty-state">${t("diary.loading")}</p></div>`,
-    });
+    const sheet =
+      embed?.sheet ??
+      openSheet({
+        title: t("diary.saved_meals"),
+        body: `<div class="saved-meals" data-saved-root><p class="empty-state">${t("diary.loading")}</p></div>`,
+      });
+    const searching = () => !!embed && recentsQuery.trim() !== "";
 
     // AvenCals: the Recents search also finds products on Open Food Facts by
     // name, listed below your own foods; a pick opens the entry form like a
@@ -1951,7 +1962,7 @@ export class DiaryView extends HTMLElement {
       if (empty) /** @type {HTMLElement} */ (empty).hidden = !!block;
       off.bind(box, (product) => {
         sheet.close();
-        parentSheet.close();
+        parentSheet?.close();
         const prefill = { ...product, mealType: guessMealTypeFromPrefs(appPrefs), source: "barcode" };
         location.hash = `#/entry/new?date=${encodeURIComponent(this.date)}&prefill=${encodeURIComponent(JSON.stringify(prefill))}`;
       });
@@ -1976,12 +1987,16 @@ export class DiaryView extends HTMLElement {
         entry: e,
       }));
 
-    const foodRowsHtml = (rows, listAttr = "") =>
-      rows.length
+    /** Rows the quick-add buttons point at, by index (embedded lists only). */
+    /** @type {import('../lib/chompass-core/models.js').FoodEntry[]} */
+    let quickEntries = [];
+    const foodRowsHtml = (rows, listAttr = "") => {
+      if (embed) quickEntries = rows.map((r) => r.entry);
+      return rows.length
         ? `<div class="recents-list sheet-recents"${listAttr}>
                 ${rows
                   .map(
-                    (r) => `
+                    (r, i) => `
                   <div class="saved-row">
                     <button type="button" class="saved-row__main" data-prefill='${escapeAttr(JSON.stringify(toPrefill(r.entry)))}'${r.entry.recipeId ? ` data-recipe-ref="${escapeAttr(r.entry.recipeId)}"` : ""}>
                       ${foodThumb(r.entry.emoji)}
@@ -1995,13 +2010,37 @@ export class DiaryView extends HTMLElement {
                         ? `<button type="button" class="saved-row__edit" data-edit-favorite="${escapeAttr(r.favEditId)}" aria-label="${t("diary.edit_saved_food")}" title="${t("diary.edit_saved_food")}">${editIcon}</button>`
                         : ""
                     }
+                    ${
+                      embed
+                        ? `<button type="button" class="saved-row__add" data-quick-add="${i}" aria-label="${escapeAttr(`${t("a11y.add_food")}, ${r.label}`)}">${addCircle}</button>`
+                        : ""
+                    }
                   </div>`,
                   )
                   .join("")}
               </div>`
         : `<p class="empty-state empty-state--inline"${listAttr}>${t("diary.nothing")}</p>`;
+    };
 
     const bindPrefills = (root) => {
+      root.querySelectorAll("[data-quick-add]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const entry = quickEntries[Number(btn.getAttribute("data-quick-add"))];
+          if (!entry) return;
+          sheet.close();
+          parentSheet?.close();
+          // A row logged from a still-saved recipe opens that recipe's review.
+          const recipe = entry.recipeId ? (await listRecipes()).find((r) => r.id === entry.recipeId) : null;
+          if (recipe) {
+            openRecipeReview({ recipe, appPrefs, date: this.date, onLogged: () => this.render() });
+            return;
+          }
+          const now = new Date();
+          const time = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+          await foodEntries.put(duplicatedForLogging(entry, this.date, time, guessMealTypeFromPrefs(appPrefs)));
+          this.render();
+        });
+      });
       root.querySelectorAll("[data-prefill]").forEach((btn) => {
         btn.addEventListener("click", async () => {
           const raw = btn.getAttribute("data-prefill");
@@ -2017,7 +2056,7 @@ export class DiaryView extends HTMLElement {
           }
           const prefill = JSON.parse(raw);
           sheet.close();
-          parentSheet.close();
+          parentSheet?.close();
           location.hash = `#/entry/new?date=${this.date}&fromSaved=1&prefill=${encodeURIComponent(JSON.stringify(prefill))}`;
         });
       });
@@ -2031,8 +2070,20 @@ export class DiaryView extends HTMLElement {
     };
 
     const renderTab = async () => {
-      const root = sheet.body.querySelector("[data-saved-root]");
+      const root = embed?.root ?? sheet.body.querySelector("[data-saved-root]");
       if (!root) return;
+      if (searching()) {
+        // Searching from the host field: your own matches, then the databases;
+        // the tabs come back when the field is cleared (mockup).
+        if (!recentsCache) recentsCache = await historyTemplates();
+        root.innerHTML = `
+          <p class="add-food-sec">${t("add_food.hero_recents")}</p>
+          ${foodRowsHtml(recentsMapped(recentsCache), ` data-saved-list`)}
+          <div class="recents-list sheet-recents" data-off-results></div>`;
+        paintOff();
+        bindPrefills(root);
+        return;
+      }
       /** @type {Array<{label: string, kcal: string, meta: string, entry: import('../lib/chompass-core/models.js').FoodEntry, count?: number, favEditId?: string}>} */
       let rows = [];
       if (segment === "RECENTS") {
@@ -2144,7 +2195,7 @@ export class DiaryView extends HTMLElement {
       }
 
       const recentsChrome =
-        segment === "RECENTS"
+        segment === "RECENTS" && !embed
           ? `${searchBoxHtml({ attrs: "data-saved-search", placeholder: t("saved_meals.search_placeholder"), value: recentsQuery, extraClass: "saved-meals-search" })}
         <div class="saved-sort seg" role="group">
           ${["recent", "name", "size"]
@@ -2199,13 +2250,29 @@ export class DiaryView extends HTMLElement {
           const id = btn.getAttribute("data-edit-favorite");
           if (!id) return;
           sheet.close();
-          parentSheet.close();
+          parentSheet?.close();
           location.hash = `#/entry/favorite/${id}`;
         });
       });
     };
 
     await renderTab();
+    return {
+      setQuery: (q) => {
+        const was = searching();
+        recentsQuery = q;
+        off.schedule(recentsQuery);
+        if (was !== searching()) {
+          renderTab();
+          return;
+        }
+        const root = embed?.root;
+        if (root && searching()) {
+          paintRecentsList(root);
+          paintOff();
+        }
+      },
+    };
   }
 
   /** @param {ReturnType<typeof openSheet>} parentSheet */
@@ -2266,7 +2333,7 @@ export class DiaryView extends HTMLElement {
         await foodEntries.put(duplicatedForLogging(e, this.date, undefined, meal));
       }
       sheet.close();
-      parentSheet.close();
+      parentSheet?.close();
       this.render();
     });
   }

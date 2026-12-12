@@ -1,5 +1,8 @@
 package app.chompass.ui.home
 
+import app.chompass.ui.theme.AvenTheme
+import app.chompass.ui.theme.AvenSpace
+import app.chompass.ui.theme.CapsuleShape
 import app.chompass.ui.icons.AvenIcons
 import app.chompass.ui.components.SplitDecimalWheelPicker
 
@@ -733,15 +736,11 @@ fun FoodResultSheet(
                                 ),
                         )
                     } else {
-                        Box(
-                            Modifier
-                                .size(72.dp)
-                                .clip(MaterialTheme.shapes.large)
-                                .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.06f)),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Text(effectiveAnalysis.emoji ?: "🍽", fontSize = 36.sp)
-                        }
+                        ReviewFoodHeader(
+                            emoji = effectiveAnalysis.emoji ?: "🍽",
+                            name = name,
+                            fromBarcode = source == FoodSource.BARCODE,
+                        )
                     }
                 }
             }
@@ -1033,18 +1032,16 @@ fun FoodResultSheet(
                             if (macrosRowsVisible) R.string.cd_expanded else R.string.cd_collapsed,
                         ),
                     ) {
-                        Text(
-                            stringResource(
-                                R.string.home_macro_card_summary,
-                                kcalSummary,
-                                proteinSummary,
-                                carbsSummary,
-                                fatSummary,
-                                fiberSummary,
-                            ),
-                            style = AvenType.bodyLg,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
+                        // Design v3 (mockup « Vérifier l'aliment »): kcal large in its
+                        // tone, then the four macros in theirs; tapping still opens
+                        // the editable rows.
+                        ReviewNutritionSummary(
+                            kcal = kcalSummary,
+                            energyUnit = energyUnitLabel(),
+                            protein = proteinSummary,
+                            carbs = carbsSummary,
+                            fat = fatSummary,
+                            fiber = fiberSummary,
                             modifier = Modifier.weight(1f),
                         )
                         Icon(
@@ -1804,5 +1801,108 @@ internal fun ResultSheetTipStripStressPreviewContent() {
             onApplyTip = {},
             onAddPhoto = {},
         )
+    }
+}
+
+/**
+ * Design v3 head of the review sheet (mockup « Vérifier l'aliment »): an 80
+ * emoji tile, the food's name in `title-section` (follows the Name field) and
+ * the source badge when the values come from a packaged-food database.
+ */
+@Composable
+internal fun ReviewFoodHeader(
+    emoji: String,
+    name: String,
+    fromBarcode: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    val colors = AvenTheme.colors
+    Row(
+        modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        Box(
+            Modifier
+                .size(80.dp)
+                .clip(MaterialTheme.shapes.large)
+                .background(colors.surfaceContainerHigh),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(emoji, fontSize = 46.sp)
+        }
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            if (name.isNotBlank()) {
+                Text(
+                    name,
+                    style = AvenType.titleSection,
+                    color = colors.onSurface,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            if (fromBarcode) {
+                Row(
+                    Modifier
+                        .clip(CapsuleShape)
+                        .background(colors.successContainer)
+                        .padding(horizontal = AvenSpace.s8, vertical = AvenSpace.s4),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(AvenSpace.s4),
+                ) {
+                    Icon(
+                        AvenIcons.Filled.Verified,
+                        contentDescription = null,
+                        tint = colors.success,
+                        modifier = Modifier.size(16.dp),
+                    )
+                    Text(
+                        stringResource(R.string.food_search_source_off),
+                        style = AvenType.labelSm,
+                        color = colors.success,
+                        maxLines = 1,
+                    )
+                }
+            }
+        }
+    }
+}
+
+/** The review's nutrition card (mockup): kcal in `num-lg` and `kcal`, then the four macros. */
+@Composable
+internal fun ReviewNutritionSummary(
+    kcal: String,
+    energyUnit: String,
+    protein: String,
+    carbs: String,
+    fat: String,
+    fiber: String,
+    modifier: Modifier = Modifier,
+) {
+    val colors = AvenTheme.colors
+    val grams = stringResource(R.string.unit_g)
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(kcal, style = AvenType.numLg, color = colors.kcal, maxLines = 1)
+            Text(
+                energyUnit,
+                style = AvenType.caption,
+                color = colors.onSurfaceVariant,
+                modifier = Modifier.padding(bottom = AvenSpace.s4),
+            )
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(AvenSpace.s16)) {
+            listOf(
+                Triple(R.string.nutrition_label_protein, protein, colors.macroProtein),
+                Triple(R.string.nutrition_label_carbs, carbs, colors.macroCarbsText),
+                Triple(R.string.nutrition_label_fat, fat, colors.macroFat),
+                Triple(R.string.nutrition_label_fiber, fiber, colors.macroFiber),
+            ).forEach { (label, value, tone) ->
+                Column {
+                    Text(stringResource(label), style = AvenType.labelSm, color = tone, maxLines = 1)
+                    Text("$value $grams", style = AvenType.numSm, color = colors.onSurface, maxLines = 1)
+                }
+            }
+        }
     }
 }
