@@ -53,7 +53,21 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.isSpecified
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.rememberTextMeasurer
+import app.chompass.ui.theme.AvenFieldShape
+import app.chompass.ui.theme.AvenSize
+import app.chompass.ui.theme.AvenSpace
 import app.chompass.BuildConfig
 import app.chompass.R
 import app.chompass.models.ServingUnitOption
@@ -86,17 +100,148 @@ import androidx.compose.ui.semantics.SemanticsProperties
 
 import kotlin.math.roundToInt
 
-// Height of one wheel row; the typed field uses it too.
-internal val ITEM_HEIGHT = 48.dp
+/** Height of one wheel row (`.a-wheel`, rows of 40). */
+internal val WHEEL_ROW_HEIGHT = 40.dp
 private const val VISIBLE_ITEMS = 5
-private val ROW_HEIGHT = ITEM_HEIGHT * VISIBLE_ITEMS
+/** Height of a wheel: five rows (200). */
+private val WHEEL_HEIGHT = WHEEL_ROW_HEIGHT * VISIBLE_ITEMS
+/** Typed-entry field that replaces the wheel on tap: keeps a 48 touch target. */
+internal val TYPE_FIELD_HEIGHT = AvenSize.touch
 /** Unit wheels and other tiny ranges: kill ballistic fling so a flick is one row. */
 private const val SHORT_LIST_ITEM_COUNT = 5
+/** Top and bottom fades of the wheel (64 each). */
+private val WheelFadeHeight = 64.dp
+/** Narrowest wheel column (`.wheel-col`, min-width 64). */
+private val WheelColumnMinWidth = 64.dp
+/** Side room around the widest label of a column. */
+private val WheelColumnPadding = AvenSpace.s8
+/** Gap between columns, separators and the unit (`.a-wheel`, gap 4). */
+private val WheelGap = AvenSpace.s4
+/** Narrowest unit label slot (`min-width: 40px` in the mockup). */
+private val WheelUnitMinWidth = 40.dp
+/** Inset of the selection band from the wheel sides (8). */
+private val WheelBandInset = AvenSpace.s8
+/** Opacity of the `primary-container` selection band (prototype: 70 %, decision over the README's 40 %). */
+private const val WheelBandAlpha = 0.7f
+/** Columns longer than this measure their width on a sample of labels (the ends included). */
+private const val WheelWidthSampleCount = 32
 
 /**
- * Scrolling wheel picker. Items snap to the center row. The highlighted row
- * sits on a `primary-container` band at 40 % (WheelPicker, design system step 4);
- * rows away from center fade to onSurfaceVariant.
+ * Frame shared by every wheel (`.a-wheel` of the design v3 mockup): 200 high
+ * (five rows of 40), ONE selection band (`primary-container` at 70 %,
+ * `radius-md`, 8 from the sides) behind all its columns, and 64 fades at the
+ * top and bottom. [content] is a [RowScope]: wheel columns ([WheelPicker] with
+ * `showSelectionHighlight = false`), separators ([WheelSeparator]) and the
+ * unit ([WheelUnitLabel]), laid out as one group centred in the frame, 4
+ * apart. Give columns `Modifier.weight(1f, fill = false)` so a narrow frame
+ * shrinks them instead of pushing the unit out.
+ *
+ * @param fadeColor colour the rows fade to. [Color.Unspecified] (default)
+ *   fades the rows themselves to transparent, so the wheel melts into
+ *   whatever it sits on (glass sheet, card, dialog). Pass a solid colour to
+ *   paint the mockup's `--wheel-bg` gradient instead.
+ */
+@Composable
+fun WheelFrame(
+    modifier: Modifier = Modifier,
+    fadeColor: Color = Color.Unspecified,
+    content: @Composable RowScope.() -> Unit,
+) {
+    Box(
+        modifier
+            .fillMaxWidth()
+            .height(WHEEL_HEIGHT),
+        contentAlignment = Alignment.Center,
+    ) {
+        WheelSelectionHighlight()
+        Row(
+            Modifier
+                .fillMaxSize()
+                .wheelFade(fadeColor),
+            horizontalArrangement = Arrangement.spacedBy(WheelGap, Alignment.CenterHorizontally),
+            verticalAlignment = Alignment.CenterVertically,
+            content = content,
+        )
+    }
+}
+
+/** Top and bottom fades of [WheelFrame] (64 each): a painted gradient, or an alpha mask when unspecified. */
+private fun Modifier.wheelFade(fadeColor: Color): Modifier =
+    if (fadeColor.isSpecified) {
+        drawWithContent {
+            drawContent()
+            val fade = WheelFadeHeight.toPx().coerceAtMost(size.height / 2f)
+            val clear = fadeColor.copy(alpha = 0f)
+            drawRect(
+                brush = Brush.verticalGradient(listOf(fadeColor, clear), startY = 0f, endY = fade),
+                size = Size(size.width, fade),
+            )
+            drawRect(
+                brush = Brush.verticalGradient(
+                    listOf(clear, fadeColor),
+                    startY = size.height - fade,
+                    endY = size.height,
+                ),
+                topLeft = Offset(0f, size.height - fade),
+                size = Size(size.width, fade),
+            )
+        }
+    } else {
+        graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
+            .drawWithContent {
+                drawContent()
+                if (size.height <= 0f) return@drawWithContent
+                val fade = (WheelFadeHeight.toPx() / size.height).coerceAtMost(0.5f)
+                drawRect(
+                    brush = Brush.verticalGradient(
+                        0f to Color.Transparent,
+                        fade to Color.Black,
+                        1f - fade to Color.Black,
+                        1f to Color.Transparent,
+                    ),
+                    blendMode = BlendMode.DstIn,
+                )
+            }
+    }
+
+/**
+ * Unit next to the numbers of a wheel (« kcal », « kg »): `label` in
+ * `on-surface-variant`, in a slot of at least 40 so the group keeps its
+ * balance.
+ */
+@Composable
+fun WheelUnitLabel(unit: String, modifier: Modifier = Modifier) {
+    Text(
+        unit,
+        style = AvenType.label,
+        color = AvenTheme.colors.onSurfaceVariant,
+        modifier = modifier.widthIn(min = WheelUnitMinWidth),
+        maxLines = 1,
+        softWrap = false,
+    )
+}
+
+/** Separator between two columns of a wheel (decimal comma, clock colon): `num-md` in `on-surface`. */
+@Composable
+fun WheelSeparator(text: String, modifier: Modifier = Modifier) {
+    Text(
+        text,
+        style = AvenType.numMd,
+        color = AvenTheme.colors.onSurface,
+        modifier = modifier,
+        maxLines = 1,
+    )
+}
+
+/**
+ * Scrolling wheel picker (`.a-wheel` of the design v3 mockup). Items snap to
+ * the centre row. Every row reads `num-md` (20/24 bold); only the colour
+ * changes: `on-surface` on the selected row, `on-surface-variant` elsewhere.
+ *
+ * By default the wheel draws its own [WheelFrame] (200 high, the band, the
+ * fades) with the column and the optional [unit] centred as a group. With
+ * [showSelectionHighlight] = false it is a bare column for a parent
+ * [WheelFrame] that holds several columns under one band.
  */
 @Composable
 fun <T> WheelPicker(
@@ -106,11 +251,49 @@ fun <T> WheelPicker(
     modifier: Modifier = Modifier,
     label: @Composable (T) -> String = { it.toString() },
     /**
-     * When false, the wheel does not paint its own selected-row band. Used when
-     * several wheels share one band painted by the parent.
+     * When false, the wheel is a bare column without frame, band or fades:
+     * put it inside a [WheelFrame] next to its sibling columns.
      */
     showSelectionHighlight: Boolean = true,
     onCenterTap: (() -> Unit)? = null,
+    /** Unit right next to the numbers (« kcal »), see [WheelUnitLabel]. */
+    unit: String? = null,
+    /** See [WheelFrame]. */
+    fadeColor: Color = Color.Unspecified,
+) {
+    if (items.isEmpty()) return
+    if (showSelectionHighlight) {
+        WheelFrame(modifier = modifier, fadeColor = fadeColor) {
+            WheelColumn(items, selected, onSelect, label, onCenterTap, Modifier.weight(1f, fill = false))
+            if (unit != null) WheelUnitLabel(unit)
+        }
+    } else if (unit != null) {
+        Row(
+            modifier,
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(WheelGap),
+        ) {
+            WheelColumn(items, selected, onSelect, label, onCenterTap, Modifier.weight(1f, fill = false))
+            WheelUnitLabel(unit)
+        }
+    } else {
+        WheelColumn(items, selected, onSelect, label, onCenterTap, modifier)
+    }
+}
+
+/**
+ * One column of a wheel: the snapping list, 200 high, as wide as its widest
+ * label (at least 64). No band and no fade: [WheelFrame] draws them once for
+ * all its columns.
+ */
+@Composable
+internal fun <T> WheelColumn(
+    items: List<T>,
+    selected: T,
+    onSelect: (T) -> Unit,
+    label: @Composable (T) -> String,
+    onCenterTap: (() -> Unit)?,
+    modifier: Modifier = Modifier,
 ) {
     if (items.isEmpty()) return
     val initialIndex = items.indexOf(selected).coerceAtLeast(0)
@@ -175,12 +358,28 @@ fun <T> WheelPicker(
             listState.scrollToItem(targetIndex)
         }
     }
+
+    // Column width: the widest label in `num-md` (sampled on long numeric
+    // ranges, whose ends carry the most digits), at least 64. A fixed width
+    // keeps the centred group still while the wheel turns.
+    val sampleLabels = wheelWidthSampleIndices(items.size).map { label(items[it]) }
+    val measurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+    val rowStyle = AvenType.numMd
+    val columnWidth = remember(sampleLabels, rowStyle, density) {
+        val widest = sampleLabels.maxOfOrNull { text ->
+            measurer.measure(text, rowStyle, maxLines = 1, softWrap = false).size.width
+        } ?: 0
+        with(density) { widest.toDp() } + WheelColumnPadding * 2
+    }.coerceAtLeast(WheelColumnMinWidth)
+
     // A11y (audit H1): focus on the wheel container announces the live center
     // value as the state, so TalkBack reads the picker without scrolling it.
     val currentStateLabel = label(selected)
     Box(
         modifier = modifier
-            .height(ROW_HEIGHT)
+            .width(columnWidth)
+            .height(WHEEL_HEIGHT)
             .semantics {
                 stateDescription = currentStateLabel
                 // Debug-only: dumps otherwise show only the centered row, which
@@ -189,18 +388,12 @@ fun <T> WheelPicker(
             },
         contentAlignment = Alignment.Center
     ) {
-        // Shared selected-row band. Parents that paint one band across several
-        // wheels pass showSelectionHighlight = false.
-        if (showSelectionHighlight) {
-            WheelSelectionHighlight(Modifier.align(Alignment.Center))
-        }
-
         LazyColumn(
             state = listState,
             flingBehavior = fling,
             horizontalAlignment = Alignment.CenterHorizontally,
-            contentPadding = androidx.compose.foundation.layout.PaddingValues(vertical = ITEM_HEIGHT * (VISIBLE_ITEMS / 2)),
-            modifier = Modifier.fillMaxWidth()
+            contentPadding = androidx.compose.foundation.layout.PaddingValues(vertical = WHEEL_ROW_HEIGHT * (VISIBLE_ITEMS / 2)),
+            modifier = Modifier.fillMaxSize()
         ) {
             // Keyed by value: day lists change size (31→30) and an unkeyed
             // count-based item scope recycles rows across shifted positions
@@ -209,21 +402,19 @@ fun <T> WheelPicker(
                 val item = items[index]
                 val isSelected = index == centerIndex
                 val rowText = label(item)
-                val alpha by animateFloatAsState(
-                    targetValue = if (isSelected) 1f else 0.6f,
-                    label = "wheelAlpha"
-                )
+                // Design v3: one size for every row (`num-md`); only the colour
+                // tells the selected row apart.
                 val textColor by animateColorAsState(
                     targetValue = if (isSelected) {
                         AvenTheme.colors.onSurface
                     } else {
-                        MaterialTheme.colorScheme.onSurfaceVariant
+                        AvenTheme.colors.onSurfaceVariant
                     },
                     label = "wheelTextColor"
                 )
                 Box(
                     modifier = Modifier
-                        .height(ITEM_HEIGHT)
+                        .height(WHEEL_ROW_HEIGHT)
                         .fillMaxWidth()
                         .then(
                             if (isSelected && onCenterTap != null) {
@@ -247,11 +438,9 @@ fun <T> WheelPicker(
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
-                        label(item),
-                        style = MaterialTheme.typography.titleLarge,
-                        fontSize = if (isSelected) 24.sp else 20.sp,
-                        fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
-                        color = textColor.copy(alpha = alpha),
+                        rowText,
+                        style = AvenType.numMd,
+                        color = textColor,
                         maxLines = 1,
                         softWrap = false
                     )
@@ -259,6 +448,18 @@ fun <T> WheelPicker(
             }
         }
     }
+}
+
+/**
+ * Indices whose labels size a wheel column: all of them, or an even sample
+ * that includes both ends. Independent of the selection, so the column keeps
+ * its width while the wheel turns.
+ */
+internal fun wheelWidthSampleIndices(size: Int): List<Int> {
+    if (size <= 0) return emptyList()
+    if (size <= WheelWidthSampleCount) return (0 until size).toList()
+    val step = (size - 1).toDouble() / (WheelWidthSampleCount - 1)
+    return (0 until WheelWidthSampleCount).map { (it * step).roundToInt() }.distinct()
 }
 
 /** Day / month / year column in [DateWheelPicker]. */
@@ -308,6 +509,8 @@ fun DateWheelPicker(
     maxYear: Int = LocalDate.now().year,
     modifier: Modifier = Modifier,
     onTypedDraftChange: (digits: String?) -> Unit = {},
+    /** See [WheelFrame]. */
+    fadeColor: Color = Color.Unspecified,
 ) {
     val locale = Locale.getDefault()
     val months = remember { (1..12).toList() }
@@ -343,53 +546,44 @@ fun DateWheelPicker(
         return
     }
     MagnitudeWheelChrome(showHint = false, onType = { setTyped(true) }, modifier = modifier) {
-        Box(
-            modifier = Modifier.fillMaxWidth().height(ROW_HEIGHT),
-            contentAlignment = Alignment.Center
-        ) {
-            WheelSelectionHighlight(Modifier.align(Alignment.Center))
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                columnOrder.forEach { column ->
-                    when (column) {
-                        DateWheelColumn.DAY -> WheelPicker(
-                            items = days,
-                            selected = selected.dayOfMonth.coerceAtMost(daysInMonth),
-                            onSelect = { d -> onSelect(LocalDate.of(selected.year, selected.monthValue, d)) },
-                            modifier = Modifier.weight(0.5f),
-                            showSelectionHighlight = false,
-                            onCenterTap = { setTyped(true) },
-                        )
-                        DateWheelColumn.MONTH -> WheelPicker(
-                            items = months,
-                            selected = selected.monthValue,
-                            onSelect = { m ->
-                                val clampedDay = selected.dayOfMonth.coerceAtMost(
-                                    YearMonth.of(selected.year, m).lengthOfMonth()
-                                )
-                                onSelect(LocalDate.of(selected.year, m, clampedDay))
-                            },
-                            label = { monthNames[it - 1] },
-                            modifier = Modifier.weight(1.2f),
-                            showSelectionHighlight = false,
-                            onCenterTap = { setTyped(true) },
-                        )
-                        DateWheelColumn.YEAR -> WheelPicker(
-                            items = years,
-                            selected = selected.year,
-                            onSelect = { y ->
-                                val clampedDay = selected.dayOfMonth.coerceAtMost(
-                                    YearMonth.of(y, selected.monthValue).lengthOfMonth()
-                                )
-                                onSelect(LocalDate.of(y, selected.monthValue, clampedDay))
-                            },
-                            modifier = Modifier.weight(0.7f),
-                            showSelectionHighlight = false,
-                            onCenterTap = { setTyped(true) },
-                        )
-                    }
+        // One band and one pair of fades across the three columns.
+        WheelFrame(fadeColor = fadeColor) {
+            columnOrder.forEach { column ->
+                when (column) {
+                    DateWheelColumn.DAY -> WheelColumn(
+                        items = days,
+                        selected = selected.dayOfMonth.coerceAtMost(daysInMonth),
+                        onSelect = { d -> onSelect(LocalDate.of(selected.year, selected.monthValue, d)) },
+                        label = { it.toString() },
+                        onCenterTap = { setTyped(true) },
+                        modifier = Modifier.weight(1f, fill = false),
+                    )
+                    DateWheelColumn.MONTH -> WheelColumn(
+                        items = months,
+                        selected = selected.monthValue,
+                        onSelect = { m ->
+                            val clampedDay = selected.dayOfMonth.coerceAtMost(
+                                YearMonth.of(selected.year, m).lengthOfMonth()
+                            )
+                            onSelect(LocalDate.of(selected.year, m, clampedDay))
+                        },
+                        label = { monthNames[it - 1] },
+                        onCenterTap = { setTyped(true) },
+                        modifier = Modifier.weight(1f, fill = false),
+                    )
+                    DateWheelColumn.YEAR -> WheelColumn(
+                        items = years,
+                        selected = selected.year,
+                        onSelect = { y ->
+                            val clampedDay = selected.dayOfMonth.coerceAtMost(
+                                YearMonth.of(y, selected.monthValue).lengthOfMonth()
+                            )
+                            onSelect(LocalDate.of(y, selected.monthValue, clampedDay))
+                        },
+                        label = { it.toString() },
+                        onCenterTap = { setTyped(true) },
+                        modifier = Modifier.weight(1f, fill = false),
+                    )
                 }
             }
         }
@@ -430,7 +624,7 @@ private fun DateTypeField(
     Row(
         modifier
             .fillMaxWidth()
-            .height(ITEM_HEIGHT),
+            .height(TYPE_FIELD_HEIGHT),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
@@ -447,9 +641,7 @@ private fun DateTypeField(
                     if (digits.length == 8) parseDateDigits(digits, order, minYear, maxYear)?.let(onChange)
                 },
                 singleLine = true,
-                textStyle = MaterialTheme.typography.titleLarge.copy(
-                    fontSize = 24.sp,
-                    fontWeight = FontWeight.SemiBold,
+                textStyle = AvenType.numMd.copy(
                     color = AvenTheme.colors.onSurface,
                     textAlign = TextAlign.Center,
                 ),
@@ -511,18 +703,18 @@ private fun formatDateDigits(digits: String, order: List<DateWheelColumn>): Stri
 private fun formatDateDigits(date: LocalDate, order: List<DateWheelColumn>): String =
     formatDateDigits(dateWheelDigits(date, order), order)
 
-/** Opacity of the `primary-container` selection band (WheelPicker). */
-private const val WheelBandAlpha = 0.4f
-
+/**
+ * The selection band of a wheel (`.a-wheel .band`): one row high (40),
+ * `primary-container` at 70 %, `radius-md`, 8 from the sides.
+ */
 @Composable
 internal fun WheelSelectionHighlight(modifier: Modifier = Modifier) {
-    // Selection band (WheelPicker): `primary-container` at 40 %, radius-md.
-    val shape = MaterialTheme.shapes.medium
     Box(
         modifier
             .fillMaxWidth()
-            .height(ITEM_HEIGHT)
-            .clip(shape)
+            .padding(horizontal = WheelBandInset)
+            .height(WHEEL_ROW_HEIGHT)
+            .clip(AvenFieldShape)
             .background(AvenTheme.colors.primaryContainer.copy(alpha = WheelBandAlpha))
     )
 }
@@ -536,7 +728,9 @@ fun NumericWheelPicker(
     max: Int,
     unit: String? = null,
     modifier: Modifier = Modifier,
-    step: Int = 1
+    step: Int = 1,
+    /** See [WheelFrame]. */
+    fadeColor: Color = Color.Unspecified,
 ) {
     val clamped = value.coerceIn(min, max)
     val items = remember(min, max, step, clamped) {
@@ -565,20 +759,14 @@ fun NumericWheelPicker(
         return
     }
     MagnitudeWheelChrome(showHint = false, onType = { setTyped(true) }, modifier = modifier) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.Center
-        ) {
-            WheelPicker(
-                items = items,
-                selected = clamped,
-                onSelect = onValueChange,
-                modifier = Modifier.weight(1f),
-                onCenterTap = { setTyped(true) },
-            )
-            MagnitudeUnitLabel(unit)
-        }
+        WheelPicker(
+            items = items,
+            selected = clamped,
+            onSelect = onValueChange,
+            onCenterTap = { setTyped(true) },
+            unit = unit,
+            fadeColor = fadeColor,
+        )
     }
 }
 
@@ -590,7 +778,9 @@ fun NumericWheelPicker(
 fun FeetInchesWheelPicker(
     cm: Int,
     onValueChange: (Int) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    /** See [WheelFrame]. */
+    fadeColor: Color = Color.Unspecified,
 ) {
     // Use round-trip-safe math: round() for both directions so 5'7" -> 170cm -> 5'7" instead
     // of truncating to 5'6".
@@ -598,12 +788,9 @@ fun FeetInchesWheelPicker(
     val feet = totalInches / 12
     val inches = totalInches % 12
 
-    Row(
-        modifier = modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(6.dp)
-    ) {
-        WheelPicker(
+    // Feet and inches share one band.
+    WheelFrame(modifier = modifier, fadeColor = fadeColor) {
+        WheelColumn(
             items = (3..7).toList(),
             selected = feet,
             onSelect = { f ->
@@ -611,9 +798,10 @@ fun FeetInchesWheelPicker(
                 onValueChange(UnitFormat.inchesToCmRounded(newTotal))
             },
             label = { stringResource(R.string.ft_label_format, it) },
-            modifier = Modifier.weight(1f)
+            onCenterTap = null,
+            modifier = Modifier.weight(1f, fill = false),
         )
-        WheelPicker(
+        WheelColumn(
             items = (0..11).toList(),
             selected = inches,
             onSelect = { i ->
@@ -621,14 +809,20 @@ fun FeetInchesWheelPicker(
                 onValueChange(UnitFormat.inchesToCmRounded(newTotal))
             },
             label = { stringResource(R.string.in_label_format, it) },
-            modifier = Modifier.weight(1f)
+            onCenterTap = null,
+            modifier = Modifier.weight(1f, fill = false),
         )
     }
 }
 
 /**
- * Split decimal picker — integer wheel + tenths wheel + unit label.
- * e.g. 72 . 4 kg. Much nicer than a single 2000-row DecimalWheelPicker for weight.
+ * Split decimal picker — integer wheel + tenths wheel + unit label, under ONE
+ * band (e.g. 72 , 4 kg). Much nicer than a single 2000-row DecimalWheelPicker
+ * for weight.
+ *
+ * With [showSelectionHighlight] = false the columns come bare (no frame, no
+ * band, no fades, and a typed field without its own band), for a parent
+ * [WheelFrame] that adds more columns (quantity + unit wheel).
  */
 @Composable
 fun SplitDecimalWheelPicker(
@@ -640,6 +834,8 @@ fun SplitDecimalWheelPicker(
     modifier: Modifier = Modifier,
     showSelectionHighlight: Boolean = true,
     initialTyped: Boolean = false,
+    /** See [WheelFrame]. */
+    fadeColor: Color = Color.Unspecified,
 ) {
     val (intPart, tenthsPart) = splitDecimalParts(value, min, max)
     val ints = remember(min, max) { (min..max).toList() }
@@ -667,39 +863,41 @@ fun SplitDecimalWheelPicker(
             unit = unit,
             contentDescription = typeCd,
             modifier = modifier,
+            showBand = showSelectionHighlight,
         )
         return
     }
-    MagnitudeWheelChrome(showHint = false, onType = { setTyped(true) }, modifier = modifier) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.Center
-        ) {
-            WheelPicker(
-                items = ints,
-                selected = intPart,
-                onSelect = { newInt -> onValueChange(newInt + tenthsPart / 10.0) },
-                modifier = Modifier.weight(1f),
-                showSelectionHighlight = showSelectionHighlight,
-                onCenterTap = { setTyped(true) },
-            )
-            Text(
-                decimalSeparator.toString(),
-                style = MaterialTheme.typography.displaySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(horizontal = 4.dp)
-            )
-            WheelPicker(
-                items = tenths,
-                selected = tenthsPart,
-                onSelect = { newTenth -> onValueChange(intPart + newTenth / 10.0) },
-                modifier = Modifier.weight(0.6f),
-                showSelectionHighlight = showSelectionHighlight,
-                onCenterTap = { setTyped(true) },
-            )
-            MagnitudeUnitLabel(unit)
+    val columns: @Composable RowScope.() -> Unit = {
+        WheelColumn(
+            items = ints,
+            selected = intPart,
+            onSelect = { newInt -> onValueChange(newInt + tenthsPart / 10.0) },
+            label = { it.toString() },
+            onCenterTap = { setTyped(true) },
+            modifier = Modifier.weight(1f, fill = false),
+        )
+        WheelSeparator(decimalSeparator.toString())
+        WheelColumn(
+            items = tenths,
+            selected = tenthsPart,
+            onSelect = { newTenth -> onValueChange(intPart + newTenth / 10.0) },
+            label = { it.toString() },
+            onCenterTap = { setTyped(true) },
+            modifier = Modifier.weight(1f, fill = false),
+        )
+        if (unit != null) WheelUnitLabel(unit)
+    }
+    if (showSelectionHighlight) {
+        MagnitudeWheelChrome(showHint = false, onType = { setTyped(true) }, modifier = modifier) {
+            WheelFrame(fadeColor = fadeColor, content = columns)
         }
+    } else {
+        Row(
+            modifier,
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(WheelGap),
+            content = columns,
+        )
     }
 }
 
@@ -712,7 +910,9 @@ fun DecimalWheelPicker(
     max: Double,
     step: Double = 0.1,
     unit: String? = null,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    /** See [WheelFrame]. */
+    fadeColor: Color = Color.Unspecified,
 ) {
     val scaled = remember(step) { (1.0 / step).toInt() }
     val items = remember(min, max, scaled) {
@@ -744,21 +944,15 @@ fun DecimalWheelPicker(
         return
     }
     MagnitudeWheelChrome(showHint = false, onType = { setTyped(true) }, modifier = modifier) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.Center
-        ) {
-            WheelPicker(
-                items = items,
-                selected = currentScaled,
-                onSelect = { onValueChange(it.toDouble() / scaled) },
-                label = { LocaleFormat.decimal(it.toDouble() / scaled, 1) },
-                modifier = Modifier.weight(1f),
-                onCenterTap = { setTyped(true) },
-            )
-            MagnitudeUnitLabel(unit)
-        }
+        WheelPicker(
+            items = items,
+            selected = currentScaled,
+            onSelect = { onValueChange(it.toDouble() / scaled) },
+            label = { LocaleFormat.decimal(it.toDouble() / scaled, 1) },
+            onCenterTap = { setTyped(true) },
+            unit = unit,
+            fadeColor = fadeColor,
+        )
     }
 }
 
@@ -771,7 +965,9 @@ fun TimeWheelPicker(
     minutes: Int,
     onChange: (Int) -> Unit,
     is24Hour: Boolean = false,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    /** See [WheelFrame]. */
+    fadeColor: Color = Color.Unspecified,
 ) {
     val items = remember { (0..1439 step 15).toList() }
     val formatter = remember(is24Hour) {
@@ -792,7 +988,8 @@ fun TimeWheelPicker(
             val time = java.time.LocalTime.of(m / 60, m % 60)
             time.format(formatter)
         },
-        modifier = modifier
+        modifier = modifier,
+        fadeColor = fadeColor,
     )
 }
 
@@ -806,6 +1003,8 @@ fun ClockTimeWheelPicker(
     onChange: (java.time.LocalTime) -> Unit,
     modifier: Modifier = Modifier,
     onTypedDraftChange: (digits: String?) -> Unit = {},
+    /** See [WheelFrame]. */
+    fadeColor: Color = Color.Unspecified,
 ) {
     val hours = remember { (0..23).toList() }
     val minutes = remember { (0..59).toList() }
@@ -828,55 +1027,33 @@ fun ClockTimeWheelPicker(
     }
 
     MagnitudeWheelChrome(showHint = false, onType = { setTyped(true) }, modifier = modifier) {
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(ROW_HEIGHT),
-            contentAlignment = Alignment.Center,
-        ) {
-            WheelSelectionHighlight(
-                Modifier
-                    .align(Alignment.Center)
-                    .width(184.dp),
+        var hour by remember(time) { mutableStateOf(time.hour) }
+        var minute by remember(time) { mutableStateOf(time.minute) }
+        // Hours and minutes share one band, the colon between them.
+        WheelFrame(fadeColor = fadeColor) {
+            WheelColumn(
+                items = hours,
+                selected = time.hour,
+                onSelect = {
+                    hour = it
+                    onChange(java.time.LocalTime.of(hour, minute))
+                },
+                label = { String.format(locale, "%02d", it) },
+                onCenterTap = { setTyped(true) },
+                modifier = Modifier.weight(1f, fill = false),
             )
-            var hour by remember(time) { mutableStateOf(time.hour) }
-            var minute by remember(time) { mutableStateOf(time.minute) }
-            Row(
-                Modifier.width(184.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.Center,
-            ) {
-                WheelPicker(
-                    items = hours,
-                    selected = time.hour,
-                    onSelect = {
-                        hour = it
-                        onChange(java.time.LocalTime.of(hour, minute))
-                    },
-                    label = { String.format(locale, "%02d", it) },
-                    modifier = Modifier.weight(1f),
-                    showSelectionHighlight = false,
-                    onCenterTap = { setTyped(true) },
-                )
-                Text(
-                    ":",
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.SemiBold,
-                    color = AvenTheme.colors.onSurface,
-                )
-                WheelPicker(
-                    items = minutes,
-                    selected = time.minute,
-                    onSelect = {
-                        minute = it
-                        onChange(java.time.LocalTime.of(hour, minute))
-                    },
-                    label = { String.format(locale, "%02d", it) },
-                    modifier = Modifier.weight(1f),
-                    showSelectionHighlight = false,
-                    onCenterTap = { setTyped(true) },
-                )
-            }
+            WheelSeparator(":")
+            WheelColumn(
+                items = minutes,
+                selected = time.minute,
+                onSelect = {
+                    minute = it
+                    onChange(java.time.LocalTime.of(hour, minute))
+                },
+                label = { String.format(locale, "%02d", it) },
+                onCenterTap = { setTyped(true) },
+                modifier = Modifier.weight(1f, fill = false),
+            )
         }
     }
 }
@@ -909,7 +1086,7 @@ private fun ClockTimeTypeField(
     Row(
         modifier
             .fillMaxWidth()
-            .height(ITEM_HEIGHT),
+            .height(TYPE_FIELD_HEIGHT),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
@@ -930,9 +1107,7 @@ private fun ClockTimeTypeField(
                     if (digits.length == 4) parseClockDigits(digits)?.let(onChange)
                 },
                 singleLine = true,
-                textStyle = MaterialTheme.typography.titleLarge.copy(
-                    fontSize = 24.sp,
-                    fontWeight = FontWeight.SemiBold,
+                textStyle = AvenType.numMd.copy(
                     color = AvenTheme.colors.onSurface,
                     textAlign = TextAlign.Center,
                 ),
@@ -1288,7 +1463,9 @@ fun SplitIntegerWheelPicker(
     onValueChange: (Int) -> Unit,
     max: Int = 5000,
     unit: String? = null,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    /** See [WheelFrame]. */
+    fadeColor: Color = Color.Unspecified,
 ) {
     val thousands = value / 1000
     val remainder = value % 1000
@@ -1296,38 +1473,24 @@ fun SplitIntegerWheelPicker(
     val thousandItems = remember(maxThousands) { (0..maxThousands).toList() }
     val remainderItems = remember { (0..999).toList() }
 
-    Row(
-        modifier = modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.Center
-    ) {
-        WheelPicker(
+    WheelFrame(modifier = modifier, fadeColor = fadeColor) {
+        WheelColumn(
             items = thousandItems,
             selected = thousands,
             onSelect = { newThousand -> onValueChange(newThousand * 1000 + remainder) },
             label = { "${it}K" },
-            modifier = Modifier.weight(0.5f)
+            onCenterTap = null,
+            modifier = Modifier.weight(1f, fill = false),
         )
-        Text(
-            ",",
-            style = MaterialTheme.typography.displaySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(horizontal = 4.dp)
-        )
-        WheelPicker(
+        WheelSeparator(",")
+        WheelColumn(
             items = remainderItems,
             selected = remainder,
             onSelect = { newRemainder -> onValueChange(thousands * 1000 + newRemainder) },
-            modifier = Modifier.weight(0.7f)
+            label = { it.toString() },
+            onCenterTap = null,
+            modifier = Modifier.weight(1f, fill = false),
         )
-        if (unit != null) {
-            Spacer(Modifier.size(8.dp))
-            Text(
-                unit,
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.width(48.dp).padding(start = 4.dp)
-            )
-        }
+        if (unit != null) WheelUnitLabel(unit)
     }
 }

@@ -29,10 +29,12 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.scaleIn
 import androidx.compose.ui.window.DialogProperties
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.input.InputMode
+import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.material3.BasicAlertDialog
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Icon
@@ -79,25 +81,27 @@ const val PhotoRemoveBadgeScrimAlpha = 0.62f
 @Composable
 fun isDarkTheme(): Boolean = MaterialTheme.colorScheme.background.luminance() < 0.5f
 
+/**
+ * Screen card (`.a-card` of the design v3 mockup): `surface-container`, a
+ * 0.5 `outline-variant` filet, no shadow, `radius-xl` (20, [AvenCardRadius])
+ * and 16 padding by default. Content reads `on-surface`.
+ */
 @Composable
 fun ChompassSurface(
     modifier: Modifier = Modifier,
     cornerRadius: Dp = AvenCardRadius,
     padding: Dp = AvenSpace.s16,
     contentAlignment: Alignment = Alignment.TopStart,
-    elevated: Boolean = true,
     content: @Composable BoxScope.() -> Unit,
 ) {
     val shape = RoundedCornerShape(cornerRadius)
-    Card(
+    val colors = AvenTheme.colors
+    Surface(
         modifier = modifier,
         shape = shape,
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-        ),
-        elevation = CardDefaults.cardElevation(
-            defaultElevation = if (elevated) 1.dp else 0.dp,
-        ),
+        color = colors.surfaceContainer,
+        contentColor = colors.onSurface,
+        border = BorderStroke(AvenSize.hairline, colors.outlineVariant),
     ) {
         Box(
             modifier = Modifier
@@ -109,6 +113,7 @@ fun ChompassSurface(
     }
 }
 
+/** [ChompassSurface] whose content is a [Column]. */
 @Composable
 fun ChompassSurfaceColumn(
     modifier: Modifier = Modifier,
@@ -214,7 +219,9 @@ internal val ChompassDialogMaxWidth = 400.dp
  * optional [ChompassDialogMessage] (`body`, `on-surface-variant`), optional
  * content (a field, wheels, a list), then [ChompassDialogActions]. Unstyled
  * text inside reads `body`. The four variants of the design:
- * - confirmation: [ChompassConfirmDialog] (`destructive` puts the action in `error`);
+ * - confirmation: [ChompassConfirmDialog] (`destructive` opens on the
+ *   [ChompassDialogBubble] and fills the action in `error`); a hand-built
+ *   destructive dialog starts its content with [ChompassDialogBubble] too;
  * - input: title + [ChompassTextField] + actions with `primaryEnabled` = valid;
  * - wheels: title + wheel pickers (unit on the right) + actions;
  * - information: [ChompassInfoDialog] (a single OK).
@@ -308,6 +315,33 @@ fun ChompassDialogTitle(
     )
 }
 
+/**
+ * Leading bubble of a dialog (mockup `confirmDlg`): a 40 circle with a 22
+ * icon, `error-container` / `on-error-container` with `delete` by default
+ * (destructive confirmation). Put it first in the [ChompassDialog] content;
+ * the column gap puts the title 16 below it.
+ */
+@Composable
+fun ChompassDialogBubble(
+    modifier: Modifier = Modifier,
+    icon: ImageVector = AvenIcons.Outlined.Delete,
+    destructive: Boolean = true,
+) {
+    val colors = AvenTheme.colors
+    AvenBubble(
+        icon = icon,
+        modifier = modifier,
+        size = DialogBubbleSize,
+        iconSize = DialogBubbleIconSize,
+        containerColor = if (destructive) colors.errorContainer else colors.primaryContainer,
+        contentColor = if (destructive) colors.onErrorContainer else colors.onPrimaryContainer,
+    )
+}
+
+/** [ChompassDialogBubble]: 40 circle, 22 icon. */
+private val DialogBubbleSize = 40.dp
+private val DialogBubbleIconSize = 22.dp
+
 /** Supporting text of a dialog: `body` in `on-surface-variant`. */
 @Composable
 fun ChompassDialogMessage(text: String, modifier: Modifier = Modifier) {
@@ -321,8 +355,10 @@ fun ChompassDialogMessage(text: String, modifier: Modifier = Modifier) {
 
 /**
  * Confirmation variant of [ChompassDialog]: title, optional message, "Cancel"
- * as a text button and the action as a pill ([destructive] = `error`). The
- * Cancel button calls [onCancel] (defaults to [onDismissRequest]).
+ * as a text button and the action as a pill. [destructive] (mockup
+ * `confirmDlg`) opens on the [ChompassDialogBubble] (16 above the title),
+ * fills the action in `error` and gives Cancel the initial keyboard focus.
+ * The Cancel button calls [onCancel] (defaults to [onDismissRequest]).
  */
 @Composable
 fun ChompassConfirmDialog(
@@ -338,24 +374,9 @@ fun ChompassConfirmDialog(
 ) {
     ChompassDialog(onDismissRequest = onDismissRequest) {
         // Design v3 (mockup « Supprimer ? »): a destructive confirm opens on
-        // a 40 dp `error-container` bubble with the bin.
-        if (destructive) {
-            Box(
-                Modifier
-                    .size(40.dp)
-                    .clip(CircleShape)
-                    .background(AvenTheme.colors.errorContainer),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(
-                    AvenIcons.Outlined.Delete,
-                    contentDescription = null,
-                    tint = AvenTheme.colors.onErrorContainer,
-                    modifier = Modifier.size(22.dp),
-                )
-            }
-            Spacer(Modifier.height(AvenSpace.s12))
-        }
+        // a 40 dp `error-container` bubble with the bin; the column gap (16)
+        // separates it from the title.
+        if (destructive) ChompassDialogBubble()
         ChompassDialogTitle(title)
         if (message != null) ChompassDialogMessage(message)
         ChompassDialogActions(
@@ -449,9 +470,11 @@ fun ChompassTextButton(
 
 /**
  * Action row of [ChompassDialog]: right-aligned, 8 apart. The dismiss action
- * is a text button, the main action a pill (`primary`, or `error` when
- * [destructive]). Long labels wrap to two lines; when the pair does not fit on
- * one line the main action moves to its own line (Codeberg #164).
+ * is a text button in `primary`, the main action a pill (`primary`, or a
+ * filled `error` pill when [destructive]). Long labels wrap to two lines; when
+ * the pair does not fit on one line the main action moves to its own line
+ * (Codeberg #164). A destructive pair gives the dismiss action the initial
+ * focus when the dialog is driven from a keyboard ([focusDismiss]).
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -465,7 +488,18 @@ fun ChompassDialogActions(
     primaryEnabled: Boolean = true,
     /** Action in progress: spinner in the main button, the other action disabled. */
     primaryLoading: Boolean = false,
+    /** Initial keyboard focus on the dismiss action (mockup: Cancel is `data-autofocus`). */
+    focusDismiss: Boolean = destructive,
 ) {
+    val dismissFocus = remember { FocusRequester() }
+    val inputModes = LocalInputModeManager.current
+    val wantsDismissFocus = focusDismiss && dismissText != null && onDismiss != null
+    LaunchedEffect(wantsDismissFocus) {
+        // Keyboard only: a touch user gets no stray focus ring.
+        if (wantsDismissFocus && inputModes.inputMode == InputMode.Keyboard) {
+            runCatching { dismissFocus.requestFocus() }
+        }
+    }
     // Typed wheel/numpad drafts must flush before the host's onPrimary reads
     // state — same sink as SheetStickyPrimaryBar / SheetReviewToolbar.
     val commitPrimary = {
@@ -481,6 +515,7 @@ fun ChompassDialogActions(
         if (dismissText != null && onDismiss != null) {
             AvenButton(
                 onClick = onDismiss,
+                modifier = Modifier.focusRequester(dismissFocus),
                 variant = AvenButtonVariant.Text,
                 enabled = !primaryLoading,
             ) {

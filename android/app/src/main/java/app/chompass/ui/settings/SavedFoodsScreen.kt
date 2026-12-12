@@ -38,6 +38,7 @@ import app.chompass.data.mergeCandidateGroups
 import app.chompass.models.FoodEntry
 import app.chompass.models.LocaleFormat
 import app.chompass.ui.components.ChompassDialog
+import app.chompass.ui.components.ChompassDialogBubble
 import app.chompass.ui.components.ChompassDialogActions
 import app.chompass.ui.home.EditFavoriteSheet
 import app.chompass.ui.theme.AvenType
@@ -309,6 +310,7 @@ fun SavedFoodsScreen(container: AppContainer, onBack: () -> Unit) {
 
     pendingDelete?.let { (template, count) ->
         ChompassDialog(onDismissRequest = { pendingDelete = null }) {
+            ChompassDialogBubble()
             Text(
                 stringResource(R.string.library_delete_rows_title),
                 style = AvenType.titleSheet,

@@ -197,7 +197,13 @@ internal fun AvenButton(
     }
 }
 
-/** [AvenButton] with a label and an optional 20 dp icon (hidden while loading). */
+/**
+ * [AvenButton] with a label and an optional leading icon (20 dp by default,
+ * hidden while loading). The tonal block button of the mockup (« Ajouter au
+ * budget ») is `AvenButton(text, onClick, Modifier.fillMaxWidth(), variant =
+ * AvenButtonVariant.Tonal, icon = AvenIcons.Filled.Add, iconSize = 18.dp)`:
+ * `primary-container` / `on-primary-container`, 48 high, pill.
+ */
 @Composable
 internal fun AvenButton(
     text: String,
@@ -208,6 +214,7 @@ internal fun AvenButton(
     loading: Boolean = false,
     compact: Boolean = false,
     icon: ImageVector? = null,
+    iconSize: Dp = AvenSize.iconSm,
 ) {
     AvenButton(
         onClick = onClick,
@@ -219,7 +226,7 @@ internal fun AvenButton(
         hasIcon = icon != null,
     ) {
         if (icon != null && !loading) {
-            Icon(icon, contentDescription = null, modifier = Modifier.size(AvenSize.iconSm))
+            Icon(icon, contentDescription = null, modifier = Modifier.size(iconSize))
             Spacer(Modifier.width(AvenSpace.s8))
         }
         Text(

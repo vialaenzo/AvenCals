@@ -1,6 +1,17 @@
 package app.chompass.ui.components
 
 import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import app.chompass.R
+import app.chompass.ui.theme.AvenSpace
+import app.chompass.ui.theme.CapsuleShape
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -141,7 +152,67 @@ fun ChompassBottomSheet(
         contentColor = AvenTheme.colors.onSurface,
         scrimColor = ChompassSheetDefaults.scrimColor,
         shape = shape,
+        dragHandle = { ChompassSheetHandle() },
         contentWindowInsets = contentWindowInsets,
+        content = content,
+    )
+}
+
+/**
+ * Drag handle of every sheet (`.a-handle`): 32 × 4 pill in
+ * `on-surface-variant` at 40 %, 8 below the sheet's top edge and nothing
+ * under it, so the 56 [app.chompass.ui.home.SheetReviewToolbar] (or the
+ * [AvenSheetBody] padding) follows right away. [ModalBottomSheet] wraps it in
+ * the dismiss / expand accessibility actions.
+ */
+@Composable
+fun ChompassSheetHandle(modifier: Modifier = Modifier) {
+    val description = stringResource(R.string.cd_sheet_drag_handle)
+    Box(
+        modifier
+            .padding(top = AvenSpace.s8)
+            .size(width = SheetHandleWidth, height = SheetHandleHeight)
+            .clip(CapsuleShape)
+            .background(AvenTheme.colors.onSurfaceVariant.copy(alpha = SheetHandleAlpha))
+            .semantics { contentDescription = description },
+    )
+}
+
+/** [ChompassSheetHandle]: 32 × 4 at 40 %. */
+private val SheetHandleWidth = 32.dp
+private val SheetHandleHeight = 4.dp
+private const val SheetHandleAlpha = 0.4f
+
+/**
+ * Sheet body spacing of the design v3 mockup (`.av .a-sbody`): 20 on the
+ * sides, 8 on top, 20 at the bottom, 16 between blocks. Use [AvenSheetBodyColumn]
+ * for a plain body, or [padding] / [arrangement] on a scrolling one
+ * (`LazyColumn(contentPadding = AvenSheetBody.padding, verticalArrangement =
+ * AvenSheetBody.arrangement)`).
+ */
+object AvenSheetBody {
+    val horizontal: Dp = AvenSpace.s20
+    val top: Dp = AvenSpace.s8
+    val bottom: Dp = AvenSpace.s20
+    val gap: Dp = AvenSpace.s16
+    val padding: PaddingValues = PaddingValues(start = horizontal, top = top, end = horizontal, bottom = bottom)
+    val arrangement: Arrangement.Vertical = Arrangement.spacedBy(gap)
+}
+
+/** Applies the [AvenSheetBody] padding (20 / 8 / 20 / 20). */
+fun Modifier.avenSheetBodyPadding(): Modifier = padding(AvenSheetBody.padding)
+
+/** Sheet body column: full width, [AvenSheetBody] padding and 16 between blocks. */
+@Composable
+fun AvenSheetBodyColumn(
+    modifier: Modifier = Modifier,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    Column(
+        modifier
+            .fillMaxWidth()
+            .avenSheetBodyPadding(),
+        verticalArrangement = AvenSheetBody.arrangement,
         content = content,
     )
 }

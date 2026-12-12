@@ -45,6 +45,7 @@ import app.chompass.models.LocaleFormat
 import app.chompass.models.MacroDayProfile
 import app.chompass.ui.components.ChompassBottomSheet
 import app.chompass.ui.components.ChompassDialog
+import app.chompass.ui.components.ChompassDialogBubble
 import app.chompass.ui.components.ChompassDialogActions
 import app.chompass.ui.components.ChompassTextField
 import app.chompass.ui.components.NumericWheelPicker
@@ -388,6 +389,7 @@ internal fun DayTypeProfileEditorSheet(
             onDismissRequest = { confirmDelete = false },
             scrollable = true,
         ) {
+            ChompassDialogBubble()
             Text(
                 stringResource(R.string.settings_day_types_delete_used_title, editing.name),
                 style = AvenType.titleSheet,

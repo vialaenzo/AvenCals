@@ -31,6 +31,9 @@ internal val AvenCardShape = RoundedCornerShape(AvenCardRadius)
 /** Text fields and search bars: [AvenRadius.md] (12, R2). */
 internal val AvenFieldShape = RoundedCornerShape(AvenRadius.md)
 
+/** Mini chips and badges (`.a-badge`, `.a-mini`, `--r-mini`): [AvenRadius.sm] (8). */
+internal val AvenMiniShape = RoundedCornerShape(AvenRadius.sm)
+
 /** Straight edges where a grouped row meets its neighbour. */
 internal val AvenSquareShape = RoundedCornerShape(0.dp)
 
