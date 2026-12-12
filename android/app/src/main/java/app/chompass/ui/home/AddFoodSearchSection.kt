@@ -1099,7 +1099,7 @@ private fun AddFoodSuggestionRow(
 }
 
 /** The ⊕ of a suggestion row (`.a-plus`, `add_circle` 26) and its check time. */
-private val QuickAddIcon = 26.dp
+internal val QuickAddIcon = 26.dp
 private const val QUICK_ADD_CHECK_MS = 1_200L
 
 /**
@@ -1108,7 +1108,7 @@ private const val QUICK_ADD_CHECK_MS = 1_200L
  * own, so they show the search glyph rather than a generic plate.
  */
 @Composable
-private fun SuggestionThumbnail(suggestion: FoodSuggestion) {
+internal fun SuggestionThumbnail(suggestion: FoodSuggestion) {
     // `size-thumb-sm` (44), `radius-md`, `surface-container-high`.
     Box(
         Modifier
