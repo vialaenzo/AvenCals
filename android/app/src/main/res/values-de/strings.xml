@@ -2914,7 +2914,6 @@ für dich ein</string>
     <string name="home_calorie_budget_a11y">Budget %1$d %4$s: %2$d %4$s Ziel plus %3$d %4$s Kalorien durch körperliche Aktivität</string>
 
 
-    <string name="manual_active_subtitle">Füge Kalorien hinzu, die du beim Spazierengehen, Radfahren oder beim Training verbrannt hast. Sie erhöhen das heutige Budget, wenn „Aktiven Kalorienverbrauch hinzufügen“ aktiviert ist.</string>
 
     <string name="manual_active_name_hint">Name der Aktivität (optional)</string>
 

@@ -753,7 +753,6 @@
     <string name="manual_active_name_hint">Nombre de la actividad (opcional)</string>
     <string name="manual_active_save">Añadir al presupuesto</string>
     <string name="manual_active_edit_title">Editar gasto activo</string>
-    <string name="manual_active_subtitle">Añade calorías quemadas de una caminata, paseo en bici o entrenamiento. Amplían el presupuesto de hoy cuando «Añadir gasto activo» está activado.</string>
     <string name="meal_photos_add_label">Añadir etiqueta</string>
     <string name="meal_photos_confirm_back">Seguir editando</string>
     <string name="meal_photos_confirm_continue">Analizar igualmente</string>

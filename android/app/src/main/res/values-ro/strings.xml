@@ -691,7 +691,6 @@
     <string name="manual_active_name_hint">Nume activitate (opțional)</string>
     <string name="manual_active_save">Adaugă la buget</string>
     <string name="manual_active_edit_title">Editează arderea activă</string>
-    <string name="manual_active_subtitle">Adaugă calorii arse de la o plimbare, pedalare sau antrenament. Extind bugetul de azi când «Adaugă arderea activă» este activ.</string>
     <string name="meal_photos_add_label">Adaugă etichetă</string>
     <string name="meal_photos_confirm_back">Continuă editarea</string>
     <string name="meal_photos_confirm_continue">Analizează oricum</string>
