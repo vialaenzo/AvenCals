@@ -251,6 +251,8 @@
     <string name="shortcut_barcode_short">Code-barres</string>
     <string name="shortcut_barcode_long">Scanner un code-barres</string>
     <string name="add_food_sheet_title">Ajouter un aliment</string>
+    <string name="add_food_quick_added">Aliment ajouté · %1$s</string>
+    <string name="cd_quick_add_food">Ajouter %1$s</string>
     <string name="add_food_hero_photo_sub">Appareil photo ou galerie</string>
     <string name="add_food_hero_note_sub">Décrivez ce que vous avez mangé</string>
     <string name="add_food_hero_saved">Enregistré</string>
@@ -385,6 +387,8 @@
     <string name="progress_weight_history">Historique du poids</string>
     <string name="progress_body_fat_history">Historique de la masse grasse</string>
     <string name="progress_history_count_format">%1$d entrées · touchez pour voir ou supprimer</string>
+    <string name="progress_history_delete_title">Supprimer « %1$s » ?</string>
+    <string name="progress_history_delete_message">L’entrée du %1$s est retirée de l’historique.</string>
 
     <string name="progress_avg_format">Moy. : %1$d %2$s</string>
     <string name="progress_no_food">Aucun aliment enregistré pour le moment</string>
@@ -452,6 +456,7 @@
     <string name="settings_appearance_light">Clair</string>
     <string name="settings_appearance_dark">Sombre</string>
     <string name="settings_appearance_oled">OLED</string>
+    <string name="settings_app_group_general">Général</string>
     <string name="settings_language_title">Langue</string>
     <string name="settings_language_system">Système</string>
     <string name="settings_metric_units">Unités métriques</string>
@@ -528,7 +533,6 @@
     <string name="sheet_target_weight">Poids cible</string>
     <string name="sheet_weight">Poids</string>
     <string name="sheet_birthday">Date de naissance</string>
-    <string name="sheet_appearance">Apparence</string>
 
     <string name="sheet_language">Langue</string>
 
@@ -732,15 +736,12 @@
     <string name="manual_active_name_hint">Nom de l\'activité (facultatif)</string>
     <string name="manual_active_save">Ajouter au budget</string>
     <string name="manual_active_edit_title">Modifier la dépense active</string>
-    <string name="manual_active_history_total">%1$s · %2$d %3$s</string>
-    <string name="cd_delete_manual_active">Supprimer la dépense active</string>
     <string name="manual_active_delete_title">Supprimer « %1$s » ?</string>
-    <string name="manual_active_delete_message">Cette dépense active sera retirée du jour et de son budget.</string>
     <string name="manual_active_deleted">« %1$s » supprimée</string>
-    <string name="manual_active_history_empty">Aucune dépense active enregistrée pour ce jour.</string>
+    <string name="manual_active_day_total">Total du jour</string>
+    <string name="cd_delete_manual_active_named">Supprimer %1$s</string>
     <string name="cd_open_manual_active">Voir la dépense active enregistrée ce jour</string>
     <string name="manual_active_subtitle">Ajoutez les calories brûlées d\'une marche, d\'un trajet ou d\'un entraînement. Elles étendent le budget du jour lorsque « Ajouter la dépense active » est activé.</string>
-    <string name="manual_active_title">Enregistrer la dépense active</string>
     <string name="meal_photos_add_label">Ajouter une étiquette</string>
     <string name="meal_photos_confirm_back">Continuer l\'édition</string>
     <string name="meal_photos_confirm_continue">Analyser quand même</string>
@@ -984,6 +985,9 @@
     <string name="cd_hold_to_record">Maintenir pour enregistrer, toucher pour verrouiller</string>
     <string name="cd_log">Journal</string>
     <string name="cd_log_water">Enregistrer l\'eau</string>
+    <string name="home_quick_add_water">Ajouter de l’eau (%1$s)</string>
+    <string name="home_quick_add_nicotine">Ajouter de la nicotine (%1$s)</string>
+    <string name="home_quick_add_caffeine">Ajouter de la caféine (%1$s)</string>
     <string name="cd_move_down">Descendre</string>
     <string name="cd_move_up">Monter</string>
     <string name="cd_new_recipe">Nouvelle recette</string>
@@ -1557,15 +1561,34 @@
     <string name="settings_glass_blur">Verre dépoli</string>
     <string name="settings_glass_blur_subtitle">Flouter le contenu derrière les panneaux flottants, comme l’en-tête des résultats d’ajout d’aliment.</string>
     <string name="settings_ambient_motion">Fond ambiant</string>
-    <string name="settings_ambient_motion_subtitle">Champs de couleurs douces dérivant derrière chaque écran. Se met en pause en économiseur de batterie ou quand les animations sont réduites.</string>
-    <string name="settings_frost_strength">Intensité du givrage</string>
-    <string name="frost_strength_light">Légère</string>
-    <string name="frost_strength_medium">Moyenne</string>
-    <string name="frost_strength_strong">Forte</string>
+    <string name="settings_ambient_motion_subtitle">Deux halos de couleur qui dérivent derrière l’écran. Coupé avec le thème OLED, immobile en économie d’énergie ou quand les animations sont réduites.</string>
+    <string name="settings_frost_strength">Intensité</string>
+    <string name="frost_strength_light">Léger</string>
+    <string name="frost_strength_medium">Moyen</string>
+    <string name="frost_strength_strong">Fort</string>
     <string name="settings_ambient_intensity">Intensité ambiante</string>
     <string name="ambient_intensity_subtle">Discret</string>
     <string name="ambient_intensity_balanced">Équilibré</string>
     <string name="ambient_intensity_vivid">Vif</string>
+    <string name="settings_ambient_contrast">Contraste</string>
+    <string name="settings_ambient_contrast_subtitle">À quel point le fond se détache. Fort atténue l’assombrissement sur le noir OLED.</string>
+    <string name="ambient_contrast_soft">Doux</string>
+    <string name="ambient_contrast_balanced">Équilibré</string>
+    <string name="ambient_contrast_strong">Fort</string>
+    <string name="settings_ambient_saturation">Saturation</string>
+    <string name="settings_ambient_saturation_subtitle">À quel point les couleurs s’éloignent du gris.</string>
+    <string name="ambient_saturation_muted">Atténuée</string>
+    <string name="ambient_saturation_natural">Naturelle</string>
+    <string name="ambient_saturation_rich">Riche</string>
+    <string name="settings_ambient_speed">Vitesse</string>
+    <string name="ambient_speed_calm">Calme</string>
+    <string name="ambient_speed_standard">Normale</string>
+    <string name="ambient_speed_lively">Vive</string>
+    <string name="settings_ambient_palette">Palette</string>
+    <string name="ambient_palette_accent">Accent</string>
+    <string name="ambient_palette_macro">Macros</string>
+    <string name="settings_ambient_tilt">Inclinaison</string>
+    <string name="settings_ambient_tilt_subtitle">Le fond se déplace quand vous inclinez le téléphone. Le capteur de mouvement n’est utilisé que lorsqu’un écran est ouvert.</string>
     <string name="add_food_log_time">Heure du journal</string>
     <string name="add_food_log_time_now">Maintenant</string>
     <string name="cd_clear_log_time">Utiliser l\'heure actuelle</string>
@@ -1808,8 +1831,6 @@
     <string name="sheet_serving_unit_heuristics">Personnaliser les heuristiques</string>
     <string name="sheet_serving_unit_mode">Inférence de l\'unité de portion</string>
     <string name="sheet_speech_language">Langue vocale</string>
-    <string name="sheet_theme_color">Couleur du thème</string>
-    <string name="sheet_theme_color_footer">Modifie la couleur d\'accent principale utilisée pour les boutons, les graphiques et les indicateurs de progression.</string>
     <string name="sort_latest_first">Repas les plus récents d\'abord</string>
     <string name="sort_standard">Petit-déjeuner → Déjeuner → Dîner (les plus récents en dernier)</string>
     <string name="speech_description_gemini">Transcription audio via l\'API Gemini. Utilise la compréhension audio par lots, pas l\'API Speech-to-Text en temps réel de Google Cloud.</string>
@@ -2861,7 +2882,6 @@ macros rééquilibrées au nouveau total calorique</string>
     </string-array>
 
     <string name="settings_nav_bar">Barre de navigation</string>
-    <string name="settings_nav_bar_subtitle">Barre classique ancrée en bas ou pastille de verre flottante.</string>
     <string name="settings_nav_bar_pill">Pastille flottante</string>
     <string name="settings_nav_bar_classic">Barre classique</string>
     <string name="export_settings_section">Sauvegarde des réglages</string>

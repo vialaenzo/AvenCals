@@ -1,5 +1,6 @@
 package app.chompass.ui.settings
 
+import app.chompass.ui.components.AvenBubble
 import app.chompass.ui.icons.AvenIcons
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -11,7 +12,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -47,16 +47,16 @@ internal fun SettingsGoalsSection(
     SectionCard(title = stringResource(R.string.settings_section_goals)) {
                 profile?.let { p ->
                     SettingRow(stringResource(R.string.settings_weight_goal), stringResource(p.goal.displayNameRes), icon = AvenIcons.Outlined.Equalizer, inlineMenu = true) { onOpenSheet(SettingsSheet.GOAL) }
-                    HorizontalDivider()
+                    SettingsDivider()
                     SettingRow(stringResource(R.string.settings_diet_mode), stringResource(p.dietMode.displayNameRes), icon = AvenIcons.Outlined.Restaurant) { onOpenSheet(SettingsSheet.DIET_MODE) }
                     if (p.dietMode == DietMode.KETO) {
-                        HorizontalDivider()
+                        SettingsDivider()
                         SettingRow(
                             stringResource(R.string.settings_keto_carb_mode),
                             stringResource(p.ketoCarbMode.displayNameRes),
                             icon = AvenIcons.Outlined.Tune
                         ) { onOpenSheet(SettingsSheet.DIET_CARB_MODE) }
-                        HorizontalDivider()
+                        SettingsDivider()
                         val carbValue = if (p.ketoCarbMode == KetoCarbMode.MANUAL) {
                             p.ketoCarbManualTarget ?: p.ketoActiveCarbTarget
                         } else p.ketoActiveCarbTarget
@@ -66,10 +66,10 @@ internal fun SettingsGoalsSection(
                             icon = AvenIcons.Outlined.Restaurant
                         ) { onOpenSheet(SettingsSheet.DIET_CARB_TARGET) }
                     }
-                    HorizontalDivider()
+                    SettingsDivider()
                     ActivityLevelSettingRow(p.activityLevel, stringResource(p.activityLevel.displayNameRes)) { onOpenSheet(SettingsSheet.ACTIVITY) }
                     if (p.goal != WeightGoal.MAINTAIN) {
-                        HorizontalDivider()
+                        SettingsDivider()
                         SettingRow(
                             stringResource(R.string.settings_weekly_change),
                             p.weeklyChangeKg?.let {
@@ -78,7 +78,7 @@ internal fun SettingsGoalsSection(
                             } ?: stringResource(R.string.settings_weekly_default),
                             icon = AvenIcons.Outlined.Speed
                         ) { onOpenSheet(SettingsSheet.GOAL_SPEED) }
-                        HorizontalDivider()
+                        SettingsDivider()
                         SettingRow(
                             stringResource(R.string.settings_goal_weight),
                             p.goalWeightKg?.let {
@@ -88,7 +88,7 @@ internal fun SettingsGoalsSection(
                             icon = AvenIcons.AutoMirrored.Outlined.TrendingUp
                         ) { onOpenSheet(SettingsSheet.GOAL_WEIGHT) }
                     }
-                    HorizontalDivider()
+                    SettingsDivider()
                     BusyToggleRow(
                         label = stringResource(R.string.settings_adaptive_goals),
                         checked = ui.adaptiveGoalsEnabled,
@@ -101,14 +101,14 @@ internal fun SettingsGoalsSection(
                         // Day types (#60): STANDARD-only — keto's fixed net-carb
                         // ceiling contradicts carb cycling (settled Q4). Switching
                         // to keto hides this row and pauses a live plan.
-                        HorizontalDivider()
+                        SettingsDivider()
                         SettingRow(
                             stringResource(R.string.settings_day_types_title),
                             dayTypesRowSummary(p),
                             icon = AvenIcons.Outlined.CalendarToday
                         ) { nav.navigate(ChompassRoutes.SETTINGS_DAY_TYPES) }
                     }
-                    HorizontalDivider()
+                    SettingsDivider()
                     Row(
                         Modifier
                             .fillMaxWidth()
@@ -116,7 +116,7 @@ internal fun SettingsGoalsSection(
                             .padding(horizontal = 16.dp, vertical = 14.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        SettingsIconBubble(icon = AvenIcons.Outlined.Refresh)
+                        AvenBubble(icon = AvenIcons.Outlined.Refresh)
                         Spacer(Modifier.width(SettingsIconGap))
                         Text(
                             stringResource(R.string.settings_recalculate_goals),
@@ -145,7 +145,7 @@ internal fun SettingsGoalsSection(
                     // (AI Recalculate or Adaptive) without triggering a new calculation.
                     val lastSheet = ui.lastRecalcSheet
                     if (lastSheet != null) {
-                        HorizontalDivider()
+                        SettingsDivider()
                         SettingRow(
                             stringResource(R.string.settings_recalc_details),
                             recalcDetailsSubtitle(lastSheet),

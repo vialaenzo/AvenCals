@@ -13,6 +13,11 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
+import app.chompass.ui.theme.AvenMiniShape
+import app.chompass.ui.components.AvenMiniBadge
+import app.chompass.ui.components.AnimatedNumberText
+import androidx.compose.ui.semantics.Role
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
@@ -149,6 +154,8 @@ internal class HomeTrackerEntry(
     val key: String,
     val icon: ImageVector,
     val color: Color,
+    /** Trailing quick add (mockup `.a-plus`), see [TrackerQuickAddButton]; null for none. */
+    val action: (@Composable () -> Unit)? = null,
     val content: @Composable () -> Unit,
 )
 
@@ -181,6 +188,7 @@ internal fun HomeTrackersGroup(
                 ) {
                     TrackerBubble(entry.icon, entry.color)
                     Box(Modifier.weight(1f)) { entry.content() }
+                    entry.action?.invoke()
                 }
             }
         }
@@ -214,26 +222,104 @@ internal fun StepsTrackerRow(
 ) {
     val colors = AvenTheme.colors
     val progress = if (goal > 0) (steps.toFloat() / goal).coerceIn(0f, 1f) else 0f
-    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(7.dp)) {
-        Row(verticalAlignment = Alignment.Bottom) {
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(TrackerRowGap)) {
+        TrackerRowHeader(
+            label = stringResource(R.string.home_steps_label),
+            value = LocaleFormat.integer(steps),
+            goal = if (goal > 0) LocaleFormat.integer(goal) else null,
+        )
+        if (goal > 0) AvenTrackerBar(progress = progress, color = colors.primary)
+    }
+}
+
+/** Gap between a « Suivis » row's lines (mockup `A.trackRow` column, 6). */
+internal val TrackerRowGap = 6.dp
+
+/**
+ * First line of a « Suivis » row (mockup `A.trackRow`): the label in `body`
+ * with an optional `.a-mini` badge (upper-cased, the mockup's overline),
+ * then the value in `num-sm` and « / goal unit » in the muted caption.
+ *
+ * @param valueColor `on-surface`; `warning` past a nicotine or caffeine limit.
+ * @param valueSuffix muted text after the value when the tracker has no
+ *   « / goal » form (« sur 8 h de repas »).
+ */
+@Composable
+internal fun TrackerRowHeader(
+    label: String,
+    value: String,
+    goal: String?,
+    modifier: Modifier = Modifier,
+    badge: String? = null,
+    onBadgeClick: (() -> Unit)? = null,
+    valueColor: Color = AvenTheme.colors.onSurface,
+    valueSuffix: String? = null,
+    animateValue: Boolean = false,
+) {
+    val colors = AvenTheme.colors
+    Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Row(
+            Modifier.weight(1f),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(AvenSpace.s8),
+        ) {
             Text(
-                stringResource(R.string.home_steps_label),
+                label,
                 style = AvenType.body,
                 color = colors.onSurface,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.weight(1f, fill = false),
             )
-            Text(LocaleFormat.integer(steps), style = AvenType.numSm, color = colors.onSurface)
-            if (goal > 0) {
-                Text(
-                    " / " + LocaleFormat.integer(goal),
-                    style = AvenType.caption.tabular(),
-                    color = colors.onSurfaceVariant,
+            if (badge != null) {
+                AvenMiniBadge(
+                    badge.uppercase(LocaleFormat.displayLocale()),
+                    modifier = if (onBadgeClick != null) {
+                        Modifier
+                            .clip(AvenMiniShape)
+                            .clickable(role = Role.Button, onClick = onBadgeClick)
+                    } else {
+                        Modifier
+                    },
                 )
             }
         }
-        if (goal > 0) AvenTrackerBar(progress = progress, color = colors.primary)
+        if (animateValue) {
+            AnimatedNumberText(value = value, style = AvenType.numSm, color = valueColor)
+        } else {
+            Text(value, style = AvenType.numSm, color = valueColor, maxLines = 1)
+        }
+        val tail = goal?.let { " / $it" } ?: valueSuffix
+        if (tail != null) {
+            Text(
+                tail,
+                style = AvenType.caption.tabular(),
+                color = colors.onSurfaceVariant,
+                maxLines = 1,
+            )
+        }
+    }
+}
+
+/**
+ * Splits a localized « 1250 / 2000 ml » progress string at its « / » into the
+ * value and the goal part; no « / » (no goal set) keeps it whole as the value.
+ */
+internal fun splitTrackerProgress(text: String): Pair<String, String?> {
+    val at = text.indexOf(" / ")
+    return if (at < 0) text to null else text.substring(0, at) to text.substring(at + 3)
+}
+
+/** Trailing quick add of a « Suivis » row (mockup `.a-plus`): `add` 24 in `primary`, 48 target. */
+@Composable
+internal fun TrackerQuickAddButton(contentDescription: String, onClick: () -> Unit) {
+    IconButton(onClick = onClick) {
+        Icon(
+            AvenIcons.Filled.Add,
+            contentDescription = contentDescription,
+            tint = AvenTheme.colors.primary,
+            modifier = Modifier.size(AvenSize.icon),
+        )
     }
 }
 

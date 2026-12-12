@@ -1,5 +1,6 @@
 package app.chompass.ui.settings
 import app.chompass.ui.icons.AvenIcons
+import app.chompass.ui.components.AvenBubble
 import android.content.Intent
 import android.net.Uri
 
@@ -66,6 +67,7 @@ import app.chompass.ui.components.UnitToggle
 import app.chompass.ui.components.WheelPicker
 import app.chompass.ui.components.isDarkTheme
 import app.chompass.ui.theme.AppColors
+import app.chompass.ui.theme.AvenType
 import app.chompass.ui.util.formatMinutesOfDay
 import androidx.compose.ui.platform.LocalContext
 import java.time.Instant
@@ -139,7 +141,7 @@ internal fun <T> ListSheet(
     onDismiss: (() -> Unit)? = null
 ) {
     val isDark = isDarkTheme()
-    Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
+    Text(title, style = AvenType.titleSheet, maxLines = 2, overflow = TextOverflow.Ellipsis)
     Spacer(Modifier.height(12.dp))
     var internalQuery by remember { mutableStateOf("") }
     val controlled = onQueryChange != null
@@ -225,7 +227,7 @@ internal fun <T> ListSheet(
                     leading(item)
                     Spacer(Modifier.width(14.dp))
                 } else if (rowIcon != null) {
-                    SettingsIconBubble(icon = rowIcon)
+                    AvenBubble(icon = rowIcon)
                     Spacer(Modifier.width(SettingsIconGap))
                 }
                 Column(Modifier.weight(1f)) {
@@ -309,7 +311,7 @@ internal fun ApiKeySheet(
     fun save(v: String) {
         if (v.isBlank() && initial.isNotBlank()) confirmClear = true else onSave(v)
     }
-    Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
+    Text(title, style = AvenType.titleSheet, maxLines = 2, overflow = TextOverflow.Ellipsis)
     Spacer(Modifier.height(12.dp))
     ChompassTextField(
         value = value,
@@ -400,7 +402,7 @@ internal fun TextFieldSheet(
     onDismiss: () -> Unit
 ) {
     var value by remember(initial) { mutableStateOf(initial) }
-    Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
+    Text(title, style = AvenType.titleSheet, maxLines = 2, overflow = TextOverflow.Ellipsis)
     Spacer(Modifier.height(12.dp))
     ChompassTextField(
         value = value,
@@ -427,7 +429,7 @@ internal fun CustomBaseUrlSheet(
     onDismiss: () -> Unit,
 ) {
     var value by remember(initial) { mutableStateOf(initial) }
-    Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
+    Text(title, style = AvenType.titleSheet, maxLines = 2, overflow = TextOverflow.Ellipsis)
     Spacer(Modifier.height(12.dp))
     ChompassTextField(
         value = value,
@@ -782,7 +784,7 @@ internal fun FastingReminderLeadSheet(
     onDismiss: () -> Unit,
 ) {
     var lead by remember(current) { mutableIntStateOf(current.coerceIn(0, MAX_FASTING_REMINDER_LEAD_MINUTES)) }
-    Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
+    Text(title, style = AvenType.titleSheet, maxLines = 2, overflow = TextOverflow.Ellipsis)
     Spacer(Modifier.height(20.dp))
     NumericWheelPicker(
         value = lead,

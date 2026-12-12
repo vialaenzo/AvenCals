@@ -29,14 +29,13 @@ import kotlin.math.abs
 import kotlin.math.roundToInt
 
 /**
- * Compact hero gate: no `CALORIES` title; the goal caption and the active-burn
- * caption hang off the eaten number inside the bowl; the chips sit in the empty
- * wedge at the arc's top left (under the section's "Today" label) and the
- * calories-left caption in the matching wedge at the top right.
+ * Default hero gate (design v3 mockup `home()`): no `CALORIES` title; the
+ * day-type chip and « N left » share a row above the arc; the goal line hangs
+ * off the eaten number inside the bowl; the active-burn pill sits under the
+ * arc, on the kcal axis.
  *
- * Because the chips and the captions are overlaid on the arc, the hero does not
- * grow when they appear: 150dp flat, 151dp with a burn caption. The old stacked
- * layout measured ~244dp.
+ * Heights: 4 + 32 chip row + 4 + 140 arc box (number at 52, 40dp goal line)
+ * + 4 = 184dp; the burn pill adds 4 + 44.
  */
 @RunWith(AndroidJUnit4::class)
 @Config(sdk = [34], application = Application::class, qualifiers = "en-w411dp-h914dp")
@@ -106,12 +105,14 @@ class CalorieHeroLayoutTest {
 
     private fun chipBounds(): Rect = bounds(composeRule.onNodeWithContentDescription(untrackedA11y))
 
+    private fun remainingBounds(): Rect = bounds(composeRule.onNodeWithContentDescription(remainingText))
+
     /** [top] hangs off [above]'s bottom edge and shares its centre. */
-    private fun assertStackedAndCentred(above: Rect, top: Rect, label: String) {
+    private fun assertStackedAndCentred(above: Rect, top: Rect, label: String, maxGap: Float = 12f) {
         assert(top.top >= above.bottom - 1f) {
             "$label does not sit under its caption: $top vs ${above.bottom}"
         }
-        assert(top.top - above.bottom <= dp(6f)) {
+        assert(top.top - above.bottom <= dp(maxGap)) {
             "$label drifted ${((top.top - above.bottom) / density().density).roundToInt()}dp below its caption"
         }
         assert(abs(top.center.x - above.center.x) <= 2f) {
@@ -120,7 +121,7 @@ class CalorieHeroLayoutTest {
     }
 
     @Test
-    fun goalSitsUnderTheNumber_andRemainingInTheTopRightWedge() {
+    fun goalSitsUnderTheNumber_andRemainingAboveTheArc() {
         setHero()
 
         composeRule.onNodeWithText("CALORIES").assertDoesNotExist()
@@ -128,35 +129,38 @@ class CalorieHeroLayoutTest {
         val hero = heroBounds()
         val number = numberBounds()
         val goal = goalBounds()
-        val remaining = bounds(composeRule.onNodeWithText(remainingText))
+        val remaining = remainingBounds()
 
         assertStackedAndCentred(number, goal, "goal caption")
-        assert(remaining.top < number.top) {
-            "remaining caption must clear the number: $remaining vs $number"
+        assert(remaining.bottom <= number.top) {
+            "remaining caption must sit on the row above the arc: $remaining vs $number"
         }
-        assert(remaining.left > number.right) {
-            "remaining caption must sit in the right wedge: $remaining vs $number"
+        assert(abs(remaining.right - (hero.right - dp(16f))) <= 1f) {
+            "remaining caption must end 16dp from the hero's right edge: $remaining vs $hero"
         }
 
-        assert(hero.height <= dp(154f)) {
-            "hero is ${(hero.height / density().density).roundToInt()}dp; expected 150dp " +
-                "(8 + 130 arc + 12)"
+        assert(hero.height <= dp(188f)) {
+            "hero is ${(hero.height / density().density).roundToInt()}dp; expected 184dp " +
+                "(4 + 32 chip row + 4 + 140 arc + 4)"
         }
     }
 
     @Test
-    fun chipsDoNotAddHeight() {
+    fun withoutChips_remainingKeepsItsRow() {
         setHero(withDayTypeChip = false, withUntrackedChip = false)
 
         val hero = heroBounds()
-        assert(hero.height <= dp(154f)) {
-            "chipless hero is ${(hero.height / density().density).roundToInt()}dp; the chips are " +
-                "overlaid on the arc, so this must stay 150dp"
+        val remaining = remainingBounds()
+        assert(remaining.bottom <= numberBounds().top) {
+            "remaining caption must stay above the arc: $remaining"
+        }
+        assert(hero.height <= dp(188f)) {
+            "chipless hero is ${(hero.height / density().density).roundToInt()}dp; expected at most 184dp"
         }
     }
 
     @Test
-    fun chipSitsInTheTopLeftWedge_andBurnUnderTheGoal() {
+    fun chipSitsAboveTheArcOnTheLeft_andBurnUnderTheArc() {
         // A single chip so its own left edge is the row's left edge.
         setHero(withDayTypeChip = false, withUntrackedChip = true, withBurn = true)
 
@@ -167,15 +171,17 @@ class CalorieHeroLayoutTest {
         val burn = burnBounds()
 
         assert(abs(chip.left - (hero.left + dp(16f))) <= 1f) {
-            "chip is not in the top-left wedge: chip.left=${chip.left} hero.left=${hero.left}"
+            "chip must start 16dp in: chip.left=${chip.left} hero.left=${hero.left}"
         }
-        assert(chip.top < number.top) { "chip must sit above the bowl: $chip vs $number" }
-        assert(chip.right < number.left) { "chip must clear the number: $chip vs $number" }
+        assert(chip.bottom <= number.top) { "chip must sit on the row above the arc: $chip vs $number" }
 
-        assertStackedAndCentred(goal, burn, "burn caption")
+        assert(burn.top >= goal.bottom) { "burn pill must sit under the goal line: $burn vs $goal" }
+        assert(abs(burn.center.x - number.center.x) <= 2f) {
+            "burn pill must sit on the kcal axis: ${burn.center.x} vs ${number.center.x}"
+        }
 
-        assert(hero.height <= dp(155f)) {
-            "hero with a burn caption is ${(hero.height / density().density).roundToInt()}dp; expected 151dp"
+        assert(hero.height <= dp(236f)) {
+            "hero with a burn pill is ${(hero.height / density().density).roundToInt()}dp; expected 232dp"
         }
     }
 
@@ -186,11 +192,11 @@ class CalorieHeroLayoutTest {
         val hero = heroBounds()
         val number = numberBounds()
         val goal = goalBounds()
-        val remaining = bounds(composeRule.onNodeWithText(remainingText))
+        val remaining = remainingBounds()
         val chip = chipBounds()
         val burn = burnBounds()
 
-        assertStackedAndCentred(number, goal, "goal caption")
+        assertStackedAndCentred(number, goal, "goal caption", maxGap = 16f)
 
         listOf(
             "goal" to goal,
@@ -208,7 +214,6 @@ class CalorieHeroLayoutTest {
             }
         }
 
-        assert(remaining.left > number.right) { "remaining overlaps the number: $remaining vs $number" }
-        assert(chip.right < number.left) { "chip overlaps the number: $chip vs $number" }
+        assert(chip.right < remaining.left) { "chip overlaps the remaining caption: $chip vs $remaining" }
     }
 }

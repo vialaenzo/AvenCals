@@ -33,8 +33,7 @@ import androidx.compose.ui.unit.sp
 import app.chompass.BuildConfig
 import app.chompass.R
 import app.chompass.ui.components.AnimatedNumberText
-import app.chompass.ui.components.LocalBackdropHaze
-import app.chompass.ui.components.hazeGlassFill
+import app.chompass.ui.components.ChompassSurface
 import app.chompass.ui.components.pressScale
 import app.chompass.ui.theme.AvenRadius
 import app.chompass.ui.theme.AvenSpace
@@ -43,7 +42,6 @@ import app.chompass.ui.theme.AvenType
 import app.chompass.ui.components.ChompassSegmentedTabs
 import androidx.compose.foundation.background
 import androidx.compose.foundation.shape.RoundedCornerShape
-import app.chompass.ui.theme.AvenCardShape
 
 /**
  * uiautomator reports every Compose FilterChip as selected="false". Debug
@@ -100,22 +98,14 @@ internal fun TimeRangePicker(selected: TimeRange, onSelect: (TimeRange) -> Unit)
     )
 }
 
+/**
+ * Progress card (design v3, mockup `.a-card`): [ChompassSurface], so
+ * `surface-container`, a 0.5 `outline-variant` filet, radius 20, 16 padding.
+ * Each section draws its own card: never nest two.
+ */
 @Composable
 internal fun CardSection(content: @Composable () -> Unit) {
-    // Frosted over the ambient wax field; glass off (or no blur source)
-    // composites surfaceContainerLow over surfaceContainerLow — exactly the
-    // fill the old ChompassSurface card rendered.
-    Box(
-        Modifier
-            .fillMaxWidth()
-            .hazeGlassFill(
-                AvenTheme.colors.surfaceContainerLow,
-                AvenCardShape,
-                LocalBackdropHaze.current,
-            ),
-    ) {
-        Box(Modifier.fillMaxWidth().padding(16.dp)) { content() }
-    }
+    ChompassSurface(Modifier.fillMaxWidth()) { content() }
 }
 
 @Composable

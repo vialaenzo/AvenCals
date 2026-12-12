@@ -40,13 +40,14 @@ import app.chompass.models.BodyMeasurement
 import app.chompass.services.health.DailyActivity
 import app.chompass.ui.components.ChompassDialog
 import app.chompass.ui.components.ChompassDialogActions
-import app.chompass.ui.components.LocalBackdropHaze
 import app.chompass.ui.components.contentMaxWidth
-import app.chompass.ui.components.hazeGlassFill
 import app.chompass.ui.navigation.BottomNavScrollPadding
 import app.chompass.ui.theme.dayTypeColor
 import androidx.compose.ui.graphics.Color
-import app.chompass.ui.theme.AvenCardShape
+import app.chompass.ui.theme.AvenSize
+import app.chompass.ui.theme.AvenSpace
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.style.TextOverflow
 
 /**
@@ -55,14 +56,13 @@ import androidx.compose.ui.text.style.TextOverflow
  *
  * Layout (top -> bottom):
  *   1. Segmented TimeRange picker — 1W / 1M / 3M / 6M / 1Y / All
- *   2. WeightChartSection — Weight title + Log Weight pill + StatBadges
- *      (Current, Goal, Net Change, Average) + line chart with green dashed goal rule
- *   3. WeightHistoryLink — only shown if any weight entries exist; shows
- *      count + chevron, opens AllWeightHistorySheet. BodyFatHistoryLink
- *      mirrors it for body-fat entries, opening AllBodyFatHistorySheet
- *   4. CalorieChartSection — Calories title + Avg badge + bar chart of
+ *   2. BodySection — « Corps » card (design v3): title + log buttons, stat
+ *      tiles (Weight with its change, Goal, Body fat), series chips, curve,
+ *      then the history captions that open AllWeightHistorySheet /
+ *      AllBodyFatHistorySheet
+ *   3. CalorieChartSection — Calories title + Avg badge + bar chart of
  *      per-day calories (accent gradient at/under goal, theme error above)
- *   5. MacroAveragesSection — averages over the selected time range,
+ *   4. MacroAveragesSection — averages over the selected time range,
  *      one MacroProgressRow per macro
  */
 enum class TimeRange(@StringRes val labelRes: Int, val days: Int, val storageId: String) {
@@ -149,7 +149,8 @@ fun ProgressScreen(container: AppContainer, onOpenCustomize: (() -> Unit)? = nul
                 end = 16.dp,
                 bottom = BottomNavScrollPadding
             ),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+            // Design v3: 12 between cards (mockup `.a-card + .a-card`).
+            verticalArrangement = Arrangement.spacedBy(AvenSpace.s12)
         ) {
             item {
                 Text(
@@ -172,69 +173,59 @@ fun ProgressScreen(container: AppContainer, onOpenCustomize: (() -> Unit)? = nul
                     Box(Modifier.weight(1f)) {
                         TimeRangePicker(selected = ui.timeRange, onSelect = vm::setTimeRange)
                     }
-                    // Plain Box: a fillMaxWidth card wrapper in a Row eats all
-                    // width and zeroes the chips.
+                    // Design v3: a 48 icon button (mockup `.a-btn--icon`), no
+                    // glass tile; the Tune screen is an Android extra.
                     Box(
                         modifier = Modifier
-                            .hazeGlassFill(
-                                AvenTheme.colors.surfaceContainerLow,
-                                AvenCardShape,
-                                LocalBackdropHaze.current,
-                            )
+                            .size(AvenSize.touch)
+                            .clip(CircleShape)
                             .clickable(
                                 enabled = onOpenCustomize != null,
                                 role = Role.Button,
-                            ) { onOpenCustomize?.invoke() }
-                            .padding(7.dp),
+                            ) { onOpenCustomize?.invoke() },
+                        contentAlignment = Alignment.Center,
                     ) {
                         Icon(
                             AvenIcons.Outlined.Tune,
                             contentDescription = stringResource(R.string.settings_customize_progress),
-                            tint = AvenTheme.colors.primary,
-                            modifier = Modifier.size(22.dp),
+                            tint = AvenTheme.colors.onSurface,
+                            modifier = Modifier.size(AvenSize.icon),
                         )
                     }
                 }
             }
 
             item {
-                CardSection {
-                    BodySection(
-                        weights = ui.filteredWeights,
-                        bodyFats = ui.filteredBodyFats,
-                        measurements = ui.filteredMeasurements,
-                        sites = BodyMeasurement.Site.values().filter { it in ui.measurementSites },
-                        selectedKeys = ui.selectedBodySeries,
-                        onToggleSeries = vm::toggleBodySeries,
-                        dataLoaded = ui.dataLoaded,
-                        weightStats = ui.weightStats,
-                        bodyFatStats = ui.bodyFatStats,
-                        profileBodyFatFraction = ui.profile?.bodyFatPercentage,
-                        goalWeightKg = ui.profile?.goalWeightKg,
-                        goalBodyFatFraction = ui.profile?.goalBodyFatPercentage,
-                        showGoalRule = ui.showGoalRule,
-                        useMetricWeight = weightMetric,
-                        useMetricLength = heightMetric,
-                        bodyFatAvailable = bodyFatAvailable,
-                        onLogWeight = { showAddDialog = true },
-                        onLogBodyFat = { showAddBodyFatDialog = true },
-                        dayTypeByDay = ui.dayTypeByDay,
-                        untrackedDays = ui.untrackedDays,
-                        typeColorOf = typeColorOf,
-                    )
-                }
-            }
-
-            if (ui.weightCount > 0) {
-                item {
-                    WeightHistoryLink(count = ui.weightCount) { showAllWeights = true }
-                }
-            }
-
-            if (ui.bodyFatCount > 0) {
-                item {
-                    BodyFatHistoryLink(count = ui.bodyFatCount) { showAllBodyFats = true }
-                }
+                BodySection(
+                    weights = ui.filteredWeights,
+                    bodyFats = ui.filteredBodyFats,
+                    measurements = ui.filteredMeasurements,
+                    sites = BodyMeasurement.Site.values().filter { it in ui.measurementSites },
+                    selectedKeys = ui.selectedBodySeries,
+                    onToggleSeries = vm::toggleBodySeries,
+                    dataLoaded = ui.dataLoaded,
+                    weightStats = ui.weightStats,
+                    bodyFatStats = ui.bodyFatStats,
+                    profileBodyFatFraction = ui.profile?.bodyFatPercentage,
+                    goalWeightKg = ui.profile?.goalWeightKg,
+                    goalBodyFatFraction = ui.profile?.goalBodyFatPercentage,
+                    showGoalRule = ui.showGoalRule,
+                    useMetricWeight = weightMetric,
+                    useMetricLength = heightMetric,
+                    bodyFatAvailable = bodyFatAvailable,
+                    onLogWeight = { showAddDialog = true },
+                    onLogBodyFat = { showAddBodyFatDialog = true },
+                    // Design v3 (mockup « Corps »): the history opens from
+                    // the caption at the foot of the card, not from rows
+                    // below it.
+                    weightCount = ui.weightCount,
+                    bodyFatCount = ui.bodyFatCount,
+                    onOpenWeightHistory = { showAllWeights = true },
+                    onOpenBodyFatHistory = { showAllBodyFats = true },
+                    dayTypeByDay = ui.dayTypeByDay,
+                    untrackedDays = ui.untrackedDays,
+                    typeColorOf = typeColorOf,
+                )
             }
 
             if (heavySectionsReady) {
@@ -303,12 +294,11 @@ fun ProgressScreen(container: AppContainer, onOpenCustomize: (() -> Unit)? = nul
                 }
                 ui.adherence?.let { adherence ->
                     item {
-                        CardSection {
-                            ProgressAdherenceSection(
-                                adherence = adherence,
-                                plan = ui.profile?.macroPlan,
-                            )
-                        }
+                        // The section draws its own card.
+                        ProgressAdherenceSection(
+                            adherence = adherence,
+                            plan = ui.profile?.macroPlan,
+                        )
                     }
                 }
             } else {
@@ -494,42 +484,37 @@ internal fun ProgressScreenPreviewContent(
                 end = 16.dp,
                 bottom = BottomNavScrollPadding,
             ),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+            // Design v3: 12 between cards (mockup `.a-card + .a-card`).
+            verticalArrangement = Arrangement.spacedBy(AvenSpace.s12),
         ) {
             item { TimeRangePicker(selected = ui.timeRange, onSelect = {}) }
             item {
-                CardSection {
-                    BodySection(
-                        weights = ui.filteredWeights,
-                        bodyFats = ui.filteredBodyFats,
-                        measurements = ui.filteredMeasurements,
-                        sites = BodyMeasurement.Site.values().filter { it in ui.measurementSites },
-                        selectedKeys = ui.selectedBodySeries,
-                        onToggleSeries = {},
-                        dataLoaded = true,
-                        weightStats = ui.weightStats,
-                        bodyFatStats = ui.bodyFatStats,
-                        profileBodyFatFraction = ui.profile?.bodyFatPercentage,
-                        goalWeightKg = ui.profile?.goalWeightKg,
-                        goalBodyFatFraction = ui.profile?.goalBodyFatPercentage,
-                        showGoalRule = ui.showGoalRule,
-                        useMetricWeight = weightMetric,
-                        useMetricLength = heightMetric,
-                        bodyFatAvailable = bodyFatAvailable,
-                        chartsImmediate = chartsImmediate,
-                        onLogWeight = {},
-                        onLogBodyFat = {},
-                        dayTypeByDay = ui.dayTypeByDay,
-                        untrackedDays = ui.untrackedDays,
-                        typeColorOf = typeColorOf,
-                    )
-                }
-            }
-            if (ui.weightCount > 0) {
-                item { WeightHistoryLink(count = ui.weightCount) {} }
-            }
-            if (ui.bodyFatCount > 0) {
-                item { BodyFatHistoryLink(count = ui.bodyFatCount) {} }
+                BodySection(
+                    weights = ui.filteredWeights,
+                    bodyFats = ui.filteredBodyFats,
+                    measurements = ui.filteredMeasurements,
+                    sites = BodyMeasurement.Site.values().filter { it in ui.measurementSites },
+                    selectedKeys = ui.selectedBodySeries,
+                    onToggleSeries = {},
+                    dataLoaded = true,
+                    weightStats = ui.weightStats,
+                    bodyFatStats = ui.bodyFatStats,
+                    profileBodyFatFraction = ui.profile?.bodyFatPercentage,
+                    goalWeightKg = ui.profile?.goalWeightKg,
+                    goalBodyFatFraction = ui.profile?.goalBodyFatPercentage,
+                    showGoalRule = ui.showGoalRule,
+                    useMetricWeight = weightMetric,
+                    useMetricLength = heightMetric,
+                    bodyFatAvailable = bodyFatAvailable,
+                    chartsImmediate = chartsImmediate,
+                    onLogWeight = {},
+                    onLogBodyFat = {},
+                    weightCount = ui.weightCount,
+                    bodyFatCount = ui.bodyFatCount,
+                    dayTypeByDay = ui.dayTypeByDay,
+                    untrackedDays = ui.untrackedDays,
+                    typeColorOf = typeColorOf,
+                )
             }
             BodyMeasurement.Site.values()
                 .filter { it in ui.measurementSites }
@@ -583,12 +568,10 @@ internal fun ProgressScreenPreviewContent(
             }
             ui.adherence?.let { adherence ->
                 item {
-                    CardSection {
-                        ProgressAdherenceSection(
-                            adherence = adherence,
-                            plan = ui.profile?.macroPlan,
-                        )
-                    }
+                    ProgressAdherenceSection(
+                        adherence = adherence,
+                        plan = ui.profile?.macroPlan,
+                    )
                 }
             }
             ui.profile?.let { _ ->

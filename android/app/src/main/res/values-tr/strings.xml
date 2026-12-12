@@ -969,8 +969,6 @@
     <string name="add_food_log_time_now">Şimdi</string>
     <string name="cd_clear_log_time">Şu anki saati kullan</string>
     <string name="edit_food_apply_time">Diğer %1$s öğelerine de uygula</string>
-    <string name="sheet_theme_color">Tema Rengi</string>
-    <string name="sheet_theme_color_footer">Düğmeler, grafikler ve ilerleme göstergeleri için kullanılan ana vurgu rengini değiştirir.</string>
     <string name="theme_color_system">Sistem</string>
     <string name="theme_color_plum">Erik</string>
     <string name="theme_color_peach">Şeftali</string>
@@ -1277,7 +1275,6 @@
     <string name="sheet_target_weight">Hedef kilo</string>
     <string name="sheet_weight">Kilo</string>
     <string name="sheet_birthday">Doğum günü</string>
-    <string name="sheet_appearance">Görünüm</string>
     <string name="sheet_language">Dil</string>
     <string name="sheet_week_starts">Hafta Başlangıcı</string>
     <string name="sheet_height">Boy</string>
@@ -1557,14 +1554,11 @@
     <string name="home_calorie_budget_source_manual">Manuel eklediğin kaloriler</string>
     <string name="home_calorie_budget_info">Bugünün bütçesi nasıl hesaplanır</string>
     <string name="home_calorie_budget_a11y">Bütçe %1$d %4$s: %2$d %4$s hedef artı %3$d %4$s aktif yakım</string>
-    <string name="manual_active_title">Aktif yakımı kaydet</string>
     <string name="manual_active_subtitle">Yürüyüş, bisiklet veya antrenmandan yaktığın kalorileri ekle. “Aktif yakım ekle” açıkken bugünün bütçesini genişletir.</string>
     <string name="manual_active_name_hint">Aktivite adı (isteğe bağlı)</string>
     <string name="manual_active_kcal_hint">Yakılan kalori</string>
     <string name="manual_active_save">Bütçeye ekle</string>
     <string name="manual_active_edit_title">Aktif yakımı düzenle</string>
-    <string name="manual_active_history_total">%1$s · %2$d %3$s</string>
-    <string name="cd_delete_manual_active">Aktif yakımı sil</string>
     <string name="home_menu_manual_active">Aktif yakım</string>
     <string name="home_calories_active_burn">%1$d aktif yakıldı</string>
     <string name="home_calories_goal_plus_active">Hedef %1$s + %2$s aktif</string>
@@ -2841,7 +2835,6 @@ makrolar yeni kalori toplamına göre yeniden dengelenir</string>
     </string-array>
 
     <string name="settings_nav_bar">Gezinme çubuğu</string>
-    <string name="settings_nav_bar_subtitle">Alta sabitlenen klasik çubuk ya da yüzen cam hap.</string>
     <string name="settings_nav_bar_pill">Yüzen hap</string>
     <string name="settings_nav_bar_classic">Klasik çubuk</string>
     <string name="export_settings_section">Ayar yedeği</string>

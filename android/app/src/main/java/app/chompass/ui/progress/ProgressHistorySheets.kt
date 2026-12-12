@@ -32,6 +32,11 @@ import app.chompass.models.LocaleFormat
 import app.chompass.models.BodyFatEntry
 import app.chompass.models.WeightEntry
 import app.chompass.ui.components.ChompassSurface
+import app.chompass.ui.components.ChompassConfirmDialog
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import app.chompass.ui.theme.AvenType
 import app.chompass.ui.theme.AvenCardRadius
 import app.chompass.ui.components.ChompassSheetDefaults
@@ -46,6 +51,19 @@ internal fun AllWeightHistorySheet(
     val state = rememberChompassSheetState()
     val fmt = LocaleFormat.mediumDateZoned()
     val sheetSurface = ChompassSheetDefaults.containerColor
+    // Design v3: a delete asks first (shared destructive confirmation).
+    var pendingDelete by remember { mutableStateOf<WeightEntry?>(null) }
+    pendingDelete?.let { entry ->
+        HistoryDeleteDialog(
+            value = formatWeight(entry.weightKg, useMetric),
+            date = fmt.format(entry.date),
+            onConfirm = {
+                onDelete(entry.id)
+                pendingDelete = null
+            },
+            onDismiss = { pendingDelete = null },
+        )
+    }
     ChompassBottomSheet(
         onDismiss = onDismiss,
         sheetState = state,
@@ -79,7 +97,7 @@ internal fun AllWeightHistorySheet(
                                 Spacer(Modifier.height(2.dp))
                                 Text(fmt.format(entry.date), style = AvenType.body, color = AvenTheme.colors.onSurfaceVariant)
                             }
-                            IconButton(onClick = { onDelete(entry.id) }) {
+                            IconButton(onClick = { pendingDelete = entry }) {
                                 Icon(
                                     AvenIcons.Filled.Delete,
                                     contentDescription = stringResource(R.string.action_delete),
@@ -107,6 +125,19 @@ internal fun AllBodyFatHistorySheet(
     val state = rememberChompassSheetState()
     val fmt = LocaleFormat.mediumDateZoned()
     val sheetSurface = ChompassSheetDefaults.containerColor
+    val percentUnit = stringResource(R.string.unit_percent)
+    var pendingDelete by remember { mutableStateOf<BodyFatEntry?>(null) }
+    pendingDelete?.let { entry ->
+        HistoryDeleteDialog(
+            value = "${LocaleFormat.decimal(entry.bodyFatPercent, 1)}$percentUnit",
+            date = fmt.format(entry.date),
+            onConfirm = {
+                onDelete(entry.id)
+                pendingDelete = null
+            },
+            onDismiss = { pendingDelete = null },
+        )
+    }
     ChompassBottomSheet(
         onDismiss = onDismiss,
         sheetState = state,
@@ -140,7 +171,7 @@ internal fun AllBodyFatHistorySheet(
                                 Spacer(Modifier.height(2.dp))
                                 Text(fmt.format(entry.date), style = AvenType.body, color = AvenTheme.colors.onSurfaceVariant)
                             }
-                            IconButton(onClick = { onDelete(entry.id) }) {
+                            IconButton(onClick = { pendingDelete = entry }) {
                                 Icon(
                                     AvenIcons.Filled.Delete,
                                     contentDescription = stringResource(R.string.action_delete),
@@ -156,4 +187,17 @@ internal fun AllBodyFatHistorySheet(
             Spacer(Modifier.height(16.dp))
         }
     }
+}
+
+/** Destructive confirmation before a history entry is deleted (mockup `confirmDlg`). */
+@Composable
+private fun HistoryDeleteDialog(value: String, date: String, onConfirm: () -> Unit, onDismiss: () -> Unit) {
+    ChompassConfirmDialog(
+        title = stringResource(R.string.progress_history_delete_title, value),
+        message = stringResource(R.string.progress_history_delete_message, date),
+        confirmText = stringResource(R.string.action_delete),
+        onConfirm = onConfirm,
+        onDismissRequest = onDismiss,
+        destructive = true,
+    )
 }

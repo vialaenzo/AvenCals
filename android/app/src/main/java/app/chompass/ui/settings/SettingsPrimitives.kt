@@ -1,5 +1,6 @@
 package app.chompass.ui.settings
 
+import app.chompass.ui.components.AvenBubble
 import app.chompass.ui.icons.AvenIcons
 import androidx.compose.foundation.background
 import androidx.compose.foundation.LocalIndication
@@ -64,6 +65,9 @@ import app.chompass.ui.theme.AvenCardRadius
 import app.chompass.ui.theme.AvenCardShape
 import app.chompass.ui.components.AvenSwitch
 import app.chompass.ui.theme.AvenTheme
+import androidx.compose.material3.HorizontalDivider
+import app.chompass.ui.theme.AvenSize
+import app.chompass.ui.theme.AvenSpace
 
 internal enum class SettingsSheet {
     AI_PROFILE, ADD_PROFILE_NAME, PROFILE_RENAME, FALLBACK_PROFILE,
@@ -76,92 +80,43 @@ internal enum class SettingsSheet {
     CAFFEINE_LIMIT,
     FASTING_GOAL, FASTING_START_TIME, FASTING_END_LEAD, FASTING_START_LEAD,
     WEATHER_SOURCE, WEATHER_OM_CITY,
-    APPEARANCE, LANGUAGE, FOOD_LOG_SORT, WEEK_START, PROGRESS_DEFAULT_RANGE, MEAL_TIMES,
-    THEME_COLOR, UNITS, ENERGY_UNIT,
+    LANGUAGE, FOOD_LOG_SORT, WEEK_START, PROGRESS_DEFAULT_RANGE, MEAL_TIMES,
+    UNITS, ENERGY_UNIT,
 }
 
 internal enum class HealthConnectPermissionAction {
     SYNC, ENERGY_GOALS, BACKGROUND_SYNC
 }
 
+/** Gap between a row's leading bubble and its text (`.a-srow`, 12). */
+internal val SettingsIconGap = AvenSpace.s12
+
+/** Hairline between the rows of a settings card (`.a-list > * + *`): 0.5 `outline-variant`. */
 @Composable
-internal fun ThemeColorSwatch(themeColor: AppThemeColor, modifier: Modifier = Modifier) {
-    Box(
-        modifier
-            .clip(CircleShape)
-            .then(
-                if (themeColor.usesSystemPalette) {
-                    Modifier.background(
-                        Brush.sweepGradient(
-                            listOf(
-                                Color(0xFF6750A4),
-                                Color(0xFF7D5260),
-                                Color(0xFFB3261E),
-                                Color(0xFF006E1C),
-                                Color(0xFF0061A4),
-                                Color(0xFF6750A4),
-                            )
-                        )
-                    )
-                } else {
-                    Modifier.background(
-                        Brush.linearGradient(listOf(themeColor.primary, themeColor.end))
-                    )
-                }
-            ),
-    )
+internal fun SettingsDivider(modifier: Modifier = Modifier) {
+    HorizontalDivider(modifier, thickness = AvenSize.hairline, color = AvenTheme.colors.outlineVariant)
 }
 
-/**
- * Settings row icon (design R18, `SettingsRow`): a 28 bubble in
- * `primary-container` with an 18 outlined icon in `on-primary-container`.
- * A semantic [tint] (macro colors, warning, destructive) keeps its own hue on a
- * 16 % wash of that hue instead.
- */
-@Composable
-internal fun SettingsIconBubble(
-    icon: ImageVector,
-    modifier: Modifier = Modifier,
-    tint: Color? = null,
-) {
-    val colors = AvenTheme.colors
-    Box(
-        modifier
-            .size(SettingsIconBubbleSize)
-            .clip(CircleShape)
-            .background(tint?.copy(alpha = 0.16f) ?: colors.primaryContainer),
-        contentAlignment = Alignment.Center,
-    ) {
-        Icon(
-            icon,
-            contentDescription = null,
-            tint = tint ?: colors.onPrimaryContainer,
-            modifier = Modifier.size(18.dp),
-        )
-    }
-}
-
-/** Bubble 28; the gap after it keeps the leading slot at 36 so labels keep their width. */
-internal val SettingsIconBubbleSize = 28.dp
-internal val SettingsIconGap = 8.dp
-
-/** Settings section label: `overline` in `on-surface-variant` above a grouped card. */
+/** Settings group heading (prototype `caption muted`, 4 / 6 padding) above a grouped card. */
 @Composable
 internal fun SettingsSectionLabel(title: String, modifier: Modifier = Modifier) {
     Text(
         title,
-        style = AvenType.overline,
+        style = AvenType.caption,
         color = AvenTheme.colors.onSurfaceVariant,
         maxLines = 2,
         overflow = TextOverflow.Ellipsis,
-        modifier = modifier.padding(start = AppSpacing.Xs, bottom = 8.dp),
+        modifier = modifier.padding(start = AvenSpace.s4, end = AvenSpace.s4, bottom = SettingsSectionLabelGap),
     )
 }
 
+/** Space under a group heading (prototype `padding: … 6px`). */
+private val SettingsSectionLabelGap = 6.dp
+
 @Composable
 internal fun SectionCard(title: String, content: @Composable () -> Unit) {
-    // Design `SettingsRow`: overline section label, then one grouped card at the
-    // card radius. Case is left to the translations (no uppercase transform).
+    // Design v3 `.a-list`: caption group heading, then one grouped card at the
+    // card radius, rows flush with its edges (no inner padding).
     Column {
         SettingsSectionLabel(title)
         ChompassSurface(
@@ -169,7 +124,7 @@ internal fun SectionCard(title: String, content: @Composable () -> Unit) {
             cornerRadius = AvenCardRadius,
             padding = 0.dp,
         ) {
-            Column(Modifier.padding(vertical = 4.dp)) { content() }
+            Column { content() }
         }
     }
 }
@@ -187,8 +142,7 @@ internal fun DangerSectionCard(title: String, content: @Composable () -> Unit) {
             Modifier
                 .fillMaxWidth()
                 .clip(AvenCardShape)
-                .background(AvenTheme.colors.errorContainer)
-                .padding(vertical = 4.dp),
+                .background(AvenTheme.colors.errorContainer),
         ) { content() }
     }
 }
@@ -201,14 +155,13 @@ internal fun DangerSettingRow(label: String, onClick: () -> Unit) {
             .fillMaxWidth()
             .clickable(onClick = onClick)
             .heightIn(min = 56.dp)
-            .padding(horizontal = 16.dp, vertical = 14.dp),
+            .padding(horizontal = AvenSpace.s16, vertical = AvenSpace.s12),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
             label,
             color = AvenTheme.colors.error,
-            style = MaterialTheme.typography.bodyLarge,
-            fontWeight = FontWeight.Medium,
+            style = AvenType.body,
         )
     }
 }
@@ -231,11 +184,11 @@ internal fun SettingRow(
             .pressScale(rowInteraction)
             .clickable(interactionSource = rowInteraction, indication = LocalIndication.current, onClick = onClick)
             .heightIn(min = 56.dp)
-            .padding(horizontal = 16.dp, vertical = 14.dp),
+            .padding(horizontal = AvenSpace.s16, vertical = AvenSpace.s12),
         verticalAlignment = Alignment.CenterVertically
     ) {
         if (icon != null) {
-            SettingsIconBubble(icon = icon)
+            AvenBubble(icon = icon)
             Spacer(Modifier.width(SettingsIconGap))
         }
         // Label keeps its natural width (no weight) so a long sibling value can
@@ -249,8 +202,7 @@ internal fun SettingRow(
         Text(
             label,
             modifier = Modifier.widthIn(max = 180.dp),
-            style = MaterialTheme.typography.bodyLarge,
-            fontWeight = FontWeight.Medium,
+            style = AvenType.body,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
         )
@@ -259,17 +211,17 @@ internal fun SettingRow(
             Icon(
                 if (inlineMenu) AvenIcons.Filled.UnfoldMore else AvenIcons.AutoMirrored.Filled.KeyboardArrowRight,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.outline,
+                tint = AvenTheme.colors.onSurfaceVariant,
                 modifier = Modifier
                     .align(Alignment.CenterEnd)
-                    .size(if (inlineMenu) 18.dp else 24.dp)
+                    .size(if (inlineMenu) 18.dp else AvenSize.iconSm)
             )
             Text(
                 value,
                 modifier = Modifier
                     .align(Alignment.CenterEnd)
-                    .padding(end = if (inlineMenu) 18.dp else 24.dp),
-                style = MaterialTheme.typography.bodyMedium,
+                    .padding(end = (if (inlineMenu) 18.dp else AvenSize.iconSm) + AvenSpace.s4),
+                style = AvenType.body,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -294,7 +246,7 @@ internal fun ActivityLevelSettingRow(
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        SettingsIconBubble(icon = AvenIcons.AutoMirrored.Outlined.DirectionsRun)
+        AvenBubble(icon = AvenIcons.AutoMirrored.Outlined.DirectionsRun)
         Spacer(Modifier.width(SettingsIconGap))
         Column(
             modifier = Modifier
@@ -303,8 +255,7 @@ internal fun ActivityLevelSettingRow(
         ) {
             Text(
                 stringResource(R.string.settings_activity_level),
-                style = MaterialTheme.typography.bodyLarge,
-                fontWeight = FontWeight.Medium,
+                style = AvenType.body,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
@@ -312,7 +263,7 @@ internal fun ActivityLevelSettingRow(
         Text(
             value,
             modifier = Modifier.weight(1f, fill = false),
-            style = MaterialTheme.typography.bodyMedium,
+            style = AvenType.body,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
@@ -320,7 +271,7 @@ internal fun ActivityLevelSettingRow(
         Icon(
             AvenIcons.Filled.UnfoldMore,
             contentDescription = null,
-            tint = MaterialTheme.colorScheme.outline,
+            tint = AvenTheme.colors.onSurfaceVariant,
             modifier = Modifier.size(18.dp)
         )
     }
@@ -352,20 +303,19 @@ internal fun LockableGoalRow(
             .pressScale(rowInteraction)
             .clickable(interactionSource = rowInteraction, indication = LocalIndication.current, onClick = onClick)
             .heightIn(min = 56.dp)
-            .padding(horizontal = 16.dp, vertical = 14.dp),
+            .padding(horizontal = AvenSpace.s16, vertical = AvenSpace.s12),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        SettingsIconBubble(icon = icon, tint = iconTint)
+        AvenBubble(icon = icon, tint = iconTint)
         Spacer(Modifier.width(SettingsIconGap))
         Text(
             label,
             modifier = Modifier.weight(1f),
-            style = MaterialTheme.typography.bodyLarge,
-            fontWeight = FontWeight.Medium
+            style = AvenType.body,
         )
         Text(
             value,
-            style = MaterialTheme.typography.bodyMedium,
+            style = AvenType.body,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
@@ -377,7 +327,7 @@ internal fun LockableGoalRow(
         Icon(
             AvenIcons.Filled.UnfoldMore,
             contentDescription = null,
-            tint = MaterialTheme.colorScheme.outline,
+            tint = AvenTheme.colors.onSurfaceVariant,
             modifier = Modifier.size(18.dp)
         )
         Spacer(Modifier.width(10.dp))
@@ -484,18 +434,17 @@ internal fun ToggleRow(
     onChange: (Boolean) -> Unit
 ) {
     Row(
-        Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(horizontal = 16.dp, vertical = 8.dp),
+        Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(horizontal = AvenSpace.s16, vertical = AvenSpace.s8),
         verticalAlignment = Alignment.CenterVertically
     ) {
         if (icon != null) {
-            SettingsIconBubble(icon = icon)
+            AvenBubble(icon = icon)
             Spacer(Modifier.width(SettingsIconGap))
         }
         Column(Modifier.weight(1f)) {
             Text(
                 label,
-                style = MaterialTheme.typography.bodyLarge,
-                fontWeight = FontWeight.Medium,
+                style = AvenType.body,
                 color = if (enabled) {
                     MaterialTheme.colorScheme.onSurface
                 } else {
@@ -505,7 +454,7 @@ internal fun ToggleRow(
             if (description != null) {
                 Text(
                     description,
-                    style = MaterialTheme.typography.bodySmall,
+                    style = AvenType.caption,
                     color = if (enabled) {
                         MaterialTheme.colorScheme.onSurfaceVariant
                     } else {
@@ -528,18 +477,17 @@ internal fun ToggleRowWithInfo(
     enabled: Boolean = true
 ) {
     Row(
-        Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(horizontal = 16.dp, vertical = 8.dp),
+        Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(horizontal = AvenSpace.s16, vertical = AvenSpace.s8),
         verticalAlignment = Alignment.CenterVertically
     ) {
         if (icon != null) {
-            SettingsIconBubble(icon = icon)
+            AvenBubble(icon = icon)
             Spacer(Modifier.width(SettingsIconGap))
         }
         Text(
             label,
             modifier = Modifier.weight(1f),
-            style = MaterialTheme.typography.bodyLarge,
-            fontWeight = FontWeight.Medium
+            style = AvenType.body,
         )
         IconButton(onClick = onInfo, modifier = Modifier.size(36.dp)) {
             Icon(
@@ -569,10 +517,10 @@ internal fun BusyToggleRow(
     onChange: (Boolean) -> Unit,
 ) {
     Row(
-        Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(horizontal = 16.dp, vertical = 8.dp),
+        Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(horizontal = AvenSpace.s16, vertical = AvenSpace.s8),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        SettingsIconBubble(icon = icon)
+        AvenBubble(icon = icon)
         Spacer(Modifier.width(SettingsIconGap))
         Column(
             modifier = Modifier.weight(1f),
@@ -580,13 +528,12 @@ internal fun BusyToggleRow(
         ) {
             Text(
                 label,
-                style = MaterialTheme.typography.bodyLarge,
-                fontWeight = FontWeight.Medium
+                style = AvenType.body,
             )
             if (subtitle != null) {
                 Text(
                     subtitle,
-                    style = MaterialTheme.typography.bodySmall,
+                    style = AvenType.caption,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = if (onSubtitleClick != null) {
                         Modifier.clickable(onClick = onSubtitleClick)
@@ -623,7 +570,7 @@ internal fun BusyToggleRow(
 internal fun SettingFootnote(text: String, modifier: Modifier = Modifier) {
     Text(
         text,
-        style = MaterialTheme.typography.bodySmall,
+        style = AvenType.caption,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = modifier.padding(horizontal = 16.dp, vertical = 10.dp)
     )
@@ -667,11 +614,4 @@ internal fun goalIcon(g: WeightGoal): ImageVector = when (g) {
     WeightGoal.LOSE -> AvenIcons.AutoMirrored.Filled.TrendingDown
     WeightGoal.MAINTAIN -> AvenIcons.AutoMirrored.Filled.TrendingFlat
     WeightGoal.GAIN -> AvenIcons.AutoMirrored.Outlined.TrendingUp
-}
-
-internal fun appearanceIcon(key: String): ImageVector = when (key) {
-    "light" -> AvenIcons.Outlined.LightMode
-    "dark" -> AvenIcons.Outlined.DarkMode
-    "oled" -> AvenIcons.Outlined.DarkMode
-    else -> AvenIcons.Outlined.SettingsBrightness
 }

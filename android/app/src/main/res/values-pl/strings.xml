@@ -973,8 +973,6 @@
     <string name="add_food_log_time_now">Teraz</string>
     <string name="cd_clear_log_time">Użyj bieżącej godziny</string>
     <string name="edit_food_apply_time">Zastosuj też do innych pozycji %1$s</string>
-    <string name="sheet_theme_color">Kolor motywu</string>
-    <string name="sheet_theme_color_footer">Zmienia główny kolor akcentu używany do przycisków, wykresów i wskaźników postępu.</string>
     <string name="theme_color_system">Systemowy</string>
     <string name="theme_color_plum">Śliwka</string>
     <string name="theme_color_peach">Brzoskwinia</string>
@@ -1281,7 +1279,6 @@
     <string name="sheet_target_weight">Waga docelowa</string>
     <string name="sheet_weight">Waga</string>
     <string name="sheet_birthday">Data urodzenia</string>
-    <string name="sheet_appearance">Wygląd</string>
     <string name="sheet_language">Język</string>
     <string name="sheet_week_starts">Tydzień zaczyna się od</string>
     <string name="sheet_height">Wzrost</string>
@@ -1561,14 +1558,11 @@
     <string name="home_calorie_budget_source_manual">Kalorie dodane ręcznie</string>
     <string name="home_calorie_budget_info">Jak obliczany jest dzisiejszy budżet</string>
     <string name="home_calorie_budget_a11y">Budżet %1$d %4$s: cel %2$d %4$s plus %3$d %4$s aktywnych spalonych</string>
-    <string name="manual_active_title">Dodaj spalone kalorie</string>
     <string name="manual_active_subtitle">Dodaj spalone kalorie ze spaceru, jazdy lub treningu. Zwiększają dzisiejszy budżet, gdy włączona jest opcja „Dodawaj spalone kalorie”.</string>
     <string name="manual_active_name_hint">Nazwa aktywności (opcjonalnie)</string>
     <string name="manual_active_kcal_hint">Spalone kalorie</string>
     <string name="manual_active_save">Dodaj do budżetu</string>
     <string name="manual_active_edit_title">Edytuj spalone kalorie</string>
-    <string name="manual_active_history_total">%1$s · %2$d %3$s</string>
-    <string name="cd_delete_manual_active">Usuń spalone kalorie</string>
     <string name="home_menu_manual_active">Spalone kalorie</string>
     <string name="home_calories_active_burn">%1$d aktywnych spalonych</string>
     <string name="home_calories_goal_plus_active">Cel %1$s + %2$s aktywnych</string>
@@ -2867,7 +2861,6 @@ makro rebalansowane do nowej sumy kalorii</string>
     </string-array>
 
     <string name="settings_nav_bar">Pasek nawigacji</string>
-    <string name="settings_nav_bar_subtitle">Klasyczny pasek przyczepiony do dołu albo unosząca się szklana pigułka.</string>
     <string name="settings_nav_bar_pill">Unosząca się pigułka</string>
     <string name="settings_nav_bar_classic">Klasyczny pasek</string>
     <string name="export_settings_section">Kopia zapasowa ustawień</string>

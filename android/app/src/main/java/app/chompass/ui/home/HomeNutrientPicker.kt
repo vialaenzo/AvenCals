@@ -30,11 +30,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import app.chompass.R
 import app.chompass.models.FoodLogMacroChip
 import app.chompass.models.HomeDisplayPreferences
@@ -43,8 +40,6 @@ import app.chompass.ui.components.ChompassDialog
 import app.chompass.ui.components.ChompassDialogActions
 import app.chompass.ui.theme.AvenType
 import app.chompass.ui.theme.nutrientAccentColor
-import androidx.compose.foundation.shape.CircleShape
-import app.chompass.models.MacroValueFormatter
 import app.chompass.ui.components.isDarkTheme
 import androidx.compose.ui.text.style.TextOverflow
 
@@ -222,41 +217,5 @@ private fun NutrientPickerRow(
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
-    }
-}
-
-@Composable
-fun FoodLogMacroChipView(chip: FoodLogMacroChip, value: Double, dense: Boolean = false) {
-    val color = chip.macroKind()?.color() ?: MaterialTheme.colorScheme.primary
-    // Letters and values in the nutrient's text tone (R21: carbs = macro-carbs-text).
-    val textColor = chip.macroKind()?.textColor() ?: color
-    val glyph = stringResource(chip.glyphRes())
-    val valueText = MacroValueFormatter.string(value)
-    val unit = stringResource(R.string.unit_g)
-    Box(
-        Modifier
-            .clip(CircleShape)
-            .background(color.copy(alpha = 0.12f))
-            .padding(
-                horizontal = if (dense) 6.dp else 8.dp,
-                vertical = if (dense) 2.dp else 3.dp,
-            )
-    ) {
-        Text(
-            buildAnnotatedString {
-                append("$glyph $valueText")
-                if (dense) {
-                    addStyle(
-                        SpanStyle(color = textColor.copy(alpha = 0.6f)),
-                        "$glyph $valueText".length,
-                        "$glyph $valueText$unit".length,
-                    )
-                }
-                append(unit)
-            },
-            fontSize = if (dense) 10.sp else 11.sp,
-            fontWeight = FontWeight.SemiBold,
-            color = textColor,
-        )
     }
 }

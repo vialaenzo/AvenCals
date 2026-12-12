@@ -1,9 +1,13 @@
 package app.chompass.ui.progress
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.ui.draw.clip
-import app.chompass.ui.theme.CapsuleShape
+import app.chompass.ui.theme.AvenSize
+import app.chompass.ui.theme.AvenRadius
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.semantics.Role
+import app.chompass.ui.components.AvenButton
+import app.chompass.ui.components.AvenButtonVariant
 import app.chompass.ui.theme.AvenSpace
 import app.chompass.ui.icons.AvenIcons
 import androidx.compose.foundation.clickable
@@ -31,7 +35,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import app.chompass.R
 import app.chompass.models.BodyFatEntry
@@ -97,6 +100,11 @@ internal fun BodySection(
     typeColorOf: (String) -> Color = { Color.Transparent },
     onLogWeight: () -> Unit = {},
     onLogBodyFat: () -> Unit = {},
+    /** All-time entry counts; the history caption shows when non-zero. */
+    weightCount: Int = 0,
+    bodyFatCount: Int = 0,
+    onOpenWeightHistory: () -> Unit = {},
+    onOpenBodyFatHistory: () -> Unit = {},
 ) {
     // Last chip toggled on becomes primary; falls back to weight when the
     // selection changes underneath (pref restore, range without data).
@@ -156,106 +164,131 @@ internal fun BodySection(
     }
     val primarySeries = model.series.firstOrNull { it.key == effectivePrimary }
 
+    // Design v3 (mockup « Corps »): header (title + log buttons), stat
+    // tiles, curve, then the history caption. The series chips (Android
+    // extra) sit between the tiles and the curve they drive.
     CardSection {
-        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            // Static header: title anchors the card, the pills add entries.
+        Column(verticalArrangement = Arrangement.spacedBy(AvenSpace.s12)) {
+            // Static header: title anchors the card, the buttons add entries.
             // No collapse toggle — tapping the title used to fold the chart
             // away, which read as a broken affordance.
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    stringResource(R.string.progress_body_section),
-                    style = AvenType.bodyLg,
-                    fontWeight = FontWeight.SemiBold,
-                    maxLines = 1,
-                    modifier = Modifier.weight(1f),
-                )
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    modifier = Modifier.padding(start = 12.dp),
+            Row(verticalAlignment = Alignment.Top) {
+                // Centered on the first button row (48 touch height).
+                Box(Modifier.heightIn(min = AvenSize.touch), contentAlignment = Alignment.CenterStart) {
+                    Text(
+                        stringResource(R.string.progress_body_section),
+                        style = AvenType.titleSection,
+                        color = AvenTheme.colors.onSurface,
+                        maxLines = 1,
+                    )
+                }
+                // Right-aligned; the body-fat button wraps under the weight
+                // one when both do not fit beside the title (the 48 touch
+                // targets already space the rows).
+                FlowRow(
+                    modifier = Modifier.weight(1f).padding(start = AvenSpace.s12),
+                    horizontalArrangement = Arrangement.spacedBy(AvenSpace.s8, Alignment.End),
                 ) {
-                    LogPill(weightLabel, onLogWeight)
+                    LogButton(stringResource(R.string.progress_log_weight), onLogWeight)
                     if (bodyFatAvailable) {
-                        LogPill(bodyFatLabel, onLogBodyFat)
+                        LogButton(bodyFatLabel, onLogBodyFat)
                     }
                 }
             }
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
+            if (dataLoaded || model.series.isNotEmpty()) {
+                PrimaryStatBadges(
+                    series = primarySeries,
+                    primary = effectivePrimary,
+                    weightStats = weightStats,
+                    bodyFatStats = bodyFatStats,
+                    profileBodyFatFraction = profileBodyFatFraction,
+                    goalWeightKg = goalWeightKg,
+                    goalBodyFatFraction = goalBodyFatFraction,
+                    useMetricWeight = useMetricWeight,
+                    bodyFatAvailable = bodyFatAvailable,
+                )
+            }
+            // Series chips only when there is a choice: a lone weight chip
+            // would sit above the curve meaning nothing.
+            val seriesChoices = 1 + (if (bodyFatAvailable) 1 else 0) + sites.size
+            if (seriesChoices > 1) FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(AvenSpace.s8),
+            ) {
+                SeriesChip(
+                    icon = AvenIcons.Filled.MonitorWeight,
+                    accessibilityLabel = weightLabel,
+                    selected = OVERLAY_KEY_WEIGHT in selectedKeys,
+                    enabled = true,
+                    onClick = {
+                        if (OVERLAY_KEY_WEIGHT !in selectedKeys) {
+                            primary = OVERLAY_KEY_WEIGHT
+                        }
+                        onToggleSeries(OVERLAY_KEY_WEIGHT)
+                    },
+                )
+                if (bodyFatAvailable) {
                     SeriesChip(
-                        icon = AvenIcons.Filled.MonitorWeight,
-                        accessibilityLabel = weightLabel,
-                        selected = OVERLAY_KEY_WEIGHT in selectedKeys,
+                        icon = AvenIcons.Filled.Percent,
+                        accessibilityLabel = bodyFatLabel,
+                        selected = OVERLAY_KEY_BODY_FAT in selectedKeys,
                         enabled = true,
                         onClick = {
-                            if (OVERLAY_KEY_WEIGHT !in selectedKeys) {
-                                primary = OVERLAY_KEY_WEIGHT
+                            if (OVERLAY_KEY_BODY_FAT !in selectedKeys) {
+                                primary = OVERLAY_KEY_BODY_FAT
                             }
-                            onToggleSeries(OVERLAY_KEY_WEIGHT)
+                            onToggleSeries(OVERLAY_KEY_BODY_FAT)
                         },
                     )
-                    if (bodyFatAvailable) {
-                        SeriesChip(
-                            icon = AvenIcons.Filled.Percent,
-                            accessibilityLabel = bodyFatLabel,
-                            selected = OVERLAY_KEY_BODY_FAT in selectedKeys,
-                            enabled = true,
-                            onClick = {
-                                if (OVERLAY_KEY_BODY_FAT !in selectedKeys) {
-                                    primary = OVERLAY_KEY_BODY_FAT
-                                }
-                                onToggleSeries(OVERLAY_KEY_BODY_FAT)
-                            },
-                        )
-                    }
-                    for (site in sites) {
-                        val key = site.storageId
-                        SeriesChip(
-                            label = siteShortLabels.getValue(key),
-                            accessibilityLabel = siteLabels.getValue(key),
-                            selected = key in selectedKeys,
-                            enabled = true,
-                            onClick = {
-                                if (key !in selectedKeys) primary = key
-                                onToggleSeries(key)
-                            },
-                        )
-                    }
                 }
-                if (model.series.isEmpty() && dataLoaded) {
-                    Box(
-                        Modifier.fillMaxWidth().padding(vertical = 24.dp),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Text(
-                            stringResource(
-                                when {
-                                    selectedKeys.isEmpty() -> R.string.progress_no_series_selected
-                                    weights.isEmpty() -> R.string.progress_log_first_weight
-                                    else -> R.string.progress_no_entries_in_range
-                                }
-                            ),
-                            style = AvenType.body,
-                            color = AvenTheme.colors.onSurfaceVariant,
-                        )
-                    }
-                } else if (model.series.isNotEmpty()) {
-                    DeferredChart(immediate = chartsImmediate) {
-                        OverlayChartCanvas(
-                            model = model,
-                            immediate = chartsImmediate,
-                            title = stringResource(R.string.progress_body_section),
-                            untrackedDays = untrackedDays,
-                            showGoalRules = showGoalRule,
-                        )
-                    }
-                    // Legend chips: real value + signed range delta per
-                    // series. Sign coloring is neutral (no good/bad read):
-                    // negative takes the accent, positive stays on-surface.
+                for (site in sites) {
+                    val key = site.storageId
+                    SeriesChip(
+                        label = siteShortLabels.getValue(key),
+                        accessibilityLabel = siteLabels.getValue(key),
+                        selected = key in selectedKeys,
+                        enabled = true,
+                        onClick = {
+                            if (key !in selectedKeys) primary = key
+                            onToggleSeries(key)
+                        },
+                    )
+                }
+            }
+            if (model.series.isEmpty() && dataLoaded) {
+                Box(
+                    Modifier.fillMaxWidth().padding(vertical = AvenSpace.s24),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        stringResource(
+                            when {
+                                selectedKeys.isEmpty() -> R.string.progress_no_series_selected
+                                weights.isEmpty() -> R.string.progress_log_first_weight
+                                else -> R.string.progress_no_entries_in_range
+                            }
+                        ),
+                        style = AvenType.body,
+                        color = AvenTheme.colors.onSurfaceVariant,
+                    )
+                }
+            } else if (model.series.isNotEmpty()) {
+                DeferredChart(immediate = chartsImmediate) {
+                    OverlayChartCanvas(
+                        model = model,
+                        immediate = chartsImmediate,
+                        title = stringResource(R.string.progress_body_section),
+                        untrackedDays = untrackedDays,
+                        showGoalRules = showGoalRule,
+                    )
+                }
+                // Legend only when several series share the canvas (one
+                // series reads from the tiles above): real value + signed
+                // range delta per series. Sign coloring is neutral (no
+                // good/bad read): negative takes the accent, positive stays
+                // on-surface.
+                if (model.series.size > 1) {
                     FlowRow(
-                        horizontalArrangement = Arrangement.spacedBy(16.dp),
+                        horizontalArrangement = Arrangement.spacedBy(AvenSpace.s16),
                     ) {
                         // The swatch repeats the series' stroke pattern so the
                         // legend reads without color (design system v2, 2.2).
@@ -281,41 +314,66 @@ internal fun BodySection(
                             }
                         }
                     }
-                    PrimaryStatBadges(
-                        series = primarySeries,
-                        primary = effectivePrimary,
-                        weightStats = weightStats,
-                        bodyFatStats = bodyFatStats,
-                        profileBodyFatFraction = profileBodyFatFraction,
-                        goalWeightKg = goalWeightKg,
-                        goalBodyFatFraction = goalBodyFatFraction,
-                        useMetricWeight = useMetricWeight,
-                    )
+                }
+            }
+            // Mockup « Historique du poids · N entrées · touchez pour voir ou
+            // supprimer »: the caption itself opens the history sheet.
+            if (weightCount > 0 || bodyFatCount > 0) {
+                Column {
+                    if (weightCount > 0) {
+                        HistoryCaption(
+                            title = stringResource(R.string.progress_weight_history),
+                            count = weightCount,
+                            onClick = onOpenWeightHistory,
+                        )
+                    }
+                    if (bodyFatCount > 0) {
+                        HistoryCaption(
+                            title = stringResource(R.string.progress_body_fat_history),
+                            count = bodyFatCount,
+                            onClick = onOpenBodyFatHistory,
+                        )
+                    }
                 }
             }
         }
     }
 }
 
+/** Small tonal log button of the « Corps » header (mockup `.a-btn--tonal.a-btn--sm`: 36 high, 48 touch target). */
 @Composable
-private fun LogPill(label: String, onClick: () -> Unit) {
-    // Design v3 (mockup « Enregistrer le poids »): tonal small pill.
-    Row(
-        modifier = Modifier
-            .heightIn(min = 36.dp)
-            .clip(CapsuleShape)
-            .background(AvenTheme.colors.primaryContainer)
-            .clickable(onClick = onClick)
-            .padding(start = AvenSpace.s8, end = AvenSpace.s12),
-        verticalAlignment = Alignment.CenterVertically,
+private fun LogButton(label: String, onClick: () -> Unit) {
+    AvenButton(
+        onClick = onClick,
+        variant = AvenButtonVariant.Tonal,
+        compact = true,
+        hasIcon = true,
     ) {
-        Icon(AvenIcons.Filled.Add, null, tint = AvenTheme.colors.onPrimaryContainer, modifier = Modifier.size(18.dp))
-        Spacer(Modifier.width(4.dp))
+        Icon(AvenIcons.Filled.Add, contentDescription = null, modifier = Modifier.size(18.dp))
+        Spacer(Modifier.width(AvenSpace.s8))
+        Text(label, style = AvenType.label, maxLines = 1)
+    }
+}
+
+/**
+ * History entry point at the foot of the « Corps » card: a muted caption
+ * (« Historique du poids · N entrées · touchez pour voir ou supprimer ») on
+ * a 48 dp touch row that opens the history sheet.
+ */
+@Composable
+private fun HistoryCaption(title: String, count: Int, onClick: () -> Unit) {
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = AvenSize.touch)
+            .clip(RoundedCornerShape(AvenRadius.sm))
+            .clickable(role = Role.Button, onClick = onClick),
+        contentAlignment = Alignment.CenterStart,
+    ) {
         Text(
-            label,
-            style = AvenType.label,
-            color = AvenTheme.colors.onPrimaryContainer,
-            maxLines = 1,
+            title + " · " + stringResource(R.string.progress_history_count_format, count),
+            style = AvenType.caption,
+            color = AvenTheme.colors.onSurfaceVariant,
         )
     }
 }
@@ -348,9 +406,11 @@ private fun SeriesChip(
     )
 }
 
-/** Stat badges for the primary series: weight keeps the classic Current /
- *  Goal / Net Change / Average row, body fat mirrors it in percent, sites
- *  show Current / Δ / Average from their overlay series. */
+/** Stat badges for the primary series. Weight follows the mockup « Corps »
+ *  tiles: Weight (with its range change), Goal, Body fat (when body fat is
+ *  tracked), "—" for a missing value. Body fat keeps Current / Goal / Net
+ *  Change / Average in percent, sites show Current / Δ / Average from their
+ *  overlay series. */
 @Composable
 private fun PrimaryStatBadges(
     series: OverlaySeries?,
@@ -361,16 +421,18 @@ private fun PrimaryStatBadges(
     goalWeightKg: Double?,
     goalBodyFatFraction: Double?,
     useMetricWeight: Boolean,
+    bodyFatAvailable: Boolean,
 ) {
     val currentLabel = stringResource(R.string.progress_stat_current)
     val goalLabel = stringResource(R.string.progress_stat_goal)
     val netChangeLabel = stringResource(R.string.progress_stat_net_change)
     val averageLabel = stringResource(R.string.progress_stat_average)
+    val weightLabel = stringResource(R.string.progress_metric_weight)
+    val bodyFatLabel = stringResource(R.string.progress_metric_body_fat)
     when {
         primary == OVERLAY_KEY_WEIGHT -> {
-            // Design v3 (mockup « Corps »): the range change sits under the
-            // current weight, good news when it heads toward the goal (or
-            // down, with no goal).
+            // The range change sits under the current weight, good news when
+            // it heads toward the goal (or down, with no goal).
             val current = weightStats.currentKg
             val net = weightStats.netChangeKg
             val delta = if (current != null && net != 0.0) {
@@ -383,15 +445,16 @@ private fun PrimaryStatBadges(
             }
             StatBadgeRow(
                 buildList {
-                    current?.let { add(currentLabel to formatWeight(it, useMetricWeight)) }
-                    goalWeightKg?.let { add(goalLabel to formatWeight(it, useMetricWeight)) }
-                    // No in-range readings → no fabricated "+0.0 kg" rows.
-                    if (current != null) {
-                        if (goalWeightKg == null) add(netChangeLabel to formatWeightChange(net, useMetricWeight))
-                        add(averageLabel to formatWeight(weightStats.averageKg, useMetricWeight))
+                    add(weightLabel to (current?.let { formatWeight(it, useMetricWeight) } ?: NoValue))
+                    add(goalLabel to (goalWeightKg?.let { formatWeight(it, useMetricWeight) } ?: NoValue))
+                    if (bodyFatAvailable) {
+                        add(
+                            bodyFatLabel to
+                                ((bodyFatStats.currentFraction ?: profileBodyFatFraction)?.let(::formatPercent) ?: NoValue)
+                        )
                     }
                 },
-                firstDelta = if (current != null) delta else null,
+                firstDelta = delta,
                 firstDeltaDown = net <= 0.0,
             )
         }
@@ -420,3 +483,6 @@ private fun PrimaryStatBadges(
         }
     }
 }
+
+/** Missing tile value (mockup: an em dash). */
+private const val NoValue = "—"

@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -67,7 +66,7 @@ fun NicotineSettingsScreen(
                 icon = AvenIcons.Outlined.FilterAlt,
                 onChange = vm::setNicotineTrackingEnabled,
             )
-            HorizontalDivider()
+            SettingsDivider()
             SettingRow(
                 stringResource(R.string.nicotine_daily_limit),
                 if (ui.nicotineDailyLimit > 0) {

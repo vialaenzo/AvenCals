@@ -1,7 +1,6 @@
 package app.chompass.ui.settings
 
 import app.chompass.ui.icons.AvenIcons
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import androidx.navigation.NavHostController
@@ -51,7 +50,7 @@ internal fun SettingsNutritionTargetsSection(
                         },
                         onChange = onHealthEnergyGoalsToggle
                     )
-                    HorizontalDivider()
+                    SettingsDivider()
                     // Chip is a real Locked / Auto toggle. Saving a picker value also locks;
                     // picker Reset snaps to auto-balance. Locked rows survive Recalculate
                     // and weekly Adaptive.
@@ -64,7 +63,7 @@ internal fun SettingsNutritionTargetsSection(
                         onClick = { openGoal(SettingsSheet.CALORIES) },
                         onToggleLock = vm::toggleCaloriesLock,
                     )
-                    HorizontalDivider()
+                    SettingsDivider()
                     LockableGoalRow(
                         label = stringResource(R.string.macro_protein),
                         value = when {
@@ -85,7 +84,7 @@ internal fun SettingsNutritionTargetsSection(
                             vm.toggleMacroLock(AutoBalanceMacro.PROTEIN, onThirdMacroLockBlocked)
                         },
                     )
-                    HorizontalDivider()
+                    SettingsDivider()
                     LockableGoalRow(
                         label = stringResource(R.string.macro_carbs),
                         value = gramsText(p.effectiveCarbs.toDouble()),
@@ -97,7 +96,7 @@ internal fun SettingsNutritionTargetsSection(
                             vm.toggleMacroLock(AutoBalanceMacro.CARBS, onThirdMacroLockBlocked)
                         },
                     )
-                    HorizontalDivider()
+                    SettingsDivider()
                     LockableGoalRow(
                         label = stringResource(R.string.macro_fat),
                         value = gramsText(p.effectiveFat.toDouble()),
@@ -109,7 +108,7 @@ internal fun SettingsNutritionTargetsSection(
                             vm.toggleMacroLock(AutoBalanceMacro.FAT, onThirdMacroLockBlocked)
                         },
                     )
-                    HorizontalDivider()
+                    SettingsDivider()
                     SettingRow(
                         stringResource(R.string.settings_other_nutrient_goals),
                         optionalNutrientSummary(ui.optionalNutrientGoals),

@@ -551,7 +551,6 @@
     <string name="sheet_target_weight">Peso objetivo</string>
     <string name="sheet_weight">Peso</string>
     <string name="sheet_birthday">Fecha de nacimiento</string>
-    <string name="sheet_appearance">Apariencia</string>
 
     <string name="sheet_language">Idioma</string>
 
@@ -754,10 +753,7 @@
     <string name="manual_active_name_hint">Nombre de la actividad (opcional)</string>
     <string name="manual_active_save">Añadir al presupuesto</string>
     <string name="manual_active_edit_title">Editar gasto activo</string>
-    <string name="manual_active_history_total">%1$s · %2$d %3$s</string>
-    <string name="cd_delete_manual_active">Eliminar gasto activo</string>
     <string name="manual_active_subtitle">Añade calorías quemadas de una caminata, paseo en bici o entrenamiento. Amplían el presupuesto de hoy cuando «Añadir gasto activo» está activado.</string>
-    <string name="manual_active_title">Registrar gasto activo</string>
     <string name="meal_photos_add_label">Añadir etiqueta</string>
     <string name="meal_photos_confirm_back">Seguir editando</string>
     <string name="meal_photos_confirm_continue">Analizar igualmente</string>
@@ -1795,8 +1791,6 @@
     <string name="sheet_serving_unit_heuristics">Personalizar heurísticas</string>
     <string name="sheet_serving_unit_mode">Inferencia de unidad de porción</string>
     <string name="sheet_speech_language">Idioma de voz</string>
-    <string name="sheet_theme_color">Color del tema</string>
-    <string name="sheet_theme_color_footer">Cambia el color de acento principal usado en botones, gráficos e indicadores de progreso.</string>
     <string name="sort_latest_first">Comidas más recientes primero</string>
     <string name="sort_standard">Desayuno → Almuerzo → Cena (las más recientes al final)</string>
     <string name="speech_description_gemini">Transcripción de audio con la API de Gemini. Usa comprensión de audio por lotes, no la API de Speech-to-Text en tiempo real de Google Cloud.</string>
@@ -2835,7 +2829,6 @@ macros reequilibradas al nuevo total calórico</string>
     </string-array>
 
     <string name="settings_nav_bar">Barra de navegación</string>
-    <string name="settings_nav_bar_subtitle">Barra clásica anclada abajo o píldora de cristal flotante.</string>
     <string name="settings_nav_bar_pill">Píldora flotante</string>
     <string name="settings_nav_bar_classic">Barra clásica</string>
     <string name="export_settings_section">Copia de seguridad de ajustes</string>

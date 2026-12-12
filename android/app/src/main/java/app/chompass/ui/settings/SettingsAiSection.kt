@@ -4,7 +4,6 @@ import app.chompass.ui.icons.AvenIcons
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -54,7 +53,7 @@ internal fun SettingsAiSection(
                     onChange = { vm.setAiFeaturesEnabled(it) }
                 )
                 SettingFootnote(stringResource(R.string.settings_ai_features_master_footer))
-                HorizontalDivider()
+                SettingsDivider()
                 // Named AI profile: everything below edits the active profile; other
                 // profiles keep their own provider, model, endpoint and key.
                 SettingRow(
@@ -71,16 +70,16 @@ internal fun SettingsAiSection(
                         else -> stringResource(R.string.settings_ai_privacy_cloud)
                     }
                 )
-                HorizontalDivider()
+                SettingsDivider()
                 // Profile management: add / rename / delete. Delete needs a second
                 // profile to switch to, so it hides on the last one.
                 SettingRow(stringResource(R.string.settings_profile_add), "", icon = AvenIcons.Outlined.Add) { onOpenSheet(SettingsSheet.ADD_PROFILE_NAME) }
                 SettingRow(stringResource(R.string.settings_profile_rename), ui.activeProfile?.name.orEmpty(), icon = AvenIcons.Outlined.Edit) { onOpenSheet(SettingsSheet.PROFILE_RENAME) }
                 if (ui.profiles.size > 1) {
-                    HorizontalDivider()
+                    SettingsDivider()
                     SettingRow(stringResource(R.string.settings_profile_delete), "", icon = AvenIcons.Outlined.Delete) { confirmDeleteProfile = true }
                 }
-                HorizontalDivider()
+                SettingsDivider()
                 // Failure fallback (#644 slice): row into the existing fallback sheet;
                 // subtitle names the fallback profile and its provider, or None.
                 val fallback = ui.profiles.firstOrNull { it.id.toString() == ui.fallbackProfileId }
@@ -98,7 +97,7 @@ internal fun SettingsAiSection(
                 val storageEpoch by downloadManager.storageEpoch.collectAsState()
                 val leftoverBytes = remember(storageEpoch) { downloadManager.occupiedBytes() }
                 if (ui.activeProvider == AIProvider.ON_DEVICE) {
-                    HorizontalDivider()
+                    SettingsDivider()
                     val downloadState by downloadManager.state(ui.activeModel)
                         .collectAsState(initial = OnDeviceDownloadState.NotDownloaded)
                     val subtitle = when (val s = downloadState) {
@@ -124,7 +123,7 @@ internal fun SettingsAiSection(
                     // Upgraders who tried a download on an older build, then
                     // switched back to a cloud provider, still need a path to
                     // the leftover `.part` / old-named files.
-                    HorizontalDivider()
+                    SettingsDivider()
                     SettingRow(
                         stringResource(R.string.settings_on_device_model),
                         leftoverGb(leftoverBytes),
@@ -150,10 +149,10 @@ internal fun SettingsAiSection(
                         context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(docsUrl)))
                     }) { Text(stringResource(R.string.settings_custom_directory_docs)) }
                 }
-                HorizontalDivider()
+                SettingsDivider()
                 SettingRow(stringResource(R.string.settings_ai_model), ui.activeModel.ifEmpty { stringResource(R.string.settings_ai_model_unset) }, icon = AvenIcons.Outlined.Tune) { onOpenSheet(SettingsSheet.AI_MODEL) }
                 if (ui.activeProvider.requiresApiKey) {
-                    HorizontalDivider()
+                    SettingsDivider()
                     // ✓/✗ mirrors the fresh key-test result from the key sheet.
                     val keySubtitle = ui.apiKeyMasked.ifEmpty { stringResource(R.string.settings_not_set) } +
                         when (ui.apiKeyTestOk) {
@@ -164,7 +163,7 @@ internal fun SettingsAiSection(
                     SettingRow(stringResource(R.string.settings_api_key), keySubtitle, icon = AvenIcons.Outlined.Key) { onOpenSheet(SettingsSheet.API_KEY) }
                 }
                 if (directoryMatch == null && (ui.activeProvider.requiresCustomEndpoint || ui.activeProvider == AIProvider.OLLAMA)) {
-                    HorizontalDivider()
+                    SettingsDivider()
                     SettingRow(
                         if (ui.activeProvider.requiresCustomEndpoint) stringResource(R.string.settings_base_url) else stringResource(R.string.settings_server_url),
                         ui.activeProfile?.baseUrl.orEmpty().ifEmpty { stringResource(R.string.settings_not_set) },
@@ -172,7 +171,7 @@ internal fun SettingsAiSection(
                     ) { onOpenSheet(SettingsSheet.CUSTOM_BASE_URL) }
                     // Issue #8 follow-up: release builds allow cleartext only via this
                     // opt-in; the AI layer rejects http:// URLs while it is off.
-                    HorizontalDivider()
+                    SettingsDivider()
                     ToggleRow(
                         stringResource(R.string.settings_ai_allow_insecure_http),
                         ui.allowInsecureHttp,
@@ -212,7 +211,7 @@ internal fun SettingsAiSection(
                     ) { onOpenSheet(SettingsSheet.VISION_MODEL) }
                     // Meal-analysis slot (#148): pin a cheap model for
                     // high-volume logging.
-                    HorizontalDivider()
+                    SettingsDivider()
                     SettingRow(
                         stringResource(R.string.settings_ai_analysis_model),
                         ui.activeProfile?.analysisModel.orEmpty().ifEmpty { stringResource(R.string.settings_ai_analysis_model_unset) },
@@ -220,7 +219,7 @@ internal fun SettingsAiSection(
                     ) { onOpenSheet(SettingsSheet.ANALYSIS_MODEL) }
                 }
                 if (showReasoningEffort) {
-                    if (showVisionModel) HorizontalDivider()
+                    if (showVisionModel) SettingsDivider()
                     SettingRow(
                         stringResource(R.string.settings_ai_reasoning_effort),
                         stringResource(ui.openRouterReasoningEffort.displayNameRes),
@@ -228,7 +227,7 @@ internal fun SettingsAiSection(
                     ) { onOpenSheet(SettingsSheet.AI_REASONING_EFFORT) }
                 }
                 if (showReadTimeout) {
-                    if (showVisionModel || showReasoningEffort) HorizontalDivider()
+                    if (showVisionModel || showReasoningEffort) SettingsDivider()
                     val profileTimeout = ui.activeProfile?.readTimeoutSeconds
                     SettingRow(
                         stringResource(R.string.settings_ai_read_timeout),
@@ -257,7 +256,7 @@ internal fun SettingsAiSection(
                     ) { onOpenSheet(SettingsSheet.GOAL_RECALC_TIER) }
                 }
                 if (showGeminiSearch) {
-                    if (showGoalTier) HorizontalDivider()
+                    if (showGoalTier) SettingsDivider()
                     ToggleRow(
                         stringResource(R.string.settings_gemini_google_search),
                         ui.geminiGoogleSearchEnabled,
@@ -272,7 +271,7 @@ internal fun SettingsAiSection(
                 if (showFillMissing) {
                     val gapScan by vm.container.fillGapsEngine.scan.collectAsState(initial = null)
                     val gapCount = gapScan?.count ?: 0
-                    if (showGoalTier || showGeminiSearch) HorizontalDivider()
+                    if (showGoalTier || showGeminiSearch) SettingsDivider()
                     ToggleRow(
                         stringResource(R.string.settings_fill_missing_reminders),
                         ui.fillMissingRemindersEnabled,
@@ -280,7 +279,7 @@ internal fun SettingsAiSection(
                         onChange = { vm.setFillMissingRemindersEnabled(it) }
                     )
                     SettingFootnote(stringResource(R.string.settings_fill_missing_reminders_footer))
-                    HorizontalDivider()
+                    SettingsDivider()
                     SettingRow(
                         stringResource(R.string.settings_fill_missing_row),
                         gapCount.toString(),
