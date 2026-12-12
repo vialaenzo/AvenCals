@@ -136,7 +136,7 @@ L'écran d'accueil lit les rôles réels (`AvenTheme.colors` sur Android, rôles
 
 - **Hachures** : web `repeating-linear-gradient(-45deg, …)` sur `--hatch` (motif SVG `#calorie-ring-hatch` pour l'arc), Android `rememberHatchBrush()` (`HatchBrush.kt`).
 - **Aperçus** : `HomeGaugePreview.kt` montre les 5 dispositions de jauge (sous l'objectif, prévu + dépense active, dépassement) et les états de la ligne de macro, en clair et en sombre.
-- **En attente** : E2 (carte « Suivis » regroupée), E6 (disposition des nutriments au choix sur le web) et E10 (arc sur le bureau) ne sont pas tranchés ; le web garde l'arc sur mobile, la barre sur bureau, les tubes sur mobile et les lignes sur bureau.
+- **En attente** : E10 (arc sur le bureau) n'est pas tranché ; le web garde l'arc sur mobile et la barre sur bureau. E2 et E6 sont tranchés par la maquette (design v3, Accueil).
 - **Lint** : pas d'emoji 🔥 dans les sources de l'Accueil ; la jauge, la légende et la bande des jours ne lisent ni `--macro-protein`, ni `--tertiary`, ni `--teal` (Android : pas de `colorScheme.tertiary` dans `HomeCalorieHero.kt` et `WeekStrip.kt`) ; `.water-bar` et `.macro-row__track` font `var(--size-bar)` ; les cartes de suivi Android dessinent `AvenTrackerBar`, pas de `LinearProgressIndicator`.
 
 ## Ajouter un aliment et fiches d'aliment
@@ -213,13 +213,13 @@ Les pages de Réglages et l'onboarding lisent les rôles réels pour leurs ligne
 
 **Design v3, icônes Android** : Material Symbols Rounded comme le web et la maquette (R5). `ui/icons/AvenIcons.kt` est généré par `scripts/android_icons/` depuis google/material-design-icons et garde la forme des Material Icons : `AvenIcons.Filled` (symbole plein, état actif), `AvenIcons.Outlined` (contour, au repos), `AvenIcons.AutoMirrored.*` (retournés en droite-à-gauche) ; les noms qui étaient des contours (`FavoriteBorder`, `CheckCircleOutline`…) restent des contours. `material-icons-extended` n'est plus une dépendance. Une icône nouvelle : l'écrire `AvenIcons.<jeu>.<Nom>`, puis relancer `fetch_symbols.py` et `generate.py`.
 
+**Design v3, Accueil** (maquette « AvenCals prototype mobile ») : sous la jauge, une carte de lignes de macros (libellé dans sa teinte, consommé / objectif, barre de 6, puis « X g restants », « X g dépassé » en `error` avec son icône, ou la coche atteinte) avec « Voir plus » dans la carte ; puis le groupe « Suivis » (E2) : une seule carte liste `surface-container-low` où chaque suivi (pas, jeûne, eau, nicotine, caféine) est mené par une bulle de 36 dans sa teinte à 18 %, des filets entre les lignes ; la note du jour est une carte dans les deux états ; « Aliments du jour » est un titre de section. Android garde le choix de disposition des macros des Réglages (classique, ligne fine) ; la disposition par défaut est la carte de lignes. Le web montre la carte de lignes partout (E6) ; la puce du type de jour passe au-dessus de la jauge, à gauche.
+
 **En attente de décision** (rien n'est implémenté, le comportement actuel reste) :
 
 | Id | Sujet | État actuel |
 |---|---|---|
-| E2 | Carte « Suivis » regroupée sur l'Accueil | cartes séparées |
 | E3 | Interrupteurs sur le web | listes Oui / Non |
-| E6 | Disposition des nutriments au choix sur le web | tubes sur mobile, lignes sur bureau |
 | E10 | Arc de la jauge sur le bureau | barre sur bureau |
 
 **Reste à faire** :

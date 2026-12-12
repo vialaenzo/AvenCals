@@ -22,8 +22,9 @@ import app.chompass.ui.theme.AvenTheme
  * Tracker bar of the Home cards (water, fasting, nicotine, caffeine): 6dp
  * (`size-bar`, R9, was 5) with `radius-xs` ends on a neutral
  * `surface-container-highest` track, filled in the tracker's semantic color.
- * Past a limit, the last [overFraction] of the bar is hatched in `warning`
- * (caffeine, nicotine), so the state never rests on color alone.
+ * Past a limit, the last [overFraction] of the bar is hatched in [overColor]
+ * (`warning` for caffeine and nicotine, `error` for a macro over its goal), so
+ * the state never rests on color alone.
  */
 @Composable
 internal fun AvenTrackerBar(
@@ -31,8 +32,10 @@ internal fun AvenTrackerBar(
     color: Color,
     modifier: Modifier = Modifier,
     overFraction: Float = 0f,
+    overColor: Color = Color.Unspecified,
 ) {
     val colors = AvenTheme.colors
+    val hatch = if (overColor == Color.Unspecified) colors.warning else overColor
     val fill = progress.coerceIn(0f, 1f)
     Box(
         modifier = modifier
@@ -57,7 +60,7 @@ internal fun AvenTrackerBar(
                     .align(Alignment.CenterEnd)
                     .fillMaxWidth(overFraction.coerceIn(0f, 1f))
                     .fillMaxHeight()
-                    .background(rememberHatchBrush(colors.warning)),
+                    .background(rememberHatchBrush(hatch)),
             )
         }
     }

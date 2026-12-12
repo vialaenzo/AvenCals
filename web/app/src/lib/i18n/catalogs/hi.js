@@ -76,6 +76,8 @@ export const hi = Object.freeze({
   "add_food.frequent": "बार-बार",
   "add_food.favorites": "पसंदीदा",
   "diary.view_more": "और देखें",
+  "diary.trackers_title": "ट्रैकर",
+  "diary.todays_food": "आज का भोजन",
   "diary.prev_day": "पिछला दिन",
   "diary.next_day": "अगला दिन",
   "diary.today": "आज",

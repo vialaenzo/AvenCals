@@ -76,6 +76,8 @@ export const az = Object.freeze({
   "add_food.frequent": "Tez-tez",
   "add_food.favorites": "Seçilmişlər",
   "diary.view_more": "Daha çox göstər",
+  "diary.trackers_title": "İzləyicilər",
+  "diary.todays_food": "Bu günün yeməyi",
   "diary.prev_day": "Əvvəlki gün",
   "diary.next_day": "Növbəti gün",
   "diary.today": "Bu gün",
