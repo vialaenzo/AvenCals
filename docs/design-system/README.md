@@ -217,6 +217,8 @@ Les pages de Réglages et l'onboarding lisent les rôles réels pour leurs ligne
 
 **Design v3, Ajouter un aliment** : la PWA rejoint Android et la maquette. Le champ de recherche passe en premier (pastille `surface-container-high`, contour `outline`, 2 `primary` au focus ; Dicter quand il est vide, Analyser et Effacer dès qu'on tape) ; dessous, trois outils de 64 (Photo, Voir plus, Code-barres) ; puis les listes Récents / Fréquents / Favoris / Recettes dans la fiche elle-même, en cartes liste `radius-xl` avec un ajout rapide ⊕ par ligne. Une recherche montre vos aliments puis Open Food Facts, les outils et les onglets reviennent quand le champ est vidé. « Voir plus » ouvre les autres façons de journaliser (note, voix, saisie manuelle, copier un jour, dépense active). Les puces de ré-ajout et la grille de tuiles sont retirées.
 
+**Design v3, Vérifier / Modifier et Recette** : la revue d'un aliment s'ouvre sur une tête (vignette de 80, nom en `title-section` qui suit le champ Nom, badge « Open Food Facts » en `success` pour un produit à code-barres) ; ses valeurs se résument dans une carte nutrition (kcal en `num-lg` dans sa teinte, protéines / glucides / lipides / fibres dans les leurs). Android et le web déplient les champs éditables depuis cette carte (fermée quand l'aliment a déjà des valeurs). La recette montre ses totaux dans la même carte, Enregistrer passe en pleine largeur sur le web ; `lib/ui/nutrition-summary.js` porte le corps de carte commun.
+
 **En attente de décision** (rien n'est implémenté, le comportement actuel reste) :
 
 | Id | Sujet | État actuel |
