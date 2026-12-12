@@ -79,6 +79,15 @@ internal fun AvenPalette.dayType(key: String): Color? = when (key) {
     else -> null
 }
 
+/** The `shadow-*` tokens of a theme (section 2.7). */
+internal fun avenShadows(dark: Boolean, oled: Boolean): AvenShadows = when {
+    oled -> AvenShadowTokens.Oled
+    dark -> AvenShadowTokens.Dark
+    else -> AvenShadowTokens.Light
+}
+
+internal val LocalAvenShadows = staticCompositionLocalOf { AvenShadowTokens.Light }
+
 internal val LocalAvenColors = staticCompositionLocalOf {
     avenColors(AppThemeColor.fromKey(AppThemeColor.DEFAULT_KEY), dark = false)
 }
@@ -89,4 +98,10 @@ internal object AvenTheme {
         @Composable
         @ReadOnlyComposable
         get() = LocalAvenColors.current
+
+    /** Drop shadows and the glass reflection; `glow` goes with the active primary. */
+    val shadows: AvenShadows
+        @Composable
+        @ReadOnlyComposable
+        get() = LocalAvenShadows.current
 }

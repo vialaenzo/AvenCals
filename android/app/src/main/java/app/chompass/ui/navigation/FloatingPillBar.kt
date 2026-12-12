@@ -31,7 +31,6 @@ import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.PlainTooltip
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -62,10 +61,14 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import app.chompass.R
 import app.chompass.ui.components.LocalBottomBarHaze
+import app.chompass.ui.components.avenDropShadow
+import app.chompass.ui.components.avenInnerHighlight
 import app.chompass.ui.components.hazeGlassFill
 import app.chompass.ui.components.pressScale
 import app.chompass.ui.theme.AppMotion
+import app.chompass.ui.theme.AvenSize
 import app.chompass.ui.theme.AvenTheme
+import app.chompass.ui.theme.ChompassTraitsDefaults
 import kotlin.math.roundToInt
 
 /*
@@ -79,9 +82,11 @@ import kotlin.math.roundToInt
 /**
  * One action of the bottom pill.
  *
+ * @param icon The icon at rest (outlined, as the mockup's `.a-tab`).
  * @param selected Set for a tab: whether it is on screen, which the pill's indicator
  *   slides under.
  * @param badge Draws the small update-available dot on the icon.
+ * @param selectedIcon The icon while [selected] (filled); defaults to [icon].
  */
 @Immutable
 class FloatingPillItem(
@@ -90,7 +95,11 @@ class FloatingPillItem(
     val onClick: () -> Unit,
     val selected: Boolean? = null,
     val badge: Boolean = false,
-)
+    val selectedIcon: ImageVector = icon,
+) {
+    /** Filled while selected, outlined at rest. */
+    fun iconFor(selected: Boolean): ImageVector = if (selected) selectedIcon else icon
+}
 
 /**
  * Tabs on a pill floating over the bottom of the content, which scrolls on beneath it to
@@ -99,8 +108,11 @@ class FloatingPillItem(
  * leave room for inset + 16 + 64 dp (see [BottomNavScrollPadding]).
  *
  * As in the mockup (`.a-nav.float`): the pill spans the width less 16 dp on each side,
- * tabs share it evenly and show their icon only (the label stays the tab's accessible
- * name and its tooltip), and the selected tab sits on a 64 x 44 dp indicator.
+ * is tinted `nav-bar` (`surface-container-high` with glass off) over the blur, has a
+ * hairline, the `shadow-highlight` reflection and the `shadow-fab` drop shadow; tabs
+ * share it evenly and show their icon only, outlined at rest and filled when selected
+ * (the label stays the tab's accessible name and its tooltip), and the selected tab
+ * sits on a 64 x 44 dp `nav-indicator`.
  */
 @Composable
 fun ChompassFloatingPillBar(items: List<FloatingPillItem>, modifier: Modifier = Modifier) {
@@ -118,21 +130,24 @@ fun ChompassFloatingPillBar(items: List<FloatingPillItem>, modifier: Modifier = 
             horizontalArrangement = Arrangement.Center,
             verticalAlignment = Alignment.CenterVertically,
         ) {
+            val shadows = AvenTheme.shadows
+            // Mockup `.no-glass`: the bar turns opaque `surface-container-high`.
+            val tint = if (ChompassTraitsDefaults.glassBlur()) {
+                AvenTheme.colors.navBar
+            } else {
+                AvenTheme.colors.surfaceContainerHigh
+            }
             Surface(
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxWidth()
                     .height(FloatingPillHeight)
-                    .hazeGlassFill(
-                        MaterialTheme.colorScheme.surfaceContainer,
-                        CapsuleShape,
-                        LocalBottomBarHaze.current,
-                    )
-                    .border(
-                        0.5.dp,
-                        MaterialTheme.colorScheme.outlineVariant,
-                        CapsuleShape,
-                    ),
+                    // The glass fill is opaque (blur over a solid ground), so the
+                    // shadow never darkens the pill itself, as CSS box-shadow.
+                    .avenDropShadow(CapsuleShape, shadows.fab)
+                    .hazeGlassFill(tint, CapsuleShape, LocalBottomBarHaze.current)
+                    .avenInnerHighlight(CapsuleShape, shadows.highlight)
+                    .border(AvenSize.hairline, AvenTheme.colors.outlineVariant, CapsuleShape),
                 shape = CapsuleShape,
                 color = Color.Transparent,
             ) {
@@ -210,17 +225,19 @@ private fun RowScope.PillAction(
         label = "pill_icon_color",
     )
     val interactionSource = remember { MutableInteractionSource() }
+    val shownIcon = item.iconFor(isSelected)
     val icon: @Composable () -> Unit = {
         Box(contentAlignment = Alignment.Center) {
             Icon(
-                imageVector = item.icon,
+                imageVector = shownIcon,
                 contentDescription = null,
                 tint = iconColor,
-                modifier = Modifier.size(24.dp),
+                modifier = Modifier.size(AvenSize.icon),
             )
             // Filled settings cuts a 7.2/24 hub. On the glass pill the ambient
-            // field shows through it as a pink speck (#149).
-            if (item.icon == AvenIcons.Filled.Settings) {
+            // field shows through it as a pink speck (#149). The outlined gear's
+            // ring is part of the glyph and stays open.
+            if (shownIcon == AvenIcons.Filled.Settings) {
                 Box(
                     Modifier
                         .size(7.dp)
