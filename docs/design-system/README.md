@@ -225,6 +225,8 @@ Les pages de Réglages et l'onboarding lisent les rôles réels pour leurs ligne
 
 **Design v3, Réglages** : E3 est tranché par la maquette (« App et affichage », lignes à interrupteur). Sur le web, les dix réglages Activé / Désactivé (suivis de l'accueil, notes, jeûne, fenêtres automatiques, objectifs adaptatifs, crédit complet de la jauge, repli IA, types de journée) passent d'une liste à un `.switch` dans une ligne `.field--switch` : libellé en `body` à gauche, interrupteur à droite, aide dessous. Un interrupteur décoché n'envoie rien dans le formulaire : la lecture se fait sur la présence du contrôle (crédit complet) ou sur `checked` (types de journée).
 
+**Design v3, Onboarding** : à l'accueil, chaque avantage a une bulle de 40 en `primary-container` (le web abandonne ses cartes numérotées pour des lignes simples : cadenas, IA, synchronisation). Les cartes de choix de l'objectif portent une bulle de tête (`.select-card__lead`, tendance en baisse / stable / en hausse comme sur Android), qui passe en `primary-container` une fois choisie. Le plan affiche les kcal en `kcal` et trois tuiles plates `surface-container` à filet : libellé de la macro dans sa teinte, valeur en `num-lg`.
+
 **En attente de décision** (rien n'est implémenté, le comportement actuel reste) :
 
 | Id | Sujet | État actuel |

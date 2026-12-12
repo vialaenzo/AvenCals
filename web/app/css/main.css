@@ -3475,6 +3475,33 @@ form.entry-form > button.btn--primary,
 /* —— Selection cards: surface-container, outline-variant hairline, check
    circle at the end; selected = 2 px primary, primary-container at 40 %,
    filled check. —— */
+/* Design v3 (mockup « Objectif »): optional 40 round lead bubble. */
+.select-card__lead {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: var(--radius-full);
+  background: var(--surface-container-high);
+  color: var(--on-surface-variant);
+}
+
+.select-card__lead svg {
+  width: 1.375rem;
+  height: 1.375rem;
+}
+
+.select-card.is-selected .select-card__lead {
+  background: var(--primary-container);
+  color: var(--on-primary-container);
+}
+
+.select-card__text {
+  flex: 1;
+  min-width: 0;
+}
+
 .select-card {
   display: flex;
   align-items: center;
@@ -4328,27 +4355,27 @@ settings-view .chart-title {
   text-align: left;
 }
 
+/* Design v3 (mockup « Bienvenue »): plain rows, a 40 round bubble each. */
 .onboarding-features li {
   display: flex;
-  gap: var(--space-12);
-  align-items: flex-start;
-  padding: var(--space-12) var(--space-12);
-  border-radius: var(--radius-lg);
-  background: color-mix(in srgb, var(--surface-container-high) 88%, transparent);
-  border: 1px solid var(--outline-variant);
+  gap: var(--space-16);
+  align-items: center;
 }
 
 .onboarding-features__icon {
   display: grid;
   place-items: center;
-  width: 2rem;
-  height: 2rem;
-  border-radius: var(--radius-md);
-  background: color-mix(in srgb, var(--primary) 18%, var(--surface-container-high));
-  color: var(--primary);
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: var(--radius-full);
+  background: var(--primary-container);
+  color: var(--on-primary-container);
   flex-shrink: 0;
-  font-weight: 700;
-  font-size: 0.85rem; /* glyph: feature icon */
+}
+
+.onboarding-features__icon svg {
+  width: 1.25rem;
+  height: 1.25rem;
 }
 
 .onboarding-features strong {
@@ -4500,15 +4527,14 @@ settings-view .chart-title {
   font-weight: 800;
   line-height: 1;
   letter-spacing: -0.03em;
-  color: var(--primary);
+  color: var(--kcal);
   font-variant-numeric: tabular-nums;
 }
 
 .onboarding-plan-ready__unit {
-  margin: calc(-1 * var(--space-4)) 0 0;
+  margin: var(--space-4) 0 0;
   color: var(--on-surface-variant);
-  font-size: var(--t-label-size);
-  font-weight: 600;
+  font: var(--t-body);
 }
 
 .onboarding-plan-macros {
@@ -4527,9 +4553,13 @@ settings-view .chart-title {
 }
 
 .onboarding-plan-macro {
-  padding: var(--space-12) var(--space-8);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-16) var(--space-8);
   border-radius: var(--radius-lg);
-  background: color-mix(in srgb, var(--surface-container-high) 92%, transparent);
+  background: var(--surface-container);
   border: 1px solid var(--outline-variant);
   cursor: pointer;
   color: inherit;
@@ -4538,20 +4568,18 @@ settings-view .chart-title {
 
 .onboarding-plan-macro__value {
   display: block;
-  font-size: var(--t-num-md-size);
-  font-weight: 750;
+  font: var(--t-num-lg);
   font-variant-numeric: tabular-nums;
+  color: var(--on-surface);
 }
 
 .onboarding-plan-macro__label {
-  color: var(--on-surface-variant);
-  font-size: var(--t-label-sm-size);
-  font-weight: 600;
+  font: var(--t-label);
 }
 
-.onboarding-plan-macro--protein .onboarding-plan-macro__value { color: var(--macro-protein); }
-.onboarding-plan-macro--carbs .onboarding-plan-macro__value { color: var(--macro-carbs); }
-.onboarding-plan-macro--fat .onboarding-plan-macro__value { color: var(--macro-fat); }
+.onboarding-plan-macro--protein .onboarding-plan-macro__label { color: var(--macro-protein); }
+.onboarding-plan-macro--carbs .onboarding-plan-macro__label { color: var(--macro-carbs-text); }
+.onboarding-plan-macro--fat .onboarding-plan-macro__label { color: var(--macro-fat); }
 
 .onboarding-pace {
   display: grid;
