@@ -689,7 +689,6 @@
     <string name="manual_active_name_hint">Activiteitsnaam (optioneel)</string>
     <string name="manual_active_save">Aan budget toevoegen</string>
     <string name="manual_active_edit_title">Actieve verbranding bewerken</string>
-    <string name="manual_active_subtitle">Voeg verbrande calorieën van een wandeling, rit of workout toe. Ze vergroten het budget van vandaag wanneer „Actieve verbranding toevoegen“ aan staat.</string>
     <string name="meal_photos_add_label">Etiket toevoegen</string>
     <string name="meal_photos_confirm_back">Verder bewerken</string>
     <string name="meal_photos_confirm_continue">Toch analyseren</string>
