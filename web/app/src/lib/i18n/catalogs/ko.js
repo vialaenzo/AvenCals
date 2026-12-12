@@ -76,6 +76,8 @@ export const ko = Object.freeze({
   "add_food.frequent": "자주 먹는",
   "add_food.favorites": "즐겨찾기",
   "diary.view_more": "더 보기",
+  "progress.adherence_title": "준수율",
+  "progress.adherence_band": "목표 내 {p1}% · 미달 {p2} · 초과 {p3}",
   "entry.source_off": "Open Food Facts",
   "entry.label_protein": "단백질",
   "entry.label_carbs": "탄수화물",

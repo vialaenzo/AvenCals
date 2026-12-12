@@ -76,6 +76,8 @@ export const nl = Object.freeze({
   "add_food.frequent": "Vaak",
   "add_food.favorites": "Favorieten",
   "diary.view_more": "Meer weergeven",
+  "progress.adherence_title": "Naleving",
+  "progress.adherence_band": "{p1} % op doel · {p2} eronder · {p3} erboven",
   "entry.source_off": "Open Food Facts",
   "entry.label_protein": "Eiwit",
   "entry.label_carbs": "Koolhydraten",

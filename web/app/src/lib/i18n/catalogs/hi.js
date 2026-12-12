@@ -76,6 +76,8 @@ export const hi = Object.freeze({
   "add_food.frequent": "बार-बार",
   "add_food.favorites": "पसंदीदा",
   "diary.view_more": "और देखें",
+  "progress.adherence_title": "अनुपालन",
+  "progress.adherence_band": "{p1}% लक्ष्य पर · {p2} कम · {p3} ज़्यादा",
   "entry.source_off": "Open Food Facts",
   "entry.label_protein": "प्रोटीन",
   "entry.label_carbs": "कार्ब्स",

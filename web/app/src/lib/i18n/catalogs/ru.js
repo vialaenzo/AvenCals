@@ -76,6 +76,8 @@ export const ru = Object.freeze({
   "add_food.frequent": "Частые",
   "add_food.favorites": "Избранное",
   "diary.view_more": "Подробнее",
+  "progress.adherence_title": "Приверженность",
+  "progress.adherence_band": "{p1} % в цели · {p2} ниже · {p3} выше",
   "entry.source_off": "Open Food Facts",
   "entry.label_protein": "Белок",
   "entry.label_carbs": "Углеводы",
