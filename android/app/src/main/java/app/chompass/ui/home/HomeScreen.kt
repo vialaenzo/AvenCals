@@ -2279,6 +2279,20 @@ fun HomeScreen(
                 editingEntry = null
                 focusServingOnEdit = false
             },
+            // « Supprimer » of the edit sheet: same removal and Undo as a swipe.
+            onDelete = {
+                editingEntry = null
+                focusServingOnEdit = false
+                vm.deleteEntry(entry)
+                scope.launch {
+                    val result = snackbarHostState.showSnackbar(
+                        message = foodRemovedMessage,
+                        actionLabel = undoLabel,
+                        duration = SnackbarDuration.Long,
+                    )
+                    if (result == SnackbarResult.ActionPerformed) vm.restoreEntry(entry)
+                }
+            },
             onDismiss = { editingEntry = null; focusServingOnEdit = false }
         )
     }
