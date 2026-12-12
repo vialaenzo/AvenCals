@@ -73,6 +73,8 @@ export const es = Object.freeze({
   "add_food.frequent": "Frecuentes",
   "add_food.favorites": "Favoritos",
   "diary.view_more": "Ver más",
+  "progress.adherence_title": "Adherencia",
+  "progress.adherence_band": "{p1} % en objetivo · {p2} por debajo · {p3} por encima",
   "entry.source_off": "Open Food Facts",
   "entry.label_protein": "Proteína",
   "entry.label_carbs": "Carbohidratos",

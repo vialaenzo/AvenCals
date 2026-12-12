@@ -9,7 +9,7 @@ import {
   resolveProgressRangeId,
 } from "../lib/chompass-core/weight-trend.js";
 import { lineChartSvg, barChartSvg } from "../lib/charts.js";
-import { openInput, openConfirm } from "../lib/ui/dialog.js";
+import { openConfirm, openInput, openSplitDecimalWheelDialog } from "../lib/ui/dialog.js";
 import { t, formatNumber } from "../lib/i18n/index.js";
 import { energyQuantity, energyUnitFromPrefs, energyUnitLabel, formatEnergy } from "../lib/energy-format.js";
 import {
@@ -18,9 +18,9 @@ import {
   normalizeAveragesSelection,
   AVERAGES_CANDIDATES,
 } from "../lib/home-nutrients.js";
-import { escapeHtml } from "../lib/ui/html.js";
+import { escapeAttr, escapeHtml } from "../lib/ui/html.js";
 import { shiftDate, todayIso } from "../lib/date.js";
-import { addCircle, chevronRight, listAlt } from "../lib/icons.js";
+import { addIcon, arrowDownward, arrowUpward, chevronRight, listAlt } from "../lib/icons.js";
 import { trackerDailyAverage } from "../lib/chompass-core/tracker-averages.js";
 
 const RANGES = [
@@ -62,7 +62,9 @@ function totalBodyWaterPercent(compEntries, allWeights) {
 }
 
 const ICONS = {
-  addCircle: addCircle,
+  add: addIcon,
+  down: arrowDownward,
+  up: arrowUpward,
   listAlt: listAlt,
   chevron: chevronRight,
 };
@@ -322,6 +324,16 @@ export class ProgressView extends HTMLElement {
         )
       : null;
 
+    const adherenceTarget = targets?.calories ?? null;
+    const adherenceDeltas = adherenceTarget != null ? completeCalorieEntries.map(([, d]) => d.calories - adherenceTarget) : [];
+    const adherence = adherenceDeltas.length
+      ? {
+          pct: Math.floor((adherenceDeltas.filter((d) => Math.abs(d) <= 100).length * 100) / adherenceDeltas.length),
+          under: adherenceDeltas.filter((d) => d < -100).length,
+          over: adherenceDeltas.filter((d) => d > 100).length,
+        }
+      : null;
+
     // Scale composition (bone / water / muscle / lean / visceral): one block per
     // metric with readings in range, plus the derived TBW% badge. Renders nothing
     // at all when the user has no scale-composition data — no empty cards.
@@ -389,12 +401,12 @@ export class ProgressView extends HTMLElement {
             return `
             <div class="progress-head progress-head--sub">
               <h3 class="progress-title">${t(metric.labelKey)}</h3>
-              <button type="button" class="progress-log-btn" data-log-comp="${metric.key}">${ICONS.addCircle}${t(metric.labelKey)}</button>
+              <button type="button" class="progress-log-btn" data-log-comp="${metric.key}">${ICONS.add}${t(metric.labelKey)}</button>
             </div>
             ${tbw != null ? `<p class="legend-hint">${t("progress.scale_tbw_percent", { pct: tbw.toFixed(1) })}</p>` : ""}
             <div class="stat-badges">
-              <div class="stat-badge"><strong>${fmt(shown)} ${unit}</strong>${t("progress.stat_current")}</div>
-              <div class="stat-badge"><strong>${fmt(shownNet, true)} ${unit}</strong>${t("progress.stat_net_change")}</div>
+              <div class="stat-badge"><span class="stat-badge__label">${t("progress.stat_current")}</span><strong>${fmt(shown)} ${unit}</strong></div>
+              <div class="stat-badge"><span class="stat-badge__label">${t("progress.stat_net_change")}</span><strong>${fmt(shownNet, true)} ${unit}</strong></div>
             </div>
             ${lineChartSvg(points, {
               color: "var(--primary)",
@@ -411,7 +423,7 @@ export class ProgressView extends HTMLElement {
         </div>
         <p class="legend-hint">${t("progress.scale_muscle_estimated_note")}</p>
         <div class="stat-badges">
-          <div class="stat-badge"><strong>${fmt(toDisplay(estimatedMuscleKg))} ${weightUnit}${estimatedMusclePctShown != null ? ` · ${estimatedMusclePctShown}%` : ""}</strong>${t("progress.stat_current")}</div>
+          <div class="stat-badge"><span class="stat-badge__label">${t("progress.stat_current")}</span><strong>${fmt(toDisplay(estimatedMuscleKg))} ${weightUnit}${estimatedMusclePctShown != null ? ` · ${estimatedMusclePctShown}%` : ""}</strong></div>
         </div>`
             : ""
         }
@@ -448,20 +460,32 @@ export class ProgressView extends HTMLElement {
         }
       </div>`;
 
+    // Mockup « Corps »: the change reads good when it moves toward the goal
+    // (or down, with no goal), warning otherwise.
+    const weightChangeGood =
+      netChange == null || currentW == null
+        ? true
+        : goalWeight != null
+          ? Math.abs(currentW - goalWeight) <= Math.abs(currentW - netChange - goalWeight)
+          : netChange <= 0;
+
     const weightSection = `
       <div class="progress-head">
         <h2 class="progress-title">${t("progress.weight")}</h2>
-        <button type="button" class="progress-log-btn" data-log-weight>${ICONS.addCircle}${t("progress.log_weight")}</button>
+        <button type="button" class="progress-log-btn" data-log-weight>${ICONS.add}${t("progress.log_weight")}</button>
       </div>
       ${
         weightPoints.length === 0
           ? `<p class="progress-empty">${t("progress.log_first_weight")}</p>`
           : `
       <div class="stat-badges">
-        <div class="stat-badge"><strong>${fmt(currentW)} ${weightUnit}</strong>${t("progress.stat_current")}</div>
-        <div class="stat-badge"><strong>${goalWeight != null ? `${fmt(goalWeight)} ${weightUnit}` : "—"}</strong>${t("progress.stat_goal")}</div>
-        <div class="stat-badge"><strong>${fmt(netChange, true)} ${weightUnit}</strong>${t("progress.stat_net_change")}</div>
-        <div class="stat-badge"><strong>${fmt(avgW)} ${weightUnit}</strong>${t("progress.stat_average")}</div>
+        <div class="stat-badge"><span class="stat-badge__label">${t("progress.stat_current")}</span><strong>${fmt(currentW)} ${weightUnit}</strong>${
+          netChange != null && netChange !== 0
+            ? `<span class="stat-badge__delta stat-badge__delta--${weightChangeGood ? "good" : "warn"}" aria-label="${escapeAttr(`${t("progress.stat_net_change")} ${fmt(netChange, true)} ${weightUnit}`)}">${netChange < 0 ? ICONS.down : ICONS.up}${fmt(Math.abs(netChange))} ${weightUnit}</span>`
+            : ""
+        }</div>
+        <div class="stat-badge"><span class="stat-badge__label">${t("progress.stat_goal")}</span><strong>${goalWeight != null ? `${fmt(goalWeight)} ${weightUnit}` : "—"}</strong></div>
+        <div class="stat-badge"><span class="stat-badge__label">${t("progress.stat_average")}</span><strong>${fmt(avgW)} ${weightUnit}</strong></div>
       </div>
       <div class="chart-legend">
         <span class="legend-swatch"><span class="swatch-dot"></span>${t("progress.weight_raw_legend")}</span>
@@ -504,17 +528,17 @@ export class ProgressView extends HTMLElement {
       ? `
       <div class="progress-head">
         <h2 class="progress-title">${t("progress.metric_body_fat")}</h2>
-        <button type="button" class="progress-log-btn" data-log-bf>${ICONS.addCircle}${t("progress.log_body_fat")}</button>
+        <button type="button" class="progress-log-btn" data-log-bf>${ICONS.add}${t("progress.log_body_fat")}</button>
       </div>
       ${
         bfPoints.length === 0
           ? `<p class="progress-empty">${t("progress.log_first_body_fat")}</p>`
           : `
       <div class="stat-badges">
-        <div class="stat-badge"><strong>${fmt(currentBf)}%</strong>${t("progress.stat_current")}</div>
-        <div class="stat-badge"><strong>${goalBf != null ? `${fmt(goalBf)}%` : "—"}</strong>${t("progress.stat_goal")}</div>
-        <div class="stat-badge"><strong>${fmt(netBf, true)}%</strong>${t("progress.stat_net_change")}</div>
-        <div class="stat-badge"><strong>${fmt(avgBf)}%</strong>${t("progress.stat_average")}</div>
+        <div class="stat-badge"><span class="stat-badge__label">${t("progress.stat_current")}</span><strong>${fmt(currentBf)}%</strong></div>
+        <div class="stat-badge"><span class="stat-badge__label">${t("progress.stat_goal")}</span><strong>${goalBf != null ? `${fmt(goalBf)}%` : "—"}</strong></div>
+        <div class="stat-badge"><span class="stat-badge__label">${t("progress.stat_net_change")}</span><strong>${fmt(netBf, true)}%</strong></div>
+        <div class="stat-badge"><span class="stat-badge__label">${t("progress.stat_average")}</span><strong>${fmt(avgBf)}%</strong></div>
       </div>
       ${lineChartSvg(
         bfPoints.map(({ label, value }) => ({ label, value })),
@@ -546,6 +570,7 @@ export class ProgressView extends HTMLElement {
       </div>`;
 
     this.innerHTML = `
+      <h1 class="screen-title">${t("progress.title")}</h1>
       <div class="seg range-seg" role="group" aria-label="${t("progress.title")}">
         ${RANGES.map(
           (r) =>
@@ -607,6 +632,19 @@ export class ProgressView extends HTMLElement {
               }`
         }
       </div>
+
+      ${
+        adherence
+          ? `<div class="card card--glass progress-adherence">
+        <div class="progress-head">
+          <h2 class="progress-title">${t("progress.adherence_title")}</h2>
+          <span class="progress-adherence__pct">${formatNumber(adherence.pct)} %</span>
+        </div>
+        <div class="progress-adherence__bar" role="presentation"><i style="--pct: ${adherence.pct}%"></i></div>
+        <p class="progress-subtitle">${t("progress.adherence_band", { p1: String(adherence.pct), p2: String(adherence.under), p3: String(adherence.over) })}</p>
+      </div>`
+          : ""
+      }
 
       ${
         phaseRows.length
@@ -715,18 +753,21 @@ export class ProgressView extends HTMLElement {
     });
     this.bindChartTips();
     this.querySelector("[data-log-weight]")?.addEventListener("click", async () => {
-      const raw = await openInput({
+      // Design v3 (mockup « Enregistrer le poids »): whole + tenth wheels,
+      // the ranges of Android's AddWeightDialog (30–250 kg, 60–500 lb).
+      const lb = weightUnit === "lb";
+      const v = await openSplitDecimalWheelDialog({
         title: t("progress.log_weight"),
         label: t("progress.weight"),
-        value: currentW != null ? String(Number(currentW.toFixed(1))) : "",
+        decimalLabel: `${t("progress.weight")} · ${formatNumber(0.1)} ${weightUnit}`,
+        value: currentW != null ? currentW : lb ? 160 : 70,
+        min: lb ? 60 : 30,
+        max: lb ? 500 : 250,
         unit: weightUnit,
-        inputMode: "decimal",
-        type: "number",
-        confirmLabel: "Save",
+        cancelLabel: t("action.cancel"),
+        confirmLabel: t("action.save"),
       });
-      if (raw == null) return;
-      const v = Number(raw);
-      if (!(v > 0)) return;
+      if (v == null || !(v > 0)) return;
       await weights.put({ id: crypto.randomUUID(), date: new Date().toISOString(), weightKg: fromDisplay(v) });
       this.render();
     });

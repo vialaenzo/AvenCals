@@ -197,8 +197,10 @@ export function openWheelDialog(opts) {
 
 /** @param {HTMLElement} list */
 function wheelRowHeight(list) {
-  const item = list.querySelector(".wheel__item");
-  return item ? item.getBoundingClientRect().height : 0;
+  // offsetHeight, not getBoundingClientRect: the dialog opens with a scale
+  // animation, and a scaled row height lands a long wheel rows off its value.
+  const item = /** @type {HTMLElement|null} */ (list.querySelector(".wheel__item"));
+  return item ? item.offsetHeight : 0;
 }
 
 /** @param {HTMLElement} list @param {number} start */
@@ -261,6 +263,52 @@ export function wheelColumnHtml(f) {
       </div>
     </div>`,
   };
+}
+
+/**
+ * Weight dialog (mockup « Enregistrer le poids », Android
+ * SplitDecimalWheelPicker): whole and tenth wheels side by side under one
+ * band, the locale's decimal separator between them, the unit after.
+ * Resolves the value to one decimal, or null if cancelled.
+ * @param {{ title: string, label: string, decimalLabel: string, value: number, min: number, max: number, unit: string, confirmLabel?: string, cancelLabel?: string }} opts
+ * @returns {Promise<number | null>}
+ */
+export function openSplitDecimalWheelDialog(opts) {
+  return new Promise((resolve) => {
+    const v = Math.min(opts.max, Math.max(opts.min, Number.isFinite(opts.value) ? opts.value : opts.min));
+    const tenths = Math.round(v * 10);
+    const whole = wheelColumnHtml({ label: opts.label, min: opts.min, max: opts.max, value: Math.floor(tenths / 10) });
+    const tenth = wheelColumnHtml({ label: opts.decimalLabel, min: 0, max: 9, value: tenths % 10 });
+    const sep = (1.5).toLocaleString().charAt(1);
+    const host = mountDialog({
+      title: opts.title,
+      bodyHtml: `<div class="wheel-split">
+        <div class="wheel-split__band" aria-hidden="true"></div>
+        <div class="wheel-split__col">${whole.html}</div>
+        <span class="wheel-split__sep" aria-hidden="true">${escapeHtml(sep)}</span>
+        <div class="wheel-split__col wheel-split__col--tenth">${tenth.html}</div>
+        <span class="wheel-split__unit">${escapeHtml(opts.unit)}</span>
+      </div>`,
+      actions: [
+        { label: opts.cancelLabel ?? "Cancel", className: "btn btn--text", value: null },
+        { label: opts.confirmLabel ?? "Save", className: "btn btn--primary", value: "submit", autofocus: true },
+      ],
+      onResult: (r, dialogHost) => {
+        if (r !== "submit") {
+          resolve(null);
+          return;
+        }
+        const lists = dialogHost.querySelectorAll("[data-wheel]");
+        const w = readWheelValue(/** @type {HTMLElement} */ (lists[0]));
+        const d = readWheelValue(/** @type {HTMLElement} */ (lists[1]));
+        resolve(Math.round((w + d / 10) * 10) / 10);
+      },
+      submitOnEnter: true,
+    });
+    const lists = host.querySelectorAll("[data-wheel]");
+    initWheel(/** @type {HTMLElement} */ (lists[0]), whole.start);
+    initWheel(/** @type {HTMLElement} */ (lists[1]), tenth.start);
+  });
 }
 
 /**

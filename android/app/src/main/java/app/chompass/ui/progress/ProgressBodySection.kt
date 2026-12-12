@@ -1,5 +1,10 @@
 package app.chompass.ui.progress
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.ui.draw.clip
+import app.chompass.ui.theme.CapsuleShape
+import app.chompass.ui.theme.AvenSpace
 import app.chompass.ui.icons.AvenIcons
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -294,17 +299,22 @@ internal fun BodySection(
 
 @Composable
 private fun LogPill(label: String, onClick: () -> Unit) {
+    // Design v3 (mockup « Enregistrer le poids »): tonal small pill.
     Row(
-        modifier = Modifier.clickable(onClick = onClick),
+        modifier = Modifier
+            .heightIn(min = 36.dp)
+            .clip(CapsuleShape)
+            .background(AvenTheme.colors.primaryContainer)
+            .clickable(onClick = onClick)
+            .padding(start = AvenSpace.s8, end = AvenSpace.s12),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(AvenIcons.Filled.AddCircle, null, tint = AvenTheme.colors.primary, modifier = Modifier.size(16.dp))
+        Icon(AvenIcons.Filled.Add, null, tint = AvenTheme.colors.onPrimaryContainer, modifier = Modifier.size(18.dp))
         Spacer(Modifier.width(4.dp))
         Text(
             label,
-            style = AvenType.body,
-            fontWeight = FontWeight.Medium,
-            color = AvenTheme.colors.primary,
+            style = AvenType.label,
+            color = AvenTheme.colors.onPrimaryContainer,
             maxLines = 1,
         )
     }
@@ -357,17 +367,34 @@ private fun PrimaryStatBadges(
     val netChangeLabel = stringResource(R.string.progress_stat_net_change)
     val averageLabel = stringResource(R.string.progress_stat_average)
     when {
-        primary == OVERLAY_KEY_WEIGHT -> StatBadgeRow(
-            buildList {
-                weightStats.currentKg?.let { add(currentLabel to formatWeight(it, useMetricWeight)) }
-                goalWeightKg?.let { add(goalLabel to formatWeight(it, useMetricWeight)) }
-                // No in-range readings → no fabricated "+0.0 kg" rows.
-                if (weightStats.currentKg != null) {
-                    add(netChangeLabel to formatWeightChange(weightStats.netChangeKg, useMetricWeight))
-                    add(averageLabel to formatWeight(weightStats.averageKg, useMetricWeight))
-                }
+        primary == OVERLAY_KEY_WEIGHT -> {
+            // Design v3 (mockup « Corps »): the range change sits under the
+            // current weight, good news when it heads toward the goal (or
+            // down, with no goal).
+            val current = weightStats.currentKg
+            val net = weightStats.netChangeKg
+            val delta = if (current != null && net != 0.0) {
+                val good = goalWeightKg?.let { goal ->
+                    kotlin.math.abs(current - goal) <= kotlin.math.abs(current - net - goal)
+                } ?: (net <= 0.0)
+                formatWeight(kotlin.math.abs(net), useMetricWeight) to good
+            } else {
+                null
             }
-        )
+            StatBadgeRow(
+                buildList {
+                    current?.let { add(currentLabel to formatWeight(it, useMetricWeight)) }
+                    goalWeightKg?.let { add(goalLabel to formatWeight(it, useMetricWeight)) }
+                    // No in-range readings → no fabricated "+0.0 kg" rows.
+                    if (current != null) {
+                        if (goalWeightKg == null) add(netChangeLabel to formatWeightChange(net, useMetricWeight))
+                        add(averageLabel to formatWeight(weightStats.averageKg, useMetricWeight))
+                    }
+                },
+                firstDelta = if (current != null) delta else null,
+                firstDeltaDown = net <= 0.0,
+            )
+        }
         primary == OVERLAY_KEY_BODY_FAT -> StatBadgeRow(
             buildList {
                 (bodyFatStats.currentFraction ?: profileBodyFatFraction)?.let {

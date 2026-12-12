@@ -12,7 +12,7 @@ import { energyQuantity, energyToKcal, energyUnitFromPrefs, energyUnitLabel, for
 import { escapeAttr } from "../lib/ui/html.js";
 import { brandMarkSvg } from "../lib/brand-mark.js";
 import { todayIso } from "../lib/date.js";
-import { chevronLeft, star } from "../lib/icons.js";
+import { autoAwesome, chevronLeft, lockIcon, star, syncIcon, trendingDown, trendingFlat, trendingUp } from "../lib/icons.js";
 
 /** Gemini first — matches Android AI Studio default/recommend. */
 const ONBOARDING_PROVIDER_ORDER = ["gemini", "anthropic", "openai_compatible"];
@@ -43,6 +43,9 @@ const ACTIVITY_LEVELS = [
   { id: "very_active", labelKey: "onboarding.activity.very_active", subKey: "onboarding.activity.very_active_sub" },
   { id: "extra_active", labelKey: "onboarding.activity.extra_active", subKey: "onboarding.activity.extra_active_sub" },
 ];
+
+/** @type {Record<string, string>} */
+const GOAL_ICONS = { lose: trendingDown, maintain: trendingFlat, gain: trendingUp };
 
 const GOALS = [
   { id: "lose", labelKey: "onboarding.goal.lose", subKey: "onboarding.goal.lose_sub" },
@@ -397,9 +400,9 @@ export class OnboardingView extends HTMLElement {
           <h1 class="onboarding-welcome__title">${t("onboarding.welcome_body")}</h1>
           <p class="onboarding-welcome__sub">${t("onboarding.welcome_sub")}</p>
           <ul class="onboarding-features">
-            <li><span class="onboarding-features__icon">1</span><div><strong>${t("onboarding.feature.local_title")}</strong><span>${t("onboarding.feature.local_body")}</span></div></li>
-            <li><span class="onboarding-features__icon">2</span><div><strong>${t("onboarding.feature.ai_title")}</strong><span>${t("onboarding.feature.ai_body")}</span></div></li>
-            <li><span class="onboarding-features__icon">3</span><div><strong>${t("onboarding.feature.parity_title")}</strong><span>${t("onboarding.feature.parity_body")}</span></div></li>
+            <li><span class="onboarding-features__icon" aria-hidden="true">${lockIcon}</span><div><strong>${t("onboarding.feature.local_title")}</strong><span>${t("onboarding.feature.local_body")}</span></div></li>
+            <li><span class="onboarding-features__icon" aria-hidden="true">${autoAwesome}</span><div><strong>${t("onboarding.feature.ai_title")}</strong><span>${t("onboarding.feature.ai_body")}</span></div></li>
+            <li><span class="onboarding-features__icon" aria-hidden="true">${syncIcon}</span><div><strong>${t("onboarding.feature.parity_title")}</strong><span>${t("onboarding.feature.parity_body")}</span></div></li>
           </ul>
         </div>`;
     }
@@ -451,7 +454,8 @@ export class OnboardingView extends HTMLElement {
     if (id === "goal") {
       return choiceGrid(
         "goal",
-        GOALS.map((g) => ({ id: g.id, label: t(g.labelKey), sub: t(g.subKey) })),
+        // Design v3 (mockup « Objectif »): a lead icon per goal.
+        GOALS.map((g) => ({ id: g.id, label: t(g.labelKey), sub: t(g.subKey), icon: GOAL_ICONS[g.id] })),
         d.goal
       );
     }
@@ -564,16 +568,16 @@ export class OnboardingView extends HTMLElement {
           </button>
           <div class="onboarding-plan-macros">
             <button type="button" class="onboarding-plan-macro onboarding-plan-macro--protein" data-edit-plan="customProtein">
-              <span class="onboarding-plan-macro__value">${Math.round(targets.proteinG)}g</span>
               <span class="onboarding-plan-macro__label">${t("onboarding.plan.protein")}${pinned("customProtein") ? " ·" : ""}</span>
+              <span class="onboarding-plan-macro__value">${Math.round(targets.proteinG)} g</span>
             </button>
             <button type="button" class="onboarding-plan-macro onboarding-plan-macro--carbs" data-edit-plan="customCarbs">
-              <span class="onboarding-plan-macro__value">${Math.round(targets.carbsG)}g</span>
               <span class="onboarding-plan-macro__label">${t("onboarding.plan.carbs")}${pinned("customCarbs") ? " ·" : ""}</span>
+              <span class="onboarding-plan-macro__value">${Math.round(targets.carbsG)} g</span>
             </button>
             <button type="button" class="onboarding-plan-macro onboarding-plan-macro--fat" data-edit-plan="customFat">
-              <span class="onboarding-plan-macro__value">${Math.round(targets.fatG)}g</span>
               <span class="onboarding-plan-macro__label">${t("onboarding.plan.fat")}${pinned("customFat") ? " ·" : ""}</span>
+              <span class="onboarding-plan-macro__value">${Math.round(targets.fatG)} g</span>
             </button>
           </div>
           ${planSafetyNote(this.draft, targets, this._energyUnit)}
@@ -824,7 +828,7 @@ export class OnboardingView extends HTMLElement {
 
 /**
  * @param {string} field
- * @param {{id: string, label: string, sub?: string}[]} options
+ * @param {{id: string, label: string, sub?: string, icon?: string}[]} options
  * @param {string} selected
  */
 function choiceGrid(field, options, selected) {
@@ -834,7 +838,8 @@ function choiceGrid(field, options, selected) {
         (o) => `
       <button type="button" class="onboarding-choice select-card ${o.id === selected ? "is-selected" : ""}"
         data-field="${field}" data-choice="${o.id}" aria-pressed="${o.id === selected}">
-        <span>
+        ${o.icon ? `<span class="select-card__lead" aria-hidden="true">${o.icon}</span>` : ""}
+        <span class="select-card__text">
           <span class="onboarding-choice__label">${o.label}</span>
           ${o.sub ? `<span class="onboarding-choice__sub">${o.sub}</span>` : ""}
         </span>

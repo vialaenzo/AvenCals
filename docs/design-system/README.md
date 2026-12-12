@@ -87,7 +87,7 @@ Une seule définition par composant ; la page `web/app/dev/components.html` (ser
 | FAB | `.fab` (56, primary, `shadow-fab` + halo) | `AvenFab` (primary par défaut) |
 | Champ | `.input`, `.field input/select/textarea`, `.field__help`, `.field__error`, `.search-field` | `ChompassTextField(isError, supportingText)`, `avenTextFieldColors()` pour un `OutlinedTextField` brut |
 | Puce | `.chip` (action), `.chip--filter`, sélection `aria-pressed` / `.is-active`, `.chip--macro`, `--daytype`, `--planned` | `AvenFilterChip` |
-| Interrupteur, case, radio | `.switch` (démo seulement, E3), cases et radios natives stylées | `AvenSwitch` ; `Checkbox` / `RadioButton` Material |
+| Interrupteur, case, radio | `.switch` dans une ligne `.field--switch` (E3 tranché), cases et radios natives stylées | `AvenSwitch` ; `Checkbox` / `RadioButton` Material |
 | Onglets segmentés | `.seg` ; chaque segment prend la largeur de son libellé ; sous 300 px de barre, 13 px et marge 4 (requête de conteneur) | `ChompassSegmentedTabs` (même règle, `segmentWidths`), `UnitToggle` |
 | Carte de sélection | `.select-card`, `.select-card__check` | (étapes d'écran) |
 | Roue, curseur | `.wheel` (ligne de 40, bande `primary-container` à 40 %), `input[type=range]` natif, `--slider-color` | `NumericWheelPicker` / `MagnitudePicker`, `avenSliderColors()` |
@@ -188,7 +188,7 @@ Les pages de Réglages et l'onboarding lisent les rôles réels pour leurs ligne
 
 - **Accents (E5, décidé)** : Violet et Indigo sont fusionnés. Il reste 9 accents plus « Système ». L'identifiant conservé est `purple` (Violet) ; `indigo` n'a plus de bloc dans `tokens.css` ni d'entrée dans `AvenTokens.accents`, et le sélecteur ne le propose plus. Une préférence `indigo` enregistrée devient `purple` à la lecture : `migrateAccent` (`src/lib/accent.js`, réécrite une fois par `prefs.load`) sur le web, `AppThemeColor.fromKey` / `migrateKey` sur Android. L'alias de lanceur `LauncherIndigo` reste dans le manifeste, désactivé, pour qu'un appareil qui l'a encore garde une icône jusqu'au prochain changement d'alias, qui l'éteint.
 - **Lint** : pas de bloc ni d'entrée d'accent `indigo`, migration présente sur les deux plateformes ; pas de `ChompassIconBubble` dans `ui/settings/` ; zone de danger en `DangerSectionCard` et `.danger-zone` ; `.settings-hub__icon` en `primary-container` ; cartes de sélection de l'onboarding sur la bordure partagée ; le nombre de `MaterialTheme.colorScheme` de `ui/settings/` (323) et `ui/onboarding/` (108) ne peut que baisser.
-- **En attente** : E3 (interrupteurs sur le web) n'est pas tranché ; le web garde ses listes Oui / Non.
+- **Tranché** : E3 (interrupteurs sur le web) suit la maquette (design v3, Réglages) : les réglages Activé / Désactivé sont des interrupteurs.
 
 ## Icônes, widgets et finitions
 
@@ -221,11 +221,16 @@ Les pages de Réglages et l'onboarding lisent les rôles réels pour leurs ligne
 
 **Design v3, Dépense active et dialogues** : la fiche Dépense active pose la roue des kcal dans une carte plate (le web quitte son champ numérique pour la même roue qu'Android), « Ajouter au budget » en tonal pleine largeur, puis le total du jour (date en `title-section`, kcal en `num-md` `energy-active`) au-dessus d'une carte liste à filets (icône course, nom, kcal, corbeille). Une confirmation destructive s'ouvre sur une bulle de 40 en `error-container` avec la corbeille (`ChompassConfirmDialog(destructive = true)`, `openConfirm({ danger: true })`).
 
+**Design v3, Progrès** : l'écran s'ouvre sur son titre (`title-screen`). Les tuiles de stats posent la légende en haut, la valeur en `num-md` dessous ; celle du poids actuel porte la variation sur la période (flèche, `success` quand elle va vers l'objectif, `warning` sinon), qui remplace la tuile « Variation nette » quand un objectif existe. « Enregistrer le poids » devient une pastille tonale. La carte Assiduité affiche la part de jours dans ±100 kcal de l'objectif (en `num-md` à droite, barre `success`) ; le web, qui ne l'avait pas, la calcule comme Android. Le poids se saisit sur deux roues (entiers et dixièmes sous une seule bande) sur le web comme sur Android ; les roues du web se mesurent en `offsetHeight` pour ne plus se décaler pendant l'animation d'ouverture.
+
+**Design v3, Réglages** : E3 est tranché par la maquette (« App et affichage », lignes à interrupteur). Sur le web, les dix réglages Activé / Désactivé (suivis de l'accueil, notes, jeûne, fenêtres automatiques, objectifs adaptatifs, crédit complet de la jauge, repli IA, types de journée) passent d'une liste à un `.switch` dans une ligne `.field--switch` : libellé en `body` à gauche, interrupteur à droite, aide dessous. Un interrupteur décoché n'envoie rien dans le formulaire : la lecture se fait sur la présence du contrôle (crédit complet) ou sur `checked` (types de journée).
+
+**Design v3, Onboarding** : à l'accueil, chaque avantage a une bulle de 40 en `primary-container` (le web abandonne ses cartes numérotées pour des lignes simples : cadenas, IA, synchronisation). Les cartes de choix de l'objectif portent une bulle de tête (`.select-card__lead`, tendance en baisse / stable / en hausse comme sur Android), qui passe en `primary-container` une fois choisie. Le plan affiche les kcal en `kcal` et trois tuiles plates `surface-container` à filet : libellé de la macro dans sa teinte, valeur en `num-lg`.
+
 **En attente de décision** (rien n'est implémenté, le comportement actuel reste) :
 
 | Id | Sujet | État actuel |
 |---|---|---|
-| E3 | Interrupteurs sur le web | listes Oui / Non |
 | E10 | Arc de la jauge sur le bureau | barre sur bureau |
 
 **Reste à faire** :
