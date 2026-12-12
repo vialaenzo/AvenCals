@@ -1,5 +1,24 @@
 package app.chompass.ui.home
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
+import androidx.compose.runtime.key
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import app.chompass.ui.components.AvenButton
+import app.chompass.ui.components.AvenButtonVariant
+import app.chompass.ui.components.AvenListCard
+import app.chompass.ui.theme.AvenSize
+import app.chompass.ui.theme.AvenSpace
+import app.chompass.ui.theme.AvenTheme
+import app.chompass.ui.theme.tabular
 import app.chompass.ui.icons.AvenIcons
 import android.Manifest
 import android.content.pm.PackageManager
@@ -190,60 +209,50 @@ internal fun IngredientSearchPanel(
         }
     }
 
-    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        OutlinedTextField(
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(AvenSpace.s8)) {
+        IngredientSearchPill(
             value = query,
             onValueChange = { query = it },
-            placeholder = { Text(stringResource(R.string.recipe_ingredient_search_placeholder)) },
-            singleLine = true,
-            leadingIcon = { Icon(AvenIcons.Outlined.Search, contentDescription = null) },
-            trailingIcon = {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    if (query.isNotEmpty()) {
-                        IconButton(onClick = { query = "" }) {
-                            Icon(AvenIcons.Filled.Close, contentDescription = stringResource(R.string.action_clear))
-                        }
-                    }
-                    IconButton(onClick = { openScanner() }) {
-                        Icon(AvenIcons.Filled.QrCodeScanner, contentDescription = stringResource(R.string.recipe_ingredient_scan))
-                    }
-                }
-            },
-            shape = MaterialTheme.shapes.medium,
-            modifier = Modifier.fillMaxWidth(),
-            colors = avenTextFieldColors(),
+            onScan = { openScanner() },
         )
 
         if (searching || resolvingKey == BARCODE_KEY) {
             LinearProgressIndicator(Modifier.fillMaxWidth())
         }
-        errorText?.let {
-            Text(it, color = MaterialTheme.colorScheme.error, style = AvenType.body)
-        }
+        errorText?.let { SheetErrorLine(it) }
 
         val shown = results.take(MAX_INLINE_RESULTS)
         if (shown.isEmpty() && searched && !searching) {
             Text(
                 stringResource(R.string.saved_meals_no_match),
-                style = AvenType.body,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(vertical = 8.dp),
+                style = AvenType.caption,
+                color = AvenTheme.colors.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = AvenSpace.s4),
             )
         }
-        for (suggestion in shown) {
-            IngredientSuggestionRow(
-                suggestion = suggestion,
-                resolving = resolvingKey == suggestion.key,
-                onClick = { pick(suggestion) },
-            )
+        if (shown.isNotEmpty()) {
+            // Results in one list card (`.a-list`), each with its ⊕.
+            AvenListCard {
+                for (suggestion in shown) {
+                    key(suggestion.key) {
+                        IngredientSuggestionRow(
+                            suggestion = suggestion,
+                            resolving = resolvingKey == suggestion.key,
+                            onClick = { pick(suggestion) },
+                        )
+                    }
+                }
+            }
         }
 
-        TextButton(onClick = onManualEntry) {
-            Icon(AvenIcons.Outlined.Edit, contentDescription = null, modifier = Modifier.size(18.dp))
-            Text(
-                stringResource(R.string.recipe_builder_add_manual),
-                modifier = Modifier.padding(start = 6.dp),
-            )
+        AvenButton(
+            onClick = onManualEntry,
+            variant = AvenButtonVariant.Text,
+            compact = true,
+            hasIcon = true,
+        ) {
+            Icon(AvenIcons.Outlined.Edit, contentDescription = null, modifier = Modifier.size(AvenSize.iconSm))
+            Text(stringResource(R.string.recipe_builder_add_manual), style = AvenType.label)
         }
     }
 
@@ -263,47 +272,130 @@ internal fun IngredientSearchPanel(
 
 private const val BARCODE_KEY = "barcode"
 
+/**
+ * The ingredient search field (`.a-search`): a 48 pill on
+ * `surface-container-high`, `outline` hairline (`primary` 2 while focused),
+ * the search glyph, then Clear (once there is text) and the barcode scan.
+ */
+@Composable
+private fun IngredientSearchPill(
+    value: String,
+    onValueChange: (String) -> Unit,
+    onScan: () -> Unit,
+) {
+    val colors = AvenTheme.colors
+    val interaction = remember { MutableInteractionSource() }
+    val focused by interaction.collectIsFocusedAsState()
+    val placeholder = stringResource(R.string.recipe_ingredient_search_placeholder)
+    BasicTextField(
+        value = value,
+        onValueChange = onValueChange,
+        singleLine = true,
+        textStyle = AvenType.bodyLg.copy(color = colors.onSurface),
+        cursorBrush = SolidColor(colors.primary),
+        interactionSource = interaction,
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = AvenSize.touch)
+            .clip(CircleShape)
+            .background(colors.surfaceContainerHigh)
+            .border(if (focused) 2.dp else 1.dp, if (focused) colors.primary else colors.outline, CircleShape)
+            .semantics { contentDescription = placeholder },
+        decorationBox = { innerTextField ->
+            Row(
+                Modifier.padding(start = SearchPillStart, end = AvenSpace.s4),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(SearchPillGap),
+            ) {
+                Icon(
+                    AvenIcons.Outlined.Search,
+                    contentDescription = null,
+                    tint = colors.onSurfaceVariant,
+                    modifier = Modifier.size(AvenSize.iconSm),
+                )
+                Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
+                    innerTextField()
+                    if (value.isEmpty()) {
+                        Text(
+                            placeholder,
+                            style = AvenType.bodyLg,
+                            color = colors.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                }
+                if (value.isNotEmpty()) {
+                    IconButton(onClick = { onValueChange("") }) {
+                        Icon(AvenIcons.Filled.Close, contentDescription = stringResource(R.string.action_clear), tint = colors.onSurfaceVariant)
+                    }
+                }
+                IconButton(onClick = onScan) {
+                    Icon(AvenIcons.Filled.QrCodeScanner, contentDescription = stringResource(R.string.recipe_ingredient_scan), tint = colors.primary)
+                }
+            }
+        },
+    )
+}
+
+/** `.a-search`: 14 before the glass, 10 between its parts. */
+private val SearchPillStart = 14.dp
+private val SearchPillGap = 10.dp
+
+/**
+ * One search result (`.a-srow`): the 44 thumbnail, the name and a muted
+ * « kcal · source » caption, then the ⊕ (`add_circle` 26 `primary`, 48
+ * target) that adds it; the whole row adds too.
+ */
 @Composable
 private fun IngredientSuggestionRow(
     suggestion: FoodSuggestion,
     resolving: Boolean,
     onClick: () -> Unit,
 ) {
-    val interaction = remember { MutableInteractionSource() }
+    val colors = AvenTheme.colors
+    val addLabel = stringResource(R.string.cd_quick_add_food, suggestion.name)
     Row(
         Modifier
             .fillMaxWidth()
-            .clip(MaterialTheme.shapes.medium)
-            .pressScale(interaction)
-            .clickable(interactionSource = interaction, indication = LocalIndication.current, onClick = onClick)
-            .padding(horizontal = 8.dp, vertical = 8.dp),
+            .heightIn(min = AvenSize.rowSuggestion)
+            .clickable(onClickLabel = addLabel, role = Role.Button, onClick = onClick)
+            .padding(start = AvenSpace.s12, end = AvenSpace.s4, top = AvenSpace.s8, bottom = AvenSpace.s8),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        horizontalArrangement = Arrangement.spacedBy(AvenSpace.s12),
     ) {
-        Column(Modifier.weight(1f)) {
+        SuggestionThumbnail(suggestion)
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(AvenSpace.s2)) {
             Text(
                 suggestion.name,
-                style = AvenType.numSm,
-                fontWeight = FontWeight.Medium,
+                style = AvenType.body,
+                color = colors.onSurface,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
             Text(
-                suggestionSubtitle(suggestion),
-                style = AvenType.caption,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                listOf(energyText(suggestionCalories(suggestion)), suggestionSubtitle(suggestion))
+                    .filter { it.isNotBlank() }
+                    .joinToString(" · "),
+                style = AvenType.caption.tabular(),
+                color = colors.onSurfaceVariant,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
         }
-        if (resolving) {
-            CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
-        } else {
-            Text(
-                energyText(suggestionCalories(suggestion)),
-                style = AvenType.body,
-                color = MaterialTheme.colorScheme.primary,
-            )
+        Box(Modifier.size(AvenSize.touch), contentAlignment = Alignment.Center) {
+            if (resolving) {
+                CircularProgressIndicator(Modifier.size(AvenSize.iconSm), strokeWidth = 2.dp)
+            } else {
+                IconButton(onClick = onClick, modifier = Modifier.semantics { contentDescription = addLabel }) {
+                    Icon(
+                        AvenIcons.Filled.AddCircle,
+                        contentDescription = null,
+                        tint = colors.primary,
+                        modifier = Modifier.size(QuickAddIcon),
+                    )
+                }
+            }
         }
     }
 }

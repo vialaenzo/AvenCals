@@ -2644,26 +2644,28 @@ class HomeViewModel(private val container: AppContainer) : ViewModel() {
     }
 
     /**
-     * Tap on a suggestion row. Saved foods log straight away (the chips have
-     * always behaved that way), then Home opens the edit sheet on the new row
-     * with its amount focused (Codeberg #159); recipes log every ingredient;
-     * database rows go through the review sheet because their portion still
-     * needs confirming. Only [onSavedFoodLogged] is passed for this sheet:
-     * the Saved Meals sheet calls [relogMeal] without it and keeps plain
-     * tap-to-log.
+     * The ⊕ of a suggestion row in Add Food (design v3 mockup): log it at
+     * once, in the meal the logging slot picks (as a re-log does), and report
+     * that meal through [onAdded] for the sheet's snackbar. Saved foods
+     * re-log their template, recipes log one named row. A database hit still
+     * needs its portion confirmed, so it opens the review sheet instead.
      */
-    fun pickSuggestion(
+    fun quickAddSuggestion(
         suggestion: FoodSuggestion,
-        onSavedFoodLogged: ((FoodEntry) -> Unit)? = null,
+        onAdded: (mealId: String) -> Unit = {},
     ) {
         when (suggestion) {
-            is FoodSuggestion.SavedFood -> relogMeal(suggestion.template, onSavedFoodLogged)
-            is FoodSuggestion.SavedRecipe -> reviewRecipe(suggestion.recipe)
+            is FoodSuggestion.SavedFood -> relogMeal(suggestion.template) { entry -> onAdded(entry.mealType) }
+            is FoodSuggestion.SavedRecipe -> {
+                val mealId = loggingMealId(suggestion.recipe.mealType)
+                logRecipe(suggestion.recipe, mealId)
+                onAdded(mealId)
+            }
             is FoodSuggestion.DatabaseHit -> selectFoodSearchResult(suggestion.result)
         }
     }
 
-    /** Long-press on a suggestion row: review before logging instead of logging. */
+    /** Tap on a suggestion row: review before logging (Vérifier l'aliment). */
     fun reviewSuggestion(suggestion: FoodSuggestion) {
         when (suggestion) {
             is FoodSuggestion.SavedFood -> reviewSavedMeal(suggestion.template)

@@ -1,5 +1,12 @@
 package app.chompass.ui.home
 
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.RowScope
+import app.chompass.ui.components.AvenSheetBody
+import app.chompass.ui.components.AvenField
+import app.chompass.ui.components.AvenBadge
+import app.chompass.ui.theme.AvenTheme
+import app.chompass.ui.theme.tabular
 import app.chompass.ui.icons.AvenIcons
 import app.chompass.ui.components.ChompassSheetLazyColumn
 import app.chompass.ui.components.ChompassBottomSheet
@@ -158,6 +165,8 @@ fun EditFoodEntrySheet(
     ) -> FoodAnalysis,
     onSave: (FoodEntry, applyTimeToMeal: Boolean) -> Unit,
     onLogNow: ((FoodEntry) -> Unit)? = null,
+    /** « Supprimer » in the sticky bar: remove this row (Home offers Undo). */
+    onDelete: (() -> Unit)? = null,
     onDismiss: () -> Unit
 ) {
     var currentBaseEntry by remember(entry) { mutableStateOf(entry) }
@@ -631,12 +640,14 @@ fun EditFoodEntrySheet(
                 WithoutOverscroll {
                     ChompassSheetLazyColumn(
                         listState = listState,
+                        // `.a-sbody`: 20 on the sides, 16 between the blocks.
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(horizontal = 20.dp)
+                            .padding(horizontal = AvenSheetBody.horizontal)
                             .onFocusChanged { inputFocused = it.isFocused },
                         blockTopEdge = inputFocused || typedContentChanged,
-                        verticalArrangement = Arrangement.spacedBy(18.dp)
+                        verticalArrangement = AvenSheetBody.arrangement,
+                        contentPadding = PaddingValues(top = AvenSheetBody.top, bottom = AvenSheetBody.bottom),
                     ) {
             // Compact hero so name / serving / macros fit the first viewport.
             // Tap it to change the emoji or photo shown for this entry.
@@ -644,6 +655,7 @@ fun EditFoodEntrySheet(
                 EditFoodEntryHero(
                     emoji = editableEmoji,
                     imageFilename = editableImageFilename,
+                    name = name,
                     packShot = entry.source == FoodSource.BARCODE,
                     enabled = !isReprocessing,
                     onClick = {
@@ -651,87 +663,32 @@ fun EditFoodEntrySheet(
                         showIconPicker = true
                     },
                     onRemovePhoto = { editableImageFilename = null; iconPickError = null },
+                    badges = {
+                        if (entry.recipeId != null) {
+                            AvenBadge(
+                                text = stringResource(R.string.saved_meals_tab_recipes),
+                                icon = AvenIcons.Filled.MenuBook,
+                            )
+                        } else {
+                            ReviewSourceBadge(
+                                sourceKind = entry.grounding?.sourceKind,
+                                fromBarcode = entry.source == FoodSource.BARCODE,
+                            )
+                        }
+                    },
                 )
             }
 
+            // « Détails » (mockup `reviewSheet`): Name, Portion / Quantity,
+            // Meal; then the date and time (Android extra).
             item { SheetSectionHeader(stringResource(R.string.sheet_food_details)) }
             item {
-                SheetPillRow {
-                    Text(stringResource(R.string.sheet_name), style = AvenType.bodyLg, modifier = Modifier.padding(end = 8.dp))
-                    Spacer(Modifier.weight(1f))
-                    androidx.compose.foundation.text.BasicTextField(
-                        value = name,
-                        onValueChange = { name = it },
-                        singleLine = true,
-                        textStyle = androidx.compose.ui.text.TextStyle(
-                            color = MaterialTheme.colorScheme.onSurface,
-                            fontSize = AvenType.bodyLg.fontSize,
-                            textAlign = androidx.compose.ui.text.style.TextAlign.End
-                        ),
-                        cursorBrush = androidx.compose.ui.graphics.SolidColor(MaterialTheme.colorScheme.primary),
-                        modifier = Modifier.weight(2f)
-                    )
-                }
+                AvenField(
+                    value = name,
+                    onValueChange = { name = it },
+                    label = stringResource(R.string.sheet_name),
+                )
             }
-
-            item { SheetSectionHeader(stringResource(R.string.sheet_meal)) }
-            item {
-                SheetPillRow(
-                    onClick = { mealMenuExpanded = true },
-                    onClickLabel = stringResource(R.string.cd_change_meal_type),
-                    stateDescription = stringResource(
-                        if (mealMenuExpanded) R.string.cd_expanded else R.string.cd_collapsed
-                    ),
-                ) {
-                    Text(stringResource(R.string.sheet_meal_type), style = AvenType.bodyLg, modifier = Modifier.weight(1f))
-                    // Wrap only the right cluster in a Box so the DropdownMenu
-                    // anchors on the right side of the row (under the value),
-                    // not at the row's left edge.
-                    Box {
-                        androidx.compose.foundation.layout.Row(
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Icon(
-                                sheetMealIcon(mealType),
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.size(20.dp)
-                            )
-                            Spacer(Modifier.width(6.dp))
-                            Text(
-                                mealLabel(mealType),
-                                style = AvenType.bodyLg,
-                                color = MaterialTheme.colorScheme.primary,
-                                fontWeight = FontWeight.Medium
-                            )
-                            Spacer(Modifier.width(6.dp))
-                            Icon(
-                                AvenIcons.Filled.UnfoldMore,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary
-                            )
-                        }
-                        SheetGlassDropdownMenu(
-                            expanded = mealMenuExpanded,
-                            onDismissRequest = { mealMenuExpanded = false },
-                            menuWidth = 184.dp
-                        ) {
-                            for (m in pickerMealIds(includeOther = !mealTimesEnabled)) {
-                                SheetGlassDropdownMenuItem(
-                                    label = mealLabel(m),
-                                    leadingIcon = sheetMealIcon(m),
-                                    selected = m == mealType,
-                                    onClick = {
-                                        mealType = m
-                                        mealMenuExpanded = false
-                                    }
-                                )
-                            }
-                        }
-                    }
-                }
-            }
-
             // AvenCals: for a recipe the date / time card moves to the bottom,
             // just above the AI actions (see dateTimeItems() further down).
             val dateTimeItems: LazyListScope.() -> Unit = {
@@ -748,12 +705,16 @@ fun EditFoodEntrySheet(
                                 .padding(horizontal = 18.dp, vertical = 12.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text(stringResource(R.string.label_date), style = AvenType.bodyLg, modifier = Modifier.weight(1f))
+                            Text(
+                                stringResource(R.string.label_date),
+                                style = AvenType.body,
+                                color = AvenTheme.colors.onSurfaceVariant,
+                                modifier = Modifier.weight(1f),
+                            )
                             Text(
                                 loggedDate.format(dateFormatter),
-                                style = AvenType.bodyLg,
-                                color = MaterialTheme.colorScheme.primary,
-                                fontWeight = FontWeight.Medium
+                                style = AvenType.body.tabular(),
+                                color = AvenTheme.colors.onSurface,
                             )
                         }
                         SheetHairline()
@@ -767,12 +728,16 @@ fun EditFoodEntrySheet(
                                 .padding(horizontal = 18.dp, vertical = 12.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text(stringResource(R.string.label_time), style = AvenType.bodyLg, modifier = Modifier.weight(1f))
+                            Text(
+                                stringResource(R.string.label_time),
+                                style = AvenType.body,
+                                color = AvenTheme.colors.onSurfaceVariant,
+                                modifier = Modifier.weight(1f),
+                            )
                             Text(
                                 loggedTime.format(timeFormatter),
-                                style = AvenType.bodyLg,
-                                color = MaterialTheme.colorScheme.primary,
-                                fontWeight = FontWeight.Medium
+                                style = AvenType.body.tabular(),
+                                color = AvenTheme.colors.onSurface,
                             )
                         }
                         if (siblingCount > 0 && timeChanged) {
@@ -799,9 +764,6 @@ fun EditFoodEntrySheet(
                     }
                 }
             }
-            if (!isRecipeEntry) dateTimeItems()
-
-            item { SheetSectionHeader(stringResource(R.string.sheet_serving)) }
             item(key = "serving-quantity") {
               // Re-keyed on the lock so locking also collapses the card.
               key(servingLocked) {
@@ -884,6 +846,15 @@ fun EditFoodEntrySheet(
                     }
                 }
             }
+
+            item {
+                SheetMealPickerRow(
+                    mealType = mealType,
+                    onMealTypeChange = { mealType = it },
+                    includeOther = !mealTimesEnabled,
+                )
+            }
+            if (!isRecipeEntry) dateTimeItems()
 
             // AvenCals: a recipe lists its ingredients before the macros.
             val constituentItems: LazyListScope.() -> Unit = {
@@ -1259,9 +1230,7 @@ fun EditFoodEntrySheet(
                                 }
                             }
 
-                            errorText?.let {
-                                Text(it, color = Color.Red, style = AvenType.body, modifier = Modifier.padding(top = 4.dp))
-                            }
+                            errorText?.let { SheetErrorLine(it, Modifier.padding(top = 4.dp)) }
                         }
                     }
                 }
@@ -1347,6 +1316,10 @@ fun EditFoodEntrySheet(
                 } else {
                     null
                 },
+                // « Supprimer » of the mockup's edit mode: the row goes at
+                // once and Home offers Undo (like a swipe).
+                destructiveLabel = if (onDelete != null) stringResource(R.string.action_delete) else null,
+                onDestructive = onDelete,
             )
         }
     }
@@ -1571,14 +1544,22 @@ internal fun foodEntryEmojisSupported(hasGlyph: (String) -> Boolean): List<Strin
 /** Hero shown at the top of the edit sheet; tap to change the emoji / photo.
  *  Pass [onRemovePhoto] to render a direct × on the photo (#220) — it only
  *  clears the pending edit state; Save persists, Cancel keeps the photo. */
+/**
+ * Head of the edit sheets: the shared [ReviewFoodHeader] (80 thumbnail with
+ * the photo or the emoji, the name in `title-section`, the [badges]).
+ * Tapping the thumbnail changes the emoji or photo ([onClick]); a pending
+ * photo carries a ✕ to drop it ([onRemovePhoto], #220).
+ */
 @Composable
 internal fun EditFoodEntryHero(
     emoji: String?,
     imageFilename: String?,
     onClick: () -> Unit,
+    name: String = "",
     enabled: Boolean = true,
     packShot: Boolean = false,
     onRemovePhoto: (() -> Unit)? = null,
+    badges: (@Composable RowScope.() -> Unit)? = null,
 ) {
     val ctx = LocalContext.current
     // Safe-cast so previews (no ChompassApp application) render the emoji fallback.
@@ -1588,51 +1569,39 @@ internal fun EditFoodEntryHero(
     } else {
         null
     }
-    Box(
-        Modifier
-            .fillMaxWidth()
-            .padding(vertical = 2.dp)
-            .clickable(enabled = enabled, onClick = onClick),
-        contentAlignment = Alignment.Center
-    ) {
-        if (bitmap != null) {
-            Box {
-                androidx.compose.foundation.Image(
-                    bitmap = bitmap.asImageBitmap(),
-                    contentDescription = null,
-                    contentScale = if (packShot) ContentScale.Fit else ContentScale.Crop,
-                    modifier = Modifier
-                        .then(
-                            if (packShot) Modifier.fillMaxWidth().height(160.dp)
-                            else Modifier.size(96.dp),
-                        )
-                        .clip(MaterialTheme.shapes.medium)
-                        .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.06f))
-                )
+    ReviewFoodHeader(
+        emoji = emoji ?: "🍽",
+        name = name,
+        image = bitmap?.asImageBitmap(),
+        imageFit = packShot,
+        onThumbnailClick = onClick,
+        onThumbnailClickLabel = stringResource(R.string.edit_icon_picker_title),
+        thumbnailEnabled = enabled,
+        thumbnailOverlay = if (bitmap != null && onRemovePhoto != null) {
+            {
                 // #220: analysis-queue-style direct remove; pending state only.
-                if (onRemovePhoto != null) {
-                    IconButton(
-                        onClick = onRemovePhoto,
-                        enabled = enabled,
-                        modifier = Modifier
-                            .align(Alignment.TopEnd)
-                            .padding(4.dp)
-                            .size(28.dp)
-                            .background(Color.Black.copy(alpha = PhotoRemoveBadgeScrimAlpha), CircleShape),
-                    ) {
-                        Icon(
-                            AvenIcons.Filled.Close,
-                            contentDescription = stringResource(R.string.action_remove),
-                            tint = Color.White,
-                            modifier = Modifier.size(14.dp),
-                        )
-                    }
+                IconButton(
+                    onClick = onRemovePhoto,
+                    enabled = enabled,
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .padding(4.dp)
+                        .size(28.dp)
+                        .background(Color.Black.copy(alpha = PhotoRemoveBadgeScrimAlpha), CircleShape),
+                ) {
+                    Icon(
+                        AvenIcons.Filled.Close,
+                        contentDescription = stringResource(R.string.action_remove),
+                        tint = Color.White,
+                        modifier = Modifier.size(14.dp),
+                    )
                 }
             }
         } else {
-            Text(emoji ?: "🍽", fontSize = 40.sp)
-        }
-    }
+            null
+        },
+        badges = badges,
+    )
 }
 
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
@@ -1689,9 +1658,7 @@ internal fun EditFoodIconDialog(
                 )
             }
         }
-        errorMessage?.let {
-            Text(it, color = Color.Red, style = AvenType.body)
-        }
+        errorMessage?.let { SheetErrorLine(it) }
         ChompassDialogActions(
             primaryText = stringResource(R.string.action_done),
             onPrimary = onDismiss,

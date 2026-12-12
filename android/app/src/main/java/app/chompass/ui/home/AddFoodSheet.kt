@@ -1,67 +1,50 @@
 package app.chompass.ui.home
 
 import app.chompass.ui.icons.AvenIcons
-import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.imePadding
-import app.chompass.services.grounding.GroundedEntryFeature
-import app.chompass.ui.components.pressScale
-import app.chompass.ui.theme.AppMotion
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.SheetState
-import androidx.compose.material3.SheetValue
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SheetState
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.delay
 import app.chompass.R
 import app.chompass.services.grounding.FoodSuggestion
-
-import app.chompass.ui.components.ChompassBottomSheet
-import app.chompass.ui.components.ChompassSheetCornerRadius
-import app.chompass.ui.components.rememberChompassSheetState
-import androidx.compose.ui.text.style.TextOverflow
-import app.chompass.ui.components.ChompassSheetDefaults
+import app.chompass.services.grounding.GroundedEntryFeature
 import app.chompass.ui.components.AvenButton
 import app.chompass.ui.components.AvenButtonVariant
+import app.chompass.ui.components.AvenInlineSnackbar
+import app.chompass.ui.components.AvenSheetBody
+import app.chompass.ui.components.ChompassBottomSheet
+import app.chompass.ui.components.ChompassSheetDefaults
+import app.chompass.ui.components.rememberChompassSheetState
 import app.chompass.ui.theme.AvenSpace
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -96,8 +79,13 @@ fun AddFoodSheet(
     packagedSearchEnabled: Boolean = false,
     onPackagedSearchChange: (Boolean) -> Unit = {},
     onOpenFoodSettings: () -> Unit = {},
-    onPickSuggestion: (FoodSuggestion) -> Unit = {},
+    /** Row tap: review the suggestion before logging it. */
     onReviewSuggestion: (FoodSuggestion) -> Unit = {},
+    /**
+     * The row's ⊕: log the suggestion at once. `onAdded` receives the meal it
+     * landed in, for the sheet's confirmation snackbar.
+     */
+    onQuickAddSuggestion: (FoodSuggestion, onAdded: (mealId: String) -> Unit) -> Unit = { _, _ -> },
     /** Meal planning mode: saved suggestion rows carry a Plan action. */
     planningMode: Boolean = false,
     onPlanSuggestion: (FoodSuggestion) -> Unit = {},
@@ -109,23 +97,12 @@ fun AddFoodSheet(
     // its own offset between them (expand/partialExpand), which is the only
     // motion M3 actually animates: anchors are derived from content size and
     // settled to, so growing the body made the sheet lag the content and then
-    // snap at the end of the tween.
+    // snap at the end of the tween. The top corners stay at 28 at every
+    // anchor (`.a-sheet`), the expanded one included.
     val sheetState = rememberChompassSheetState(skipPartiallyExpanded = false)
-    // At the expanded anchor the sheet covers the screen, and rounded top
-    // corners then have nothing to sit against — they cut two notches out of
-    // the display's own corners. Flatten them as it settles there so the sheet
-    // reads as a screen, and round them back on the way down. Keyed on
-    // targetValue, so the corners travel with the sheet instead of squaring off
-    // after it has already landed.
-    val topCornerRadius by animateDpAsState(
-        targetValue = if (sheetState.targetValue == SheetValue.Expanded) 0.dp else ChompassSheetCornerRadius,
-        animationSpec = tween(AppMotion.TweenDefaultMs),
-        label = "addFoodSheetCorner",
-    )
     ChompassBottomSheet(
         onDismiss = onDismiss,
         sheetState = sheetState,
-        shape = RoundedCornerShape(topStart = topCornerRadius, topEnd = topCornerRadius),
         // Codeberg #6: this sheet's content pads itself with imePadding, so
         // the default chrome insets feed the M3 feedback loop — consumeWindowInsets(0,0,0,max(0,offset))
         // changes as the sheet moves, which re-pads the content, which
@@ -137,6 +114,7 @@ fun AddFoodSheet(
         AddFoodSheetContent(
             autoFocusQuery = true,
             sheetState = sheetState,
+            onCancel = onDismiss,
             onPhoto = { onDismiss(); onPhoto(query) },
             onNote = { onDismiss(); onNote() },
             onSavedMeals = { onDismiss(); onSavedMeals() },
@@ -173,8 +151,9 @@ fun AddFoodSheet(
             // and its window taking focus cancels that gesture. The user then
             // sees the sheet flash up and the settings screen stay put.
             onOpenFoodSettings = { onDismiss(); onOpenFoodSettings() },
-            onPickSuggestion = { s -> onDismiss(); onPickSuggestion(s) },
             onReviewSuggestion = { s -> onDismiss(); onReviewSuggestion(s) },
+            // The ⊕ adds and stays: the sheet keeps its query and says so.
+            onQuickAddSuggestion = onQuickAddSuggestion,
             planningMode = planningMode,
             onPlanSuggestion = { s -> onDismiss(); onPlanSuggestion(s) },
             onPlanWeek = { onDismiss(); onPlanWeek() },
@@ -196,6 +175,8 @@ internal fun AddFoodSheetContent(
      * weighted child has no remainder to divide.
      */
     fixedPaneHeight: Dp? = null,
+    /** « Annuler » of the header bar: closes the sheet. */
+    onCancel: () -> Unit = {},
     onPhoto: () -> Unit = {},
     onNote: () -> Unit = {},
     onSavedMeals: () -> Unit = {},
@@ -226,8 +207,13 @@ internal fun AddFoodSheetContent(
     packagedSearchEnabled: Boolean = false,
     onPackagedSearchChange: (Boolean) -> Unit = {},
     onOpenFoodSettings: () -> Unit = {},
-    onPickSuggestion: (FoodSuggestion) -> Unit = {},
+    /** Row tap: review the suggestion before logging it. */
     onReviewSuggestion: (FoodSuggestion) -> Unit = {},
+    /**
+     * The row's ⊕: log the suggestion at once. `onAdded` receives the meal it
+     * landed in, for the sheet's confirmation snackbar.
+     */
+    onQuickAddSuggestion: (FoodSuggestion, onAdded: (mealId: String) -> Unit) -> Unit = { _, _ -> },
     /** Meal planning mode: saved suggestion rows carry a Plan action. */
     planningMode: Boolean = false,
     onPlanSuggestion: (FoodSuggestion) -> Unit = {},
@@ -237,7 +223,6 @@ internal fun AddFoodSheetContent(
     autoFocusQuery: Boolean = false,
 ) {
     val searching = query.isNotBlank()
-    val scope = rememberCoroutineScope()
     val focusManager = LocalFocusManager.current
     val keyboard = LocalSoftwareKeyboardController.current
     val dismissKeyboard = {
@@ -258,8 +243,23 @@ internal fun AddFoodSheetContent(
         delay(250)
         sheetState?.expand()
     }
-    val expandLabel = stringResource(R.string.home_view_more)
-    Column(
+    // The ⊕ confirmation (SuggestionRow « Ajouté »): the sheet stays open, so
+    // the snackbar is drawn inside it; a new add restarts the 3 s.
+    var quickAdded by remember { mutableStateOf<QuickAddAck?>(null) }
+    LaunchedEffect(quickAdded) {
+        if (quickAdded != null) {
+            delay(QUICK_ADD_SNACK_MS)
+            quickAdded = null
+        }
+    }
+    var quickAddCount by remember { mutableStateOf(0) }
+    val quickAdd: (FoodSuggestion) -> Unit = { suggestion ->
+        onQuickAddSuggestion(suggestion) { mealId ->
+            quickAddCount += 1
+            quickAdded = QuickAddAck(mealId, quickAddCount)
+        }
+    }
+    Box(
         Modifier
             .fillMaxWidth()
             // Constant height, so the sheet's anchors are computed once and
@@ -273,21 +273,30 @@ internal fun AddFoodSheetContent(
             // instead (ADD_FOOD_BOTTOM_SPACE), where it is only reached by
             // scrolling all the way down. imePadding stays, because the
             // keyboard must not cover the field it is typing into.
-            .imePadding()
-            .padding(horizontal = AvenSpace.s16)
-            .padding(top = AvenSpace.s4)
+            .imePadding(),
     ) {
-        Text(
-            stringResource(R.string.add_food_sheet_title),
-            style = MaterialTheme.typography.titleLarge,
-            fontWeight = FontWeight.Bold,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.fillMaxWidth(),
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .then(if (fixedPaneHeight == null) Modifier.fillMaxHeight() else Modifier),
+    ) {
+        // `.a-stb`: « Annuler », the title, and a 48 spacer (E7).
+        SheetReviewToolbar(
+            title = stringResource(R.string.add_food_sheet_title),
+            onCancel = onCancel,
         )
-        Spacer(Modifier.height(AvenSpace.s12))
-
+        // `.a-sbody`: 20 on the sides, 8 on top, 16 between the blocks.
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .then(if (fixedPaneHeight == null) Modifier.weight(1f) else Modifier)
+                .padding(
+                    start = AvenSheetBody.horizontal,
+                    end = AvenSheetBody.horizontal,
+                    top = AvenSheetBody.top,
+                ),
+            verticalArrangement = AvenSheetBody.arrangement,
+        ) {
         // E11 (decided in the design system): no Trackers pill and no
         // quick-log zone here. Water, nicotine and caffeine quick-log from the
         // history sheet their Home card opens; fasting starts and stops on its
@@ -313,54 +322,27 @@ internal fun AddFoodSheetContent(
             onPlanWeek = onPlanWeek,
             aiFeaturesEnabled = aiFeaturesEnabled,
             barcodeEnabled = barcodeEnabled,
+            showTools = !searching,
         )
 
-        // The tabs' slot out of search. In search it keeps only enough height
-        // to stay a tap target, because the band has nothing to say any more:
-        // the "still searching" signal moved into the database section's own
-        // label, down in the results, and so did the packaged-products opt-in.
-        // The results pane takes the height this gives up (it is the weighted
-        // child), so the sheet itself does not resize when a query starts —
-        // only the split inside it changes.
-        //
-        // It swallows the spacers that used to sit either side of it so the
-        // whole strip between the tool pills and the results is one target:
-        // tapping it expands the sheet. Children with their own click handler
-        // (the tabs) win, so only the dead space around them expands.
-        val src = remember { MutableInteractionSource() }
-        Box(
-            Modifier
-                .fillMaxWidth()
-                .height(if (searching) 16.dp else 64.dp)
-                .pressScale(src, enabled = sheetState != null)
-                .clickable(
-                    interactionSource = src,
-                    indication = null,
-                    enabled = sheetState != null,
-                    onClickLabel = expandLabel,
-                    role = Role.Button,
-                ) {
-                    scope.launch { runCatching { sheetState?.expand() } }
-                },
-            contentAlignment = Alignment.Center,
-        ) {
-            if (!searching) {
-                SegmentedTabs(
-                    selected = savedTab,
-                    // The tabs are a "show me what I already have" gesture; the
-                    // keyboard has nothing left to contribute once it is made.
-                    onSelect = { tab -> dismissKeyboard(); onSavedTabChange(tab) },
-                )
-            }
+        // The tabs make way while a query is typed, like the tools (prototype
+        // `addSheet`). The results pane takes the height they give up (it is
+        // the weighted child), so the sheet itself does not resize when a
+        // query starts — only the split inside it changes.
+        if (!searching) {
+            SegmentedTabs(
+                selected = savedTab,
+                // The tabs are a "show me what I already have" gesture; the
+                // keyboard has nothing left to contribute once it is made.
+                onSelect = { tab -> dismissKeyboard(); onSavedTabChange(tab) },
+            )
         }
 
         // AvenCals: the Recipes tab is the direct way in — create a recipe or
         // open the full list (edit / duplicate / delete) right from here.
         if (!searching && savedTab == SavedTab.RECIPES) {
             Row(
-                Modifier
-                    .fillMaxWidth()
-                    .padding(bottom = AvenSpace.s8),
+                Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(AvenSpace.s8),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -379,9 +361,6 @@ internal fun AddFoodSheetContent(
                 )
             }
         }
-
-        // The list is the bottom-most element now, so it always carries the
-        // trailing space.
 
         // One pane, two data sources, one reserved height. Showing the saved
         // meals here rather than a shorter hub means the sheet is already the
@@ -412,14 +391,31 @@ internal fun AddFoodSheetContent(
             } else {
                 Modifier.height(fixedPaneHeight)
             },
-            onPick = onPickSuggestion,
             onReview = onReviewSuggestion,
+            onQuickAdd = quickAdd,
             planningMode = planningMode,
             onPlanSuggestion = onPlanSuggestion,
         )
-
+        }
+    }
+        quickAdded?.let { ack ->
+            AvenInlineSnackbar(
+                message = stringResource(R.string.add_food_quick_added, mealLabel(ack.mealId)),
+                icon = AvenIcons.Filled.CheckCircle,
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .navigationBarsPadding()
+                    .padding(AvenSpace.s16),
+            )
+        }
     }
 }
+
+/** What the ⊕ just added, for the sheet's snackbar ([count] restarts its timer). */
+private data class QuickAddAck(val mealId: String, val count: Int)
+
+/** How long the ⊕ confirmation stays (snackbar, 3 s). */
+private const val QUICK_ADD_SNACK_MS = 3_000L
 
 /**
  * Breathing room below the last row of whichever part of the sheet scrolls.
