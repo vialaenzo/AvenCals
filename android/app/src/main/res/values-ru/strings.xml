@@ -228,8 +228,6 @@
     
     <string name="onboarding_back">Назад</string>
     <string name="onboarding_logo_description">Логотип AvenCals</string>
-    <string name="onboarding_welcome_line1">Записывай приёмы пищи,</string>
-    <string name="onboarding_welcome_line2">Сохраняй баланс</string>
     <string name="onboarding_welcome_subtitle">Записывай еду фото, голосом или текстом.\nТвоё питание под рукой.</string>
 
     <string name="onboarding_gender_title">Какой у тебя пол?</string>

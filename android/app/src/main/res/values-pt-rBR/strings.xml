@@ -126,8 +126,6 @@
     <!-- Onboarding -->
     <string name="onboarding_back">Voltar</string>
     <string name="onboarding_logo_description">Logotipo do AvenCals</string>
-    <string name="onboarding_welcome_line1">Registre refeições,</string>
-    <string name="onboarding_welcome_line2">Mantenha o equilíbrio</string>
     <string name="onboarding_welcome_subtitle">Registre refeições com foto, voz ou texto.\nSua nutrição, num relance.</string>
 
     <string name="onboarding_gender_title">Qual é o seu sexo?</string>

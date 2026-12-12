@@ -58,6 +58,7 @@ import app.chompass.R
 import app.chompass.models.AIProvider
 import app.chompass.models.CalorieSafety
 import app.chompass.models.EnergyFormat
+import app.chompass.models.UserProfile
 import app.chompass.ui.components.ChompassTextField
 import app.chompass.ui.components.PlanEditDialog
 import app.chompass.ui.components.PlanField
@@ -68,7 +69,8 @@ import app.chompass.ui.navigation.LocalEnergyUnit
 import app.chompass.ui.theme.AppColors
 import app.chompass.ui.theme.AppMotion
 import app.chompass.ui.theme.AvenType
-import app.chompass.ui.theme.warning
+import app.chompass.ui.theme.AvenSpace
+import app.chompass.ui.theme.AvenPlanHeroNumber
 import app.chompass.ui.theme.CapsuleShape
 
 @Composable
@@ -572,66 +574,75 @@ internal fun BuildingPlanStep(vm: OnboardingViewModel, onComplete: () -> Unit) {
  */
 @Composable
 internal fun PlanReadyStep(state: OnboardingState, vm: OnboardingViewModel) {
-    val profile = vm.previewProfile(state)
+    PlanReadyStep(state = state, profile = vm.previewProfile(state)) { field, value ->
+        when (field) {
+            PlanField.CALORIES -> vm.setCustomCalories(value)
+            PlanField.PROTEIN -> vm.setCustomProtein(value)
+            PlanField.CARBS -> vm.setCustomCarbs(value)
+            PlanField.FAT -> vm.setCustomFat(value)
+        }
+    }
+}
+
+/** [PlanReadyStep] on a resolved [profile]; [onCustom] sets (or clears, null) a target. */
+@Composable
+internal fun PlanReadyStep(state: OnboardingState, profile: UserProfile, onCustom: (PlanField, Int?) -> Unit) {
     var editing by remember { mutableStateOf<PlanField?>(null) }
-    Column(Modifier.fillMaxSize()) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         StepHeader(
             stringResource(R.string.onboarding_plan_title),
             subtitle = stringResource(R.string.onboarding_plan_subtitle)
         )
-        // Adaptive Goals is on by default for new installs — say so up front.
+        // Adaptive Goals is on by default for new installs — say so up front
+        // (Android-only line, in the mockup's muted `body`).
         Text(
             stringResource(R.string.onboarding_plan_adaptive_note),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp)
+            style = AvenType.body,
+            color = AvenTheme.colors.onSurfaceVariant,
         )
-        Spacer(Modifier.height(20.dp))
+        // Hero (mockup « Votre plan »): kcal in `num-hero` at 56 / 60 in `kcal`,
+        // « kcal par jour » in muted `body` 2 below; 28 above, 24 below.
         Column(
             Modifier
                 .fillMaxWidth()
+                .padding(top = 28.dp - AvenSpace.s8, bottom = AvenSpace.s24 - AvenSpace.s8)
                 .clip(MaterialTheme.shapes.medium)
                 .clickable { editing = PlanField.CALORIES }
-                .padding(8.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
+                .padding(AvenSpace.s8),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(AvenSpace.s2),
         ) {
             Text(
                 "${EnergyFormat.quantity(profile.effectiveCalories, LocalEnergyUnit.current)}",
-                style = AvenType.numHero,
-                fontWeight = FontWeight.Bold,
+                style = AvenPlanHeroNumber,
                 color = AvenTheme.colors.kcal,
             )
             Text(
                 stringResource(R.string.onboarding_plan_daily_calories),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                style = AvenType.body,
+                color = AvenTheme.colors.onSurfaceVariant,
             )
         }
-        Spacer(Modifier.height(28.dp))
         Row(
             Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
+            horizontalArrangement = Arrangement.spacedBy(AvenSpace.s8)
         ) {
             MacroCard(
                 label = stringResource(R.string.macro_protein),
                 value = profile.effectiveProtein,
                 color = AvenTheme.colors.macroProtein,
-                unitRes = R.string.unit_g,
                 modifier = Modifier.weight(1f).minimumInteractiveComponentSize().clickable { editing = PlanField.PROTEIN }
             )
             MacroCard(
                 label = stringResource(R.string.macro_carbs),
                 value = profile.effectiveCarbs,
                 color = AvenTheme.colors.macroCarbsText,
-                unitRes = R.string.unit_g,
                 modifier = Modifier.weight(1f).minimumInteractiveComponentSize().clickable { editing = PlanField.CARBS }
             )
             MacroCard(
                 label = stringResource(R.string.macro_fat),
                 value = profile.effectiveFat,
                 color = AvenTheme.colors.macroFat,
-                unitRes = R.string.unit_g,
                 modifier = Modifier.weight(1f).minimumInteractiveComponentSize().clickable { editing = PlanField.FAT }
             )
         }
@@ -646,12 +657,7 @@ internal fun PlanReadyStep(state: OnboardingState, vm: OnboardingViewModel) {
                 },
                 onDismiss = { editing = null },
                 onSave = { newValue ->
-                    when (field) {
-                        PlanField.CALORIES -> vm.setCustomCalories(newValue)
-                        PlanField.PROTEIN -> vm.setCustomProtein(newValue)
-                        PlanField.CARBS -> vm.setCustomCarbs(newValue)
-                        PlanField.FAT -> vm.setCustomFat(newValue)
-                    }
+                    onCustom(field, newValue)
                     editing = null
                 },
                 onReset = if (when (field) {
@@ -662,12 +668,7 @@ internal fun PlanReadyStep(state: OnboardingState, vm: OnboardingViewModel) {
                     }
                 ) {
                     {
-                        when (field) {
-                            PlanField.CALORIES -> vm.setCustomCalories(null)
-                            PlanField.PROTEIN -> vm.setCustomProtein(null)
-                            PlanField.CARBS -> vm.setCustomCarbs(null)
-                            PlanField.FAT -> vm.setCustomFat(null)
-                        }
+                        onCustom(field, null)
                         editing = null
                     }
                 } else null
@@ -676,44 +677,25 @@ internal fun PlanReadyStep(state: OnboardingState, vm: OnboardingViewModel) {
         if (profile.effectiveCalories < CalorieSafety.floorKcal(profile.bmr) ||
             profile.rawDailyCalories < profile.dailyCalories
         ) {
-            Spacer(Modifier.height(20.dp))
-            Card(
-                shape = MaterialTheme.shapes.medium,
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.warning.copy(alpha = 0.12f)
-                ),
-                modifier = Modifier.fillMaxWidth()
+            // A real caution (below the safe floor, or the pace capped), so the
+            // banner keeps the warning stripe; the general health and accuracy
+            // notice of the mockup's neutral banner is the DISCLAIMERS step.
+            val paceCapped = profile.rawDailyCalories < profile.dailyCalories
+            OnboardingBanner(
+                icon = AvenIcons.Outlined.Bolt,
+                warning = true,
+                modifier = Modifier.padding(top = AvenSpace.s16),
             ) {
-                Row(
-                    Modifier.padding(14.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Icon(
-                        imageVector = AvenIcons.Outlined.Bolt,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.warning,
-                        modifier = Modifier.size(20.dp)
-                    )
-                    Spacer(Modifier.width(10.dp))
-                    Column {
-                        val paceCapped = profile.rawDailyCalories < profile.dailyCalories
-                        if (!paceCapped) {
-                            Text(
-                                stringResource(R.string.onboarding_plan_doctor_title),
-                                style = MaterialTheme.typography.bodyMedium,
-                                fontWeight = FontWeight.SemiBold
-                            )
-                        }
-                        Text(
-                            if (paceCapped) stringResource(R.string.onboarding_pace_capped, EnergyFormat.quantity(profile.dailyCalories, LocalEnergyUnit.current), energyUnitLabel())
-                            else stringResource(R.string.onboarding_plan_doctor_message, energyText(1200)),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
+                if (!paceCapped) {
+                    BannerText(stringResource(R.string.onboarding_plan_doctor_title), emphasized = true)
                 }
+                BannerText(
+                    if (paceCapped) stringResource(R.string.onboarding_pace_capped, EnergyFormat.quantity(profile.dailyCalories, LocalEnergyUnit.current), energyUnitLabel())
+                    else stringResource(R.string.onboarding_plan_doctor_message, energyText(1200))
+                )
             }
         }
+        Spacer(Modifier.height(AvenSpace.s16))
     }
 }
 
@@ -732,154 +714,35 @@ internal fun DisclaimersStep() {
             stringResource(R.string.onboarding_disclaimers_title),
             subtitle = stringResource(R.string.onboarding_disclaimers_subtitle)
         )
-        Spacer(Modifier.height(8.dp))
-        Card(
-            shape = MaterialTheme.shapes.medium,
-            colors = CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.warning.copy(alpha = 0.12f)
-            ),
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Row(
-                Modifier.padding(14.dp),
-                verticalAlignment = Alignment.Top
-            ) {
-                Icon(
-                    imageVector = AvenIcons.Filled.Favorite,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.warning,
-                    modifier = Modifier.size(20.dp)
-                )
-                Spacer(Modifier.width(10.dp))
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(
-                        stringResource(R.string.onboarding_safety_title),
-                        style = MaterialTheme.typography.bodyMedium,
-                        fontWeight = FontWeight.SemiBold
-                    )
-                    Text(
-                        stringResource(R.string.onboarding_safety_body),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Text(
-                        stringResource(R.string.onboarding_safety_low_bf),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Text(
-                        stringResource(R.string.onboarding_safety_not_medical),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Text(
-                        stringResource(R.string.onboarding_safety_water),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Text(
-                        stringResource(R.string.onboarding_safety_settings_hint),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
+        // Design v3: the mockup's neutral `.a-banner` (« avertissement santé et
+        // précision »), one per notice, 12 apart.
+        Column(verticalArrangement = Arrangement.spacedBy(AvenSpace.s12)) {
+            OnboardingBanner(icon = AvenIcons.Filled.Favorite, verticalAlignment = Alignment.Top) {
+                BannerText(stringResource(R.string.onboarding_safety_title), emphasized = true)
+                BannerText(stringResource(R.string.onboarding_safety_body))
+                BannerText(stringResource(R.string.onboarding_safety_low_bf))
+                BannerText(stringResource(R.string.onboarding_safety_not_medical))
+                BannerText(stringResource(R.string.onboarding_safety_water))
+                BannerText(stringResource(R.string.onboarding_safety_settings_hint))
+            }
+            OnboardingBanner(icon = AvenIcons.Outlined.Lock, verticalAlignment = Alignment.Top) {
+                BannerText(stringResource(R.string.onboarding_privacy_title), emphasized = true)
+                BannerText(stringResource(R.string.onboarding_privacy_cloud_title), emphasized = true)
+                BannerText(stringResource(R.string.onboarding_privacy_cloud_lead))
+                listOf(
+                    R.string.onboarding_privacy_cloud_food,
+                    R.string.onboarding_privacy_cloud_whatif,
+                    R.string.onboarding_privacy_cloud_goals
+                ).forEach { res -> BannerText(stringResource(res)) }
+                BannerText(stringResource(R.string.onboarding_privacy_ondevice_title), emphasized = true)
+                BannerText(stringResource(R.string.onboarding_privacy_ondevice_body))
+            }
+            OnboardingBanner(icon = AvenIcons.Outlined.Info, verticalAlignment = Alignment.Top) {
+                BannerText(stringResource(R.string.onboarding_accuracy_title), emphasized = true)
+                BannerText(stringResource(R.string.onboarding_accuracy_body))
             }
         }
-        Spacer(Modifier.height(12.dp))
-        Card(
-            shape = MaterialTheme.shapes.medium,
-            colors = CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.45f)
-            ),
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Row(
-                Modifier.padding(14.dp),
-                verticalAlignment = Alignment.Top
-            ) {
-                Icon(
-                    imageVector = AvenIcons.Outlined.Lock,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSecondaryContainer,
-                    modifier = Modifier.size(20.dp)
-                )
-                Spacer(Modifier.width(10.dp))
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(
-                        stringResource(R.string.onboarding_privacy_title),
-                        style = MaterialTheme.typography.bodyMedium,
-                        fontWeight = FontWeight.SemiBold
-                    )
-                    Text(
-                        stringResource(R.string.onboarding_privacy_cloud_title),
-                        style = MaterialTheme.typography.bodySmall,
-                        fontWeight = FontWeight.SemiBold,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Text(
-                        stringResource(R.string.onboarding_privacy_cloud_lead),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    listOf(
-                        R.string.onboarding_privacy_cloud_food,
-                        R.string.onboarding_privacy_cloud_whatif,
-                        R.string.onboarding_privacy_cloud_goals
-                    ).forEach { res ->
-                        Text(
-                            stringResource(res),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                    Text(
-                        stringResource(R.string.onboarding_privacy_ondevice_title),
-                        style = MaterialTheme.typography.bodySmall,
-                        fontWeight = FontWeight.SemiBold,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Text(
-                        stringResource(R.string.onboarding_privacy_ondevice_body),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-            }
-        }
-        Spacer(Modifier.height(12.dp))
-        Card(
-            shape = MaterialTheme.shapes.medium,
-            colors = CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.45f)
-            ),
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Row(
-                Modifier.padding(14.dp),
-                verticalAlignment = Alignment.Top
-            ) {
-                Icon(
-                    imageVector = AvenIcons.Outlined.Info,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSecondaryContainer,
-                    modifier = Modifier.size(20.dp)
-                )
-                Spacer(Modifier.width(10.dp))
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(
-                        stringResource(R.string.onboarding_accuracy_title),
-                        style = MaterialTheme.typography.bodyMedium,
-                        fontWeight = FontWeight.SemiBold
-                    )
-                    Text(
-                        stringResource(R.string.onboarding_accuracy_body),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-            }
-        }
-        Spacer(Modifier.height(16.dp))
+        Spacer(Modifier.height(AvenSpace.s16))
     }
 }
 
@@ -888,40 +751,35 @@ private fun MacroCard(
     label: String,
     value: Int,
     color: Color,
-    unitRes: Int,
     modifier: Modifier = Modifier
 ) {
     // Design v3 (mockup « Votre plan »): flat `surface-container` tile with a
-    // hairline, label in the macro's tone, value in `num-lg`.
+    // hairline, label in the macro's tone, value in `num-lg`, « g / jour » in
+    // muted `caption` under it; 14 / 8 padding, 4 between the lines.
     val shape = RoundedCornerShape(AvenRadius.lg)
-    Box(
+    Column(
         modifier
             .clip(shape)
             .background(AvenTheme.colors.surfaceContainer)
             .border(AvenSize.hairline, AvenTheme.colors.outlineVariant, shape)
-            .padding(vertical = 14.dp, horizontal = 8.dp),
-        contentAlignment = Alignment.Center
+            .padding(vertical = 14.dp, horizontal = AvenSpace.s8),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(AvenSpace.s4),
     ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(
-                label,
-                style = AvenType.label,
-                color = color,
-            )
-            Spacer(Modifier.height(4.dp))
-            Row(verticalAlignment = Alignment.Bottom) {
-                Text(
-                    "$value",
-                    style = AvenType.numLg.tabular(),
-                    color = AvenTheme.colors.onSurface,
-                )
-                Spacer(Modifier.width(2.dp))
-                Text(
-                    stringResource(unitRes),
-                    style = AvenType.caption,
-                    color = AvenTheme.colors.onSurfaceVariant,
-                )
-            }
-        }
+        Text(
+            label,
+            style = AvenType.label,
+            color = color,
+        )
+        Text(
+            "$value",
+            style = AvenType.numLg.tabular(),
+            color = AvenTheme.colors.onSurface,
+        )
+        Text(
+            stringResource(R.string.onboarding_plan_grams_per_day),
+            style = AvenType.caption,
+            color = AvenTheme.colors.onSurfaceVariant,
+        )
     }
 }

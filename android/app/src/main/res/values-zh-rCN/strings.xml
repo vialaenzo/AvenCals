@@ -147,8 +147,6 @@
     <!-- Onboarding -->
     <string name="onboarding_back">返回</string>
     <string name="onboarding_logo_description">AvenCals 标志</string>
-    <string name="onboarding_welcome_line1">记录餐食，</string>
-    <string name="onboarding_welcome_line2">保持均衡</string>
     <string name="onboarding_welcome_subtitle">用照片、语音或文字记录餐食。\n营养一目了然。</string>
 
     <string name="onboarding_gender_title">你的性别是？</string>

@@ -16,6 +16,13 @@ internal fun TextStyle.tabular(): TextStyle = copy(fontFeatureSettings = "tnum")
 internal val AvenSegmentCompactLabel: TextStyle = AvenType.label.copy(fontSize = 13.sp, letterSpacing = 0.sp)
 
 /**
+ * Onboarding « Votre plan » hero: `num-hero` enlarged to 56 / 60 as the mockup
+ * draws it (`font-size:56px;line-height:60px` on `.num-hero`). Not a scale
+ * step; only that screen reads it.
+ */
+internal val AvenPlanHeroNumber: TextStyle = AvenType.numHero.copy(fontSize = 56.sp, lineHeight = 60.sp)
+
+/**
  * Material slots filled from [AvenType] where the design maps them (section 2.4).
  * The display and headline slots without a match keep their Material values:
  * `displaySmall` still serves the wheel-picker separators, and the onboarding

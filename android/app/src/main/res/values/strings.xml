@@ -290,8 +290,7 @@
     <!-- Onboarding -->
     <string name="onboarding_back">Back</string>
     <string name="onboarding_logo_description">AvenCals logo</string>
-    <string name="onboarding_welcome_line1">Track meals,</string>
-    <string name="onboarding_welcome_line2">Stay balanced</string>
+    <string name="onboarding_welcome_title">Welcome</string>
     <string name="onboarding_welcome_subtitle">Log meals with photos, voice, or text.\nYour nutrition, at a glance.</string>
 
     <string name="onboarding_gender_title">What\'s your gender?</string>
@@ -412,6 +411,7 @@
     <string name="onboarding_plan_title">Your Plan</string>
     <string name="onboarding_plan_subtitle">Tap any value to edit</string>
     <string name="onboarding_plan_daily_calories">daily calories</string>
+    <string name="onboarding_plan_grams_per_day">g / day</string>
     <string name="onboarding_minor_title">Adult formulas only</string>
     <string name="onboarding_minor_message">This app uses adult calorie formulas. If you are under 18, ask a clinician before using these targets.</string>
     <string name="onboarding_minor_continue">I understand</string>

@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
@@ -34,22 +35,28 @@ import app.chompass.ui.components.UnitToggle
 import androidx.compose.ui.draw.clip
 import app.chompass.ui.theme.AvenTheme
 import app.chompass.ui.theme.AvenType
+import app.chompass.ui.theme.AvenSize
+import app.chompass.ui.theme.AvenSpace
+import app.chompass.ui.components.AvenBubble
+import androidx.compose.ui.text.style.TextAlign
 import java.time.LocalDate
 import app.chompass.ui.components.AvenSwitch
 
 @Composable
 internal fun WelcomeStep() {
-    // Welcome step per the brand study: mark, two-line headline with the second
-    // line in the accent ("Track meals, / Stay balanced"), then the subtitle.
-    // This is the only surface that plays the mark's full intro
-    // (ring draw → needle turns → chomp → sway).
+    // Mockup « Bienvenue »: content from the top (56 above the logo disc), the
+    // title alone, the tagline, then the three benefits. This is the only
+    // surface that plays the mark's full intro (ring draw → needle turns →
+    // chomp → sway). Scrolls on short screens instead of squeezing.
     Column(
-        Modifier.fillMaxSize(),
-        verticalArrangement = Arrangement.Center,
+        Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState()),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
+        Spacer(Modifier.height(56.dp))
         // Design R19: fixed 128 environment, a `primary-container` disc behind
-        // the mark (the intro already freezes under reduced motion).
+        // the 88 mark (the intro already freezes under reduced motion).
         Box(
             Modifier
                 .size(128.dp)
@@ -58,64 +65,46 @@ internal fun WelcomeStep() {
             contentAlignment = Alignment.Center,
         ) {
             ChompassMark(
-                modifier = Modifier.size(112.dp),
+                modifier = Modifier.size(88.dp),
                 playIntro = true,
                 contentDescription = stringResource(R.string.onboarding_logo_description),
             )
         }
-        Spacer(Modifier.height(20.dp))
+        Spacer(Modifier.height(AvenSpace.s24))
         Text(
-            stringResource(R.string.onboarding_welcome_line1),
+            stringResource(R.string.onboarding_welcome_title),
             style = AvenType.titleScreen,
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.onBackground
+            color = AvenTheme.colors.onSurface,
+            textAlign = TextAlign.Center,
         )
-        Spacer(Modifier.height(8.dp))
-        Text(
-            stringResource(R.string.onboarding_welcome_line2),
-            style = AvenType.titleScreen,
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.primary,
-        )
-        Spacer(Modifier.height(20.dp))
         Text(
             stringResource(R.string.onboarding_welcome_subtitle),
-            style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = androidx.compose.ui.text.style.TextAlign.Center
+            style = AvenType.bodyLg,
+            color = AvenTheme.colors.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.padding(start = AvenSpace.s16, end = AvenSpace.s16, top = AvenSpace.s8, bottom = 28.dp),
         )
-        Spacer(Modifier.height(24.dp))
         // Quick feature tour — everything is free and already unlocked (iOS parity).
-        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(AvenSpace.s12)) {
             WelcomeFeatureRow(AvenIcons.Outlined.PhotoCamera, stringResource(R.string.onboarding_feature_snap))
             WelcomeFeatureRow(AvenIcons.Outlined.MonitorHeart, stringResource(R.string.onboarding_feature_library))
             WelcomeFeatureRow(AvenIcons.Outlined.Widgets, stringResource(R.string.onboarding_feature_widgets))
         }
+        Spacer(Modifier.height(AvenSpace.s16))
     }
 }
 
 @Composable
 private fun WelcomeFeatureRow(icon: ImageVector, text: String) {
-    // Design v3 (mockup « Bienvenue »): a 40 dp `primary-container` bubble.
+    // Design v3 (mockup « Bienvenue »): a 40 `.a-bub` (`primary-container`,
+    // icon 20), 14 to the `body-lg` text.
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Box(
-            Modifier
-                .size(40.dp)
-                .clip(CircleShape)
-                .background(AvenTheme.colors.primaryContainer),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                tint = AvenTheme.colors.onPrimaryContainer,
-                modifier = Modifier.size(20.dp)
-            )
-        }
+        AvenBubble(icon = icon, size = 40.dp, iconSize = AvenSize.iconSm)
         Spacer(Modifier.width(14.dp))
         Text(
             text,
             style = AvenType.bodyLg,
+            color = AvenTheme.colors.onSurface,
         )
     }
 }
@@ -127,7 +116,6 @@ internal fun GenderStep(selected: Gender, onSelect: (Gender) -> Unit) {
             stringResource(R.string.onboarding_gender_title),
             subtitle = stringResource(R.string.onboarding_gender_subtitle)
         )
-        Spacer(Modifier.weight(1f))
         for (g in Gender.values()) {
             SelectionCard(
                 icon = when (g) {
@@ -138,9 +126,8 @@ internal fun GenderStep(selected: Gender, onSelect: (Gender) -> Unit) {
                 title = stringResource(g.displayNameRes),
                 selected = g == selected
             ) { onSelect(g) }
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(SelectionCardGap))
         }
-        Spacer(Modifier.weight(1f))
     }
 }
 
@@ -228,7 +215,7 @@ internal fun BodyFatStep(
             selected = knows,
             onClick = { if (!knows) onChange(0.20) }
         )
-        Spacer(Modifier.height(12.dp))
+        Spacer(Modifier.height(SelectionCardGap))
         SelectionCard(
             icon = AvenIcons.Outlined.Cancel,
             title = stringResource(R.string.onboarding_no),

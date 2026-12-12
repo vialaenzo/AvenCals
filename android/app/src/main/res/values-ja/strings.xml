@@ -145,8 +145,6 @@
     <!-- Onboarding -->
     <string name="onboarding_back">戻る</string>
     <string name="onboarding_logo_description">AvenCals ロゴ</string>
-    <string name="onboarding_welcome_line1">食事を記録して、</string>
-    <string name="onboarding_welcome_line2">バランスを保とう</string>
     <string name="onboarding_welcome_subtitle">写真・音声・テキストで食事を記録。\n栄養がひと目でわかる。</string>
 
     <string name="onboarding_gender_title">性別を教えてください</string>

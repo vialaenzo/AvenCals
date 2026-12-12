@@ -144,8 +144,6 @@
     <!-- Onboarding -->
     <string name="onboarding_back">Indietro</string>
     <string name="onboarding_logo_description">Logo AvenCals</string>
-    <string name="onboarding_welcome_line1">Registra i pasti,</string>
-    <string name="onboarding_welcome_line2">Mantieni l\'equilibrio</string>
     <string name="onboarding_welcome_subtitle">Registra i pasti con foto, voce o testo.\nLa tua nutrizione, a colpo d\'occhio.</string>
 
     <string name="onboarding_gender_title">Qual è il tuo genere?</string>

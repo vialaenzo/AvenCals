@@ -146,8 +146,6 @@
     <!-- Onboarding -->
     <string name="onboarding_back">뒤로</string>
     <string name="onboarding_logo_description">AvenCals 로고</string>
-    <string name="onboarding_welcome_line1">식사를 기록하고,</string>
-    <string name="onboarding_welcome_line2">균형을 유지하세요</string>
     <string name="onboarding_welcome_subtitle">사진, 음성, 텍스트로 식사를 기록하세요.\n영양이 한눈에.</string>
 
     <string name="onboarding_gender_title">성별이 어떻게 되시나요?</string>

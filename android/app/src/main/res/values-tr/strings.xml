@@ -282,8 +282,6 @@
     <!-- Onboarding -->
     <string name="onboarding_back">Geri</string>
     <string name="onboarding_logo_description">AvenCals logosu</string>
-    <string name="onboarding_welcome_line1">Yemeklerini takip et,</string>
-    <string name="onboarding_welcome_line2">Dengede kal</string>
     <string name="onboarding_welcome_subtitle">Öğünlerini fotoğraf, ses veya metinle kaydet.\nBeslenmen bir bakışta.</string>
 
     <string name="onboarding_gender_title">Cinsiyetin nedir?</string>
