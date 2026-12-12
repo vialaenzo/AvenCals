@@ -1,5 +1,6 @@
 package app.chompass.ui.home
 
+import app.chompass.ui.icons.AvenIcons
 import android.Manifest
 import android.content.Context
 import android.content.ContextWrapper
@@ -33,17 +34,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.automirrored.outlined.Reply
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.AddCircle
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Share
-import androidx.compose.material.icons.filled.Today
-import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -158,9 +148,6 @@ import app.chompass.ui.components.AvenFab
 import app.chompass.ui.theme.AvenTheme
 import app.chompass.ui.components.AvenBanner
 import app.chompass.ui.components.AvenBannerVariant
-import androidx.compose.material.icons.outlined.Info
-import androidx.compose.material.icons.filled.AutoAwesome
-import androidx.compose.material.icons.filled.History
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -785,7 +772,7 @@ fun HomeScreen(
                                                 color = MaterialTheme.colorScheme.onPrimaryContainer,
                                             )
                                             Icon(
-                                                Icons.AutoMirrored.Outlined.Reply,
+                                                AvenIcons.AutoMirrored.Outlined.Reply,
                                                 contentDescription = null,
                                                 tint = MaterialTheme.colorScheme.onPrimaryContainer,
                                                 modifier = Modifier.size(14.dp),
@@ -830,26 +817,9 @@ fun HomeScreen(
                             budgetClass = ui.budgetClassCue,
                         )
                     }
-                    // R14 rhythm, order unchanged: 8 inside a group (hero → steps →
-                    // nutrients), 24 between groups (nutrients → trackers).
-                    if (ui.homeDisplay.showSteps) {
-                        Spacer(Modifier.height(AvenSpace.s8))
-                        Row(
-                            Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 16.dp),
-                            horizontalArrangement = Arrangement.spacedBy(4.dp)
-                        ) {
-                            StepsCard(
-                                steps = ui.activitySnapshot.steps,
-                                goal = ui.homeDisplay.stepGoal,
-                                modifier = Modifier.weight(1f),
-                            )
-                        }
-                        Spacer(Modifier.height(AvenSpace.s8))
-                    } else {
-                        Spacer(Modifier.height(AvenSpace.s8))
-                    }
+                    // Design v3 (mockup): the gauge, the macro card 8 below with « Voir
+                    // plus » inside it, then « Suivis » 24 below as one grouped list
+                    // (steps, fasting, water, nicotine, caffeine; E2).
                     // Current/goal resolved once per state change instead of
                     // per card per recomposition (current() scans the day's
                     // entries; goal() re-derives from the resolved targets).
@@ -882,112 +852,164 @@ fun HomeScreen(
                             Triple(logged, planned, goal)
                         }
                     }
-                    Row(
-                        Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 16.dp),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        ui.homeTopNutrients.forEach { nutrient ->
-                            val (current, planned, goal) = macroCardValues.getValue(nutrient)
-                            MacroCard(
+                    Spacer(Modifier.height(AvenSpace.s8))
+                    if (ui.homeDisplay.macroCardLayout == null) {
+                        val macroLines = ui.homeTopNutrients.map { nutrient ->
+                            val (current, _, goal) = macroCardValues.getValue(nutrient)
+                            HomeMacroLine(
                                 label = stringResource(nutrient.displayNameRes),
-                                shortLabel = stringResource(
-                                    ui.homeDisplay.cardLabelRes(nutrient)
-                                ),
+                                textColor = if (nutrient == HomeTopNutrient.CARBS) {
+                                    AvenTheme.colors.macroCarbsText
+                                } else {
+                                    nutrientAccentColor(nutrient)
+                                },
+                                barColor = nutrientAccentColor(nutrient),
                                 current = current,
-                                goal = goal,
-                                fatFloor = nutrient == HomeTopNutrient.FAT,
-                                isEnergy = nutrient == HomeTopNutrient.CALORIES,
+                                goal = goal.toDouble(),
                                 unit = stringResource(nutrient.unitRes),
-                                accentColor = nutrientAccentColor(nutrient),
-                                modifier = Modifier.weight(1f),
-                                planned = planned,
-                                layout = ui.homeDisplay.macroCardLayout,
+                                isFloor = nutrient == HomeTopNutrient.FAT,
+                            )
+                        }
+                        HomeMacroLinesCard(
+                            lines = macroLines,
+                            onViewMore = { nutritionDetailScope = "day" },
+                            modifier = Modifier.padding(horizontal = 16.dp),
+                        )
+                    } else {
+                        // A card layout picked in Settings (classic tubes, slim line)
+                        // keeps its row of cards and the « Voir plus » under it.
+                        Row(
+                            Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 16.dp),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            ui.homeTopNutrients.forEach { nutrient ->
+                                val (current, planned, goal) = macroCardValues.getValue(nutrient)
+                                MacroCard(
+                                    label = stringResource(nutrient.displayNameRes),
+                                    shortLabel = stringResource(
+                                        ui.homeDisplay.cardLabelRes(nutrient)
+                                    ),
+                                    current = current,
+                                    goal = goal,
+                                    fatFloor = nutrient == HomeTopNutrient.FAT,
+                                    isEnergy = nutrient == HomeTopNutrient.CALORIES,
+                                    unit = stringResource(nutrient.unitRes),
+                                    accentColor = nutrientAccentColor(nutrient),
+                                    modifier = Modifier.weight(1f),
+                                    planned = planned,
+                                    layout = ui.homeDisplay.macroCardLayout,
+                                )
+                            }
+                        }
+                        Row(
+                            Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 16.dp),
+                            horizontalArrangement = Arrangement.End,
+                        ) {
+                            Box(modifier = Modifier.clickable { nutritionDetailScope = "day" }) {
+                                ViewMoreButton()
+                            }
+                        }
+                    }
+                    val trackerColors = AvenTheme.colors
+                    val trackerEntries = buildList {
+                        if (ui.homeDisplay.showSteps) {
+                            add(
+                                HomeTrackerEntry("steps", HomeTrackerIcons.Steps, trackerColors.primary) {
+                                    StepsTrackerRow(
+                                        steps = ui.activitySnapshot.steps,
+                                        goal = ui.homeDisplay.stepGoal,
+                                    )
+                                },
+                            )
+                        }
+                        if (ui.fastingEnabled) {
+                            add(
+                                HomeTrackerEntry("fasting", HomeTrackerIcons.Fasting, trackerColors.fasting) {
+                                    FastingProgressRow(
+                                        phase = ui.fastingPhase,
+                                        fastHours = ui.fastingGoalHours,
+                                        eatHours = ui.fastingEatHours,
+                                        fastElapsedMillis = ui.fastingElapsedMillis,
+                                        eatElapsedMillis = ui.fastingEatingElapsedMillis,
+                                        nextFastStartMillis = ui.fastingNextFastStartMillis,
+                                        nowMillis = ui.fastingNowMillis,
+                                        goalReached = ui.fastingGoalReached,
+                                        autoStarted = ui.fastingAutoStarted,
+                                        autoMode = ui.fastingAutoWindows && ui.fastingGoalHours > 0,
+                                        onStart = vm::startFast,
+                                        onStop = vm::stopFast,
+                                        showIcon = false,
+                                    )
+                                },
+                            )
+                        }
+                        if (ui.waterTrackingEnabled) {
+                            add(
+                                HomeTrackerEntry("water", HomeTrackerIcons.Water, trackerColors.water) {
+                                val nextDrinkLabel = ui.waterNextPlan?.let { plan ->
+                                    val amount = if (ui.weightMetric) {
+                                        stringResource(R.string.water_amount_ml, plan.drinkMl)
+                                    } else {
+                                        stringResource(
+                                            R.string.water_amount_fl_oz,
+                                            WaterAmountFormat.flOzFromMl(plan.drinkMl).coerceAtLeast(1),
+                                        )
+                                    }
+                                    val fireZone = Instant.ofEpochMilli(plan.nextFireMillis)
+                                        .atZone(ZoneId.systemDefault())
+                                    val time = formatClockMillis(ctx, plan.nextFireMillis)
+                                    if (fireZone.toLocalDate().isAfter(LocalDate.now())) {
+                                        stringResource(R.string.home_water_next_tomorrow, amount, time)
+                                    } else {
+                                        stringResource(R.string.home_water_next, amount, time)
+                                    }
+                                }
+                                    WaterProgressRow(
+                                        current = ui.waterTodayMl,
+                                        goal = ui.waterDailyGoalMl,
+                                        useMetric = ui.weightMetric,
+                                        auto = ui.waterGoalDynamic,
+                                        onAutoClick = onOpenSettings,
+                                        nextDrinkLabel = nextDrinkLabel,
+                                        onClick = { showWaterHistory = true },
+                                        showIcon = false,
+                                    )
+                                },
+                            )
+                        }
+                        if (ui.nicotineTrackingEnabled) {
+                            add(
+                                HomeTrackerEntry("nicotine", HomeTrackerIcons.Nicotine, trackerColors.nicotine) {
+                                    NicotineProgressRow(
+                                        current = ui.nicotineTodayCount,
+                                        limit = ui.nicotineDailyLimit,
+                                        onClick = { showNicotineHistory = true },
+                                    )
+                                },
+                            )
+                        }
+                        if (ui.caffeineTrackingEnabled) {
+                            add(
+                                HomeTrackerEntry("caffeine", HomeTrackerIcons.Caffeine, trackerColors.caffeine) {
+                                    CaffeineProgressRow(
+                                        currentMg = ui.caffeineTodayMg,
+                                        limit = ui.optionalNutrientGoals.caffeine,
+                                        onClick = { showCaffeineHistory = true },
+                                    )
+                                },
                             )
                         }
                     }
-                    // Trackers form one group: the first one opens it 24 below the
-                    // nutrients, the next ones follow 8 apart (R14).
-                    val waterOpensTrackers = !ui.fastingEnabled
-                    val nicotineOpensTrackers = waterOpensTrackers && !ui.waterTrackingEnabled
-                    val caffeineOpensTrackers = nicotineOpensTrackers && !ui.nicotineTrackingEnabled
-                    if (ui.fastingEnabled) {
+                    if (trackerEntries.isNotEmpty()) {
                         Spacer(Modifier.height(AvenSpace.s24))
-                        FastingProgressRow(
-                            phase = ui.fastingPhase,
-                            fastHours = ui.fastingGoalHours,
-                            eatHours = ui.fastingEatHours,
-                            fastElapsedMillis = ui.fastingElapsedMillis,
-                            eatElapsedMillis = ui.fastingEatingElapsedMillis,
-                            nextFastStartMillis = ui.fastingNextFastStartMillis,
-                            nowMillis = ui.fastingNowMillis,
-                            goalReached = ui.fastingGoalReached,
-                            autoStarted = ui.fastingAutoStarted,
-                            autoMode = ui.fastingAutoWindows && ui.fastingGoalHours > 0,
-                            onStart = vm::startFast,
-                            onStop = vm::stopFast,
+                        HomeTrackersGroup(
+                            entries = trackerEntries,
                             modifier = Modifier.padding(horizontal = 16.dp),
                         )
-                    }
-                    if (ui.waterTrackingEnabled) {
-                        Spacer(Modifier.height(if (waterOpensTrackers) AvenSpace.s24 else AvenSpace.s8))
-                        val nextDrinkLabel = ui.waterNextPlan?.let { plan ->
-                            val amount = if (ui.weightMetric) {
-                                stringResource(R.string.water_amount_ml, plan.drinkMl)
-                            } else {
-                                stringResource(
-                                    R.string.water_amount_fl_oz,
-                                    WaterAmountFormat.flOzFromMl(plan.drinkMl).coerceAtLeast(1),
-                                )
-                            }
-                            val fireZone = Instant.ofEpochMilli(plan.nextFireMillis)
-                                .atZone(ZoneId.systemDefault())
-                            val time = formatClockMillis(ctx, plan.nextFireMillis)
-                            if (fireZone.toLocalDate().isAfter(LocalDate.now())) {
-                                stringResource(R.string.home_water_next_tomorrow, amount, time)
-                            } else {
-                                stringResource(R.string.home_water_next, amount, time)
-                            }
-                        }
-                        WaterProgressRow(
-                            current = ui.waterTodayMl,
-                            goal = ui.waterDailyGoalMl,
-                            useMetric = ui.weightMetric,
-                            auto = ui.waterGoalDynamic,
-                            onAutoClick = onOpenSettings,
-                            nextDrinkLabel = nextDrinkLabel,
-                            onClick = { showWaterHistory = true },
-                            modifier = Modifier.padding(horizontal = 16.dp),
-                        )
-                    }
-                    if (ui.nicotineTrackingEnabled) {
-                        Spacer(Modifier.height(if (nicotineOpensTrackers) AvenSpace.s24 else AvenSpace.s8))
-                        NicotineProgressRow(
-                            current = ui.nicotineTodayCount,
-                            limit = ui.nicotineDailyLimit,
-                            onClick = { showNicotineHistory = true },
-                            modifier = Modifier.padding(horizontal = 16.dp),
-                        )
-                    }
-                    if (ui.caffeineTrackingEnabled) {
-                        Spacer(Modifier.height(if (caffeineOpensTrackers) AvenSpace.s24 else AvenSpace.s8))
-                        CaffeineProgressRow(
-                            currentMg = ui.caffeineTodayMg,
-                            limit = ui.optionalNutrientGoals.caffeine,
-                            onClick = { showCaffeineHistory = true },
-                            modifier = Modifier.padding(horizontal = 16.dp),
-                        )
-                    }
-                    Row(
-                        Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 16.dp),
-                        horizontalArrangement = Arrangement.End,
-                    ) {
-                        Box(modifier = Modifier.clickable { nutritionDetailScope = "day" }) {
-                            ViewMoreButton()
-                        }
                     }
                 }
             }
@@ -1186,7 +1208,7 @@ fun HomeScreen(
                     }
                 ) {
                     Icon(
-                        Icons.Filled.Share,
+                        AvenIcons.Filled.Share,
                         contentDescription = stringResource(R.string.cd_share_meal),
                     )
                 }
@@ -1199,7 +1221,7 @@ fun HomeScreen(
                     },
                 ) {
                     Icon(
-                        Icons.Outlined.ContentCopy,
+                        AvenIcons.Outlined.ContentCopy,
                         contentDescription = stringResource(R.string.cd_copy_entries),
                     )
                 }
@@ -1214,7 +1236,7 @@ fun HomeScreen(
                     contentColor = MaterialTheme.colorScheme.onErrorContainer,
                 ) {
                     Icon(
-                        Icons.Filled.Close,
+                        AvenIcons.Filled.Close,
                         contentDescription = stringResource(R.string.action_cancel),
                     )
                 }
@@ -1227,7 +1249,7 @@ fun HomeScreen(
                     },
                 ) {
                     Icon(
-                        Icons.Filled.Add,
+                        AvenIcons.Filled.Add,
                         contentDescription = stringResource(R.string.cd_add_food),
                     )
                 }
@@ -1295,7 +1317,7 @@ fun HomeScreen(
                                 showPasteActions = false
                             }) {
                                 Icon(
-                                    Icons.Filled.Close,
+                                    AvenIcons.Filled.Close,
                                     contentDescription = stringResource(R.string.cd_dismiss_paste),
                                 )
                             }
@@ -1317,7 +1339,7 @@ fun HomeScreen(
                                 destination = stringResource(R.string.paste_at_original_times),
                                 targetDate = selectedDatesText,
                                 times = originalTimes,
-                                icon = Icons.Filled.AddCircle,
+                                icon = AvenIcons.Filled.AddCircle,
                                 enabled = !pasteBusy && completingPasteAction == null,
                                 completed = completingPasteAction == "original",
                                 onClick = {
@@ -1332,7 +1354,7 @@ fun HomeScreen(
                                 destination = stringResource(R.string.paste_at_current_time),
                                 targetDate = selectedDatesText,
                                 times = loggingTimeText,
-                                icon = Icons.Filled.Today,
+                                icon = AvenIcons.Filled.Today,
                                 enabled = !pasteBusy && completingPasteAction == null,
                                 completed = completingPasteAction == "current",
                                 onClick = {
@@ -1362,7 +1384,7 @@ fun HomeScreen(
                     .padding(end = 24.dp, bottom = BottomOverlayPadding),
             ) {
                 Icon(
-                    Icons.Filled.Add,
+                    AvenIcons.Filled.Add,
                     contentDescription = stringResource(R.string.cd_add_food),
                 )
             }
@@ -1452,7 +1474,7 @@ fun HomeScreen(
                     AvenBanner(
                         text = promptText,
                         variant = AvenBannerVariant.Highlight,
-                        icon = Icons.Outlined.Info,
+                        icon = AvenIcons.Outlined.Info,
                         onClick = { showDayTypeSheet = true },
                         onDismiss = vm::dismissDayTypePrompt,
                         dismissContentDescription = stringResource(R.string.cd_dismiss_day_type_prompt),
@@ -1462,7 +1484,7 @@ fun HomeScreen(
                     AvenBanner(
                         text = pluralStringResource(R.plurals.home_fill_gaps_banner, fillGapsBanner.count, fillGapsBanner.count),
                         variant = AvenBannerVariant.Highlight,
-                        icon = Icons.Filled.AutoAwesome,
+                        icon = AvenIcons.Filled.AutoAwesome,
                         onClick = { showFillGapsSheet = true },
                         onDismiss = { vm.onFillGapsBannerDismissed() },
                         dismissContentDescription = stringResource(R.string.cd_dismiss_fill_gaps_banner),
@@ -1475,7 +1497,7 @@ fun HomeScreen(
                             recoveredReview.analysis.name
                         ),
                         variant = AvenBannerVariant.Highlight,
-                        icon = Icons.Filled.History,
+                        icon = AvenIcons.Filled.History,
                         onClick = vm::restoreRecoveredReview,
                         onDismiss = vm::discardRecoveredReview,
                         dismissContentDescription = stringResource(R.string.cd_discard_recovered_review),
@@ -2594,7 +2616,7 @@ private fun PasteQuickActionButton(
         modifier = Modifier.fillMaxWidth(),
     ) {
         Icon(
-            if (completed) Icons.Filled.Check else icon,
+            if (completed) AvenIcons.Filled.Check else icon,
             contentDescription = null,
             modifier = Modifier.size(18.dp),
         )
@@ -2842,7 +2864,7 @@ internal fun HomeScreenPreviewContent(
                     .padding(end = 24.dp, bottom = BottomOverlayPadding),
             ) {
                 Icon(
-                    Icons.Filled.Add,
+                    AvenIcons.Filled.Add,
                     contentDescription = stringResource(R.string.cd_add_food),
                 )
             }
@@ -2872,7 +2894,7 @@ private fun DaySwipeChevron(backward: Boolean, visible: Boolean) {
         label = "daySwipeChevron",
     )
     Icon(
-        if (backward) Icons.AutoMirrored.Filled.KeyboardArrowLeft else Icons.AutoMirrored.Filled.KeyboardArrowRight,
+        if (backward) AvenIcons.AutoMirrored.Filled.KeyboardArrowLeft else AvenIcons.AutoMirrored.Filled.KeyboardArrowRight,
         contentDescription = null,
         tint = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier

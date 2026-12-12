@@ -1,5 +1,6 @@
 package app.chompass.ui.home
 
+import app.chompass.ui.icons.AvenIcons
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -7,9 +8,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -98,7 +96,7 @@ fun PhotoAccuracyTipCard(
             )
             IconButton(onClick = onDismiss, modifier = Modifier.size(36.dp)) {
                 Icon(
-                    Icons.Outlined.Close,
+                    AvenIcons.Outlined.Close,
                     contentDescription = stringResource(R.string.photo_accuracy_guide_dismiss),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.size(18.dp),
@@ -120,7 +118,7 @@ fun PhotoAccuracyInfoButton(
 ) {
     IconButton(onClick = onClick, modifier = modifier.size(36.dp)) {
         Icon(
-            Icons.Outlined.Info,
+            AvenIcons.Outlined.Info,
             contentDescription = stringResource(R.string.photo_accuracy_guide_cd),
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.size(18.dp),

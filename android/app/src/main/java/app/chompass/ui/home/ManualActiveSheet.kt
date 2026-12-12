@@ -1,5 +1,15 @@
 package app.chompass.ui.home
 
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Box
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.ui.semantics.contentDescription
+import app.chompass.ui.theme.AvenCardShape
+import app.chompass.ui.theme.AvenSize
+import app.chompass.ui.theme.AvenSpace
+import app.chompass.ui.theme.AvenTheme
+import app.chompass.ui.theme.tabular
+import app.chompass.ui.icons.AvenIcons
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -7,7 +17,6 @@ import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import app.chompass.ui.components.pressScale
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -18,10 +27,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.DirectionsRun
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -118,14 +123,25 @@ fun ManualActiveSheet(
                 modifier = Modifier.fillMaxWidth(),
             )
             Spacer(Modifier.height(10.dp))
-            NumericWheelPicker(
-                value = EnergyFormat.quantity(calories, unit),
-                onValueChange = { calories = EnergyFormat.toKcal(it, unit) },
-                min = EnergyFormat.quantity(10, unit),
-                max = EnergyFormat.quantity(2000, unit),
-                step = EnergyFormat.wheelStep(10, unit),
-                unit = energyUnitLabel(),
-            )
+            // Design v3 (mockup « Dépense active »): the kcal wheel sits in a
+            // flat card, the day's total and its entries in a list card below.
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .clip(AvenCardShape)
+                    .background(AvenTheme.colors.surfaceContainer)
+                    .border(AvenSize.hairline, AvenTheme.colors.outlineVariant, AvenCardShape)
+                    .padding(AvenSpace.s8),
+            ) {
+                NumericWheelPicker(
+                    value = EnergyFormat.quantity(calories, unit),
+                    onValueChange = { calories = EnergyFormat.toKcal(it, unit) },
+                    min = EnergyFormat.quantity(10, unit),
+                    max = EnergyFormat.quantity(2000, unit),
+                    step = EnergyFormat.wheelStep(10, unit),
+                    unit = energyUnitLabel(),
+                )
+            }
             Spacer(Modifier.height(16.dp))
             SheetStickyPrimaryBar(
                 primaryLabel = stringResource(
@@ -157,19 +173,36 @@ fun ManualActiveSheet(
                         .withLocale(Locale.getDefault())
                         .format(day)
                 }
-                Text(
-                    stringResource(
-                        R.string.manual_active_history_total,
-                        dayLabel,
-                        EnergyFormat.quantity(todayEntries.sumOf { it.calories }, unit),
-                        energyUnitLabel(),
-                    ),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = AvenType.body,
+                val totalText = stringResource(
+                    R.string.manual_active_history_total,
+                    dayLabel,
+                    EnergyFormat.quantity(todayEntries.sumOf { it.calories }, unit),
+                    energyUnitLabel(),
                 )
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = AvenSpace.s4)
+                        .semantics(mergeDescendants = true) { contentDescription = totalText },
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(dayLabel, style = AvenType.titleSection, modifier = Modifier.weight(1f))
+                    Text(
+                        "${EnergyFormat.quantity(todayEntries.sumOf { it.calories }, unit)} ${energyUnitLabel()}",
+                        style = AvenType.numMd.tabular(),
+                        color = AvenTheme.colors.energyActive,
+                    )
+                }
                 Spacer(Modifier.height(8.dp))
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    todayEntries.forEach { entry ->
+                Column(
+                    Modifier
+                        .fillMaxWidth()
+                        .clip(AvenCardShape)
+                        .background(AvenTheme.colors.surfaceContainer)
+                        .border(AvenSize.hairline, AvenTheme.colors.outlineVariant, AvenCardShape),
+                ) {
+                    todayEntries.forEachIndexed { i, entry ->
+                        if (i > 0) HorizontalDivider(thickness = AvenSize.hairline, color = AvenTheme.colors.outlineVariant)
                         ManualActiveHistoryRow(
                             entry = entry,
                             onEdit = { onEdit(entry) },
@@ -220,7 +253,7 @@ private fun DeletedNote(name: String) {
     AvenInlineSnackbar(
         message = stringResource(R.string.manual_active_deleted, name),
         modifier = Modifier.padding(top = 16.dp),
-        icon = Icons.Filled.CheckCircle,
+        icon = AvenIcons.Filled.CheckCircle,
     )
 }
 
@@ -234,36 +267,33 @@ private fun ManualActiveHistoryRow(
     Row(
         Modifier
             .fillMaxWidth()
-            .clip(MaterialTheme.shapes.medium)
-            .pressScale(rowInteraction)
-            .background(MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.55f))
             .clickable(interactionSource = rowInteraction, indication = LocalIndication.current, onClick = onEdit)
-            .padding(start = 14.dp, end = 4.dp, top = 8.dp, bottom = 8.dp),
+            .padding(start = AvenSpace.s16, end = AvenSpace.s4, top = AvenSpace.s8, bottom = AvenSpace.s8),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(
-            Icons.AutoMirrored.Filled.DirectionsRun,
+            AvenIcons.AutoMirrored.Filled.DirectionsRun,
             contentDescription = null,
-            tint = MaterialTheme.colorScheme.tertiary,
-            modifier = Modifier.size(18.dp),
+            tint = AvenTheme.colors.energyActive,
+            modifier = Modifier.size(22.dp),
         )
         Text(
             entry.name,
             modifier = Modifier
                 .weight(1f)
-                .padding(start = 10.dp),
-            fontWeight = FontWeight.Medium,
+                .padding(start = AvenSpace.s12),
             style = AvenType.body,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
         )
         Text(
             "${EnergyFormat.quantity(entry.calories, LocalEnergyUnit.current)} ${energyUnitLabel()}",
-            fontWeight = FontWeight.SemiBold,
-            style = AvenType.body,
-            color = MaterialTheme.colorScheme.tertiary,
+            style = AvenType.numSm.tabular(),
+            color = AvenTheme.colors.energyActive,
         )
         IconButton(onClick = onDelete) {
             Icon(
-                Icons.Filled.Delete,
+                AvenIcons.Filled.Delete,
                 contentDescription = stringResource(R.string.cd_delete_manual_active),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )

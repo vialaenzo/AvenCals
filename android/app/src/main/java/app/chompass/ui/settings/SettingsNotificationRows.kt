@@ -1,18 +1,9 @@
 package app.chompass.ui.settings
 
+import app.chompass.ui.icons.AvenIcons
 import androidx.annotation.StringRes
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.GraphicEq
-import androidx.compose.material.icons.outlined.LocalDining
-import androidx.compose.material.icons.outlined.MonitorWeight
-import androidx.compose.material.icons.outlined.NotificationsActive
-import androidx.compose.material.icons.outlined.Percent
-import androidx.compose.material.icons.outlined.Schedule
-import androidx.compose.material.icons.outlined.SystemUpdate
-import androidx.compose.material.icons.outlined.TrackChanges
-import androidx.compose.material.icons.outlined.WaterDrop
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -47,7 +38,7 @@ internal fun NotificationTypeRows(
     ToggleRow(
         stringResource(R.string.settings_notif_food_reminders),
         ui.streakReminderEnabled,
-        icon = Icons.Outlined.LocalDining,
+        icon = AvenIcons.Outlined.LocalDining,
         onChange = vm::setStreakReminderEnabled
     )
     if (ui.streakReminderEnabled) {
@@ -61,7 +52,7 @@ internal fun NotificationTypeRows(
     ToggleRow(
         stringResource(R.string.settings_notif_daily_summary),
         ui.dailySummaryEnabled,
-        icon = Icons.Outlined.GraphicEq,
+        icon = AvenIcons.Outlined.GraphicEq,
         onChange = vm::setDailySummaryEnabled
     )
     if (ui.dailySummaryEnabled) {
@@ -92,7 +83,7 @@ internal fun NotificationTypeRows(
     ToggleRow(
         stringResource(R.string.settings_notif_ongoing),
         ui.ongoingSummaryEnabled,
-        icon = Icons.Outlined.NotificationsActive,
+        icon = AvenIcons.Outlined.NotificationsActive,
         description = stringResource(R.string.notif_channel_ongoing_desc),
         onChange = vm::setOngoingSummaryEnabled
     )
@@ -100,7 +91,7 @@ internal fun NotificationTypeRows(
     ToggleRow(
         stringResource(R.string.settings_notif_weight_reminder),
         ui.weightReminderEnabled,
-        icon = Icons.Outlined.MonitorWeight,
+        icon = AvenIcons.Outlined.MonitorWeight,
         onChange = vm::setWeightReminderEnabled
     )
     if (ui.weightReminderEnabled) {
@@ -114,7 +105,7 @@ internal fun NotificationTypeRows(
     ToggleRow(
         stringResource(R.string.settings_notif_body_fat_reminder),
         ui.bodyFatReminderEnabled,
-        icon = Icons.Outlined.Percent,
+        icon = AvenIcons.Outlined.Percent,
         onChange = vm::setBodyFatReminderEnabled
     )
     if (ui.bodyFatReminderEnabled) {
@@ -131,7 +122,7 @@ internal fun NotificationTypeRows(
     ToggleRow(
         stringResource(R.string.settings_notif_water_reminder),
         ui.waterTrackingEnabled && ui.waterReminderEnabled,
-        icon = Icons.Outlined.WaterDrop,
+        icon = AvenIcons.Outlined.WaterDrop,
         enabled = ui.waterTrackingEnabled,
         onChange = vm::setWaterReminderEnabled,
     )
@@ -150,21 +141,21 @@ internal fun NotificationTypeRows(
         SettingRow(
             stringResource(R.string.settings_water_drinking_window),
             drinkingWindowSummary(ui, context),
-            icon = Icons.Outlined.Schedule,
+            icon = AvenIcons.Outlined.Schedule,
         ) { onOpenSheet(SettingsSheet.WATER_REMINDER_PLAN) }
         HorizontalDivider()
     }
     ToggleRow(
         stringResource(R.string.settings_notif_goal_alerts),
         ui.goalReachedNotificationsEnabled,
-        icon = Icons.Outlined.TrackChanges,
+        icon = AvenIcons.Outlined.TrackChanges,
         onChange = vm::setGoalReachedNotificationsEnabled
     )
     HorizontalDivider()
     ToggleRow(
         stringResource(R.string.settings_notif_app_updates),
         ui.appUpdateNotificationsEnabled,
-        icon = Icons.Outlined.SystemUpdate,
+        icon = AvenIcons.Outlined.SystemUpdate,
         onChange = vm::setAppUpdateNotificationsEnabled
     )
     val waterReminderEffective = ui.waterTrackingEnabled && ui.waterReminderEnabled
@@ -206,6 +197,6 @@ private fun ReminderTimeRow(
     SettingRow(
         stringResource(titleRes),
         time,
-        icon = Icons.Outlined.Schedule,
+        icon = AvenIcons.Outlined.Schedule,
     ) { onClick() }
 }

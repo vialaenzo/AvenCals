@@ -1,19 +1,9 @@
 package app.chompass.ui.settings
 
+import app.chompass.ui.icons.AvenIcons
 import androidx.navigation.NavHostController
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.UnfoldMore
-import androidx.compose.material.icons.outlined.EventAvailable
-import androidx.compose.material.icons.outlined.LocalDining
-import androidx.compose.material.icons.outlined.Notes
-import androidx.compose.material.icons.outlined.Public
-import androidx.compose.material.icons.outlined.Restaurant
-import androidx.compose.material.icons.outlined.Storage
-import androidx.compose.material.icons.outlined.Schedule
-import androidx.compose.material.icons.outlined.Tune
-import androidx.compose.material.icons.outlined.Wifi
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -90,7 +80,7 @@ fun FoodEntrySettingsScreen(
             ToggleRowWithInfo(
                 label = stringResource(R.string.settings_default_to_grams),
                 checked = ui.preferGramsByDefault,
-                icon = Icons.Outlined.LocalDining,
+                icon = AvenIcons.Outlined.LocalDining,
                 onInfo = { showDefaultGramsInfo = true },
                 onChange = vm::setPreferGramsByDefault
             )
@@ -98,20 +88,20 @@ fun FoodEntrySettingsScreen(
             SettingRow(
                 stringResource(R.string.settings_food_log_sort),
                 stringResource(ui.foodLogSortOrder.displayNameRes),
-                icon = Icons.Filled.UnfoldMore
+                icon = AvenIcons.Filled.UnfoldMore
             ) { sheet = SettingsSheet.FOOD_LOG_SORT }
             HorizontalDivider()
             ToggleRow(
                 stringResource(R.string.settings_meal_times_enabled),
                 checked = ui.mealTimesEnabled,
-                icon = Icons.Outlined.Schedule,
+                icon = AvenIcons.Outlined.Schedule,
                 onChange = vm::setMealTimesEnabled,
             )
             HorizontalDivider()
             ToggleRowWithInfo(
                 label = stringResource(R.string.settings_meal_planning),
                 checked = ui.mealPlanningEnabled,
-                icon = Icons.Outlined.EventAvailable,
+                icon = AvenIcons.Outlined.EventAvailable,
                 onInfo = { showMealPlanningInfo = true },
                 onChange = vm::setMealPlanningEnabled,
             )
@@ -120,7 +110,7 @@ fun FoodEntrySettingsScreen(
                 SettingRow(
                     stringResource(R.string.settings_meals),
                     stringResource(R.string.settings_meals_description),
-                    icon = Icons.Outlined.Schedule,
+                    icon = AvenIcons.Outlined.Schedule,
                 ) { sheet = SettingsSheet.MEAL_TIMES }
             }
         }
@@ -129,7 +119,7 @@ fun FoodEntrySettingsScreen(
             ToggleRow(
                 stringResource(R.string.settings_photo_note_prompt),
                 checked = !ui.skipPhotoNotePrompt,
-                icon = Icons.Outlined.Notes,
+                icon = AvenIcons.Outlined.Notes,
                 onChange = { vm.setAskPhotoNotePrompt(it) }
             )
             SettingFootnote(stringResource(R.string.settings_photo_note_prompt_footer))
@@ -138,7 +128,7 @@ fun FoodEntrySettingsScreen(
             ToggleRow(
                 stringResource(R.string.settings_meal_constituents),
                 checked = constituentsAvailable && ui.mealConstituentsEnabled,
-                icon = Icons.Outlined.Restaurant,
+                icon = AvenIcons.Outlined.Restaurant,
                 enabled = constituentsAvailable,
                 onChange = { vm.setMealConstituentsEnabled(it) }
             )
@@ -160,21 +150,21 @@ fun FoodEntrySettingsScreen(
             ToggleRow(
                 stringResource(R.string.food_search_source_off),
                 checked = ui.foodSearchOpenFoodFactsEnabled,
-                icon = Icons.Outlined.Public,
+                icon = AvenIcons.Outlined.Public,
                 onChange = vm::setFoodSearchOpenFoodFactsEnabled,
             )
             HorizontalDivider()
             ToggleRow(
                 stringResource(R.string.food_search_source_usda),
                 checked = ui.foodSearchUsdaEnabled,
-                icon = Icons.Outlined.Storage,
+                icon = AvenIcons.Outlined.Storage,
                 onChange = vm::setFoodSearchUsdaEnabled,
             )
             HorizontalDivider()
             ToggleRow(
                 stringResource(R.string.food_search_source_swiss),
                 checked = ui.foodSearchSwissEnabled,
-                icon = Icons.Outlined.Storage,
+                icon = AvenIcons.Outlined.Storage,
                 onChange = vm::setFoodSearchSwissEnabled,
             )
         }
@@ -190,7 +180,7 @@ fun FoodEntrySettingsScreen(
                 SettingRow(
                     label = stringResource(packTitleRes(pack.id)),
                     value = offlinePackStateLine(state),
-                    icon = Icons.Outlined.Storage,
+                    icon = AvenIcons.Outlined.Storage,
                 ) {
                     when (state) {
                         is OfflineIndexState.Installed -> vm.removeOfflinePack(pack.id)
@@ -203,7 +193,7 @@ fun FoodEntrySettingsScreen(
             ToggleRow(
                 stringResource(R.string.settings_offline_index_wifi_only),
                 checked = ui.offlineIndexWifiOnly,
-                icon = Icons.Outlined.Wifi,
+                icon = AvenIcons.Outlined.Wifi,
                 onChange = vm::setOfflineIndexWifiOnly,
             )
             SettingFootnote(stringResource(R.string.settings_offline_index_wifi_only_desc))
@@ -214,14 +204,14 @@ fun FoodEntrySettingsScreen(
             SettingRow(
                 stringResource(R.string.settings_serving_unit_mode),
                 stringResource(ui.servingUnitInferenceMode.displayNameRes),
-                icon = Icons.Outlined.Tune
+                icon = AvenIcons.Outlined.Tune
             ) { sheet = SettingsSheet.SERVING_UNIT_MODE }
             if (ui.servingUnitInferenceMode == ServingUnitInferenceMode.HEURISTIC) {
                 HorizontalDivider()
                 SettingRow(
                     stringResource(R.string.settings_serving_unit_heuristics),
                     stringResource(R.string.settings_tap_to_edit),
-                    icon = Icons.Outlined.Tune
+                    icon = AvenIcons.Outlined.Tune
                 ) { sheet = SettingsSheet.SERVING_UNIT_HEURISTICS }
             }
         }

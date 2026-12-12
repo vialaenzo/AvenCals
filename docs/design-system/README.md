@@ -55,7 +55,7 @@ Ne jamais modifier ces fichiers à la main. `scripts/check_design_tokens.py` (CI
 
 - **Web** : `font-size: var(--t-body-size)` pour une taille seule, `font: var(--t-body)` ou la classe `.t-body` pour le style entier. Toute valeur qui change porte `font-variant-numeric: tabular-nums` (les `num-*` l'ont déjà, sinon la classe `.num`).
 - **Android** : `Text(…, style = AvenType.body)`, ou `fontSize = AvenType.body.fontSize` quand le composant ne prend qu'une taille. `MaterialTheme.typography` est rempli depuis `AvenType` (`bodyLarge/Medium/Small`, `titleLarge/Medium`, `labelLarge/Medium/Small`, `headlineSmall`). Les `num*` ont `fontFeatureSettings = "tnum"` ; ailleurs, `style.tabular()`.
-- **Police** : la famille reste celle du système (`--font-body`, `FontFamily.Default`) tant que Manrope (E1) n'est pas décidée ; seule l'échelle s'applique.
+- **Police** : Manrope (E1, décidé avec la maquette), un seul fichier variable sur les deux plateformes : `web/app/fonts/manrope-variable.woff2` derrière `--font-body` / `--font-display`, `res/font/manrope.ttf` derrière `AvenFontFamily` (`AvenFonts.kt`). Latin, latin étendu, cyrillique et grec ; l'arabe, le devanagari et le CJK passent à la police du système. Crédit dans `docs/ASSET_CREDITS.md`.
 - **Longueur (R15)** : sur le web, les titres de fiche, de dialogue et de sous-page passent sur deux lignes au maximum puis une ellipse.
 
 ## Rayons, espacements, verre et mouvement
@@ -70,7 +70,7 @@ Ne jamais modifier ces fichiers à la main. `scripts/check_design_tokens.py` (CI
 | `radius-2xl` | 28 | fiches, dialogues |
 | `radius-full` | 999 | boutons, puces, FAB, pilules |
 
-- **Cartes d'écran** : la cible est `radius-xl` (20), mais la question 7.10 n'est pas tranchée. Elles lisent donc un alias qui vaut `radius-lg` (16) : `--radius-card` dans `main.css`, `AvenCardRadius` / `AvenCardShape` dans `Shape.kt`. Un seul endroit à changer par plateforme. Sur Android, les cartes qui passent par `MaterialTheme.shapes.large` devront aussi passer à `AvenCardShape` à ce moment-là.
+- **Cartes d'écran** : `radius-xl` (20) comme la maquette (question 7.10 tranchée), via l'alias `--radius-card` dans `main.css` et `AvenCardRadius` / `AvenCardShape` dans `Shape.kt`. Les lignes groupées restent à `radius-lg` (16, `--r-row` de la maquette) : sur Android, les cartes qui passent encore par `MaterialTheme.shapes.large` passent à `AvenCardShape` écran par écran.
 - **Champs** à 12, **boutons** en pilule (`CapsuleShape` sur Android). Les emplacements Material (`MaterialTheme.shapes`) suivent l'échelle : extraSmall 4, small 8, medium 12, large 16, extraLarge 28.
 - **Espacements** : `space-2`, `4`, `8`, `12`, `16`, `20`, `24`, `32`, `40`, rien d'autre. Sur le web ils sont en rem (`space-16` = 1rem) pour suivre la taille de texte du navigateur, comme la typographie ; les anciennes valeurs ont été ramenées au palier le plus proche (à égalité, le plus petit). Sur Android, `AvenSpace.s16` ; `AppSpacing` lit ces valeurs. Les `N.dp` d'Android et les styles en ligne des vues web ne sont pas encore vérifiés : ils passent sur l'échelle écran par écran dans les étapes suivantes.
 - **Verre** : web `background: var(--glass-sheet | --glass-dialog | --glass-card | --nav-bar)` plus `backdrop-filter: var(--glass-filter)` (flou 18, saturation 1,2). Sans `backdrop-filter` ou avec `prefers-reduced-motion`, `tokens.css` rend chaque teinte opaque (`surface-container` ou `surface-container-high`) et coupe le flou ; le filet et `shadow-highlight` restent (C14). Android : `GlassStrength` lit `AvenGlass` (flou 12 / 18 / 24, opacités des fiches et dialogues) ; le trait `glassBlur` est coupé sous Android 12, en économie d'énergie et sans animations, ce qui rend fiches et dialogues opaques.
@@ -87,7 +87,7 @@ Une seule définition par composant ; la page `web/app/dev/components.html` (ser
 | FAB | `.fab` (56, primary, `shadow-fab` + halo) | `AvenFab` (primary par défaut) |
 | Champ | `.input`, `.field input/select/textarea`, `.field__help`, `.field__error`, `.search-field` | `ChompassTextField(isError, supportingText)`, `avenTextFieldColors()` pour un `OutlinedTextField` brut |
 | Puce | `.chip` (action), `.chip--filter`, sélection `aria-pressed` / `.is-active`, `.chip--macro`, `--daytype`, `--planned` | `AvenFilterChip` |
-| Interrupteur, case, radio | `.switch` (démo seulement, E3), cases et radios natives stylées | `AvenSwitch` ; `Checkbox` / `RadioButton` Material |
+| Interrupteur, case, radio | `.switch` dans une ligne `.field--switch` (E3 tranché), cases et radios natives stylées | `AvenSwitch` ; `Checkbox` / `RadioButton` Material |
 | Onglets segmentés | `.seg` ; chaque segment prend la largeur de son libellé ; sous 300 px de barre, 13 px et marge 4 (requête de conteneur) | `ChompassSegmentedTabs` (même règle, `segmentWidths`), `UnitToggle` |
 | Carte de sélection | `.select-card`, `.select-card__check` | (étapes d'écran) |
 | Roue, curseur | `.wheel` (ligne de 40, bande `primary-container` à 40 %), `input[type=range]` natif, `--slider-color` | `NumericWheelPicker` / `MagnitudePicker`, `avenSliderColors()` |
@@ -105,19 +105,19 @@ Un seul gabarit par conteneur, sur les deux plateformes. Les fiches et dialogues
 | Élément | Web | Android |
 |---|---|---|
 | Fiche (BottomSheet) | `openSheet({ title, body, size })` (`src/lib/ui/sheet.js`) : voile `--scrim`, panneau `--glass-sheet` + flou, `radius-2xl` en haut, filet, `shadow-sheet`, poignée 32 × 4 à 40 %, titre `title-sheet`, filet sous le titre dès que le corps défile (`.is-scrolled`). Taille auto (au plus 92 %) ou `size: "tall"` (92 %, hauteur stable pendant que les résultats changent : éditeur de recette). Dès 900 px, carte centrée de 32 rem aux quatre coins arrondis | `ChompassBottomSheet`, sa variante à pied fixe, `ChompassSheetDefaults` (fond `surfaceContainer`, voile `scrim`) |
-| Barre de revue | (titre de fiche actuel, E7) | `SheetReviewToolbar` : Annuler en texte à gauche, titre centré sur deux lignes, action en texte à droite |
+| En-tête de fiche (E7) | `.sheet__header` (`openSheet` avec un `title`) : Annuler en texte à gauche, titre centré sur deux lignes, colonne de fin vide ; `cancel: false` quand le corps a déjà son Annuler (dictée) | `SheetReviewToolbar` : Annuler en texte à gauche, titre centré sur deux lignes, action en texte à droite ; `OptionPickerSheet` l'utilise, les autres fiches suivent écran par écran |
 | Barre d'action collante | `.sheet__bar` : en bas du corps, sur verre, filet au-dessus ; action texte à gauche, pilule principale | `SheetStickyPrimaryBar` (même disposition, `primaryLoading`) |
 | Ligne de fiche | `.sheet-row` : 56 de haut, `surface-container-high` à 72 %, filet, `radius-lg` | `SheetPillRow`, `SheetPillCard`, `SheetHairline` |
 | Menu | `.sheet-actions` (lignes de 48, `body`, destructif en `error`, choix en `primary`) | `SheetGlassDropdownMenu` (`glass-menu`, rayon 12, 180 à 280) et `SheetGlassDropdownMenuItem(destructive)` |
 | Dialogue | `mountDialog` (`src/lib/ui/dialog.js`) : 280 à 400, `radius-2xl`, marge 24, `--glass-dialog`, entrée échelle 0,95 + fondu. Quatre variantes : `openConfirm` (`alertdialog`), `openInput`, `openWheelDialog`, `openInfo` | `ChompassDialog`, `ChompassConfirmDialog(destructive)`, `ChompassInfoDialog`, `ChompassDialogTitle`, `ChompassDialogActions` |
-| Toast | `.toast` (forme actuelle, E8), ombre `shadow-fab`, `role="status"` | `ChompassSnackbarHost` : `surface-container-highest`, `radius-lg`, action `primary` |
+| Snackbar (E8) | `.toast` : 48 de haut au moins, `surface-container-highest`, `radius-lg`, filet, ombre `shadow-fab`, texte `.toast__text` qui s'étire, action texte `primary` à droite, `role="status"` | `ChompassSnackbarHost` : `surface-container-highest`, `radius-lg`, action `primary` |
 | Bandeau | `.banner` (+ `--highlight`, `--warning`, `--error`, `__icon`, `__text`, `__actions`, `__close` 48) : installation, valeurs manquantes, mise à jour | `AvenBanner(variant)`, `AvenInlineSnackbar` |
 
 - **Actions de dialogue** : à droite, espacées de 8 ; Annuler en bouton texte, l'action en pilule (`error` si elle détruit). Quand elles ne tiennent pas sur une ligne (allemand), elles s'empilent, l'action au-dessus.
 - **Titres (R15)** : une fiche ou un dialogue a un titre sur deux lignes au plus, puis des points de suspension (`maxLines = 2` sur Android, `line-clamp: 2` sur le web).
 - **Mouvement réduit** : fiches et dialogues apparaissent en fondu, sans glissement ni échelle.
 - **Hors gabarit** (épinglés dans le lint) : la caméra et le scanner plein écran (`Dialog`), les sélecteurs système de date et d'heure (`EditFoodEntrySheet`, option de l'utilisateur) et le calendrier de plage de l'export (`DatePickerDialog` Material).
-- **En attente** : E7 (en-tête commun de fiche) et E8 (snackbar web) ne sont pas tranchés ; le web garde ses titres de fiche et ses toasts, seulement passés aux jetons.
+- **Tranchés avec la maquette** : E7 (en-tête commun de fiche) et E8 (snackbar web).
 - **Lint** : sur le web, aucun sélecteur hors gabarit n'atteint `.sheet__panel`, `.sheet__body`, `.sheet__scrim`, `.sheet__handle`, `.dialog__panel` ni `.dialog__scrim`, et `--glass-sheet`, `--glass-dialog`, `--scrim`, `--shadow-sheet` ne sont lus que par le gabarit ; `.banner` a une seule règle de base. Sur Android, pas de `ModalBottomSheet`, `AlertDialog`, `BasicAlertDialog`, `Dialog`, `DatePickerDialog`, `TimePickerDialog`, `SnackbarHost`, `Snackbar` ni `DropdownMenu` brut hors des fichiers du gabarit (exceptions épinglées par fichier), tout titre `titleSheet` / `titleLarge` passe `maxLines`, et une fiche ne lit pas `surfaceContainerLow`.
 
 ## Accueil
@@ -136,7 +136,7 @@ L'écran d'accueil lit les rôles réels (`AvenTheme.colors` sur Android, rôles
 
 - **Hachures** : web `repeating-linear-gradient(-45deg, …)` sur `--hatch` (motif SVG `#calorie-ring-hatch` pour l'arc), Android `rememberHatchBrush()` (`HatchBrush.kt`).
 - **Aperçus** : `HomeGaugePreview.kt` montre les 5 dispositions de jauge (sous l'objectif, prévu + dépense active, dépassement) et les états de la ligne de macro, en clair et en sombre.
-- **En attente** : E2 (carte « Suivis » regroupée), E6 (disposition des nutriments au choix sur le web) et E10 (arc sur le bureau) ne sont pas tranchés ; le web garde l'arc sur mobile, la barre sur bureau, les tubes sur mobile et les lignes sur bureau.
+- **En attente** : E10 (arc sur le bureau) n'est pas tranché ; le web garde l'arc sur mobile et la barre sur bureau. E2 et E6 sont tranchés par la maquette (design v3, Accueil).
 - **Lint** : pas d'emoji 🔥 dans les sources de l'Accueil ; la jauge, la légende et la bande des jours ne lisent ni `--macro-protein`, ni `--tertiary`, ni `--teal` (Android : pas de `colorScheme.tertiary` dans `HomeCalorieHero.kt` et `WeekStrip.kt`) ; `.water-bar` et `.macro-row__track` font `var(--size-bar)` ; les cartes de suivi Android dessinent `AvenTrackerBar`, pas de `LinearProgressIndicator`.
 
 ## Ajouter un aliment et fiches d'aliment
@@ -188,7 +188,7 @@ Les pages de Réglages et l'onboarding lisent les rôles réels pour leurs ligne
 
 - **Accents (E5, décidé)** : Violet et Indigo sont fusionnés. Il reste 9 accents plus « Système ». L'identifiant conservé est `purple` (Violet) ; `indigo` n'a plus de bloc dans `tokens.css` ni d'entrée dans `AvenTokens.accents`, et le sélecteur ne le propose plus. Une préférence `indigo` enregistrée devient `purple` à la lecture : `migrateAccent` (`src/lib/accent.js`, réécrite une fois par `prefs.load`) sur le web, `AppThemeColor.fromKey` / `migrateKey` sur Android. L'alias de lanceur `LauncherIndigo` reste dans le manifeste, désactivé, pour qu'un appareil qui l'a encore garde une icône jusqu'au prochain changement d'alias, qui l'éteint.
 - **Lint** : pas de bloc ni d'entrée d'accent `indigo`, migration présente sur les deux plateformes ; pas de `ChompassIconBubble` dans `ui/settings/` ; zone de danger en `DangerSectionCard` et `.danger-zone` ; `.settings-hub__icon` en `primary-container` ; cartes de sélection de l'onboarding sur la bordure partagée ; le nombre de `MaterialTheme.colorScheme` de `ui/settings/` (323) et `ui/onboarding/` (108) ne peut que baisser.
-- **En attente** : E3 (interrupteurs sur le web) n'est pas tranché ; le web garde ses listes Oui / Non.
+- **Tranché** : E3 (interrupteurs sur le web) suit la maquette (design v3, Réglages) : les réglages Activé / Désactivé sont des interrupteurs.
 
 ## Icônes, widgets et finitions
 
@@ -209,24 +209,33 @@ Les pages de Réglages et l'onboarding lisent les rôles réels pour leurs ligne
 
 **Fait (étapes 1 à 10)** : jetons de couleur, typographie, rayons, espacements, verre et mouvement générés pour les deux plateformes ; composants de base, fiches, dialogues et messages sur un seul gabarit ; Accueil, Ajouter un aliment, Progrès, Réglages et onboarding sur les rôles réels ; icônes Material Symbols Rounded sur le web ; widgets Glance sur les rôles ; alias dépréciés supprimés ; audit du mouvement réduit ; chaque étape est gardée par `check_design_tokens.py`.
 
+**Design v3, fondations** (maquette « AvenCals prototype mobile ») : Manrope (E1), cartes à 20 (7.10), en-tête commun de fiche (E7), snackbar web (E8), fond ambiant web (E9, deux halos de l'accent qui dérivent, figés en mouvement réduit), barre de navigation en pastille flottante sur les deux plateformes (icônes seules sur un indicateur 64 × 44 `nav-indicator`, le libellé reste le nom accessible ; le rail du bureau garde ses libellés).
+
+**Design v3, icônes Android** : Material Symbols Rounded comme le web et la maquette (R5). `ui/icons/AvenIcons.kt` est généré par `scripts/android_icons/` depuis google/material-design-icons et garde la forme des Material Icons : `AvenIcons.Filled` (symbole plein, état actif), `AvenIcons.Outlined` (contour, au repos), `AvenIcons.AutoMirrored.*` (retournés en droite-à-gauche) ; les noms qui étaient des contours (`FavoriteBorder`, `CheckCircleOutline`…) restent des contours. `material-icons-extended` n'est plus une dépendance. Une icône nouvelle : l'écrire `AvenIcons.<jeu>.<Nom>`, puis relancer `fetch_symbols.py` et `generate.py`.
+
+**Design v3, Accueil** (maquette « AvenCals prototype mobile ») : sous la jauge, une carte de lignes de macros (libellé dans sa teinte, consommé / objectif, barre de 6, puis « X g restants », « X g dépassé » en `error` avec son icône, ou la coche atteinte) avec « Voir plus » dans la carte ; puis le groupe « Suivis » (E2) : une seule carte liste `surface-container-low` où chaque suivi (pas, jeûne, eau, nicotine, caféine) est mené par une bulle de 36 dans sa teinte à 18 %, des filets entre les lignes ; la note du jour est une carte dans les deux états ; « Aliments du jour » est un titre de section. Android garde le choix de disposition des macros des Réglages (classique, ligne fine) ; la disposition par défaut est la carte de lignes. Le web montre la carte de lignes partout (E6) ; la puce du type de jour passe au-dessus de la jauge, à gauche.
+
+**Design v3, Ajouter un aliment** : la PWA rejoint Android et la maquette. Le champ de recherche passe en premier (pastille `surface-container-high`, contour `outline`, 2 `primary` au focus ; Dicter quand il est vide, Analyser et Effacer dès qu'on tape) ; dessous, trois outils de 64 (Photo, Voir plus, Code-barres) ; puis les listes Récents / Fréquents / Favoris / Recettes dans la fiche elle-même, en cartes liste `radius-xl` avec un ajout rapide ⊕ par ligne. Une recherche montre vos aliments puis Open Food Facts, les outils et les onglets reviennent quand le champ est vidé. « Voir plus » ouvre les autres façons de journaliser (note, voix, saisie manuelle, copier un jour, dépense active). Les puces de ré-ajout et la grille de tuiles sont retirées.
+
+**Design v3, Vérifier / Modifier et Recette** : la revue d'un aliment s'ouvre sur une tête (vignette de 80, nom en `title-section` qui suit le champ Nom, badge « Open Food Facts » en `success` pour un produit à code-barres) ; ses valeurs se résument dans une carte nutrition (kcal en `num-lg` dans sa teinte, protéines / glucides / lipides / fibres dans les leurs). Android et le web déplient les champs éditables depuis cette carte (fermée quand l'aliment a déjà des valeurs). La recette montre ses totaux dans la même carte, Enregistrer passe en pleine largeur sur le web ; `lib/ui/nutrition-summary.js` porte le corps de carte commun.
+
+**Design v3, Dépense active et dialogues** : la fiche Dépense active pose la roue des kcal dans une carte plate (le web quitte son champ numérique pour la même roue qu'Android), « Ajouter au budget » en tonal pleine largeur, puis le total du jour (date en `title-section`, kcal en `num-md` `energy-active`) au-dessus d'une carte liste à filets (icône course, nom, kcal, corbeille). Une confirmation destructive s'ouvre sur une bulle de 40 en `error-container` avec la corbeille (`ChompassConfirmDialog(destructive = true)`, `openConfirm({ danger: true })`).
+
+**Design v3, Progrès** : l'écran s'ouvre sur son titre (`title-screen`). Les tuiles de stats posent la légende en haut, la valeur en `num-md` dessous ; celle du poids actuel porte la variation sur la période (flèche, `success` quand elle va vers l'objectif, `warning` sinon), qui remplace la tuile « Variation nette » quand un objectif existe. « Enregistrer le poids » devient une pastille tonale. La carte Assiduité affiche la part de jours dans ±100 kcal de l'objectif (en `num-md` à droite, barre `success`) ; le web, qui ne l'avait pas, la calcule comme Android. Le poids se saisit sur deux roues (entiers et dixièmes sous une seule bande) sur le web comme sur Android ; les roues du web se mesurent en `offsetHeight` pour ne plus se décaler pendant l'animation d'ouverture.
+
+**Design v3, Réglages** : E3 est tranché par la maquette (« App et affichage », lignes à interrupteur). Sur le web, les dix réglages Activé / Désactivé (suivis de l'accueil, notes, jeûne, fenêtres automatiques, objectifs adaptatifs, crédit complet de la jauge, repli IA, types de journée) passent d'une liste à un `.switch` dans une ligne `.field--switch` : libellé en `body` à gauche, interrupteur à droite, aide dessous. Un interrupteur décoché n'envoie rien dans le formulaire : la lecture se fait sur la présence du contrôle (crédit complet) ou sur `checked` (types de journée).
+
+**Design v3, Onboarding** : à l'accueil, chaque avantage a une bulle de 40 en `primary-container` (le web abandonne ses cartes numérotées pour des lignes simples : cadenas, IA, synchronisation). Les cartes de choix de l'objectif portent une bulle de tête (`.select-card__lead`, tendance en baisse / stable / en hausse comme sur Android), qui passe en `primary-container` une fois choisie. Le plan affiche les kcal en `kcal` et trois tuiles plates `surface-container` à filet : libellé de la macro dans sa teinte, valeur en `num-lg`.
+
 **En attente de décision** (rien n'est implémenté, le comportement actuel reste) :
 
 | Id | Sujet | État actuel |
 |---|---|---|
-| E1 | Police Manrope | police du système, seule l'échelle s'applique |
-| E2 | Carte « Suivis » regroupée sur l'Accueil | cartes séparées |
-| E3 | Interrupteurs sur le web | listes Oui / Non |
-| E6 | Disposition des nutriments au choix sur le web | tubes sur mobile, lignes sur bureau |
-| E7 | En-tête commun de fiche | titres de fiche actuels (barre de revue Android seulement) |
-| E8 | Snackbar sur le web | toasts actuels, passés aux jetons |
-| E9 | Fond ambiant figé sur le web | fond uni |
 | E10 | Arc de la jauge sur le bureau | barre sur bureau |
-| 7.10 | Cartes à 20 (`radius-xl`) ou 16 | 16 via `--radius-card` / `AvenCardRadius` |
 
 **Reste à faire** :
 
 - Passe de captures visuelles des étapes 8, 9 et 10 (reportée : aucune capture n'a été faite pour ces étapes).
-- Icônes Android en Material Symbols Rounded (R5) : `material-icons-extended` n'offre le style « Rounded » qu'en plein ; il faut importer les Material Symbols en vecteurs (ou la police variable) et migrer environ 700 appels `Icons.Filled` / `Icons.Outlined`, à faire avec un compilateur.
 - Web : barre du bas (icônes pleines, l'état actif plein / repos en contour de R5), icônes de repas et outils d'ajout dessinés pour l'app, allures de l'onboarding et micro de la fiche vocale gardent leurs SVG (épinglés).
 - Notification permanente (R20) : pas encore alignée sur les rôles.
 - Android : la projection `MaterialTheme.colorScheme` reste ; les plafonds de `ui/settings/`, `ui/onboarding/` et des fiches d'aliment doivent continuer de baisser.

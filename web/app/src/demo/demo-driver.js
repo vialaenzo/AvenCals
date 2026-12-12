@@ -315,11 +315,16 @@ async function openAnalyzeNote(text) {
   /** @type {HTMLElement | null} */
   const fab = document.querySelector(".fab");
   fab?.click();
-  await waitFor(() => document.querySelector('[data-add="note"]'), {
-    label: "add-food note tile",
+  await waitFor(() => document.querySelector('[data-add="more"]'), {
+    label: "add-food more tool",
   });
   await sleep(1100);
-  clickFirst('[data-add="note"]');
+  clickFirst('[data-add="more"]');
+  await waitFor(() => document.querySelector('[data-more="note"]'), {
+    label: "more ways note row",
+  });
+  await sleep(700);
+  clickFirst('[data-more="note"]');
   await waitFor(() => document.querySelector("#analyze-form #note"), {
     label: "analyze note field",
   });
@@ -620,17 +625,17 @@ async function beatRelog() {
   /** @type {HTMLElement | null} */
   const fab = document.querySelector(".fab");
   fab?.click();
-  await waitFor(() => document.querySelector("[data-relog]"), {
-    label: "relog chips",
+  await waitFor(() => document.querySelector("[data-quick-add]"), {
+    label: "quick add rows",
   });
   // Wait for the sheet to actually slide in before the camera crops it.
   await waitFor(() => document.querySelector(".sheet.is-open"), {
     label: "add-food sheet open",
   });
   await sleep(600);
-  scene("relog-chips", ".add-food-relog");
+  scene("relog-chips", ".add-food-lists");
   await sleep(2600);
-  clickFirst("[data-relog]");
+  clickFirst("[data-quick-add]");
   await waitFor(() => document.querySelector(".fab"), {
     label: "home after relog",
   });

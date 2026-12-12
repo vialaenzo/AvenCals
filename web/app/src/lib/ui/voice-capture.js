@@ -88,6 +88,7 @@ export async function openVoiceCaptureSheet(opts) {
 
   const sheet = openSheet({
     title: opts.title || t("add_food.voice"),
+    cancel: false,
     body,
     className: "sheet--voice",
     onClose: () => {

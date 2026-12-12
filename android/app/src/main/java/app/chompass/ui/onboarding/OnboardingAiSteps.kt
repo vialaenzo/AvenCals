@@ -1,5 +1,12 @@
 package app.chompass.ui.onboarding
 
+import androidx.compose.foundation.border
+import androidx.compose.foundation.shape.RoundedCornerShape
+import app.chompass.ui.theme.AvenRadius
+import app.chompass.ui.theme.AvenSize
+import app.chompass.ui.theme.AvenTheme
+import app.chompass.ui.theme.tabular
+import app.chompass.ui.icons.AvenIcons
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -20,18 +27,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.filled.Star
-import androidx.compose.material.icons.outlined.AutoAwesome
-import androidx.compose.material.icons.outlined.Bolt
-import androidx.compose.material.icons.outlined.FitnessCenter
-import androidx.compose.material.icons.outlined.Info
-import androidx.compose.material.icons.outlined.KeyboardArrowDown
-import androidx.compose.material.icons.outlined.Lock
-import androidx.compose.material.icons.outlined.LocalFireDepartment
-import androidx.compose.material.icons.outlined.Restaurant
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
@@ -115,7 +110,7 @@ internal fun ProviderStep(
             contentAlignment = Alignment.Center
         ) {
             Icon(
-                imageVector = Icons.Outlined.AutoAwesome,
+                imageVector = AvenIcons.Outlined.AutoAwesome,
                 contentDescription = null,
                 modifier = Modifier.size(48.dp),
                 tint = MaterialTheme.colorScheme.primary
@@ -163,7 +158,7 @@ internal fun ProviderStep(
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
-                        imageVector = Icons.Filled.Star,
+                        imageVector = AvenIcons.Filled.Star,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(18.dp)
@@ -212,7 +207,7 @@ internal fun ProviderStep(
                             modifier = Modifier.weight(1f)
                         )
                         Icon(
-                            imageVector = Icons.Outlined.KeyboardArrowDown,
+                            imageVector = AvenIcons.Outlined.KeyboardArrowDown,
                             contentDescription = null,
                             modifier = Modifier.size(22.dp),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant
@@ -429,7 +424,7 @@ private fun OnboardingSelectorRow(label: String, value: String, onClick: () -> U
         )
         Spacer(Modifier.width(4.dp))
         Icon(
-            imageVector = Icons.Outlined.KeyboardArrowDown,
+            imageVector = AvenIcons.Outlined.KeyboardArrowDown,
             contentDescription = null,
             tint = MaterialTheme.colorScheme.outline,
             modifier = Modifier.size(20.dp)
@@ -444,11 +439,11 @@ private fun OnboardingSelectorRow(label: String, value: String, onClick: () -> U
 @Composable
 internal fun BuildingPlanStep(vm: OnboardingViewModel, onComplete: () -> Unit) {
     val items = listOf(
-        stringResource(R.string.onboarding_building_calories) to Icons.Outlined.LocalFireDepartment,
-        stringResource(R.string.onboarding_building_carbs) to Icons.Outlined.Restaurant,
-        stringResource(R.string.onboarding_building_protein) to Icons.Outlined.FitnessCenter,
-        stringResource(R.string.onboarding_building_fats) to Icons.Outlined.Bolt,
-        stringResource(R.string.onboarding_building_health_score) to Icons.Filled.Favorite
+        stringResource(R.string.onboarding_building_calories) to AvenIcons.Outlined.LocalFireDepartment,
+        stringResource(R.string.onboarding_building_carbs) to AvenIcons.Outlined.Restaurant,
+        stringResource(R.string.onboarding_building_protein) to AvenIcons.Outlined.FitnessCenter,
+        stringResource(R.string.onboarding_building_fats) to AvenIcons.Outlined.Bolt,
+        stringResource(R.string.onboarding_building_health_score) to AvenIcons.Filled.Favorite
     )
     var checkedCount by remember { mutableIntStateOf(0) }
     var percent by remember { mutableIntStateOf(0) }
@@ -543,7 +538,7 @@ internal fun BuildingPlanStep(vm: OnboardingViewModel, onComplete: () -> Unit) {
                     Spacer(Modifier.weight(1f))
                     if (index < checkedCount) {
                         Icon(
-                            imageVector = Icons.Filled.CheckCircle,
+                            imageVector = AvenIcons.Filled.CheckCircle,
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.onBackground,
                             modifier = Modifier.size(20.dp)
@@ -605,7 +600,7 @@ internal fun PlanReadyStep(state: OnboardingState, vm: OnboardingViewModel) {
                 "${EnergyFormat.quantity(profile.effectiveCalories, LocalEnergyUnit.current)}",
                 style = AvenType.numHero,
                 fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.primary,
+                color = AvenTheme.colors.kcal,
             )
             Text(
                 stringResource(R.string.onboarding_plan_daily_calories),
@@ -621,21 +616,21 @@ internal fun PlanReadyStep(state: OnboardingState, vm: OnboardingViewModel) {
             MacroCard(
                 label = stringResource(R.string.macro_protein),
                 value = profile.effectiveProtein,
-                color = AppColors.Protein,
+                color = AvenTheme.colors.macroProtein,
                 unitRes = R.string.unit_g,
                 modifier = Modifier.weight(1f).minimumInteractiveComponentSize().clickable { editing = PlanField.PROTEIN }
             )
             MacroCard(
                 label = stringResource(R.string.macro_carbs),
                 value = profile.effectiveCarbs,
-                color = AppColors.Carbs,
+                color = AvenTheme.colors.macroCarbsText,
                 unitRes = R.string.unit_g,
                 modifier = Modifier.weight(1f).minimumInteractiveComponentSize().clickable { editing = PlanField.CARBS }
             )
             MacroCard(
                 label = stringResource(R.string.macro_fat),
                 value = profile.effectiveFat,
-                color = AppColors.Fat,
+                color = AvenTheme.colors.macroFat,
                 unitRes = R.string.unit_g,
                 modifier = Modifier.weight(1f).minimumInteractiveComponentSize().clickable { editing = PlanField.FAT }
             )
@@ -694,7 +689,7 @@ internal fun PlanReadyStep(state: OnboardingState, vm: OnboardingViewModel) {
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Icon(
-                        imageVector = Icons.Outlined.Bolt,
+                        imageVector = AvenIcons.Outlined.Bolt,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.warning,
                         modifier = Modifier.size(20.dp)
@@ -750,7 +745,7 @@ internal fun DisclaimersStep() {
                 verticalAlignment = Alignment.Top
             ) {
                 Icon(
-                    imageVector = Icons.Filled.Favorite,
+                    imageVector = AvenIcons.Filled.Favorite,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.warning,
                     modifier = Modifier.size(20.dp)
@@ -803,7 +798,7 @@ internal fun DisclaimersStep() {
                 verticalAlignment = Alignment.Top
             ) {
                 Icon(
-                    imageVector = Icons.Outlined.Lock,
+                    imageVector = AvenIcons.Outlined.Lock,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.onSecondaryContainer,
                     modifier = Modifier.size(20.dp)
@@ -864,7 +859,7 @@ internal fun DisclaimersStep() {
                 verticalAlignment = Alignment.Top
             ) {
                 Icon(
-                    imageVector = Icons.Outlined.Info,
+                    imageVector = AvenIcons.Outlined.Info,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.onSecondaryContainer,
                     modifier = Modifier.size(20.dp)
@@ -896,34 +891,35 @@ private fun MacroCard(
     unitRes: Int,
     modifier: Modifier = Modifier
 ) {
+    // Design v3 (mockup « Votre plan »): flat `surface-container` tile with a
+    // hairline, label in the macro's tone, value in `num-lg`.
+    val shape = RoundedCornerShape(AvenRadius.lg)
     Box(
         modifier
-            .clip(MaterialTheme.shapes.medium)
-            .background(color.copy(alpha = 0.10f))
-            .padding(vertical = 14.dp),
+            .clip(shape)
+            .background(AvenTheme.colors.surfaceContainer)
+            .border(AvenSize.hairline, AvenTheme.colors.outlineVariant, shape)
+            .padding(vertical = 14.dp, horizontal = 8.dp),
         contentAlignment = Alignment.Center
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(
                 label,
-                style = MaterialTheme.typography.bodySmall,
-                color = color.copy(alpha = 0.85f),
-                fontWeight = FontWeight.SemiBold
+                style = AvenType.label,
+                color = color,
             )
             Spacer(Modifier.height(4.dp))
             Row(verticalAlignment = Alignment.Bottom) {
                 Text(
                     "$value",
-                    style = AvenType.titleSheet,
-                    fontWeight = FontWeight.Bold,
-                    color = color,
+                    style = AvenType.numLg.tabular(),
+                    color = AvenTheme.colors.onSurface,
                 )
                 Spacer(Modifier.width(2.dp))
                 Text(
                     stringResource(unitRes),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = color.copy(alpha = 0.7f),
-                    fontWeight = FontWeight.Medium
+                    style = AvenType.caption,
+                    color = AvenTheme.colors.onSurfaceVariant,
                 )
             }
         }

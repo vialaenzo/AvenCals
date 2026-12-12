@@ -1,16 +1,11 @@
 package app.chompass.ui.home
 
+import app.chompass.ui.icons.AvenIcons
 import android.content.res.Configuration
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AutoAwesome
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.KeyboardArrowDown
-import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -58,7 +53,7 @@ private fun SheetChromePreview() {
             SheetPillRow(onClick = {}) {
                 Text("Repas", style = AvenType.body, modifier = Modifier.weight(1f))
                 Text("Déjeuner", style = AvenType.numSm)
-                Icon(Icons.Filled.KeyboardArrowDown, contentDescription = null)
+                Icon(AvenIcons.Filled.KeyboardArrowDown, contentDescription = null)
             }
             SheetPillCard {
                 SheetPillRow {
@@ -91,7 +86,7 @@ private fun SheetMenuItemsPreview() {
             Column {
                 SheetGlassDropdownMenuItem(label = "Petit-déjeuner", reserveSelectionSlot = true, onClick = {})
                 SheetGlassDropdownMenuItem(label = "Déjeuner", selected = true, reserveSelectionSlot = true, onClick = {})
-                SheetGlassDropdownMenuItem(label = "Supprimer", leadingIcon = Icons.Filled.Delete, destructive = true, onClick = {})
+                SheetGlassDropdownMenuItem(label = "Supprimer", leadingIcon = AvenIcons.Filled.Delete, destructive = true, onClick = {})
             }
         }
     }
@@ -106,17 +101,17 @@ private fun MessagesPreview() {
             Modifier.padding(AvenSpace.s16),
             verticalArrangement = Arrangement.spacedBy(AvenSpace.s8),
         ) {
-            AvenBanner(text = "Astuce : photographiez l'assiette de haut.", icon = Icons.Outlined.Info)
+            AvenBanner(text = "Astuce : photographiez l'assiette de haut.", icon = AvenIcons.Outlined.Info)
             AvenBanner(
                 text = "3 valeurs manquantes à compléter",
                 variant = AvenBannerVariant.Highlight,
-                icon = Icons.Filled.AutoAwesome,
+                icon = AvenIcons.Filled.AutoAwesome,
                 onDismiss = {},
             )
             AvenBanner(
                 text = "Tous les ingrédients ont été retirés",
                 variant = AvenBannerVariant.Warning,
-                icon = Icons.Outlined.Info,
+                icon = AvenIcons.Outlined.Info,
             )
             AvenBanner(
                 text = "Open Food Facts est injoignable",
@@ -124,7 +119,7 @@ private fun MessagesPreview() {
                 actionLabel = "Réessayer",
                 onAction = {},
             )
-            AvenInlineSnackbar(message = "« Course à pied » supprimée", icon = Icons.Filled.CheckCircle)
+            AvenInlineSnackbar(message = "« Course à pied » supprimée", icon = AvenIcons.Filled.CheckCircle)
             AvenInlineSnackbar(message = "Aliment supprimé", actionLabel = "Annuler", onAction = {})
         }
     }

@@ -1,5 +1,6 @@
 package app.chompass.ui.home
 
+import app.chompass.ui.icons.AvenIcons
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -15,10 +16,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.KeyboardArrowDown
-import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -241,7 +238,7 @@ private fun GapEmptyState(text: String) {
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Icon(
-                Icons.Filled.Check,
+                AvenIcons.Filled.Check,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.4f),
                 modifier = Modifier.size(32.dp)
@@ -305,7 +302,7 @@ private fun GapRow(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     IconButton(onClick = { onRun(rowFocus) }, modifier = Modifier.size(40.dp)) {
                         Icon(
-                            Icons.Filled.PlayArrow,
+                            AvenIcons.Filled.PlayArrow,
                             contentDescription = stringResource(R.string.analysis_queue_run_now),
                             tint = MaterialTheme.colorScheme.primary,
                         )
@@ -313,7 +310,7 @@ private fun GapRow(
                     Box {
                         IconButton(onClick = { focusMenu = true }, modifier = Modifier.size(28.dp)) {
                             Icon(
-                                Icons.Filled.KeyboardArrowDown,
+                                AvenIcons.Filled.KeyboardArrowDown,
                                 contentDescription = stringResource(R.string.fill_gaps_focus_pick),
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.size(18.dp),
@@ -352,14 +349,14 @@ private fun GapRow(
                 strokeWidth = 2.5.dp,
             )
             FillStatus.APPLIED -> Icon(
-                Icons.Filled.Check,
+                AvenIcons.Filled.Check,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.size(20.dp),
             )
             FillStatus.FILLED -> if (diffRows.isNotEmpty()) {
                 Icon(
-                    Icons.Filled.KeyboardArrowDown,
+                    AvenIcons.Filled.KeyboardArrowDown,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier

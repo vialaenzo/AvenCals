@@ -1,5 +1,6 @@
 package app.chompass.ui.settings
 
+import app.chompass.ui.icons.AvenIcons
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -14,11 +15,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.KeyboardArrowDown
-import androidx.compose.material.icons.filled.KeyboardArrowUp
-import androidx.compose.material.icons.outlined.Add
-import androidx.compose.material.icons.outlined.Event
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -150,7 +146,7 @@ fun DayTypesSettingsScreen(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Icon(
-                    Icons.Outlined.Add,
+                    AvenIcons.Outlined.Add,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.size(22.dp),
@@ -306,7 +302,7 @@ private fun DayTypesMasterToggle(plan: MacroPlan?, onChange: (Boolean) -> Unit) 
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(
-            Icons.Outlined.Event,
+            AvenIcons.Outlined.Event,
             contentDescription = null,
             tint = MaterialTheme.colorScheme.primary,
             modifier = Modifier.size(22.dp),
@@ -368,7 +364,7 @@ private fun DayTypeListRow(
                     .size(32.dp)
                     .semantics { contentDescription = upCd },
             ) {
-                Icon(Icons.Filled.KeyboardArrowUp, contentDescription = null, modifier = Modifier.size(20.dp))
+                Icon(AvenIcons.Filled.KeyboardArrowUp, contentDescription = null, modifier = Modifier.size(20.dp))
             }
         }
         if (!last) {
@@ -379,7 +375,7 @@ private fun DayTypeListRow(
                     .size(32.dp)
                     .semantics { contentDescription = downCd },
             ) {
-                Icon(Icons.Filled.KeyboardArrowDown, contentDescription = null, modifier = Modifier.size(20.dp))
+                Icon(AvenIcons.Filled.KeyboardArrowDown, contentDescription = null, modifier = Modifier.size(20.dp))
             }
         }
     }

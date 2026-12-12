@@ -1,5 +1,6 @@
 package app.chompass.ui.progress
 
+import app.chompass.ui.icons.AvenIcons
 import app.chompass.ui.theme.AvenTheme
 import android.os.Build
 import androidx.annotation.StringRes
@@ -10,8 +11,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
@@ -153,6 +152,14 @@ fun ProgressScreen(container: AppContainer, onOpenCustomize: (() -> Unit)? = nul
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             item {
+                Text(
+                    stringResource(R.string.nav_progress),
+                    style = AvenType.titleScreen,
+                    fontWeight = FontWeight.Bold,
+                    color = AvenTheme.colors.onSurface,
+                )
+            }
+            item {
                 // F6/B6 entry, condensed: the full-width glass row pushed real
                 // content below the fold. A trailing Tune glyph on the range row
                 // reads as "configure" — the 13sp text link B6 replaced read as a
@@ -181,7 +188,7 @@ fun ProgressScreen(container: AppContainer, onOpenCustomize: (() -> Unit)? = nul
                             .padding(7.dp),
                     ) {
                         Icon(
-                            Icons.Outlined.Tune,
+                            AvenIcons.Outlined.Tune,
                             contentDescription = stringResource(R.string.settings_customize_progress),
                             tint = AvenTheme.colors.primary,
                             modifier = Modifier.size(22.dp),

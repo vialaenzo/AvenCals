@@ -1,5 +1,6 @@
 package app.chompass.ui.home
 
+import app.chompass.ui.icons.AvenIcons
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -10,10 +11,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.DriveFileRenameOutline
-import androidx.compose.material.icons.filled.WaterDrop
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.Icon
@@ -94,7 +91,7 @@ internal fun WaterQuickLogRow(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(
-            Icons.Filled.WaterDrop,
+            AvenIcons.Filled.WaterDrop,
             contentDescription = null,
             tint = MaterialTheme.colorScheme.water,
             modifier = Modifier.size(AvenSize.iconSm),
@@ -122,7 +119,7 @@ internal fun WaterQuickLogRow(
         )
         IconButton(onClick = { onWater(selectedMl) }) {
             Icon(
-                Icons.Filled.Add,
+                AvenIcons.Filled.Add,
                 contentDescription = stringResource(R.string.cd_log_water),
                 tint = AvenTheme.colors.primary,
                 modifier = Modifier.size(AvenSize.icon),
@@ -130,7 +127,7 @@ internal fun WaterQuickLogRow(
         }
         IconButton(onClick = onWaterCustom) {
             Icon(
-                Icons.Filled.DriveFileRenameOutline,
+                AvenIcons.Filled.DriveFileRenameOutline,
                 contentDescription = stringResource(R.string.water_custom_short),
                 tint = AvenTheme.colors.onSurfaceVariant,
                 modifier = Modifier.size(AvenSize.iconSm),
@@ -188,7 +185,7 @@ internal fun NicotineQuickLogRow(
         }
         IconButton(onClick = onNicotineCustom) {
             Icon(
-                Icons.Filled.DriveFileRenameOutline,
+                AvenIcons.Filled.DriveFileRenameOutline,
                 contentDescription = stringResource(R.string.nicotine_custom_short),
                 tint = AvenTheme.colors.onSurfaceVariant,
                 modifier = Modifier.size(AvenSize.iconSm),
@@ -238,7 +235,7 @@ internal fun CaffeineQuickLogRow(
         }
         IconButton(onClick = onCaffeineCustom) {
             Icon(
-                Icons.Filled.DriveFileRenameOutline,
+                AvenIcons.Filled.DriveFileRenameOutline,
                 contentDescription = stringResource(R.string.caffeine_custom_short),
                 tint = AvenTheme.colors.onSurfaceVariant,
                 modifier = Modifier.size(AvenSize.iconSm),

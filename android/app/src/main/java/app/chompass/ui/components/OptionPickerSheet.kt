@@ -1,5 +1,6 @@
 package app.chompass.ui.components
 
+import app.chompass.ui.icons.AvenIcons
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -16,8 +17,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -31,10 +30,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import app.chompass.R
-import androidx.compose.ui.text.style.TextOverflow
+import app.chompass.ui.home.SheetReviewToolbar
 
 /**
  * Shared selection bottom sheet for Settings and Onboarding.
@@ -54,9 +52,9 @@ fun <T> OptionPickerSheet(
     onCustomSubmit: ((String) -> Unit)? = null,
 ) {
     ChompassBottomSheet(onDismiss = onDismiss) {
+        // Common sheet header (E7, mockup `.a-stb`): Cancel, centred title.
+        SheetReviewToolbar(title = title, onCancel = onDismiss)
         Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp)) {
-            Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            Spacer(Modifier.height(12.dp))
             LazyColumn(
                 Modifier.fillMaxWidth().heightIn(max = 420.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -143,7 +141,7 @@ private fun OptionPickerRow(
         if (isSelected) {
             Spacer(Modifier.width(8.dp))
             Icon(
-                Icons.Filled.Check,
+                AvenIcons.Filled.Check,
                 contentDescription = stringResource(R.string.sheet_selected_a11y),
                 tint = MaterialTheme.colorScheme.onPrimaryContainer,
                 modifier = Modifier.size(20.dp),

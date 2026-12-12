@@ -1,5 +1,14 @@
 package app.chompass.ui.home
 
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.draw.clip
+import app.chompass.ui.theme.AvenCardShape
+import app.chompass.ui.theme.AvenSize
+import app.chompass.ui.theme.AvenSpace
+import app.chompass.ui.theme.AvenTheme
+import app.chompass.ui.theme.AvenType
+import app.chompass.ui.icons.AvenIcons
 import app.chompass.ui.components.ChompassPrimaryButton
 import app.chompass.R
 import app.chompass.models.DailyNote
@@ -21,8 +30,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -60,57 +67,36 @@ internal fun DailyNoteCard(
     note: String?,
     onClick: () -> Unit,
 ) {
-    if (note.isNullOrBlank()) {
-        Row(
-            Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 20.dp, vertical = 12.dp)
-                .clickable(onClick = onClick),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-            Icon(
-                Icons.Filled.Edit,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.width(18.dp),
-            )
-            Text(
-                stringResource(R.string.home_note_empty),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-    } else {
-        Row(
-            Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 4.dp)
-                .clickable(onClick = onClick)
-                .background(
-                    MaterialTheme.colorScheme.surfaceContainerLow,
-                    MaterialTheme.shapes.large,
-                )
-                .padding(horizontal = 16.dp, vertical = 12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                note,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 3,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f),
-            )
-            Icon(
-                Icons.Filled.Edit,
-                contentDescription = stringResource(R.string.note_edit_title),
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier
-                    .padding(start = 12.dp)
-                    .width(18.dp),
-            )
-        }
+    // Design v3 (mockup `.a-card.low`): one card whether the day has a note or
+    // not, the pencil leading, the prompt muted until a note is written.
+    val colors = AvenTheme.colors
+    val empty = note.isNullOrBlank()
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .padding(horizontal = AvenSpace.s16)
+            .clip(AvenCardShape)
+            .background(colors.surfaceContainerLow)
+            .border(AvenSize.hairline, colors.outlineVariant, AvenCardShape)
+            .clickable(onClick = onClick)
+            .padding(horizontal = AvenSpace.s16, vertical = AvenSpace.s12),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Icon(
+            AvenIcons.Outlined.Edit,
+            contentDescription = if (empty) null else stringResource(R.string.note_edit_title),
+            tint = colors.onSurfaceVariant,
+            modifier = Modifier.size(20.dp),
+        )
+        Text(
+            if (empty) stringResource(R.string.home_note_empty) else note.orEmpty(),
+            style = AvenType.body,
+            color = if (empty) colors.onSurfaceVariant else colors.onSurface,
+            maxLines = 3,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f),
+        )
     }
 }
 

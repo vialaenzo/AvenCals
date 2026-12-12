@@ -1,5 +1,6 @@
 package app.chompass.ui.home
 
+import app.chompass.ui.icons.AvenIcons
 import app.chompass.ui.components.ChompassPrimaryButton
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
@@ -24,9 +25,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -314,7 +312,7 @@ fun NicotineHistorySheet(
                 modifier = Modifier.defaultMinSize(minHeight = 48.dp),
             ) {
                 Icon(
-                    Icons.Filled.Edit,
+                    AvenIcons.Filled.Edit,
                     contentDescription = null,
                     modifier = Modifier.size(18.dp),
                 )
@@ -368,7 +366,7 @@ private fun NicotineHistoryRow(
         )
         IconButton(onClick = onDelete) {
             Icon(
-                Icons.Filled.Delete,
+                AvenIcons.Filled.Delete,
                 contentDescription = stringResource(R.string.cd_delete_nicotine),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )

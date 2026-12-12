@@ -1,4 +1,5 @@
 package app.chompass.ui.settings
+import app.chompass.ui.icons.AvenIcons
 import android.content.Intent
 import android.net.Uri
 
@@ -21,10 +22,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
@@ -158,7 +155,7 @@ internal fun <T> ListSheet(
             modifier = Modifier.fillMaxWidth(),
             leadingIcon = {
                 Icon(
-                    Icons.Filled.Search,
+                    AvenIcons.Filled.Search,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.size(18.dp),
@@ -168,7 +165,7 @@ internal fun <T> ListSheet(
                 {
                     IconButton(onClick = { setQuery("") }) {
                         Icon(
-                            Icons.Filled.Close,
+                            AvenIcons.Filled.Close,
                             contentDescription = stringResource(R.string.action_clear),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.size(20.dp),
@@ -253,7 +250,7 @@ internal fun <T> ListSheet(
                 if (isSel) {
                     if (trailing != null) Spacer(Modifier.width(8.dp))
                     Icon(
-                        Icons.Filled.Check,
+                        AvenIcons.Filled.Check,
                         contentDescription = stringResource(R.string.sheet_selected_a11y),
                         tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(20.dp)
@@ -984,7 +981,7 @@ internal fun GoalSpeedSheet(current: Double, goal: WeightGoal, useMetric: Boolea
                 }
                 if (isSel) {
                     Icon(
-                        Icons.Filled.Check,
+                        AvenIcons.Filled.Check,
                         contentDescription = stringResource(R.string.cd_selected),
                         tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(20.dp)

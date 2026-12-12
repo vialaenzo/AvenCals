@@ -1,9 +1,7 @@
 package app.chompass.ui.progress
 
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.AddCircle
-import androidx.compose.material.icons.filled.KeyboardArrowDown
+import app.chompass.ui.theme.tabular
+import app.chompass.ui.icons.AvenIcons
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -80,7 +78,7 @@ internal fun MeasurementAddButton(siteLabel: String, onClick: () -> Unit) {
         contentAlignment = Alignment.Center,
     ) {
         Icon(
-            Icons.Filled.AddCircle,
+            AvenIcons.Filled.AddCircle,
             contentDescription = null,
             tint = AvenTheme.colors.primary,
             modifier = Modifier.size(17.dp),
@@ -121,43 +119,50 @@ internal fun CardSection(content: @Composable () -> Unit) {
 }
 
 @Composable
-internal fun StatBadgeRow(items: List<Pair<String, String>>) {
+internal fun StatBadgeRow(
+    items: List<Pair<String, String>>,
+    /** Change shown under the first tile's value: text and whether it is good news. */
+    firstDelta: Pair<String, Boolean>? = null,
+    /** Direction of [firstDelta]: true = down. */
+    firstDeltaDown: Boolean = true,
+) {
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        items.forEach { (label, value) ->
+        items.forEachIndexed { i, (label, value) ->
             StatBadge(
                 label = label,
                 value = value,
-                modifier = Modifier.weight(1f)
+                modifier = Modifier.weight(1f),
+                delta = if (i == 0) firstDelta else null,
+                deltaDown = firstDeltaDown,
             )
         }
     }
 }
 
 /**
- * StatBadge (design system v2): a `surface-container-high` tile, radius-md,
- * value in `num-md` (shrinks to fit a 4-tile row, never cut), caption label
- * in `on-surface-variant`.
+ * StatBadge (design v3, mockup « Corps »): a `surface-container-high` tile,
+ * radius-md, caption label on top in `on-surface-variant`, value in `num-md`
+ * (shrinks to fit, never cut), then an optional change line in `success` /
+ * `warning` with its arrow.
  */
 @Composable
-internal fun StatBadge(label: String, value: String, modifier: Modifier = Modifier) {
+internal fun StatBadge(
+    label: String,
+    value: String,
+    modifier: Modifier = Modifier,
+    delta: Pair<String, Boolean>? = null,
+    deltaDown: Boolean = true,
+) {
     Column(
         modifier = modifier
             .background(AvenTheme.colors.surfaceContainerHigh, StatBadgeShape)
-            .padding(horizontal = AvenSpace.s8, vertical = AvenSpace.s8),
-        horizontalAlignment = Alignment.CenterHorizontally,
+            .padding(AvenSpace.s12),
+        horizontalAlignment = Alignment.Start,
         verticalArrangement = Arrangement.spacedBy(2.dp)
     ) {
-        AnimatedNumberText(
-            value = value,
-            modifier = Modifier.fillMaxWidth(),
-            style = AvenType.numMd,
-            color = AvenTheme.colors.onSurface,
-            textAlign = TextAlign.Center,
-            autoSize = TextAutoSize.StepBased(minFontSize = 10.sp, maxFontSize = AvenType.numMd.fontSize, stepSize = 0.5.sp)
-        )
         Text(
             label,
             modifier = Modifier.fillMaxWidth(),
@@ -165,9 +170,28 @@ internal fun StatBadge(label: String, value: String, modifier: Modifier = Modifi
             color = AvenTheme.colors.onSurfaceVariant,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
-            textAlign = TextAlign.Center,
             autoSize = TextAutoSize.StepBased(minFontSize = 8.sp, maxFontSize = AvenType.caption.fontSize, stepSize = 0.5.sp)
         )
+        AnimatedNumberText(
+            value = value,
+            modifier = Modifier.fillMaxWidth(),
+            style = AvenType.numMd,
+            color = AvenTheme.colors.onSurface,
+            textAlign = TextAlign.Start,
+            autoSize = TextAutoSize.StepBased(minFontSize = 10.sp, maxFontSize = AvenType.numMd.fontSize, stepSize = 0.5.sp)
+        )
+        delta?.let { (text, good) ->
+            val tone = if (good) AvenTheme.colors.success else AvenTheme.colors.warning
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+                Icon(
+                    if (deltaDown) AvenIcons.Filled.ArrowDownward else AvenIcons.Filled.ArrowUpward,
+                    contentDescription = null,
+                    tint = tone,
+                    modifier = Modifier.size(16.dp),
+                )
+                Text(text, style = AvenType.caption.tabular(), color = tone, maxLines = 1)
+            }
+        }
     }
 }
 
@@ -192,8 +216,8 @@ internal fun Modifier.progressCollapseHeader(expanded: Boolean, onToggle: () -> 
 @Composable
 internal fun CollapseChevron(expanded: Boolean) {
     Icon(
-        if (expanded) Icons.Filled.KeyboardArrowDown
-        else Icons.AutoMirrored.Filled.KeyboardArrowRight,
+        if (expanded) AvenIcons.Filled.KeyboardArrowDown
+        else AvenIcons.AutoMirrored.Filled.KeyboardArrowRight,
         contentDescription = null,
         tint = AvenTheme.colors.onSurfaceVariant,
         modifier = Modifier.size(18.dp),

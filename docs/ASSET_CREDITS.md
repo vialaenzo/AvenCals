@@ -48,6 +48,6 @@ floats on the host's light/dark theme.
 
 On Android API 26+, home-screen icons use adaptive XML (`mipmap-anydpi-v26`) with a cream or theme-gradient background, a safe-zone foreground logo, and a monochrome layer so the system icon-shape mask and Material You themed icons apply. PWA and store listing icons remain pre-shaped squircles.
 
-## Display numerals
+## Typeface
 
-Home, progress, and water numerals use [Doto](https://github.com/oliverlalan/Doto) by Óliver Lalan (The Doto Project Authors), licensed under the [SIL Open Font License 1.1](https://openfontlicense.org). The variable file is `android/app/src/main/res/font/doto.ttf`, taken from [google/fonts `ofl/doto`](https://github.com/google/fonts/tree/main/ofl/doto) (`Doto[ROND,wght].ttf`). Numerals pin wght 700 and ROND 0. Body text does not use this font.
+All app text (Android and PWA) uses [Manrope](https://github.com/googlefonts/manrope) by The Manrope Project Authors, licensed under the [SIL Open Font License 1.1](https://openfontlicense.org). Both platforms ship the variable file of [google/fonts `ofl/manrope`](https://github.com/google/fonts/tree/main/ofl/manrope) (`Manrope[wght].ttf`): as-is at `android/app/src/main/res/font/manrope.ttf`, and compressed to `web/app/fonts/manrope-variable.woff2` (same glyphs, WOFF2 only). Scripts Manrope does not cover (Arabic, Devanagari, CJK) fall back to the system font. The license text is `third_party/manrope/OFL.txt`.

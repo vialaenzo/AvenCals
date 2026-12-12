@@ -1,5 +1,6 @@
 package app.chompass.ui.settings
 
+import app.chompass.ui.icons.AvenIcons
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -9,14 +10,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.DirectionsRun
-import androidx.compose.material.icons.outlined.Notifications
-import androidx.compose.material.icons.outlined.Place
-import androidx.compose.material.icons.outlined.Restaurant
-import androidx.compose.material.icons.outlined.Scale
-import androidx.compose.material.icons.outlined.Thermostat
-import androidx.compose.material.icons.outlined.WaterDrop
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -78,20 +71,20 @@ fun WaterSettingsScreen(
             ToggleRow(
                 stringResource(R.string.settings_water_tracking),
                 ui.waterTrackingEnabled,
-                icon = Icons.Outlined.WaterDrop,
+                icon = AvenIcons.Outlined.WaterDrop,
                 onChange = vm::setWaterTrackingEnabled,
             )
             HorizontalDivider()
             SettingRow(
                 stringResource(R.string.settings_water_goal),
                 formatWaterGoalSummary(ui.waterDailyGoalMl, ui.weightMetric),
-                icon = Icons.Outlined.WaterDrop,
+                icon = AvenIcons.Outlined.WaterDrop,
             ) { sheet = SettingsSheet.WATER_GOAL }
             HorizontalDivider()
             SettingRow(
                 stringResource(R.string.settings_water_quick_presets),
                 formatWaterQuickPresetsSummary(ui.waterQuickPresetsMl, ui.weightMetric),
-                icon = Icons.Outlined.WaterDrop,
+                icon = AvenIcons.Outlined.WaterDrop,
             ) { sheet = SettingsSheet.WATER_QUICK_PRESETS }
         }
 
@@ -99,7 +92,7 @@ fun WaterSettingsScreen(
             ToggleRow(
                 stringResource(R.string.settings_water_dynamic_goal),
                 ui.waterDynamicEnabled,
-                icon = Icons.Outlined.WaterDrop,
+                icon = AvenIcons.Outlined.WaterDrop,
                 onChange = vm::setWaterDynamicEnabled,
             )
             SettingFootnote(stringResource(R.string.settings_water_dynamic_goal_help))
@@ -114,13 +107,13 @@ fun WaterSettingsScreen(
                             R.string.settings_water_dynamic_base_manual
                         }
                     ),
-                    icon = Icons.Outlined.Scale,
+                    icon = AvenIcons.Outlined.Scale,
                 ) { sheet = SettingsSheet.WATER_DYNAMIC_BASE }
                 HorizontalDivider()
                 SettingRow(
                     stringResource(R.string.settings_weather_source),
                     weatherSourceSummary(ui),
-                    icon = Icons.Outlined.Thermostat,
+                    icon = AvenIcons.Outlined.Thermostat,
                 ) { sheet = SettingsSheet.WEATHER_SOURCE }
                 when (ui.weatherSource) {
                     WeatherRepository.SOURCE_MANUAL -> {
@@ -128,7 +121,7 @@ fun WaterSettingsScreen(
                         SettingRow(
                             stringResource(R.string.settings_water_manual_temp),
                             stringResource(R.string.settings_water_manual_temp_summary, ui.waterManualTempC),
-                            icon = Icons.Outlined.Thermostat,
+                            icon = AvenIcons.Outlined.Thermostat,
                         ) { sheet = SettingsSheet.WATER_MANUAL_TEMP }
                     }
                     WeatherRepository.SOURCE_OPEN_METEO -> {
@@ -136,7 +129,7 @@ fun WaterSettingsScreen(
                         SettingRow(
                             stringResource(R.string.settings_weather_city),
                             ui.weatherOmCity?.displayName ?: stringResource(R.string.settings_weather_city_none),
-                            icon = Icons.Outlined.Place,
+                            icon = AvenIcons.Outlined.Place,
                         ) { sheet = SettingsSheet.WEATHER_OM_CITY }
                         SettingFootnote(weatherMeteoStatus(ui))
                     }
@@ -145,14 +138,14 @@ fun WaterSettingsScreen(
                 ToggleRow(
                     stringResource(R.string.settings_water_use_profile_activity),
                     ui.waterUseProfileActivity,
-                    icon = Icons.Outlined.DirectionsRun,
+                    icon = AvenIcons.Outlined.DirectionsRun,
                     onChange = vm::setWaterUseProfileActivity,
                 )
                 HorizontalDivider()
                 ToggleRow(
                     stringResource(R.string.settings_water_food_water),
                     ui.waterFoodWaterEnabled,
-                    icon = Icons.Outlined.Restaurant,
+                    icon = AvenIcons.Outlined.Restaurant,
                     onChange = vm::setWaterFoodWaterEnabled,
                 )
                 HorizontalDivider()
@@ -184,7 +177,7 @@ fun WaterSettingsScreen(
             SettingRow(
                 stringResource(R.string.settings_water_reminders),
                 waterRemindersSummary(ui),
-                icon = Icons.Outlined.Notifications,
+                icon = AvenIcons.Outlined.Notifications,
             ) {
                 if (ui.waterReminderEnabled) {
                     sheet = SettingsSheet.WATER_REMINDER_PLAN
@@ -244,7 +237,7 @@ internal fun WaterDynamicGoalPreviewRow(preview: WaterGoalBreakdown?, useMetric:
         Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        SettingsIconBubble(icon = Icons.Outlined.WaterDrop)
+        SettingsIconBubble(icon = AvenIcons.Outlined.WaterDrop)
         Spacer(Modifier.width(SettingsIconGap))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(

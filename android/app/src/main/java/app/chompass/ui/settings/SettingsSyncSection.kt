@@ -1,5 +1,6 @@
 package app.chompass.ui.settings
 
+import app.chompass.ui.icons.AvenIcons
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -8,11 +9,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.CloudSync
-import androidx.compose.material.icons.outlined.Download
-import androidx.compose.material.icons.outlined.Sync
-import androidx.compose.material.icons.outlined.Upload
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -98,7 +94,7 @@ internal fun SettingsSyncSection(
                     .padding(vertical = 14.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                SettingsIconBubble(icon = Icons.Outlined.CloudSync)
+                SettingsIconBubble(icon = AvenIcons.Outlined.CloudSync)
                 Spacer(Modifier.width(SettingsIconGap))
                 Text(
                     stringResource(R.string.settings_webdav_save),
@@ -147,7 +143,7 @@ internal fun SettingsSyncSection(
                 .padding(horizontal = 16.dp, vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            SettingsIconBubble(icon = Icons.Outlined.Upload)
+            SettingsIconBubble(icon = AvenIcons.Outlined.Upload)
             Spacer(Modifier.width(SettingsIconGap))
             Text(
                 stringResource(R.string.export_sync_title),
@@ -163,7 +159,7 @@ internal fun SettingsSyncSection(
                 .padding(horizontal = 16.dp, vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            SettingsIconBubble(icon = Icons.Outlined.Download)
+            SettingsIconBubble(icon = AvenIcons.Outlined.Download)
             Spacer(Modifier.width(SettingsIconGap))
             Text(
                 stringResource(R.string.import_sync_title),
@@ -179,7 +175,7 @@ internal fun SettingsSyncSection(
                 .padding(horizontal = 16.dp, vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            SettingsIconBubble(icon = Icons.Outlined.Sync)
+            SettingsIconBubble(icon = AvenIcons.Outlined.Sync)
             Spacer(Modifier.width(SettingsIconGap))
             Column {
                 Text(

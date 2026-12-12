@@ -1,5 +1,6 @@
 package app.chompass.ui.home
 
+import app.chompass.ui.icons.AvenIcons
 import app.chompass.ui.components.ChompassSheetLazyColumn
 import app.chompass.ui.components.ChompassBottomSheet
 import app.chompass.ui.components.rememberChompassSheetState
@@ -32,12 +33,6 @@ import app.chompass.services.ai.FoodAnalysis
 import app.chompass.services.ai.toMicronutrients
 import app.chompass.services.ai.AiError
 import app.chompass.services.ai.userMessage
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Share
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.KeyboardArrowDown
-import androidx.compose.material.icons.filled.UnfoldMore
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -711,7 +706,7 @@ fun EditFoodEntrySheet(
                             )
                             Spacer(Modifier.width(6.dp))
                             Icon(
-                                Icons.Filled.UnfoldMore,
+                                AvenIcons.Filled.UnfoldMore,
                                 contentDescription = null,
                                 tint = MaterialTheme.colorScheme.primary
                             )
@@ -1048,8 +1043,8 @@ fun EditFoodEntrySheet(
                     SheetPillRow(onClick = { moreNutritionExpanded = !moreNutritionExpanded }) {
                         Text(stringResource(R.string.sheet_more_nutrition), style = AvenType.bodyLg, modifier = Modifier.weight(1f))
                         Icon(
-                            if (moreNutritionExpanded) Icons.Filled.KeyboardArrowDown
-                            else Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                            if (moreNutritionExpanded) AvenIcons.Filled.KeyboardArrowDown
+                            else AvenIcons.AutoMirrored.Filled.KeyboardArrowRight,
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -1305,7 +1300,7 @@ fun EditFoodEntrySheet(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Icon(
-                            Icons.Filled.Share,
+                            AvenIcons.Filled.Share,
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(20.dp)
@@ -1626,7 +1621,7 @@ internal fun EditFoodEntryHero(
                             .background(Color.Black.copy(alpha = PhotoRemoveBadgeScrimAlpha), CircleShape),
                     ) {
                         Icon(
-                            Icons.Filled.Close,
+                            AvenIcons.Filled.Close,
                             contentDescription = stringResource(R.string.action_remove),
                             tint = Color.White,
                             modifier = Modifier.size(14.dp),

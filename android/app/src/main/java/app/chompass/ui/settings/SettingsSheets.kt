@@ -1,5 +1,6 @@
 package app.chompass.ui.settings
 
+import app.chompass.ui.icons.AvenIcons
 import androidx.annotation.StringRes
 import android.content.Context
 import app.chompass.data.GoalRecalcTierOverride
@@ -11,7 +12,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material3.Icon
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -24,17 +24,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Add
-import androidx.compose.material.icons.outlined.AutoAwesome
-import androidx.compose.material.icons.outlined.DataUsage
-import androidx.compose.material.icons.outlined.Edit
-import androidx.compose.material.icons.outlined.Language
-import androidx.compose.material.icons.outlined.LocalFireDepartment
-import androidx.compose.material.icons.outlined.Restaurant
-import androidx.compose.material.icons.outlined.Speed
-import androidx.compose.material.icons.outlined.Straighten
-import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -639,12 +628,12 @@ internal fun SettingsSheets(
                     SettingRow(
                         stringResource(R.string.settings_profile_add),
                         "",
-                        icon = Icons.Outlined.Add
+                        icon = AvenIcons.Outlined.Add
                     ) { onOpenSheet?.invoke(SettingsSheet.ADD_PROFILE_NAME) ?: onDismiss() }
                     SettingRow(
                         stringResource(R.string.settings_profile_rename),
                         ui.activeProfile?.name ?: "",
-                        icon = Icons.Outlined.Edit
+                        icon = AvenIcons.Outlined.Edit
                     ) { onOpenSheet?.invoke(SettingsSheet.PROFILE_RENAME) ?: onDismiss() }
                 }
                 SettingsSheet.ADD_PROFILE_NAME -> TextFieldSheet(
@@ -767,8 +756,8 @@ internal fun SettingsSheets(
                     onSelect = { mode -> vm.setDietMode(mode); onDismiss() },
                     icon = {
                         when (it) {
-                            DietMode.STANDARD -> Icons.Outlined.Restaurant
-                            DietMode.KETO -> Icons.Outlined.LocalFireDepartment
+                            DietMode.STANDARD -> AvenIcons.Outlined.Restaurant
+                            DietMode.KETO -> AvenIcons.Outlined.LocalFireDepartment
                         }
                     }
                 )
@@ -786,8 +775,8 @@ internal fun SettingsSheets(
                     onSelect = { mode -> vm.setKetoCarbMode(mode); onDismiss() },
                     icon = {
                         when (it) {
-                            KetoCarbMode.ADAPTIVE -> Icons.Outlined.AutoAwesome
-                            KetoCarbMode.MANUAL -> Icons.Outlined.Tune
+                            KetoCarbMode.ADAPTIVE -> AvenIcons.Outlined.AutoAwesome
+                            KetoCarbMode.MANUAL -> AvenIcons.Outlined.Tune
                         }
                     }
                 )
@@ -873,7 +862,7 @@ internal fun SettingsSheets(
                         vm.setWeightUnit(if (metric) "kg" else "lbs")
                         onDismiss()
                     },
-                    icon = { if (it) Icons.Outlined.Straighten else Icons.Outlined.Speed },
+                    icon = { if (it) AvenIcons.Outlined.Straighten else AvenIcons.Outlined.Speed },
                 )
                 SettingsSheet.ENERGY_UNIT -> ListSheet(
                     title = stringResource(R.string.settings_energy_unit),
@@ -883,7 +872,7 @@ internal fun SettingsSheets(
                     },
                     selected = { it == ui.energyUnit },
                     onSelect = { vm.setEnergyUnit(it); onDismiss() },
-                    icon = { _ -> Icons.Outlined.LocalFireDepartment },
+                    icon = { _ -> AvenIcons.Outlined.LocalFireDepartment },
                 )
                 SettingsSheet.APPEARANCE -> ListSheet(
                     title = stringResource(R.string.sheet_appearance),
@@ -933,7 +922,7 @@ internal fun SettingsSheets(
                     label = { it.second },
                     selected = { it.first == ui.appLanguage },
                     onSelect = { vm.setAppLanguage(it.first); onDismiss() },
-                    icon = { Icons.Outlined.Language }
+                    icon = { AvenIcons.Outlined.Language }
                 )
                 SettingsSheet.FOOD_LOG_SORT -> ListSheet(
                     title = stringResource(R.string.settings_food_log_sort),
@@ -1373,7 +1362,7 @@ internal fun OptionalNutrientGoalRow(
             .padding(horizontal = 16.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        SettingsIconBubble(icon = Icons.Outlined.DataUsage, tint = accent)
+        SettingsIconBubble(icon = AvenIcons.Outlined.DataUsage, tint = accent)
         Spacer(Modifier.width(SettingsIconGap))
         Column(Modifier.weight(1f)) {
             Text(
@@ -1396,7 +1385,7 @@ internal fun OptionalNutrientGoalRow(
         )
         Spacer(Modifier.width(8.dp))
         Icon(
-            Icons.AutoMirrored.Filled.KeyboardArrowRight,
+            AvenIcons.AutoMirrored.Filled.KeyboardArrowRight,
             contentDescription = null,
             tint = MaterialTheme.colorScheme.outline,
             modifier = Modifier.size(18.dp)

@@ -1,8 +1,6 @@
 package app.chompass.ui.settings
 
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Refresh
-import androidx.compose.material.icons.outlined.SmartToy
+import app.chompass.ui.icons.AvenIcons
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
@@ -18,7 +16,7 @@ internal fun SettingsFallbackSection(ui: SettingsUiState, vm: SettingsViewModel,
         ToggleRow(
             stringResource(R.string.settings_enable_fallback),
             ui.fallbackEnabled,
-            icon = Icons.Outlined.Refresh,
+            icon = AvenIcons.Outlined.Refresh,
             onChange = { vm.setFallbackEnabled(it) }
         )
         if (ui.fallbackEnabled) {
@@ -26,7 +24,7 @@ internal fun SettingsFallbackSection(ui: SettingsUiState, vm: SettingsViewModel,
             SettingRow(
                 stringResource(R.string.settings_profile_fallback),
                 ui.fallbackProfile?.name ?: stringResource(R.string.settings_profile_fallback_none),
-                icon = Icons.Outlined.SmartToy
+                icon = AvenIcons.Outlined.SmartToy
             ) { onOpenSheet(SettingsSheet.FALLBACK_PROFILE) }
             SettingFootnote(stringResource(R.string.settings_fallback_footer))
             // Codeberg #54: an on-device fallback is a different model, and switching

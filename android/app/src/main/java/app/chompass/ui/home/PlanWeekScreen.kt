@@ -1,5 +1,6 @@
 package app.chompass.ui.home
 
+import app.chompass.ui.icons.AvenIcons
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
@@ -13,10 +14,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -294,7 +291,7 @@ internal fun PlanWeekScreen(
                 modifier = Modifier.minimumInteractiveComponentSize(),
             ) {
                 Icon(
-                    Icons.AutoMirrored.Filled.KeyboardArrowLeft,
+                    AvenIcons.AutoMirrored.Filled.KeyboardArrowLeft,
                     contentDescription = stringResource(R.string.cd_plan_week_prev),
                 )
             }
@@ -314,7 +311,7 @@ internal fun PlanWeekScreen(
                 modifier = Modifier.minimumInteractiveComponentSize(),
             ) {
                 Icon(
-                    Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                    AvenIcons.AutoMirrored.Filled.KeyboardArrowRight,
                     contentDescription = stringResource(R.string.cd_plan_week_next),
                 )
             }
@@ -397,7 +394,7 @@ private fun PlanWeekDaySection(
             )
             IconButton(onClick = onAdd, modifier = Modifier.minimumInteractiveComponentSize()) {
                 Icon(
-                    Icons.Filled.Add,
+                    AvenIcons.Filled.Add,
                     contentDescription = stringResource(R.string.plan_week_add_meal),
                     tint = MaterialTheme.colorScheme.primary,
                 )

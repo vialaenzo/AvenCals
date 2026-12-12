@@ -1,8 +1,6 @@
 package app.chompass.ui.settings
 
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.DataUsage
-import androidx.compose.material.icons.outlined.LocalFireDepartment
+import app.chompass.ui.icons.AvenIcons
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
@@ -31,7 +29,7 @@ internal fun SettingsNutritionTargetsSection(
                     BusyToggleRow(
                         label = stringResource(R.string.settings_energy_goals),
                         checked = ui.healthEnergyGoalsEnabled,
-                        icon = Icons.Outlined.LocalFireDepartment,
+                        icon = AvenIcons.Outlined.LocalFireDepartment,
                         // Only show recalc activity here when the recalculation
                         // actually consults Health Connect: measuredEnergyTdeeIfEnabled
                         // returns null (and the prompt skips the measured TDEE) unless
@@ -61,7 +59,7 @@ internal fun SettingsNutritionTargetsSection(
                     LockableGoalRow(
                         label = stringResource(R.string.settings_calories),
                         value = energyText(p.effectiveCalories),
-                        icon = Icons.Outlined.LocalFireDepartment,
+                        icon = AvenIcons.Outlined.LocalFireDepartment,
                         locked = p.caloriesLocked,
                         onClick = { openGoal(SettingsSheet.CALORIES) },
                         onToggleLock = vm::toggleCaloriesLock,
@@ -78,7 +76,7 @@ internal fun SettingsNutritionTargetsSection(
                                 )
                             else -> gramsText(p.effectiveProtein.toDouble())
                         },
-                        icon = Icons.Outlined.DataUsage,
+                        icon = AvenIcons.Outlined.DataUsage,
                         iconTint = AppColors.Protein,
                         locked = p.isMacroLocked(AutoBalanceMacro.PROTEIN) ||
                             (p.proteinTargetMode.usesRate && p.proteinGramsPerKg != null),
@@ -91,7 +89,7 @@ internal fun SettingsNutritionTargetsSection(
                     LockableGoalRow(
                         label = stringResource(R.string.macro_carbs),
                         value = gramsText(p.effectiveCarbs.toDouble()),
-                        icon = Icons.Outlined.DataUsage,
+                        icon = AvenIcons.Outlined.DataUsage,
                         iconTint = AppColors.Carbs,
                         locked = p.isMacroLocked(AutoBalanceMacro.CARBS),
                         onClick = { openGoal(SettingsSheet.CARBS) },
@@ -103,7 +101,7 @@ internal fun SettingsNutritionTargetsSection(
                     LockableGoalRow(
                         label = stringResource(R.string.macro_fat),
                         value = gramsText(p.effectiveFat.toDouble()),
-                        icon = Icons.Outlined.DataUsage,
+                        icon = AvenIcons.Outlined.DataUsage,
                         iconTint = AppColors.Fat,
                         locked = p.isMacroLocked(AutoBalanceMacro.FAT),
                         onClick = { openGoal(SettingsSheet.FAT) },
@@ -115,7 +113,7 @@ internal fun SettingsNutritionTargetsSection(
                     SettingRow(
                         stringResource(R.string.settings_other_nutrient_goals),
                         optionalNutrientSummary(ui.optionalNutrientGoals),
-                        icon = Icons.Outlined.DataUsage
+                        icon = AvenIcons.Outlined.DataUsage
                     ) { nav.navigate(ChompassRoutes.OPTIONAL_NUTRIENT_GOALS) }
         }
     }

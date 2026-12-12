@@ -1,7 +1,6 @@
 package app.chompass.ui.settings
 
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Notes
+import app.chompass.ui.icons.AvenIcons
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -44,7 +43,7 @@ fun NotesSettingsScreen(
             ToggleRow(
                 stringResource(R.string.settings_notes_tracking),
                 ui.dailyNotesEnabled,
-                icon = Icons.Outlined.Notes,
+                icon = AvenIcons.Outlined.Notes,
                 onChange = vm::setDailyNotesEnabled,
             )
         }

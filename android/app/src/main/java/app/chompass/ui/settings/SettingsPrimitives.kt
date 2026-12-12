@@ -1,5 +1,6 @@
 package app.chompass.ui.settings
 
+import app.chompass.ui.icons.AvenIcons
 import androidx.compose.foundation.background
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.clickable
@@ -17,26 +18,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.UnfoldMore
-import androidx.compose.material.icons.outlined.Info
-import androidx.compose.material.icons.automirrored.outlined.DirectionsRun
-import androidx.compose.material.icons.automirrored.outlined.DirectionsWalk
-import androidx.compose.material.icons.automirrored.filled.TrendingDown
-import androidx.compose.material.icons.automirrored.filled.TrendingFlat
-import androidx.compose.material.icons.automirrored.outlined.TrendingUp
-import androidx.compose.material.icons.outlined.DarkMode
-import androidx.compose.material.icons.outlined.FitnessCenter
-import androidx.compose.material.icons.outlined.LightMode
-import androidx.compose.material.icons.outlined.LocalDining
-import androidx.compose.material.icons.outlined.Male
-import androidx.compose.material.icons.outlined.Female
-import androidx.compose.material.icons.outlined.Wc
-import androidx.compose.material.icons.outlined.SelfImprovement
-import androidx.compose.material.icons.outlined.SettingsBrightness
-import androidx.compose.material.icons.outlined.SportsMartialArts
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -276,7 +257,7 @@ internal fun SettingRow(
         Spacer(Modifier.weight(1f))
         Box {
             Icon(
-                if (inlineMenu) Icons.Filled.UnfoldMore else Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                if (inlineMenu) AvenIcons.Filled.UnfoldMore else AvenIcons.AutoMirrored.Filled.KeyboardArrowRight,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.outline,
                 modifier = Modifier
@@ -313,7 +294,7 @@ internal fun ActivityLevelSettingRow(
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        SettingsIconBubble(icon = Icons.AutoMirrored.Outlined.DirectionsRun)
+        SettingsIconBubble(icon = AvenIcons.AutoMirrored.Outlined.DirectionsRun)
         Spacer(Modifier.width(SettingsIconGap))
         Column(
             modifier = Modifier
@@ -337,7 +318,7 @@ internal fun ActivityLevelSettingRow(
             overflow = TextOverflow.Ellipsis
         )
         Icon(
-            Icons.Filled.UnfoldMore,
+            AvenIcons.Filled.UnfoldMore,
             contentDescription = null,
             tint = MaterialTheme.colorScheme.outline,
             modifier = Modifier.size(18.dp)
@@ -394,7 +375,7 @@ internal fun LockableGoalRow(
         // Goal, Activity Level), so the row body reads as editable at a glance
         // instead of a static value next to the lock chip (#162).
         Icon(
-            Icons.Filled.UnfoldMore,
+            AvenIcons.Filled.UnfoldMore,
             contentDescription = null,
             tint = MaterialTheme.colorScheme.outline,
             modifier = Modifier.size(18.dp)
@@ -478,7 +459,7 @@ internal fun CustomInstructionsBlock(
             modifier = Modifier.fillMaxWidth()
         ) {
             Icon(
-                Icons.Filled.Check,
+                AvenIcons.Filled.Check,
                 contentDescription = null,
                 tint = if (hasChanges) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
                 modifier = Modifier.size(18.dp)
@@ -562,7 +543,7 @@ internal fun ToggleRowWithInfo(
         )
         IconButton(onClick = onInfo, modifier = Modifier.size(36.dp)) {
             Icon(
-                Icons.Outlined.Info,
+                AvenIcons.Outlined.Info,
                 contentDescription = stringResource(R.string.action_info),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.size(18.dp)
@@ -626,7 +607,7 @@ internal fun BusyToggleRow(
         if (onInfo != null) {
             IconButton(onClick = onInfo, modifier = Modifier.size(36.dp)) {
                 Icon(
-                    Icons.Outlined.Info,
+                    AvenIcons.Outlined.Info,
                     contentDescription = stringResource(R.string.action_info),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.size(18.dp)
@@ -668,29 +649,29 @@ internal fun birthdayDisplay(profile: UserProfile): String {
 
 // Closest Material mappings for the iOS SF Symbols used in picker rows.
 internal fun genderIcon(g: Gender): ImageVector = when (g) {
-    Gender.MALE -> Icons.Outlined.Male
-    Gender.FEMALE -> Icons.Outlined.Female
-    Gender.OTHER -> Icons.Outlined.Wc
+    Gender.MALE -> AvenIcons.Outlined.Male
+    Gender.FEMALE -> AvenIcons.Outlined.Female
+    Gender.OTHER -> AvenIcons.Outlined.Wc
 }
 
 internal fun activityIcon(a: ActivityLevel): ImageVector = when (a) {
-    ActivityLevel.SEDENTARY -> Icons.Outlined.SelfImprovement
-    ActivityLevel.LIGHT -> Icons.AutoMirrored.Outlined.DirectionsWalk
-    ActivityLevel.MODERATE -> Icons.AutoMirrored.Outlined.DirectionsRun
-    ActivityLevel.ACTIVE -> Icons.Outlined.LocalDining
-    ActivityLevel.VERY_ACTIVE -> Icons.Outlined.FitnessCenter
-    ActivityLevel.EXTRA_ACTIVE -> Icons.Outlined.SportsMartialArts
+    ActivityLevel.SEDENTARY -> AvenIcons.Outlined.SelfImprovement
+    ActivityLevel.LIGHT -> AvenIcons.AutoMirrored.Outlined.DirectionsWalk
+    ActivityLevel.MODERATE -> AvenIcons.AutoMirrored.Outlined.DirectionsRun
+    ActivityLevel.ACTIVE -> AvenIcons.Outlined.LocalDining
+    ActivityLevel.VERY_ACTIVE -> AvenIcons.Outlined.FitnessCenter
+    ActivityLevel.EXTRA_ACTIVE -> AvenIcons.Outlined.SportsMartialArts
 }
 
 internal fun goalIcon(g: WeightGoal): ImageVector = when (g) {
-    WeightGoal.LOSE -> Icons.AutoMirrored.Filled.TrendingDown
-    WeightGoal.MAINTAIN -> Icons.AutoMirrored.Filled.TrendingFlat
-    WeightGoal.GAIN -> Icons.AutoMirrored.Outlined.TrendingUp
+    WeightGoal.LOSE -> AvenIcons.AutoMirrored.Filled.TrendingDown
+    WeightGoal.MAINTAIN -> AvenIcons.AutoMirrored.Filled.TrendingFlat
+    WeightGoal.GAIN -> AvenIcons.AutoMirrored.Outlined.TrendingUp
 }
 
 internal fun appearanceIcon(key: String): ImageVector = when (key) {
-    "light" -> Icons.Outlined.LightMode
-    "dark" -> Icons.Outlined.DarkMode
-    "oled" -> Icons.Outlined.DarkMode
-    else -> Icons.Outlined.SettingsBrightness
+    "light" -> AvenIcons.Outlined.LightMode
+    "dark" -> AvenIcons.Outlined.DarkMode
+    "oled" -> AvenIcons.Outlined.DarkMode
+    else -> AvenIcons.Outlined.SettingsBrightness
 }

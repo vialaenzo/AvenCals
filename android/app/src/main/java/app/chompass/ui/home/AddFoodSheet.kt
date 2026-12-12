@@ -1,5 +1,6 @@
 package app.chompass.ui.home
 
+import app.chompass.ui.icons.AvenIcons
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -17,14 +18,12 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.imePadding
-import androidx.compose.material.icons.Icons
 import app.chompass.services.grounding.GroundedEntryFeature
 import app.chompass.ui.components.pressScale
 import app.chompass.ui.theme.AppMotion
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.SheetState
 import androidx.compose.material3.SheetValue
@@ -370,7 +369,7 @@ internal fun AddFoodSheetContent(
                     onClick = { dismissKeyboard(); onNewRecipe() },
                     variant = AvenButtonVariant.Tonal,
                     compact = true,
-                    icon = Icons.Filled.Add,
+                    icon = AvenIcons.Filled.Add,
                 )
                 AvenButton(
                     text = stringResource(R.string.recipe_manage),

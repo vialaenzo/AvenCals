@@ -1,5 +1,6 @@
 package app.chompass.ui.settings
 
+import app.chompass.ui.icons.AvenIcons
 import app.chompass.ui.components.ChompassPrimaryButton
 import androidx.compose.foundation.clickable
 import androidx.compose.runtime.LaunchedEffect
@@ -17,9 +18,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.KeyboardArrowDown
-import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -251,14 +249,14 @@ private fun MealCatalogRow(
                 enabled = canMoveUp,
                 modifier = Modifier.minimumInteractiveComponentSize(),
             ) {
-                Icon(Icons.Filled.KeyboardArrowUp, contentDescription = stringResource(R.string.cd_move_up))
+                Icon(AvenIcons.Filled.KeyboardArrowUp, contentDescription = stringResource(R.string.cd_move_up))
             }
             IconButton(
                 onClick = onMoveDown,
                 enabled = canMoveDown,
                 modifier = Modifier.minimumInteractiveComponentSize(),
             ) {
-                Icon(Icons.Filled.KeyboardArrowDown, contentDescription = stringResource(R.string.cd_move_down))
+                Icon(AvenIcons.Filled.KeyboardArrowDown, contentDescription = stringResource(R.string.cd_move_down))
             }
         }
         Column(Modifier.weight(1f)) {
