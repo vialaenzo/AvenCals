@@ -1,5 +1,6 @@
 package app.chompass.ui.home
 
+import app.chompass.services.logStreakFlow
 import app.chompass.ui.icons.AvenIcons
 import android.Manifest
 import android.content.Context
@@ -488,6 +489,10 @@ fun HomeScreen(
     val today = LocalDate.now()
     val selectedDate = ui.date
     val isToday = selectedDate == today
+    // Logging streak beside « Aujourd'hui » (days in a row with a logged food).
+    val logStreak by remember(container, today) { logStreakFlow(container, today) }
+        .collectAsState(initial = null)
+    var showStreakDialog by remember { mutableStateOf(false) }
     val isDark = isDarkTheme()
     val mealGroups = remember(ui.todayEntries, ui.foodLogSortOrder) {
         foodLogMealGroups(ui.todayEntries, ui.foodLogSortOrder)
@@ -774,13 +779,23 @@ fun HomeScreen(
                         ) { date ->
                             Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                                 if (date == today) {
-                                    Text(
-                                        stringResource(R.string.home_today),
-                                        style = AvenType.titleSection,
-                                        color = AvenTheme.colors.onSurface,
-                                        maxLines = 1,
-                                        modifier = Modifier.semantics { heading() },
-                                    )
+                                    // Mockup: the streak pill sits 8 after the title,
+                                    // the pair centred between the chevrons.
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(AvenSpace.s8),
+                                    ) {
+                                        Text(
+                                            stringResource(R.string.home_today),
+                                            style = AvenType.titleSection,
+                                            color = AvenTheme.colors.onSurface,
+                                            maxLines = 1,
+                                            modifier = Modifier.semantics { heading() },
+                                        )
+                                        logStreak?.let { streak ->
+                                            StreakChip(streak = streak, onClick = { showStreakDialog = true })
+                                        }
+                                    }
                                 } else {
                                     val jumpCd = stringResource(R.string.home_jump_to_today)
                                     // Date plus a Today pill: the whole strip jumps back,
@@ -832,6 +847,11 @@ fun HomeScreen(
                             label = nextDayLabel,
                             onClick = { vm.setSelectedDate(selectedDate.plusDays(1)) },
                         )
+                    }
+                    if (showStreakDialog) {
+                        logStreak?.let { streak ->
+                            StreakDialog(streak = streak, onDismiss = { showStreakDialog = false })
+                        }
                     }
                     val baseGoal = ui.gaugeBaseCalorieGoal
                     val activeCalories = ui.displayActiveCalories
