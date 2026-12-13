@@ -3,8 +3,11 @@
 # released. It also runs on main after each merge (tests only, the release is
 # release.yml): GitHub only shares caches from the default branch with pull
 # requests, so this keeps the Gradle and Robolectric caches warm for them.
-# Run it by hand on any branch via "Run workflow". The debug APK is kept as a
-# workflow artifact for quick manual installs (app.avencals.debug).
+# Run it by hand on any branch via "Run workflow". The debug APK is built on
+# every run (it checks the debug build), but kept as a workflow artifact for
+# quick manual installs (app.avencals.debug) only on main and manual runs, for
+# 3 days: one ~58 MB APK per pull request push filled the artifact storage
+# quota. A failed upload (quota hit) never fails the job.
 name: CI
 
 on:
@@ -83,14 +86,17 @@ jobs:
         run: ./gradlew :app:assembleDebug
 
       - name: Upload debug APK
+        if: github.event_name != 'pull_request'
+        continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
           name: AvenCals-debug-apk
           path: android/app/build/outputs/apk/debug/*.apk
-          retention-days: 14
+          retention-days: 3
 
       - name: Upload test reports on failure
         if: failure()
+        continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
           name: unit-test-reports
