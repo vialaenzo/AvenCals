@@ -458,6 +458,7 @@
     <string name="shortcut_barcode_long">Scan a barcode</string>
     <string name="add_food_sheet_title">Add food</string>
     <string name="add_food_quick_added">Food added · %1$s</string>
+    <string name="add_food_done">Done</string>
     <string name="cd_quick_add_food">Add %1$s</string>
     <string name="add_food_trackers_section">Trackers</string>
     <string name="add_food_log_time">Log time</string>

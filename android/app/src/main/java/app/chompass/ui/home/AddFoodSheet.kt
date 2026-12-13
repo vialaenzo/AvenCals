@@ -3,7 +3,9 @@ package app.chompass.ui.home
 import app.chompass.ui.icons.AvenIcons
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -163,7 +165,7 @@ fun AddFoodSheet(
 }
 
 /** Sheet body without ModalBottomSheet — used for JVM screenshot capture. */
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 internal fun AddFoodSheetContent(
     /** Non-null lets the results pane expand the sheet itself. */
@@ -399,15 +401,31 @@ internal fun AddFoodSheetContent(
         )
         }
     }
-        quickAdded?.let { ack ->
-            AvenInlineSnackbar(
-                message = stringResource(R.string.add_food_quick_added, mealLabel(ack.mealId)),
-                icon = AvenIcons.Filled.CheckCircle,
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .navigationBarsPadding()
-                    .padding(AvenSpace.s16),
-            )
+        // Bottom of the sheet, centred: the ⊕ confirmation, then « Terminer ».
+        // The ⊕ adds and keeps the sheet open, so after one or more adds the
+        // way out is « Terminer », not « Annuler » (nothing is undone). It
+        // steps aside while the keyboard is up, where it would sit on the rows.
+        val imeVisible = WindowInsets.isImeVisible
+        Column(
+            Modifier
+                .align(Alignment.BottomCenter)
+                .navigationBarsPadding()
+                .padding(AvenSpace.s16),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(AvenSpace.s12),
+        ) {
+            quickAdded?.let { ack ->
+                AvenInlineSnackbar(
+                    message = stringResource(R.string.add_food_quick_added, mealLabel(ack.mealId)),
+                    icon = AvenIcons.Filled.CheckCircle,
+                )
+            }
+            if (!imeVisible) {
+                AvenButton(
+                    text = stringResource(R.string.add_food_done),
+                    onClick = { dismissKeyboard(); onCancel() },
+                )
+            }
         }
     }
 }
@@ -420,11 +438,12 @@ private const val QUICK_ADD_SNACK_MS = 3_000L
 
 /**
  * Breathing room below the last row of whichever part of the sheet scrolls.
- * The sheet draws under the system navigation bar, so this is what keeps the
- * final row clear of it — but only once the user has scrolled that far, rather
- * than costing the pane the same height at every scroll position.
+ * The sheet draws under the system navigation bar and « Terminer » floats over
+ * its bottom, so this is what keeps the final row clear of both — but only once
+ * the user has scrolled that far, rather than costing the pane the same height
+ * at every scroll position. 60 for the bar, plus the 48 button and its 16.
  */
-private val ADD_FOOD_BOTTOM_SPACE = 60.dp
+private val ADD_FOOD_BOTTOM_SPACE = 124.dp
 
 /** Home with a static add-food sheet overlay for release screenshots (no ModalBottomSheet). */
 @OptIn(ExperimentalMaterial3Api::class)
