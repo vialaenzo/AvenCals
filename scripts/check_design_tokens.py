@@ -434,6 +434,7 @@ KOTLIN_CONTAINER_TEMPLATES = {
 KOTLIN_CONTAINER_BASELINE = {
     "app/chompass/ui/components/InAppCameraCaptureDialog.kt": {"Dialog": 1},  # full-screen camera
     "app/chompass/ui/home/BarcodeScannerContent.kt": {"Dialog": 1},  # full-screen scanner
+    "app/chompass/ui/progress/ProgressPhotosScreen.kt": {"Dialog": 1},  # full-screen photo viewer
     "app/chompass/ui/home/EditFoodEntrySheet.kt": {"DatePickerDialog": 1, "TimePickerDialog": 1},  # system pickers (setting)
     "app/chompass/ui/settings/ExportDiarySheet.kt": {"DatePickerDialog": 1},  # Material range calendar
 }
