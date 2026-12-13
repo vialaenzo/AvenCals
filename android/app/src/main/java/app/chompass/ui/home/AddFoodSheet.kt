@@ -341,9 +341,10 @@ internal fun AddFoodSheetContent(
         // AvenCals: the Recipes tab is the direct way in — create a recipe or
         // open the full list (edit / duplicate / delete) right from here.
         if (!searching && savedTab == SavedTab.RECIPES) {
+            // Centred under the tabs, like the tabs themselves.
             Row(
                 Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(AvenSpace.s8),
+                horizontalArrangement = Arrangement.spacedBy(AvenSpace.s8, Alignment.CenterHorizontally),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 AvenButton(
