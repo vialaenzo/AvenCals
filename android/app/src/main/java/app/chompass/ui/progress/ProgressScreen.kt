@@ -98,7 +98,13 @@ enum class TimeRange(@StringRes val labelRes: Int, val days: Int, val storageId:
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ProgressScreen(container: AppContainer, onOpenCustomize: (() -> Unit)? = null) {
+fun ProgressScreen(
+    container: AppContainer,
+    onOpenCustomize: (() -> Unit)? = null,
+    /** « Photos de progression »: the grid, and the camera straight away. */
+    onOpenPhotos: (() -> Unit)? = null,
+    onTakePhoto: (() -> Unit)? = null,
+) {
     val vm: ProgressViewModel = viewModel(factory = ProgressViewModel.Factory(container))
     val ui by vm.ui.collectAsState()
     val activity by vm.activity.collectAsState()
@@ -226,6 +232,12 @@ fun ProgressScreen(container: AppContainer, onOpenCustomize: (() -> Unit)? = nul
                     untrackedDays = ui.untrackedDays,
                     typeColorOf = typeColorOf,
                 )
+            }
+
+            if (onOpenPhotos != null && onTakePhoto != null) {
+                item(key = "progress-photos") {
+                    ProgressPhotosCard(onOpen = onOpenPhotos, onTakePhoto = onTakePhoto)
+                }
             }
 
             if (heavySectionsReady) {

@@ -137,6 +137,22 @@ internal fun NotificationTypeRows(
         ) { onOpenSheet(SettingsSheet.BODY_FAT_REMINDER_TIME) }
     }
     SettingsDivider()
+    // Monday progress photo: the tap opens the camera on the photos screen.
+    ToggleRow(
+        stringResource(R.string.settings_notif_progress_photo),
+        ui.progressPhotoReminderEnabled,
+        icon = AvenIcons.Outlined.PhotoCamera,
+        description = stringResource(R.string.settings_notif_progress_photo_desc),
+        onChange = vm::setProgressPhotoReminderEnabled
+    )
+    if (ui.progressPhotoReminderEnabled) {
+        ReminderTimeRow(
+            titleRes = R.string.settings_notif_progress_photo_time,
+            hour = ui.progressPhotoReminderMinutes / 60,
+            minute = ui.progressPhotoReminderMinutes % 60,
+        ) { onOpenSheet(SettingsSheet.PROGRESS_PHOTO_REMINDER_TIME) }
+    }
+    SettingsDivider()
     // Always visible: when water tracking is off this is disabled with a link to
     // the Water screen instead of being hidden (cross-link rule: never hide a
     // dependency — disable it and point at its owner).
@@ -182,6 +198,7 @@ internal fun NotificationTypeRows(
     val waterReminderEffective = ui.waterTrackingEnabled && ui.waterReminderEnabled
     val noneSelected = !ui.streakReminderEnabled &&
         !ui.mealRemindersEnabled &&
+        !ui.progressPhotoReminderEnabled &&
         !ui.dailySummaryEnabled &&
         !ui.ongoingSummaryEnabled &&
         !ui.weightReminderEnabled &&

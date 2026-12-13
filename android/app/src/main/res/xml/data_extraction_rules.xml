@@ -6,6 +6,8 @@
 <data-extraction-rules>
     <cloud-backup>
         <exclude domain="sharedpref" path="fudai_keychain.xml" />
+        <exclude domain="file" path="progress-photos/" />
+        <exclude domain="file" path="progress-photos-thumbs/" />
     </cloud-backup>
     <device-transfer>
         <exclude domain="sharedpref" path="fudai_keychain.xml" />

@@ -2993,4 +2993,24 @@ macros rééquilibrées au nouveau total calorique</string>
     <string name="settings_notif_meal_reminders">Rappels des repas</string>
     <string name="settings_notif_meal_reminders_desc">Petit-déjeuner, déjeuner, collation et dîner, chacun à son heure. Silencieux dès qu\'un aliment est noté pour ce repas.</string>
     <string name="settings_notif_meal_reminder_time">Rappel : %1$s</string>
+    <string name="progress_photos_title">Photos de progression</string>
+    <string name="progress_photos_hint">Même endroit, même lumière, même pose chaque semaine : c\'est ainsi que les changements se voient le mieux. Les photos restent uniquement sur ce téléphone.</string>
+    <string name="progress_photos_take">Prendre une photo</string>
+    <string name="progress_photos_pick">Depuis la galerie</string>
+    <string name="progress_photos_empty">Aucune photo pour l\'instant.</string>
+    <string name="progress_photos_card_empty">Une photo par semaine montre ce que la balance ne voit pas.</string>
+    <string name="progress_photos_delete_title">Supprimer cette photo ?</string>
+    <string name="progress_photos_delete_message">Elle est définitivement retirée de ce téléphone.</string>
+    <string name="notif_channel_progress_photo">Photo de progression</string>
+    <string name="notif_channel_progress_photo_desc">Chaque lundi, un rappel pour prendre votre photo de progression.</string>
+    <string name="notif_progress_photo_title">Photo du lundi</string>
+    <string name="notif_progress_photo_text">C\'est l\'heure de la photo de progression de la semaine.</string>
+    <string name="settings_notif_progress_photo">Photo de progression du lundi</string>
+    <string name="settings_notif_progress_photo_desc">Chaque lundi, ouvre l\'appareil photo. Silencieux si une photo a déjà été prise ce jour-là.</string>
+    <string name="settings_notif_progress_photo_time">Heure du rappel du lundi</string>
+    <plurals name="progress_photos_count">
+        <item quantity="one">%1$d photo · dernière le %2$s</item>
+        <item quantity="many">%1$d photos · dernière le %2$s</item>
+        <item quantity="other">%1$d photos · dernière le %2$s</item>
+    </plurals>
 </resources>
