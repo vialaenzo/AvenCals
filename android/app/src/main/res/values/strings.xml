@@ -3057,4 +3057,7 @@
         <item quantity="one">Log a food today to reach %1$d day.</item>
         <item quantity="other">Log a food today to reach %1$d days.</item>
     </plurals>
+    <string name="home_menu_read_label">Read a nutrition label</string>
+    <string name="label_ocr_default_name">Scanned label</string>
+    <string name="label_ocr_unreadable">Could not read the nutrition table. Frame only the table, flat and well lit, then try again.</string>
 </resources>

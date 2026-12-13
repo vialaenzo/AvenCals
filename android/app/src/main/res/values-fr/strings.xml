@@ -3038,4 +3038,7 @@ macros rééquilibrées au nouveau total calorique</string>
         <item quantity="many">Notez un aliment aujourd\'hui pour passer à %1$d jours.</item>
         <item quantity="other">Notez un aliment aujourd\'hui pour passer à %1$d jours.</item>
     </plurals>
+    <string name="home_menu_read_label">Lire une étiquette</string>
+    <string name="label_ocr_default_name">Étiquette scannée</string>
+    <string name="label_ocr_unreadable">Impossible de lire le tableau nutritionnel. Cadrez uniquement le tableau, bien à plat et éclairé, puis réessayez.</string>
 </resources>

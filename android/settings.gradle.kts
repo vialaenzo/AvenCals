@@ -16,7 +16,7 @@ dependencyResolutionManagement {
     repositories {
         google()
         mavenCentral()
-        maven { url = uri("https://jitpack.io") } // blessed-kotlin (vendored openScale drivers)
+        maven { url = uri("https://jitpack.io") } // blessed-kotlin (vendored openScale drivers), Tesseract4Android
     }
 }
 

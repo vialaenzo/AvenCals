@@ -131,6 +131,8 @@ internal fun AddFoodQueryRow(
     onSavedMeals: () -> Unit,
     onManual: () -> Unit,
     onCopyFromDay: () -> Unit,
+    /** Nutrition label read on the phone (Tesseract), no AI. */
+    onReadLabel: () -> Unit = {},
     onManualActive: () -> Unit,
     onQueue: () -> Unit,
     onGrounded: () -> Unit,
@@ -228,6 +230,7 @@ internal fun AddFoodQueryRow(
                     onSavedMeals = onSavedMeals,
                     onManual = onManual,
                     onCopyFromDay = onCopyFromDay,
+                    onReadLabel = onReadLabel,
                     onManualActive = onManualActive,
                     onQueue = onQueue,
                     onGrounded = onGrounded,
@@ -1136,6 +1139,8 @@ private fun AddFoodMoreButton(
     onSavedMeals: () -> Unit,
     onManual: () -> Unit,
     onCopyFromDay: () -> Unit,
+    /** Nutrition label read on the phone (Tesseract), no AI. */
+    onReadLabel: () -> Unit = {},
     onManualActive: () -> Unit,
     onQueue: () -> Unit,
     onGrounded: () -> Unit,
@@ -1200,6 +1205,11 @@ private fun AddFoodMoreButton(
                 label = stringResource(R.string.home_menu_copy_from_day),
                 leadingIcon = AvenIcons.Filled.CalendarMonth,
             ) { open = false; onCopyFromDay() }
+            // Works with AI off: on-device OCR of the nutrition table.
+            SheetGlassDropdownMenuItem(
+                label = stringResource(R.string.home_menu_read_label),
+                leadingIcon = AvenIcons.Filled.Description,
+            ) { open = false; onReadLabel() }
             SheetGlassDropdownMenuItem(
                 label = stringResource(R.string.home_menu_manual_active),
                 leadingIcon = AvenIcons.AutoMirrored.Filled.DirectionsRun,

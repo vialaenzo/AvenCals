@@ -239,6 +239,8 @@ dependencies {
     implementation(libs.androidx.camera.lifecycle)
     implementation(libs.androidx.camera.view)
     implementation(libs.zxing.cpp.android)
+    // On-device nutrition-label OCR (no AI): Tesseract 5, Apache-2.0, from JitPack.
+    implementation(libs.tesseract4android)
     implementation(libs.okhttp)
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.kotlinx.coroutines.android)
