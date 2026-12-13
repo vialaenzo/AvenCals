@@ -1852,7 +1852,14 @@ class FoodAnalysisService(
         }
     }
 
-    suspend fun analyzeNutritionLabel(imageBytes: ByteArray, servingGrams: Double): FoodAnalysis {
+    suspend fun analyzeNutritionLabel(imageBytes: ByteArray, servingGrams: Double): FoodAnalysis =
+        readNutritionLabel(imageBytes).scaled(servingGrams)
+
+    /**
+     * Per-100 g values (and the printed serving) read by the AI provider: the
+     * « Avec l'IA » choice of « Lire une étiquette » (LabelReaderMode.AI).
+     */
+    suspend fun readNutritionLabel(imageBytes: ByteArray): NutritionLabelAnalysis {
         val prompt = """
             Read this nutrition facts label and extract per-100g values. If the label only shows per-serving, normalize using the serving size listed on the label.
             Respond ONLY with JSON:
@@ -1862,7 +1869,7 @@ class FoodAnalysisService(
         """.trimIndent()
         val raw = callAi(prompt, imageBytes, op = "analyzeLabel")
         val analysis = PerfLog.measure("analyzeLabel", "parse", "chars=${raw.length}") { FoodJsonParser.parseLabel(raw) }
-        return addingFallbackServingUnits(analysis, imageBytes).scaled(servingGrams)
+        return addingFallbackServingUnits(analysis, imageBytes)
     }
 
     // -- Diet mode ---------------------------------------------------------

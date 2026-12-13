@@ -575,6 +575,14 @@ internal fun SettingsSheets(
                     selected = { it == ui.servingUnitInferenceMode },
                     onSelect = { vm.setServingUnitInferenceMode(it); onDismiss() }
                 )
+                SettingsSheet.LABEL_READER_MODE -> ListSheet(
+                    title = stringResource(R.string.settings_label_reader),
+                    items = app.chompass.models.LabelReaderMode.entries,
+                    label = { stringResource(it.displayNameRes) },
+                    subtitle = { stringResource(it.subtitleRes) },
+                    selected = { it == ui.labelReaderMode },
+                    onSelect = { vm.setLabelReaderMode(it); onDismiss() }
+                )
                 SettingsSheet.SERVING_UNIT_HEURISTICS -> ServingUnitHeuristicsSheet(
                     settings = ui.heuristicServingUnitSettings,
                     onToggle = vm::setHeuristicRuleEnabled,

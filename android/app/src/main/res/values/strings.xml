@@ -3060,4 +3060,10 @@
     <string name="home_menu_read_label">Read a nutrition label</string>
     <string name="label_ocr_default_name">Scanned label</string>
     <string name="label_ocr_unreadable">Could not read the nutrition table. Frame only the table, flat and well lit, then try again.</string>
+    <string name="settings_label_reader">Nutrition label reading</string>
+    <string name="label_reader_local">On the phone</string>
+    <string name="label_reader_local_subtitle">Tesseract reads the table on your phone: no AI, no network, nothing leaves the device.</string>
+    <string name="label_reader_ai">With AI</string>
+    <string name="label_reader_ai_subtitle">Your AI provider reads the photo; it can also catch the product name. If it fails, the label is read on the phone.</string>
+    <string name="label_reader_ai_off">On the phone (AI is off)</string>
 </resources>
