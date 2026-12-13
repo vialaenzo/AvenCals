@@ -195,6 +195,12 @@ internal fun HomeTrackersGroup(
     }
 }
 
+/**
+ * Space above « Suivis », under the macro card. Tighter than the 24 between
+ * Home groups: the card's « Voir plus » already sits on a 48 dp touch target.
+ */
+internal val SuivisTopGap = AvenSpace.s12
+
 /** Section title of a Home group (mockup `.a-ghd`): `title-section`, 4 in from the card edge. */
 @Composable
 internal fun HomeGroupHeader(title: String, modifier: Modifier = Modifier) {

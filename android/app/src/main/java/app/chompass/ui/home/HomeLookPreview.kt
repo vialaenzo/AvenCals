@@ -164,7 +164,7 @@ internal fun HomeLookPreview(
                 }
             }
             if (display.showSteps) {
-                Spacer(Modifier.height(AvenSpace.s24))
+                Spacer(Modifier.height(SuivisTopGap))
                 HomeTrackersGroup(
                     entries = listOf(
                         HomeTrackerEntry("steps", HomeTrackerIcons.Steps, AvenTheme.colors.primary) {

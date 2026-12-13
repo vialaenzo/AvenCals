@@ -866,7 +866,7 @@ fun HomeScreen(
                         )
                     }
                     // Design v3 (mockup): the gauge, the macro card 8 below with « Voir
-                    // plus » inside it, then « Suivis » 24 below as one grouped list
+                    // plus » inside it, then « Suivis » 12 below as one grouped list
                     // (steps, fasting, water, nicotine, caffeine; E2).
                     // Current/goal resolved once per state change instead of
                     // per card per recomposition (current() scans the day's
@@ -1107,7 +1107,10 @@ fun HomeScreen(
                         }
                     }
                     if (trackerEntries.isNotEmpty()) {
-                        Spacer(Modifier.height(AvenSpace.s24))
+                        // 12, not the 24 between groups: « Voir plus » already
+                        // ends the card on its 48 dp touch target, so 24 more
+                        // left « Suivis » looking cut off from it.
+                        Spacer(Modifier.height(SuivisTopGap))
                         HomeTrackersGroup(
                             entries = trackerEntries,
                             modifier = Modifier.padding(horizontal = 16.dp),
