@@ -301,7 +301,7 @@ internal fun CalcFormulaCard(
                 )
                 if (url != null) {
                     Text(
-                        "Open source ↗",
+                        stringResource(R.string.calc_methods_open_source),
                         style = MaterialTheme.typography.bodySmall,
                         fontWeight = FontWeight.Medium,
                         color = MaterialTheme.colorScheme.primary,

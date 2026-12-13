@@ -2991,4 +2991,22 @@
         <string name="food_no_weight">no weight</string>
     <string name="recipe_set_weight">Set weight</string>
     <string name="recipe_set_weight_label">Weight of this amount of %1$s</string>
+    <string name="adaptive_note_locked">Calories are locked, so Adaptive Goals did not change them.</string>
+    <string name="adaptive_note_raised_to_floor">Adaptive Goals raised calories to %1$d kcal, the safety floor (never below your estimated resting burn or 1,200 kcal).</string>
+    <string name="adaptive_note_needs_data">Adaptive Goals needs about four weeks of weigh-ins (%1$d readings spanning %2$d days) and %3$d logged food days, or Health Connect energy data, before changing calories.</string>
+    <string name="adaptive_note_on_pace">Your recent trend is close to your selected goal pace, so Adaptive Goals did not change calories this week.</string>
+    <string name="adaptive_note_at_floor">Adaptive Goals did not lower calories because your current target is already at the safety floor.</string>
+    <string name="adaptive_note_at_ceiling">Adaptive Goals did not raise calories because your current target is already at the safety ceiling.</string>
+    <string name="adaptive_note_guardrails">Adaptive Goals checked your trend, but calorie guardrails kept this week\'s target unchanged.</string>
+    <string name="adaptive_note_adjusted_trend">Adaptive Goals adjusted calories by %1$s kcal to %2$d kcal based on your recent weight trend.</string>
+    <string name="adaptive_note_adjusted_burn">Adaptive Goals adjusted calories by %1$s kcal to %2$d kcal based on your Health Connect energy burn.</string>
+    <string name="adaptive_note_trend">Observed %1$s, target %2$s.</string>
+    <string name="adaptive_note_weekly_kg">%1$+.2f kg/week</string>
+    <string name="adaptive_note_day_types">Adjusted every day-type profile by the same amount; your new weekly average is %1$d kcal.</string>
+    <string name="calc_methods_open_source">Open source ↗</string>
+    <string name="nutrient_goals_separate">Separate from calorie, protein, carb, and fat goals.</string>
+    <string name="model_download_err_storage">Not enough free storage. Need at least %1$d MB free.</string>
+    <string name="model_download_err_integrity">Downloaded file failed integrity check. Please retry.</string>
+    <string name="model_download_err_storage_finish">Not enough free storage to complete the download. Free up space and retry.</string>
+    <string name="model_download_err_finalize">Could not finalize the downloaded model file.</string>
 </resources>

@@ -61,8 +61,32 @@ data class AdaptiveGoalResult(
     val profile: UserProfile,
     val changed: Boolean,
     val updatedCalories: Int?,
-    val message: String
+    /** English, for logs and tests. Shown to the user through [note] instead. */
+    val message: String,
+    /** What happened, for [AdaptiveGoalNote.text] to word in the app's language. */
+    val note: AdaptiveGoalNote? = null,
 )
+
+/** Why Adaptive Goals changed calories or left them alone. */
+sealed interface AdaptiveGoalNote {
+    data object Locked : AdaptiveGoalNote
+    data class RaisedToFloor(val floorKcal: Int) : AdaptiveGoalNote
+    data class NeedsMoreData(val weighIns: Int, val spanDays: Int, val foodDays: Int) : AdaptiveGoalNote
+    data object OnPace : AdaptiveGoalNote
+    data object AtFloor : AdaptiveGoalNote
+    data object AtCeiling : AdaptiveGoalNote
+    data object Guardrails : AdaptiveGoalNote
+    data class Adjusted(
+        val deltaKcal: Int,
+        val newKcal: Int,
+        val fromWeightTrend: Boolean,
+        /** Both set when the weight trend drove the change. */
+        val observedWeeklyKg: Double?,
+        val targetWeeklyKg: Double?,
+        /** Set with day types: the new average over every day-type profile. */
+        val weeklyAverageKcal: Int?,
+    ) : AdaptiveGoalNote
+}
 
 object AdaptiveGoalService {
     private const val MINIMUM_FOOD_DAYS = 4
@@ -127,7 +151,8 @@ object AdaptiveGoalService {
                 profile = profile,
                 changed = false,
                 updatedCalories = null,
-                message = "Calories are locked, so Adaptive Goals did not change them."
+                message = "Calories are locked, so Adaptive Goals did not change them.",
+                note = AdaptiveGoalNote.Locked,
             )
         }
         val forecast = WeightAnalysisService.compute(weights = weights, foods = foods, profile = profile)
@@ -148,7 +173,8 @@ object AdaptiveGoalService {
                 profile = lifted,
                 changed = true,
                 updatedCalories = safetyFloor,
-                message = "Adaptive Goals raised calories to $safetyFloor kcal, the safety floor (never below your estimated resting burn or 1,200 kcal)."
+                message = "Adaptive Goals raised calories to $safetyFloor kcal, the safety floor (never below your estimated resting burn or 1,200 kcal).",
+                note = AdaptiveGoalNote.RaisedToFloor(safetyFloor),
             )
         }
 
@@ -172,7 +198,8 @@ object AdaptiveGoalService {
                 profile = profile,
                 changed = false,
                 updatedCalories = null,
-                message = "Adaptive Goals needs about four weeks of weigh-ins ($MINIMUM_WEIGHT_ENTRIES readings spanning $MINIMUM_WEIGHT_SPAN_DAYS days) and $MINIMUM_FOOD_DAYS logged food days, or Health Connect energy data, before changing calories."
+                message = "Adaptive Goals needs about four weeks of weigh-ins ($MINIMUM_WEIGHT_ENTRIES readings spanning $MINIMUM_WEIGHT_SPAN_DAYS days) and $MINIMUM_FOOD_DAYS logged food days, or Health Connect energy data, before changing calories.",
+                note = AdaptiveGoalNote.NeedsMoreData(MINIMUM_WEIGHT_ENTRIES, MINIMUM_WEIGHT_SPAN_DAYS, MINIMUM_FOOD_DAYS),
             )
         }
 
@@ -181,7 +208,8 @@ object AdaptiveGoalService {
                 profile = profile,
                 changed = false,
                 updatedCalories = null,
-                message = "Your recent trend is close to your selected goal pace, so Adaptive Goals did not change calories this week."
+                message = "Your recent trend is close to your selected goal pace, so Adaptive Goals did not change calories this week.",
+                note = AdaptiveGoalNote.OnPace,
             )
         }
 
@@ -190,7 +218,8 @@ object AdaptiveGoalService {
                 profile = profile,
                 changed = false,
                 updatedCalories = null,
-                message = "Adaptive Goals did not lower calories because your current target is already at the safety floor."
+                message = "Adaptive Goals did not lower calories because your current target is already at the safety floor.",
+                note = AdaptiveGoalNote.AtFloor,
             )
         }
         if (limitedAdjustment > 0 && currentCalories >= safetyCeiling) {
@@ -198,7 +227,8 @@ object AdaptiveGoalService {
                 profile = profile,
                 changed = false,
                 updatedCalories = null,
-                message = "Adaptive Goals did not raise calories because your current target is already at the safety ceiling."
+                message = "Adaptive Goals did not raise calories because your current target is already at the safety ceiling.",
+                note = AdaptiveGoalNote.AtCeiling,
             )
         }
 
@@ -214,7 +244,8 @@ object AdaptiveGoalService {
                 profile = profile,
                 changed = false,
                 updatedCalories = null,
-                message = "Adaptive Goals checked your trend, but calorie guardrails kept this week's target unchanged."
+                message = "Adaptive Goals checked your trend, but calorie guardrails kept this week's target unchanged.",
+                note = AdaptiveGoalNote.Guardrails,
             )
         }
 
@@ -244,7 +275,15 @@ object AdaptiveGoalService {
             profile = nextProfile,
             changed = true,
             updatedCalories = newAverage ?: adjustedCalories,
-            message = "Adaptive Goals adjusted calories by $sign$signedAdjustment kcal to $adjustedCalories kcal based on $basis.$trendNote$dayTypesNote"
+            message = "Adaptive Goals adjusted calories by $sign$signedAdjustment kcal to $adjustedCalories kcal based on $basis.$trendNote$dayTypesNote",
+            note = AdaptiveGoalNote.Adjusted(
+                deltaKcal = signedAdjustment,
+                newKcal = adjustedCalories,
+                fromWeightTrend = hasWeightTrend,
+                observedWeeklyKg = observedWeeklyChangeKg.takeIf { hasWeightTrend },
+                targetWeeklyKg = targetWeeklyChangeKg.takeIf { hasWeightTrend && observedWeeklyChangeKg != null },
+                weeklyAverageKcal = newAverage,
+            ),
         )
     }
 

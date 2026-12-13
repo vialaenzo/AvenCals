@@ -71,7 +71,7 @@ class ModelDownloadWorker(
         if (target.exists()) return Result.success()
 
         if (!hasEnoughFreeSpace(modelsDir, entry, partFile)) {
-            return failure("Not enough free storage. Need at least ${entry.sizeBytes / (1024 * 1024)} MB free.")
+            return failure(applicationContext.getString(R.string.model_download_err_storage, entry.sizeBytes / (1024 * 1024)))
         }
 
         runCatching { setForeground(getForegroundInfo()) }
@@ -104,11 +104,11 @@ class ModelDownloadWorker(
             if (ModelDownloadPolicy.isComplete(partFile.length(), entry.sizeBytes)) {
                 // Stream finished; the failure is in verify/rename. Keep the
                 // complete file — the next retry re-verifies it.
-                return failure("Downloaded file failed integrity check. Please retry.")
+                return failure(applicationContext.getString(R.string.model_download_err_integrity))
             }
             if (!hasEnoughFreeSpace(modelsDir, entry, partFile)) {
                 partFile.delete()
-                return failure("Not enough free storage to complete the download. Free up space and retry.")
+                return failure(applicationContext.getString(R.string.model_download_err_storage_finish))
             }
             Result.retry()
         }
@@ -217,12 +217,12 @@ class ModelDownloadWorker(
         if (!actual.equals(entry.sha256, ignoreCase = true)) {
             partFile.delete()
             ModelDownloadHasher.deleteSidecar(partFile)
-            return failure("Downloaded file failed integrity check. Please retry.")
+            return failure(applicationContext.getString(R.string.model_download_err_integrity))
         }
         if (!partFile.renameTo(target)) {
             partFile.delete()
             ModelDownloadHasher.deleteSidecar(partFile)
-            return failure("Could not finalize the downloaded model file.")
+            return failure(applicationContext.getString(R.string.model_download_err_finalize))
         }
         ModelDownloadHasher.deleteSidecar(partFile)
         // A fresh model file invalidates LiteRT compile caches compiled against

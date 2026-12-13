@@ -602,7 +602,7 @@ private fun queueTimeCaption(item: QueuedAnalysis, onDayLabel: String): String {
     }
     if (item.targetDate == LocalDate.now()) return time
     val formatter = remember {
-        DateTimeFormatter.ofPattern("EEE, MMM d", Locale.getDefault())
+        queueDayFormatter()
     }
     return "$time · $onDayLabel ${item.targetDate.format(formatter)}"
 }
@@ -687,7 +687,7 @@ private fun EditQueuedSheet(
                     }
                     Text(
                         targetDate.format(
-                            remember { DateTimeFormatter.ofPattern("EEE, MMM d", Locale.getDefault()) }
+                            remember { queueDayFormatter() }
                         ),
                         fontWeight = FontWeight.Medium,
                     )
@@ -801,4 +801,16 @@ private fun EditQueuedSheet(
             )
         }
     }
+}
+
+/**
+ * "Mon, Dec 15" in the device's own order ("lun. 15 déc." in French): a
+ * skeleton, not a fixed English pattern (docs/LOCALIZATION.md).
+ */
+private fun queueDayFormatter(): DateTimeFormatter {
+    val locale = Locale.getDefault()
+    return DateTimeFormatter.ofPattern(
+        android.text.format.DateFormat.getBestDateTimePattern(locale, "EEEMMMd"),
+        locale,
+    )
 }

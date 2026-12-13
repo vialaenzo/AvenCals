@@ -1,5 +1,6 @@
 package app.chompass.ui.settings
 
+import app.chompass.services.text
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
@@ -2464,7 +2465,9 @@ class SettingsViewModel(val container: AppContainer) : ViewModel() {
                 adaptiveGoalsEnabled = true,
                 applyingAdaptiveGoals = false,
                 adaptiveGoalAlertTitle = container.appContext.getString(R.string.settings_adaptive_goals),
-                adaptiveGoalAlertMessage = result?.message
+                adaptiveGoalAlertMessage = result?.let { r ->
+                    r.note?.text { id, args -> container.appContext.getString(id, *args) } ?: r.message
+                }
                     ?: container.appContext.getString(R.string.vm_adaptive_on_message)
             )
             // The adaptive pass persists its own transparency-sheet entry; surface it
