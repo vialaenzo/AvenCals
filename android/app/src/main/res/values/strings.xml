@@ -3009,4 +3009,6 @@
     <string name="model_download_err_integrity">Downloaded file failed integrity check. Please retry.</string>
     <string name="model_download_err_storage_finish">Not enough free storage to complete the download. Free up space and retry.</string>
     <string name="model_download_err_finalize">Could not finalize the downloaded model file.</string>
+    <string name="cd_clear_search">Clear search</string>
+    <string name="cd_more_options">More options</string>
 </resources>

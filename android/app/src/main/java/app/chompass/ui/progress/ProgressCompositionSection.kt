@@ -1,5 +1,6 @@
 package app.chompass.ui.progress
 
+import androidx.compose.ui.semantics.Role
 import app.chompass.ui.icons.AvenIcons
 import app.chompass.ui.theme.AvenTheme
 import androidx.compose.animation.AnimatedVisibility
@@ -157,7 +158,7 @@ internal fun CompositionSection(
                     }
                 }
                 Row(
-                    modifier = Modifier.clickable(onClick = onLog),
+                    modifier = Modifier.clickable(role = Role.Button, onClick = onLog),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Icon(

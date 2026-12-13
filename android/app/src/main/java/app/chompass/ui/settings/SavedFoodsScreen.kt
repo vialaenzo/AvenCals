@@ -470,7 +470,7 @@ private fun LibraryRow(
             IconButton(onClick = onMenuToggle) {
                 Icon(
                     AvenIcons.Outlined.MoreVert,
-                    contentDescription = null,
+                    contentDescription = stringResource(R.string.cd_more_options),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }

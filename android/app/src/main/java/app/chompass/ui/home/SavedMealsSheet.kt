@@ -260,7 +260,7 @@ fun SavedMealsSheet(
                 trailingIcon = if (isSearching) {
                     {
                         androidx.compose.material3.IconButton(onClick = { searchQuery = "" }) {
-                            Icon(AvenIcons.Outlined.Close, contentDescription = null)
+                            Icon(AvenIcons.Outlined.Close, contentDescription = stringResource(R.string.cd_clear_search))
                         }
                     }
                 } else null,
@@ -286,7 +286,7 @@ fun SavedMealsSheet(
                                   else stringResource(R.string.saved_meals_no_logs)
                         EmptyState(icon = if (isSearching) AvenIcons.Outlined.Search else AvenIcons.Outlined.Schedule, text = msg)
                     } else {
-                        SavedList(items = displayedRecents) { entry ->
+                        SavedList(items = displayedRecents, key = { it.id }) { entry ->
                             SavedMealRow(
                                 entry = entry,
                                 isFavorite = entry.favoriteKey in favKeys,
@@ -305,7 +305,7 @@ fun SavedMealsSheet(
                                   else stringResource(R.string.saved_meals_no_logs)
                         EmptyState(icon = if (isSearching) AvenIcons.Outlined.Search else AvenIcons.Outlined.Refresh, text = msg)
                     } else {
-                        SavedList(items = mergedFilteredFrequent) { group ->
+                        SavedList(items = mergedFilteredFrequent, key = { it.template.favoriteKey }) { group ->
                             SavedMealRow(
                                 entry = group.template,
                                 isFavorite = group.template.favoriteKey in favKeys,
@@ -337,7 +337,7 @@ fun SavedMealsSheet(
                         // favorites array — letting reorder run on a filtered
                         // list would silently swap the wrong items. Editing
                         // still works: it targets the entry, not an index.
-                        SavedList(items = filteredFavorites) { entry ->
+                        SavedList(items = filteredFavorites, key = { it.id }) { entry ->
                             SavedMealRow(
                                 entry = entry,
                                 isFavorite = true,
@@ -402,7 +402,7 @@ fun SavedMealsSheet(
                                   else stringResource(R.string.saved_meals_no_recipes)
                         EmptyState(icon = if (isSearching) AvenIcons.Outlined.Search else AvenIcons.Filled.Restaurant, text = msg)
                     } else {
-                        SavedList(items = filteredRecipes) { recipe ->
+                        SavedList(items = filteredRecipes, key = { it.id }) { recipe ->
                             SwipeActionRow(
                                 key = recipe.id,
                                 onTrigger = { pendingRecipeDelete = recipe },
@@ -492,9 +492,18 @@ internal fun SegmentedTabs(selected: SavedTab, onSelect: (SavedTab) -> Unit) {
     )
 }
 
+/**
+ * One tab's rows. [key] gives each row a stable identity, so filtering while
+ * typing moves rows instead of rebinding every slot to a different item (and
+ * their swipe state with it). Two rows sharing a key would crash the list, so
+ * the keys are only used when they are all distinct.
+ */
 @Composable
-private fun <T> SavedList(items: List<T>, row: @Composable (T) -> Unit) {
+private fun <T> SavedList(items: List<T>, key: (T) -> Any, row: @Composable (T) -> Unit) {
     val listState = rememberLazyListState()
+    val keys = remember(items) {
+        items.map(key).takeIf { it.toSet().size == it.size }
+    }
     ChompassSheetLazyColumn(
         listState = listState,
         modifier = Modifier
@@ -502,7 +511,7 @@ private fun <T> SavedList(items: List<T>, row: @Composable (T) -> Unit) {
             .heightConstraint(),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        items(items) { row(it) }
+        itemsIndexed(items, key = keys?.let { k -> { index, _ -> k[index] } }) { _, item -> row(item) }
     }
 }
 

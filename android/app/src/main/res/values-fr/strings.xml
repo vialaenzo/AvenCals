@@ -2985,4 +2985,6 @@ macros rééquilibrées au nouveau total calorique</string>
     <string name="model_download_err_integrity">Le fichier téléchargé est corrompu. Réessayez.</string>
     <string name="model_download_err_storage_finish">Espace de stockage insuffisant pour terminer le téléchargement. Libérez de la place et réessayez.</string>
     <string name="model_download_err_finalize">Impossible de finaliser le fichier du modèle téléchargé.</string>
+    <string name="cd_clear_search">Effacer la recherche</string>
+    <string name="cd_more_options">Plus d\'options</string>
 </resources>
