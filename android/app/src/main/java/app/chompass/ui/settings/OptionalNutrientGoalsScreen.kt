@@ -143,7 +143,7 @@ fun OptionalNutrientGoalsScreen(
 
             item {
                 Text(
-                    "Separate from calorie, protein, carb, and fat goals.",
+                    stringResource(R.string.nutrient_goals_separate),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(start = 4.dp, top = 4.dp)

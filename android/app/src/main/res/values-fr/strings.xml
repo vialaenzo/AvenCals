@@ -19,6 +19,7 @@
     <string name="action_cancel">Annuler</string>
     <string name="action_done">OK</string>
     <string name="action_clear">Effacer</string>
+    <string name="action_refresh">Actualiser</string>
     <string name="action_delete">Supprimer</string>
     <string name="action_continue">Continuer</string>
     <string name="action_get_started">Commencer</string>
@@ -401,6 +402,8 @@
 
     <string name="progress_macro_averages">Moyennes des macros</string>
     <string name="progress_nutrient_averages">Moyennes des nutriments</string>
+    <string name="progress_trackers_title">Éléments suivis</string>
+    <string name="progress_trackers_subtitle">Moyenne par jour noté</string>
 
 
     <string name="progress_macro_progress_format">%1$d g / %2$d g</string>
@@ -567,6 +570,7 @@
     <string name="about_request_feature">Demander une fonctionnalité</string>
     <string name="about_privacy">Politique de confidentialité</string>
     <string name="about_donate">Offrez-moi un yaourt</string>
+    <string name="about_brand_tagline">Chaque bouchée, dans le bon cap.</string>
     <string name="about_made_by">Chompass par fitguy</string>
     <string name="about_with_care">Basé sur Fud AI par Apoorv Darshan</string>
     <string name="about_share_message">Je suis mes repas avec AvenCals - prends une photo, parle ou tape, l\'IA enregistre les calories. C\'est gratuit, open source, et tes données restent sur ton appareil.\n\nTélécharger : https://codeberg.org/fitguy/chompass</string>
@@ -577,6 +581,12 @@
     <string name="notif_channel_streak_desc">Rappel quotidien pour enregistrer un repas et garder votre série.</string>
     <string name="notif_channel_daily">Résumé quotidien</string>
     <string name="notif_channel_daily_desc">Résumé de fin de journée de vos calories et macros.</string>
+    <string name="notif_channel_ongoing">Résumé permanent</string>
+    <string name="notif_channel_ongoing_desc">Calories et macros du jour, gardées dans le volet des notifications.</string>
+    <string name="notif_ongoing_title">%1$s sur %2$s %3$s</string>
+    <string name="notif_ongoing_remaining">%1$s %2$s restantes</string>
+    <string name="notif_ongoing_over">%1$s %2$s de trop</string>
+    <string name="notif_ongoing_goal_reached">Objectif du jour atteint</string>
     <string name="notif_channel_weight_goal">Objectif de poids</string>
     <string name="notif_channel_weight_goal_desc">Célébration lorsque vous atteignez votre poids cible.</string>
     <string name="notif_streak_title">N\'oubliez pas d\'enregistrer vos repas</string>
@@ -624,6 +634,9 @@
     <string name="settings_profile_rename">Renommer le profil</string>
     <string name="settings_profile_delete">Supprimer le profil</string>
     <string name="settings_profile_delete_confirm">Supprimer ce profil ? Sa clé API sera aussi supprimée.</string>
+    <string name="settings_ai_switch_provider_title">Changer de fournisseur ?</string>
+    <string name="settings_ai_switch_provider_body">Changer de fournisseur efface la clé API, l\'adresse du serveur et les réglages des modèles de vision et des aliments de ce profil : ils appartiennent à l\'ancien service.</string>
+    <string name="settings_ai_switch_provider_confirm">Changer</string>
     <string name="settings_profile_fallback">Profil de secours</string>
     <string name="settings_profile_fallback_none">Aucun</string>
     <string name="sheet_profile_name">Nom du profil</string>
@@ -682,6 +695,7 @@
     <string name="error_invalid_json">JSON invalide</string>
     <string name="error_unknown">Erreur inconnue</string>
     <string name="error_webdav_sync_failed">Échec de la synchronisation WebDAV</string>
+    <string name="error_local_backup_failed">Échec de la sauvegarde locale : %1$s. Choisissez à nouveau le dossier si l\'accès a été perdu.</string>
     <string name="add_food_quick_relog">Enregistrer à nouveau</string>
     <string name="saved_meals_sort_recent">Récent</string>
     <string name="saved_meals_sort_name">A–Z</string>
@@ -706,6 +720,8 @@
     <string name="ai_provider_subtitle_ollama_cloud">Modèles hébergés d\'Ollama</string>
     <string name="settings_section_ai_profile">Profil</string>
     <string name="settings_section_ai_connection">Connexion</string>
+    <string name="settings_section_ai_model_overrides">Modèles par usage</string>
+    <string name="settings_section_ai_features">Fonctions IA</string>
     <string name="settings_ai_key_test">Tester</string>
     <string name="settings_ai_key_test_failed">Clé refusée : %1$s</string>
     <string name="settings_ai_key_remove_title">Supprimer la clé API ?</string>
@@ -784,7 +800,7 @@
     <string name="settings_offline_pack_offde_name">Open Food Facts Allemagne</string>
     <string name="settings_offline_pack_offde_desc">Téléchargement facultatif : code-barres → nom, marque et calories des produits vendus en Allemagne (Open Food Facts, ODbL).</string>
     <string name="settings_offline_pack_download">Toucher pour télécharger</string>
-    <string name="settings_offline_pack_downloading">Downloading %1$d%%</string>
+    <string name="settings_offline_pack_downloading">Téléchargement %1$d %%</string>
     <string name="settings_offline_pack_installed">v%1$s · %2$s MB</string>
     <string name="settings_offline_pack_failed">Échec du téléchargement — toucher pour réessayer</string>
     <string name="settings_offline_index_wifi_only">Télécharger uniquement en Wi-Fi</string>
@@ -1133,7 +1149,7 @@
     <string name="home_active_burn_over">+%1$d de plus</string>
     <string name="home_active_burn_over_a11y">Dépense active %1$d, %2$d de plus qu\'un jour type</string>
     <string name="home_active_burn_progress_a11y">Dépense active %1$d, %2$d type</string>
-    <string name="home_active_burn_progress_day_type_a11y">Active burn %1$d, %2$d typical for %3$s days</string>
+    <string name="home_active_burn_progress_day_type_a11y">Dépense active %1$d, %2$d en moyenne les jours %3$s</string>
     <string name="home_active_calories_label">%1$s actives</string>
     <string name="home_budget_burned_today">Brûlé aujourd\'hui : %1$d %2$s</string>
     <string name="home_calorie_active_estimated_a11y">Calories actives estimées à partir de votre niveau d\'activité</string>
@@ -1142,7 +1158,7 @@
     <string name="home_calorie_budget_sheet_title">Budget calorique du jour</string>
     <string name="home_calorie_budget_source_manual">Calories que vous avez enregistrées manuellement</string>
     <string name="home_calorie_budget_source_measured">Calories actives de Health Connect</string>
-    <string name="home_calorie_budget_day_type_typical">Typical active burn for %1$s days is %2$d %4$s (14-day average is %3$d %4$s).</string>
+    <string name="home_calorie_budget_day_type_typical">La dépense active habituelle les jours %1$s est de %2$d %4$s (moyenne sur 14 jours : %3$d %4$s).</string>
     <string name="home_calorie_mode_static">Objectif statique</string>
     <string name="home_calorie_of_goal">sur %1$s %2$s</string>
     <string name="home_calories_active_burn">%1$d actives brûlées</string>
@@ -1377,6 +1393,7 @@
     <string name="onboarding_api_key_testing">Test…</string>
     <string name="onboarding_api_key_works">La clé fonctionne</string>
     <string name="onboarding_building_bullet">•</string>
+    <string name="onboarding_building_skip">Passer</string>
     <string name="onboarding_building_calories">Calories</string>
     <string name="onboarding_building_percent_format">%1$d%%</string>
     <string name="onboarding_diet_mode_subtitle">Choisissez votre style de coaching par défaut</string>
@@ -1490,6 +1507,7 @@
     <string name="settings_ai_privacy_ondevice">Entièrement privé : l\'analyse alimentaire, « Et si… ? » et les estimations d\'objectifs tournent sur cet appareil. Rien n\'est envoyé à un serveur.</string>
     <string name="settings_ai_read_timeout">Délai de lecture de l\'IA</string>
     <string name="settings_ai_read_timeout_unit">s</string>
+    <string name="settings_ai_timeout_override">%1$d s · réglage du profil</string>
     <string name="settings_goal_tier">Prompt de recalcul des objectifs</string>
     <string name="settings_goal_tier_footer">La quantité de données que le recalcul des objectifs envoie au modèle. Sûr envoie des résumés compacts, adaptés aux petits modèles ou aux modèles locaux. Intelligent envoie tout votre historique de poids et d\'aliments pour qu\'un grand modèle juge lui-même les tendances. Automatique choisit selon le nom du modèle.</string>
     <string name="goal_tier_auto">Automatique</string>
@@ -1499,6 +1517,9 @@
     <string name="settings_ai_reasoning_effort_footer">Modèles OpenRouter : fixe le budget de raisonnement. Serveurs personnalisés et Ollama : envoie reasoning_effort si le serveur le prend en charge. Si votre serveur rejette la requête, choisissez Auto.</string>
     <string name="settings_ai_vision_model">Modèle de vision</string>
     <string name="settings_ai_vision_model_footer">Les photos utilisent ce modèle ; le texte utilise le modèle principal. Laissez vide pour utiliser le modèle principal partout.</string>
+    <string name="settings_ai_analysis_model">Modèle des aliments</string>
+    <string name="settings_ai_analysis_model_unset">(identique au Modèle)</string>
+    <string name="settings_ai_analysis_model_footer">La saisie des aliments, « Et si ? » et le recalcul des objectifs utilisent ce modèle. Laissez vide pour utiliser le modèle principal partout.</string>
     <string name="settings_ai_vision_model_unset">(identique au Modèle)</string>
     <string name="settings_breakfast_starts">Le petit-déjeuner commence</string>
     <string name="settings_calc_adaptive_formula">ajustement = (changementHebdoCible − changementHebdoObservé) × 7 700 ÷ 7\nplafonné à ±150 kcal/jour</string>
@@ -1655,6 +1676,7 @@
     <string name="settings_notif_daily_summary_needs_hc_background">Pour un chiffre de dépense actuel, activez Health Connect en arrière-plan dans %1$s.</string>
     <string name="settings_notif_food_reminders">Rappels de journal alimentaire</string>
     <string name="settings_notif_goal_alerts">Alertes d\'objectif atteint</string>
+    <string name="settings_notif_ongoing">Résumé permanent</string>
     <string name="settings_notif_none_selected">Aucun type de notification sélectionné. Vous pouvez garder les notifications autorisées et tous les rappels désactivés.</string>
     <string name="settings_notif_water_reminder">Rappel d\'eau</string>
     <string name="settings_notif_weight_reminder">Rappel de pesée</string>
@@ -1695,6 +1717,8 @@
     <string name="settings_progress_nutrient_averages_warning_body">Open Food Facts et l\'analyse photo omettent ou estiment souvent ces valeurs quand l\'étiquette ne les indique pas. La moyenne ne compte que ce qui a été enregistré, donc elle peut être fausse.</string>
 
     <string name="settings_progress_nutrient_averages_confirm">Les afficher</string>
+    <string name="settings_progress_show_goal_rule">Afficher la ligne d\'objectif</string>
+    <string name="settings_progress_show_goal_rule_subtitle">Activée, le graphique du poids s\'étend jusqu\'à votre poids cible. Désactivée, il se resserre sur vos pesées pour mieux voir les petites variations.</string>
 
     <string name="settings_progress_plots_no_data">Aucune mesure pour le moment</string>
     <string name="settings_progress_plots_off">Graphiques désactivés</string>
@@ -1736,6 +1760,18 @@
     <string name="settings_suggestions_dismiss">Fermer</string>
     <string name="settings_sync_blurb">Synchronisation facultative hébergée par l\'utilisateur. Pointez Android et la PWA vers le même fichier WebDAV (par exemple Nextcloud), ou partagez un JSON de synchronisation. AvenCals n\'exécute pas de serveur de synchronisation. Les clés API et les photos d\'aliments ne sont pas incluses.</string>
     <string name="settings_sync_now">Synchroniser maintenant</string>
+    <string name="settings_local_backup_section">Sauvegarde locale</string>
+    <string name="settings_local_backup_blurb">Enregistre une copie de votre journal et de vos mesures dans un fichier. AvenCals écrit Chompass-sync.json dans le dossier choisi et le remplace à chaque sauvegarde. Les photos ne sont pas incluses. Pour restaurer, utilisez « Importer le JSON de synchronisation ».</string>
+    <string name="settings_local_backup_enable">Activer la sauvegarde locale</string>
+    <string name="settings_local_backup_folder">Dossier</string>
+    <string name="settings_local_backup_no_folder">Aucun dossier choisi</string>
+    <string name="settings_local_backup_auto">Sauvegarder à l\'ouverture</string>
+    <string name="settings_local_backup_auto_desc">Une fois par jour, quand vous ouvrez l\'app. Désactivé par défaut. « Sauvegarder maintenant » reste disponible à tout moment.</string>
+    <string name="settings_local_backup_now">Sauvegarder maintenant</string>
+    <string name="settings_local_backup_saved">Dossier enregistré.</string>
+    <string name="settings_local_backup_folder_failed">Impossible de garder l\'accès à ce dossier. Choisissez-le à nouveau.</string>
+    <string name="settings_local_backup_last">Dernière sauvegarde : %1$s</string>
+    <string name="settings_local_backup_never">Pas encore sauvegardé</string>
     <string name="settings_sync_section">Synchronisation</string>
     <string name="settings_tap_to_update">Touchez pour mettre à jour</string>
     <string name="settings_theme_color">Couleur du thème</string>
@@ -1869,6 +1905,8 @@
     <string name="speech_provider_openai">OpenAI Whisper</string>
     <string name="sync_error_build_local_doc">Impossible de créer le document de synchronisation local</string>
     <string name="sync_error_configure_webdav">Configurez d\'abord l\'URL, le nom d\'utilisateur et le mot de passe WebDAV</string>
+    <string name="sync_error_configure_local">Choisissez d\'abord un dossier de sauvegarde</string>
+    <string name="sync_error_local_backup_disabled">La sauvegarde locale est désactivée</string>
     <string name="sync_error_conflict_persisted">Le conflit WebDAV persiste ; réessayez</string>
     <string name="sync_error_local_rebuild_failed">La reconstruction locale de la synchronisation a échoué après le conflit</string>
     <string name="sync_error_merged_invalid">Document de synchronisation fusionné invalide</string>
@@ -1877,6 +1915,7 @@
     <string name="sync_error_unsupported_file">Fichier de synchronisation non pris en charge</string>
     <string name="sync_success_applied">Document de synchronisation appliqué</string>
     <string name="sync_success_synced">Synchronisé avec WebDAV</string>
+    <string name="sync_success_local_backup">Sauvegardé dans le fichier local</string>
     <string name="theme_color_blue">Bleu</string>
     <string name="theme_color_green">Vert</string>
     <string name="theme_color_neutral">Neutre</string>
@@ -1944,7 +1983,7 @@
         <string name="recalc_sheet_pace_row">Rythme de l\'objectif : %1$s %2$s/jour</string>
         <string name="recalc_sheet_formula_target_row">Cible de la formule : %1$s %2$s</string>
         <string name="recalc_sheet_measured_row">Dépense mesurée Health Connect : %1$s %2$s</string>
-    <string name="recalc_sheet_day_type_active">%1$s: typically %2$d %4$s active (%3$d of last 28 days)</string>
+    <string name="recalc_sheet_day_type_active">%1$s : %2$d %4$s actives en moyenne (%3$d des 28 derniers jours)</string>
         <string name="recalc_sheet_data_used">Données utilisées</string>
         <string name="recalc_sheet_data_weighins">%1$d pesées sur %2$d jours</string>
         <string name="recalc_sheet_data_no_weighins">Aucune pesée enregistrée pour l\'instant</string>
@@ -2174,7 +2213,7 @@
     <string name="day_type_edit_settings">Modifier les types de journée</string>
     <string name="day_type_plan_off_hint">Les types de journée sont désactivés. Activez-les dans les réglages pour utiliser des objectifs différents selon les jours.</string>
     <string name="day_type_targets_summary">%1$s %5$s · %2$dP %3$dC %4$dF</string>
-    <string name="day_type_active_typical">≈ %1$d %2$s active typical</string>
+    <string name="day_type_active_typical">≈ %1$d %2$s actives en moyenne</string>
     <string name="day_type_tomorrow">Demain : %1$s · %2$s %3$s</string>
     <string name="settings_day_types_title">Types de journée</string>
     <string name="settings_day_types_intro">Utilisez des objectifs de calories et de macros différents selon les jours, par exemple jours d\'entraînement et de repos.</string>
@@ -2693,6 +2732,13 @@ macros rééquilibrées au nouveau total calorique</string>
         <item>nutriment</item>
         <item>moyennes</item>
     </string-array>
+    <string-array name="settings_search_kw_progress_show_goal_rule">
+        <item>objectif</item>
+        <item>cible</item>
+        <item>ligne</item>
+        <item>graphique</item>
+        <item>poids</item>
+    </string-array>
     <string-array name="settings_search_kw_week_starts">
         <item>calendrier</item>
         <item>lundi</item>
@@ -2867,6 +2913,13 @@ macros rééquilibrées au nouveau total calorique</string>
         <item>synchronisation auto</item>
         <item>serveur</item>
     </string-array>
+    <string-array name="settings_search_kw_saved_foods">
+        <item>favoris</item>
+        <item>favori</item>
+        <item>bibliothèque</item>
+        <item>aliments enregistrés</item>
+        <item>masqués</item>
+    </string-array>
     <string-array name="settings_search_kw_clear_food_log">
         <item>supprimer</item>
         <item>effacer</item>
@@ -2896,7 +2949,40 @@ macros rééquilibrées au nouveau total calorique</string>
     <string name="progress_sync_scale_reading">Lecture depuis %1$s…</string>
     <string name="progress_sync_scale_done">%1$d nouvelles pesées importées</string>
     <string name="progress_sync_scale_failed">Échec de la synchronisation de la balance : %1$s</string>
+    <string name="progress_sync_scale_user_title">Votre balance demande qui se pèse. Choisissez votre profil :</string>
+    <string name="progress_sync_scale_user_new">M\'enregistrer comme nouvel utilisateur</string>
+    <string name="progress_sync_scale_consent_slot">L\'emplacement %1$d sur %2$s demande le code PIN à 4 chiffres réglé sur la balance.</string>
+    <string name="progress_sync_scale_consent_hint">Code PIN (4 chiffres)</string>
+    <string name="progress_sync_scale_empty_slots">Aucun profil n\'est encore enregistré sur la balance. Créez-en un sur la balance elle-même (bouton SET, choisissez un emplacement, notez son code à 4 chiffres) puis réessayez, ou enregistrez un nouveau profil d\'ici.</string>
+    <string name="progress_sync_scale_consent_rejected">La balance a refusé ce code. Vérifiez le code à 4 chiffres affiché sur la balance pour cet emplacement. Si c\'est l\'app de la balance qui a créé l\'emplacement, enregistrez plutôt un nouvel utilisateur.</string>
+    <string name="progress_sync_scale_bt_unpair">L\'association Bluetooth de la balance est dans un mauvais état. Dissociez (oubliez) la balance dans les réglages Bluetooth d\'Android, puis réessayez.</string>
+    <string name="progress_sync_scale_bt_settings">Réglages Bluetooth</string>
+    <string name="notif_channel_scale_sync">Synchronisation de la balance</string>
+    <string name="notif_channel_scale_sync_desc">Affichée pendant la synchronisation d\'une balance Bluetooth</string>
+    <string name="notif_scale_sync_title">Synchronisation de la balance</string>
+    <string name="notif_scale_sync_scanning">Recherche de votre balance…</string>
+    <string name="notif_scale_sync_reading">Synchronisation avec %1$s…</string>
+    <string name="notif_scale_sync_awaiting_user">Choisissez l\'emplacement du profil sur votre téléphone</string>
+    <string name="notif_scale_sync_awaiting_consent">Saisissez le code à 4 chiffres de la balance sur votre téléphone</string>
         <string name="food_no_weight">sans grammage</string>
     <string name="recipe_set_weight">Indiquer le poids</string>
     <string name="recipe_set_weight_label">Poids de cette quantité de %1$s</string>
+    <string name="adaptive_note_locked">Les calories sont verrouillées : les objectifs adaptatifs ne les ont pas modifiées.</string>
+    <string name="adaptive_note_raised_to_floor">Les objectifs adaptatifs ont remonté les calories à %1$d kcal, le plancher de sécurité (jamais sous votre dépense au repos estimée ni sous 1 200 kcal).</string>
+    <string name="adaptive_note_needs_data">Les objectifs adaptatifs ont besoin d\'environ quatre semaines de pesées (%1$d mesures sur %2$d jours) et de %3$d jours de repas notés, ou des données d\'énergie de Health Connect, avant de modifier les calories.</string>
+    <string name="adaptive_note_on_pace">Votre tendance récente est proche du rythme choisi : les objectifs adaptatifs n\'ont pas modifié les calories cette semaine.</string>
+    <string name="adaptive_note_at_floor">Les objectifs adaptatifs n\'ont pas baissé les calories : votre objectif actuel est déjà au plancher de sécurité.</string>
+    <string name="adaptive_note_at_ceiling">Les objectifs adaptatifs n\'ont pas augmenté les calories : votre objectif actuel est déjà au plafond de sécurité.</string>
+    <string name="adaptive_note_guardrails">Les objectifs adaptatifs ont vérifié votre tendance, mais les garde-fous ont laissé l\'objectif de la semaine inchangé.</string>
+    <string name="adaptive_note_adjusted_trend">Les objectifs adaptatifs ont ajusté les calories de %1$s kcal, à %2$d kcal, d\'après votre tendance de poids récente.</string>
+    <string name="adaptive_note_adjusted_burn">Les objectifs adaptatifs ont ajusté les calories de %1$s kcal, à %2$d kcal, d\'après votre dépense d\'énergie Health Connect.</string>
+    <string name="adaptive_note_trend">Observé %1$s, objectif %2$s.</string>
+    <string name="adaptive_note_weekly_kg">%1$+.2f kg/semaine</string>
+    <string name="adaptive_note_day_types">Tous les types de journée ont été ajustés du même montant ; votre nouvelle moyenne hebdomadaire est de %1$d kcal.</string>
+    <string name="calc_methods_open_source">Ouvrir la source ↗</string>
+    <string name="nutrient_goals_separate">Indépendants des objectifs de calories, protéines, glucides et lipides.</string>
+    <string name="model_download_err_storage">Espace de stockage insuffisant. Il faut au moins %1$d Mo libres.</string>
+    <string name="model_download_err_integrity">Le fichier téléchargé est corrompu. Réessayez.</string>
+    <string name="model_download_err_storage_finish">Espace de stockage insuffisant pour terminer le téléchargement. Libérez de la place et réessayez.</string>
+    <string name="model_download_err_finalize">Impossible de finaliser le fichier du modèle téléchargé.</string>
 </resources>

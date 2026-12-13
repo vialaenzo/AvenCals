@@ -1300,7 +1300,7 @@ internal fun OptionalNutrientGoalsSheet(
         TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_done), color = MaterialTheme.colorScheme.primary) }
     }
     Text(
-        "Separate from calorie, protein, carbs, and fat targets.",
+        stringResource(R.string.nutrient_goals_separate),
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant
     )
