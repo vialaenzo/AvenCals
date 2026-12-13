@@ -297,10 +297,11 @@ private val SearchMicIcon = 22.dp
 private val SearchActionDisc = 40.dp
 
 /**
- * Lays the tool tiles out at their label width plus an equal share of the
- * remaining space, like the segmented tabs ([segmentWidths]); equal shares
- * when the labels do not fit, where the labels ellipsize on their one line.
- * Every tile gets the height of the tallest one.
+ * Lays the tool tiles out as equal shares of the row, so Barcode (the longest
+ * label) no longer looks bigger than Photo and More. Only when the widest
+ * label would not fit in an equal share (a long translation) does the row fall
+ * back to label width plus an equal share of what is left, like the segmented
+ * tabs ([segmentWidths]). Every tile gets the height of the tallest one.
  */
 @Composable
 private fun AddFoodToolRow(content: @Composable () -> Unit) {
@@ -313,7 +314,7 @@ private fun AddFoodToolRow(content: @Composable () -> Unit) {
         val gaps = gapPx * (count - 1)
         val natural = measurables.map { it.maxIntrinsicWidth(Constraints.Infinity) }
         val rowWidth = if (constraints.hasBoundedWidth) constraints.maxWidth else natural.sum() + gaps
-        val widths = segmentWidths(natural, available = (rowWidth - gaps).coerceAtLeast(0))
+        val widths = toolTileWidths(natural, available = (rowWidth - gaps).coerceAtLeast(0))
         val height = measurables.indices
             .maxOf { index -> measurables[index].minIntrinsicHeight(widths[index]) }
             .coerceIn(constraints.minHeight, constraints.maxHeight)
@@ -327,6 +328,22 @@ private fun AddFoodToolRow(content: @Composable () -> Unit) {
                 x += placeable.width + gapPx
             }
         }
+    }
+}
+
+/**
+ * Widths of [AddFoodToolRow]'s tiles: equal shares of [available] (the last
+ * tile takes the remainder) when every [natural] label width fits in one,
+ * else [segmentWidths].
+ */
+internal fun toolTileWidths(natural: List<Int>, available: Int): List<Int> {
+    val count = natural.size
+    if (count == 0) return emptyList()
+    val share = available / count
+    return if (natural.all { it <= share }) {
+        List(count) { index -> share + if (index == count - 1) available % count else 0 }
+    } else {
+        segmentWidths(natural, available)
     }
 }
 
