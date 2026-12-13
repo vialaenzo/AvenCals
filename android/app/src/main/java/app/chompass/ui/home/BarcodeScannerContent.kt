@@ -35,6 +35,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.material3.MaterialTheme
@@ -235,13 +236,17 @@ internal fun BarcodeScannerContent(
                     stringResource(R.string.barcode_hint),
                     color = Color.White,
                     style = AvenType.bodyLg,
-                    fontWeight = FontWeight.SemiBold
+                    fontWeight = FontWeight.SemiBold,
+                    // Centred on every line: the hint wraps on narrow phones,
+                    // and the pill centres its children but not their lines.
+                    textAlign = TextAlign.Center,
                 )
                 Text(
                     stringResource(R.string.barcode_off_note),
                     color = Color.White.copy(alpha = 0.7f),
                     style = AvenType.body,
-                    lineHeight = 18.sp
+                    lineHeight = 18.sp,
+                    textAlign = TextAlign.Center,
                 )
             }
         }
