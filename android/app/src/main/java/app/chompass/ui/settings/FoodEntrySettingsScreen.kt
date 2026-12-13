@@ -90,6 +90,18 @@ fun FoodEntrySettingsScreen(
                 icon = AvenIcons.Filled.UnfoldMore
             ) { sheet = SettingsSheet.FOOD_LOG_SORT }
             SettingsDivider()
+            // « Lire une étiquette » (Voir plus): Tesseract on the phone or the AI.
+            val aiOn by container.prefs.aiFeaturesEnabled.collectAsState(initial = true)
+            SettingRow(
+                stringResource(R.string.settings_label_reader),
+                if (ui.labelReaderMode == app.chompass.models.LabelReaderMode.AI && !aiOn) {
+                    stringResource(R.string.label_reader_ai_off)
+                } else {
+                    stringResource(ui.labelReaderMode.displayNameRes)
+                },
+                icon = AvenIcons.Filled.Description
+            ) { sheet = SettingsSheet.LABEL_READER_MODE }
+            SettingsDivider()
             ToggleRow(
                 stringResource(R.string.settings_meal_times_enabled),
                 checked = ui.mealTimesEnabled,

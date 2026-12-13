@@ -3041,4 +3041,10 @@ macros rééquilibrées au nouveau total calorique</string>
     <string name="home_menu_read_label">Lire une étiquette</string>
     <string name="label_ocr_default_name">Étiquette scannée</string>
     <string name="label_ocr_unreadable">Impossible de lire le tableau nutritionnel. Cadrez uniquement le tableau, bien à plat et éclairé, puis réessayez.</string>
+    <string name="settings_label_reader">Lecture des étiquettes</string>
+    <string name="label_reader_local">Sur le téléphone</string>
+    <string name="label_reader_local_subtitle">Tesseract lit le tableau sur votre téléphone : sans IA, sans réseau, rien ne quitte l\'appareil.</string>
+    <string name="label_reader_ai">Avec l\'IA</string>
+    <string name="label_reader_ai_subtitle">Votre fournisseur d\'IA lit la photo et peut aussi repérer le nom du produit. En cas d\'échec, l\'étiquette est lue sur le téléphone.</string>
+    <string name="label_reader_ai_off">Sur le téléphone (IA désactivée)</string>
 </resources>

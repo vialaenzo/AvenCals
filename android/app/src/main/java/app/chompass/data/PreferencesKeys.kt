@@ -272,6 +272,7 @@ internal object Keys {
         /** Goal-recalc prompt tier override (#123); missing = AUTO. */
         val GOAL_RECALC_TIER = stringPreferencesKey("goalRecalcTier")
         val SERVING_UNIT_INFERENCE_MODE = stringPreferencesKey("servingUnitInferenceMode")
+        val LABEL_READER_MODE = stringPreferencesKey("labelReaderMode")
         val HEURISTIC_SERVING_UNIT_SETTINGS = stringPreferencesKey("heuristicServingUnitSettings")
         val USER_CONTEXT = stringPreferencesKey("userContext")
         val FALLBACK_ENABLED = booleanPreferencesKey("aiFallbackEnabled")

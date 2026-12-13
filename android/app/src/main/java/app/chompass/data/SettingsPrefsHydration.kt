@@ -124,6 +124,7 @@ internal data class SettingsPrefsHydration(
     val userContext: String,
     val aiReadTimeoutSeconds: Int,
     val servingUnitInferenceMode: ServingUnitInferenceMode,
+    val labelReaderMode: app.chompass.models.LabelReaderMode,
     val heuristicServingUnitSettings: HeuristicServingUnitSettings,
     val fallbackEnabled: Boolean,
     val geminiGoogleSearchEnabled: Boolean,
@@ -284,6 +285,7 @@ internal fun Preferences.toSettingsHydration(json: Json): SettingsPrefsHydration
             this[Keys.AI_READ_TIMEOUT_SECONDS] ?: DEFAULT_AI_READ_TIMEOUT_SECONDS
         ),
         servingUnitInferenceMode = ServingUnitInferenceMode.fromStorage(this[Keys.SERVING_UNIT_INFERENCE_MODE]),
+        labelReaderMode = app.chompass.models.LabelReaderMode.fromStorage(this[Keys.LABEL_READER_MODE]),
         heuristicServingUnitSettings = this[Keys.HEURISTIC_SERVING_UNIT_SETTINGS]?.let {
             runCatching { json.decodeFromString(HeuristicServingUnitSettings.serializer(), it) }.getOrNull()
         } ?: HeuristicServingUnitSettings.Default,

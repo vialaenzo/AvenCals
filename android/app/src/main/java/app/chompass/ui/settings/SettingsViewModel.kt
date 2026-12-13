@@ -1,5 +1,7 @@
 package app.chompass.ui.settings
 
+import app.chompass.data.setLabelReaderMode
+import app.chompass.models.LabelReaderMode
 import app.chompass.data.setProgressPhotoReminderMinutes
 import app.chompass.data.setProgressPhotoReminderEnabled
 import app.chompass.data.ProgressPhotoReminderDefaults
@@ -125,6 +127,8 @@ data class SettingsUiState(
     val fallbackProfileId: String? = null,
     val aiReadTimeoutSeconds: Int = app.chompass.data.DEFAULT_AI_READ_TIMEOUT_SECONDS,
     val servingUnitInferenceMode: ServingUnitInferenceMode = ServingUnitInferenceMode.Default,
+    /** « Lire une étiquette »: on the phone (default) or with the AI provider. */
+    val labelReaderMode: LabelReaderMode = LabelReaderMode.Default,
     val heuristicServingUnitSettings: HeuristicServingUnitSettings = HeuristicServingUnitSettings.Default,
     val selectedSpeech: SpeechProvider = SpeechProvider.NATIVE,
     val selectedSpeechLanguage: SpeechLanguage = SpeechLanguage.defaultFor(SpeechProvider.NATIVE),
@@ -615,6 +619,7 @@ class SettingsViewModel(val container: AppContainer) : ViewModel() {
                     fallbackProfileId = fallbackProfileId,
                     aiReadTimeoutSeconds = snap.aiReadTimeoutSeconds,
                     servingUnitInferenceMode = snap.servingUnitInferenceMode,
+                    labelReaderMode = snap.labelReaderMode,
                     heuristicServingUnitSettings = snap.heuristicServingUnitSettings,
                     selectedSpeech = speech,
                     selectedSpeechLanguage = snap.selectedSpeechLanguage,
@@ -1076,6 +1081,11 @@ class SettingsViewModel(val container: AppContainer) : ViewModel() {
     fun setServingUnitInferenceMode(mode: ServingUnitInferenceMode) = updateUiPref(
         { container.prefs.setServingUnitInferenceMode(mode) },
         { copy(servingUnitInferenceMode = mode) },
+    )
+
+    fun setLabelReaderMode(mode: LabelReaderMode) = updateUiPref(
+        { container.prefs.setLabelReaderMode(mode) },
+        { copy(labelReaderMode = mode) },
     )
 
     fun setHeuristicRuleEnabled(ruleId: String, enabled: Boolean) {

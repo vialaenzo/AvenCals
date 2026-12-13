@@ -1,5 +1,8 @@
 package app.chompass.ui.home
 
+import app.chompass.services.ai.NutritionLabelAnalysis
+import app.chompass.data.labelReaderMode
+import app.chompass.models.LabelReaderMode
 import app.chompass.models.FoodGroundingProvenance
 import app.chompass.models.NutrientSourceKind
 import app.chompass.models.NutrientBasis
@@ -2386,17 +2389,17 @@ class HomeViewModel(private val container: AppContainer) : ViewModel() {
                 )
             },
         ) { start ->
-            val reading = NutritionLabelOcr.read(container.appContext, imageBytes)
-                ?: throw IllegalStateException("No nutrition table read")
-            val grams = reading.servingGrams ?: 100.0
-            val analysis = reading.per100g
-                .copy(name = container.appContext.getString(R.string.label_ocr_default_name))
+            val (per100g, evidence) = readLabelPer100g(imageBytes)
+            val grams = per100g.servingSizeGrams?.takeIf { it > 0 } ?: 100.0
+            val defaultName = container.appContext.getString(R.string.label_ocr_default_name)
+            val analysis = per100g
+                .copy(name = per100g.name.takeIf { it.isNotBlank() } ?: defaultName)
                 .scaled(grams)
                 .copy(
                     grounding = FoodGroundingProvenance(
                         sourceKind = NutrientSourceKind.NUTRITION_LABEL,
                         nutrientBasis = NutrientBasis.PER_100G,
-                        identityEvidence = "on-device OCR (${reading.basis.name.lowercase()})",
+                        identityEvidence = evidence,
                     ),
                 )
             savePendingDraft(
@@ -2406,6 +2409,34 @@ class HomeViewModel(private val container: AppContainer) : ViewModel() {
                 generation = start.generation,
             )
         }
+    }
+
+    /**
+     * Per-100 g label values and how they were read. « Avec l'IA » asks the AI
+     * provider when AI is on; when it fails (no key, offline, quota…) the label
+     * is read on the phone instead, and only if that fails too does the AI
+     * error reach the user. « Sur le téléphone » (default) never leaves the phone.
+     */
+    private suspend fun readLabelPer100g(imageBytes: ByteArray): Pair<NutritionLabelAnalysis, String> {
+        val mode = container.prefs.labelReaderMode.first()
+        val aiOn = container.prefs.aiFeaturesEnabled.first()
+        var aiFailure: Exception? = null
+        if (mode == LabelReaderMode.AI && aiOn) {
+            try {
+                return container.foodAnalysis.readNutritionLabel(imageBytes) to "AI label reading"
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                aiFailure = e
+            }
+        }
+        val reading = NutritionLabelOcr.read(container.appContext, imageBytes)
+        if (reading != null) {
+            val via = if (aiFailure != null) "on-device OCR after AI failure" else "on-device OCR"
+            return reading.per100g.copy(servingSizeGrams = reading.servingGrams) to
+                "$via (${reading.basis.name.lowercase()})"
+        }
+        throw aiFailure ?: IllegalStateException("No nutrition table read")
     }
 
     /**
