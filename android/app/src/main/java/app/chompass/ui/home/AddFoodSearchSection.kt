@@ -50,7 +50,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -106,12 +105,9 @@ import app.chompass.services.grounding.DatabaseSearchResult
 import app.chompass.services.grounding.FoodSuggestion
 import app.chompass.services.grounding.SuggestionKind
 import app.chompass.ui.components.ChompassSheetLazyColumn
-import app.chompass.ui.components.hazeGlassFill
 import app.chompass.ui.components.energyText
 import app.chompass.ui.components.gramsText
 import app.chompass.ui.theme.AvenType
-import dev.chrisbanes.haze.hazeSource
-import dev.chrisbanes.haze.rememberHazeState
 import java.util.Locale
 import kotlin.math.roundToInt
 
@@ -671,19 +667,8 @@ internal fun AddFoodSuggestionList(
     }
 
     Column(modifier.fillMaxWidth()) {
-        // Glass band: results blur under it once they scroll past the pane's
-        // top edge (band recipe, docs/local/MORPHE_DESIGN_ANALYSIS.md §1.4;
-        // parameters reimplemented — the reference is GPL-3.0). Pure overlay:
-        // no layout, hit-testing or sheet-anchor change; taps pass through the
-        // non-clickable band to the row beneath. (Inner block kept at the
-        // wrapper-free indent for a minimal diff.)
-        val paneHaze = rememberHazeState()
-        val bandAlpha = remember {
-            derivedStateOf {
-                if (listState.firstVisibleItemIndex > 0) 1f
-                else (listState.firstVisibleItemScrollOffset / 180f).coerceIn(0f, 1f)
-            }
-        }
+        // No glass band over the top of the list any more: it showed as a
+        // blurred bar as soon as the rows scrolled (user feedback 2026-12-13).
         Box(modifier.fillMaxWidth()) {
         // Everything lives inside the one lazy list. Each source is ONE list
         // card (`.a-list`): its rows are lazy items that paint their own slice
@@ -695,7 +680,7 @@ internal fun AddFoodSuggestionList(
             // Nothing here ever changes size, so results streaming in cannot
             // move the search field, and switching between the saved list and
             // the search results cannot resize the sheet.
-            modifier = Modifier.fillMaxSize().hazeSource(paneHaze),
+            modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(bottom = bottomSpace),
         ) {
             var blocks = 0
@@ -815,19 +800,6 @@ internal fun AddFoodSuggestionList(
                 }
             }
         }
-        Box(
-            Modifier
-                .fillMaxWidth()
-                .height(28.dp)
-                // Alpha read inside the layer block: the band tracks the
-                // scroll 1:1 without recomposing per frame.
-                .graphicsLayer { alpha = bandAlpha.value }
-                .hazeGlassFill(
-                    tint = AvenTheme.colors.surfaceContainerLow,
-                    shape = RectangleShape,
-                    haze = paneHaze,
-                ),
-        )
         }
     }
 }
