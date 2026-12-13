@@ -52,6 +52,8 @@ internal data class SettingsPrefsHydration(
     val bodyFatReminderEnabled: Boolean,
     val bodyFatReminderHour: Int,
     val bodyFatReminderMinute: Int,
+    val mealRemindersEnabled: Boolean,
+    val mealReminderMinutes: Map<app.chompass.models.MealType, Int>,
     val waterTrackingEnabled: Boolean,
     val waterDailyGoalMl: Int,
     val waterQuickPresetsMl: List<Int>,
@@ -193,6 +195,10 @@ internal fun Preferences.toSettingsHydration(json: Json): SettingsPrefsHydration
         bodyFatReminderEnabled = this[Keys.BODY_FAT_REMINDER_ENABLED] ?: true,
         bodyFatReminderHour = this[Keys.BODY_FAT_REMINDER_HOUR] ?: 8,
         bodyFatReminderMinute = this[Keys.BODY_FAT_REMINDER_MINUTE] ?: 0,
+        mealRemindersEnabled = this[Keys.MEAL_REMINDERS_ENABLED] ?: false,
+        mealReminderMinutes = MealReminderDefaults.MEALS.associateWith { meal ->
+            this[mealReminderKey(meal)] ?: MealReminderDefaults.minutes(meal)
+        },
         waterTrackingEnabled = this[Keys.WATER_TRACKING_ENABLED] ?: false,
         waterDailyGoalMl = this[Keys.WATER_DAILY_GOAL_ML] ?: 2_000,
         waterQuickPresetsMl = WaterQuickPresets.fromStorage(this[Keys.WATER_QUICK_PRESETS_ML]).amountsMl,

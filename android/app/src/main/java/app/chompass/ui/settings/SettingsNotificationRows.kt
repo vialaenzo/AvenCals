@@ -1,5 +1,7 @@
 package app.chompass.ui.settings
 
+import app.chompass.models.MealType
+import app.chompass.data.MealReminderDefaults
 import app.chompass.ui.icons.AvenIcons
 import androidx.annotation.StringRes
 import androidx.compose.foundation.clickable
@@ -46,6 +48,26 @@ internal fun NotificationTypeRows(
             hour = ui.streakReminderHour,
             minute = ui.streakReminderMinute,
         ) { onOpenSheet(SettingsSheet.FOOD_REMINDER_TIME) }
+    }
+    SettingsDivider()
+    // One reminder per meal, each at its own time; a meal that already has a
+    // logged food stays quiet.
+    ToggleRow(
+        stringResource(R.string.settings_notif_meal_reminders),
+        ui.mealRemindersEnabled,
+        icon = AvenIcons.Outlined.Restaurant,
+        description = stringResource(R.string.settings_notif_meal_reminders_desc),
+        onChange = vm::setMealRemindersEnabled
+    )
+    if (ui.mealRemindersEnabled) {
+        MealReminderDefaults.MEALS.forEach { meal ->
+            val minutes = ui.mealReminderMinutes[meal] ?: MealReminderDefaults.minutes(meal)
+            ReminderTimeRow(
+                titleRes = meal.displayNameRes,
+                hour = minutes / 60,
+                minute = minutes % 60,
+            ) { onOpenSheet(mealReminderSheet(meal)) }
+        }
     }
     SettingsDivider()
     ToggleRow(
@@ -159,6 +181,7 @@ internal fun NotificationTypeRows(
     )
     val waterReminderEffective = ui.waterTrackingEnabled && ui.waterReminderEnabled
     val noneSelected = !ui.streakReminderEnabled &&
+        !ui.mealRemindersEnabled &&
         !ui.dailySummaryEnabled &&
         !ui.ongoingSummaryEnabled &&
         !ui.weightReminderEnabled &&
@@ -169,6 +192,14 @@ internal fun NotificationTypeRows(
     if (noneSelected) {
         SettingFootnote(stringResource(R.string.settings_notif_none_selected))
     }
+}
+
+/** The time sheet that edits [meal]'s reminder. */
+internal fun mealReminderSheet(meal: MealType): SettingsSheet = when (meal) {
+    MealType.BREAKFAST -> SettingsSheet.MEAL_REMINDER_BREAKFAST
+    MealType.LUNCH -> SettingsSheet.MEAL_REMINDER_LUNCH
+    MealType.SNACK -> SettingsSheet.MEAL_REMINDER_SNACK
+    MealType.DINNER, MealType.OTHER -> SettingsSheet.MEAL_REMINDER_DINNER
 }
 
 @Composable

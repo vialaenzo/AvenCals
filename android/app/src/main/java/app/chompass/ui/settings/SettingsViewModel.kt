@@ -1,5 +1,10 @@
 package app.chompass.ui.settings
 
+import app.chompass.services.MealReminderPlanner
+import app.chompass.models.MealType
+import app.chompass.data.setMealRemindersEnabled
+import app.chompass.data.setMealReminderMinutes
+import app.chompass.data.MealReminderDefaults
 import app.chompass.services.text
 import android.util.Log
 import androidx.lifecycle.ViewModel
@@ -140,6 +145,10 @@ data class SettingsUiState(
     val bodyFatReminderEnabled: Boolean = true,
     val bodyFatReminderHour: Int = 8,
     val bodyFatReminderMinute: Int = 0,
+    /** Meal reminders (off by default) and each meal's time, minutes of the day. */
+    val mealRemindersEnabled: Boolean = false,
+    val mealReminderMinutes: Map<MealType, Int> =
+        MealReminderDefaults.MEALS.associateWith { MealReminderDefaults.minutes(it) },
     val waterTrackingEnabled: Boolean = false,
     val waterDailyGoalMl: Int = 2_000,
     val waterQuickPresetsMl: List<Int> = WaterQuickPresets.DEFAULT_AMOUNTS_ML,
@@ -620,6 +629,8 @@ class SettingsViewModel(val container: AppContainer) : ViewModel() {
                     bodyFatReminderEnabled = snap.bodyFatReminderEnabled,
                     bodyFatReminderHour = snap.bodyFatReminderHour,
                     bodyFatReminderMinute = snap.bodyFatReminderMinute,
+                    mealRemindersEnabled = snap.mealRemindersEnabled,
+                    mealReminderMinutes = snap.mealReminderMinutes,
                     waterTrackingEnabled = snap.waterTrackingEnabled,
                     waterDailyGoalMl = snap.waterDailyGoalMl,
                     waterQuickPresetsMl = snap.waterQuickPresetsMl,
@@ -1782,6 +1793,22 @@ class SettingsViewModel(val container: AppContainer) : ViewModel() {
         { copy(weightReminderHour = hour, weightReminderMinute = minute) },
     )
 
+    fun setMealRemindersEnabled(v: Boolean) = updateUiPref(
+        {
+            container.prefs.setMealRemindersEnabled(v)
+            syncNotificationSchedules()
+        },
+        { copy(mealRemindersEnabled = v) },
+    )
+
+    fun setMealReminderTime(meal: MealType, hour: Int, minute: Int) = updateUiPref(
+        {
+            container.prefs.setMealReminderMinutes(meal, hour * 60 + minute)
+            syncNotificationSchedules()
+        },
+        { copy(mealReminderMinutes = mealReminderMinutes + (meal to hour * 60 + minute)) },
+    )
+
     fun setBodyFatReminderEnabled(v: Boolean) = updateUiPref(
         {
             container.prefs.setBodyFatReminderEnabled(v)
@@ -1820,8 +1847,10 @@ class SettingsViewModel(val container: AppContainer) : ViewModel() {
                     container.notifications.cancelWeightReminder()
                     container.notifications.cancelBodyFatReminder()
                     container.notifications.cancelWaterReminder()
+                    MealReminderPlanner.cancelAll(container.notifications)
                     return@withContext
                 }
+                MealReminderPlanner.rearm(container)
 
                 if (container.prefs.streakReminderEnabled.first()) {
                     container.notifications.scheduleStreakReminder(

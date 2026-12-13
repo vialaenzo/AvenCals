@@ -2987,4 +2987,10 @@ macros rééquilibrées au nouveau total calorique</string>
     <string name="model_download_err_finalize">Impossible de finaliser le fichier du modèle téléchargé.</string>
     <string name="cd_clear_search">Effacer la recherche</string>
     <string name="cd_more_options">Plus d\'options</string>
+    <string name="notif_channel_meal">Rappels des repas</string>
+    <string name="notif_channel_meal_desc">Un rappel à l\'heure de chaque repas tant que rien n\'y est noté.</string>
+    <string name="notif_meal_text">Rien de noté pour ce repas. Ajouter ce que vous avez mangé ?</string>
+    <string name="settings_notif_meal_reminders">Rappels des repas</string>
+    <string name="settings_notif_meal_reminders_desc">Petit-déjeuner, déjeuner, collation et dîner, chacun à son heure. Silencieux dès qu\'un aliment est noté pour ce repas.</string>
+    <string name="settings_notif_meal_reminder_time">Rappel : %1$s</string>
 </resources>

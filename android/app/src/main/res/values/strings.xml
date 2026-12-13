@@ -3011,4 +3011,10 @@
     <string name="model_download_err_finalize">Could not finalize the downloaded model file.</string>
     <string name="cd_clear_search">Clear search</string>
     <string name="cd_more_options">More options</string>
+    <string name="notif_channel_meal">Meal reminders</string>
+    <string name="notif_channel_meal_desc">A nudge at each meal\'s time when nothing is logged for it yet.</string>
+    <string name="notif_meal_text">Nothing logged for this meal yet. Add what you ate?</string>
+    <string name="settings_notif_meal_reminders">Meal reminders</string>
+    <string name="settings_notif_meal_reminders_desc">Breakfast, lunch, snack and dinner, each at its own time. Quiet once something is logged for that meal.</string>
+    <string name="settings_notif_meal_reminder_time">%1$s reminder</string>
 </resources>

@@ -1,5 +1,6 @@
 package app.chompass.services
 
+import app.chompass.models.MealType
 import android.Manifest
 import android.app.AlarmManager
 import android.app.NotificationChannel
@@ -131,7 +132,13 @@ class NotificationService(private val context: Context) {
             setSound(null, null)
         }
 
-        mgr.createNotificationChannels(listOf(streak, daily, ongoing, goal, weight, bodyFat, appUpdate, water, fasting, modelDownload))
+        val meal = NotificationChannel(
+            CHANNEL_MEAL,
+            localizedContext.getString(R.string.notif_channel_meal),
+            NotificationManager.IMPORTANCE_DEFAULT
+        ).apply { description = localizedContext.getString(R.string.notif_channel_meal_desc) }
+
+        mgr.createNotificationChannels(listOf(streak, daily, ongoing, goal, weight, bodyFat, appUpdate, water, fasting, modelDownload, meal))
     }
 
     fun canPostNotifications(): Boolean {
@@ -361,6 +368,23 @@ class NotificationService(private val context: Context) {
         am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, fireAtMillis, pi)
     }
 
+    /**
+     * Daily reminder for [meal] at [hour]:[minute]. The receiver posts it only
+     * when nothing is logged for that meal yet, then arms tomorrow's
+     * ([MealReminderPlanner.rearmMeal]).
+     */
+    fun scheduleMealReminder(meal: MealType, hour: Int, minute: Int) {
+        val name = localizedContext.getString(meal.displayNameRes)
+        schedule(
+            mealRequest(meal), hour, minute, CHANNEL_MEAL,
+            title = name,
+            text = localizedContext.getString(R.string.notif_meal_text),
+            meal = meal.id,
+        )
+    }
+
+    fun cancelMealReminder(meal: MealType) = cancel(mealRequest(meal))
+
     fun cancelStreakReminder() = cancel(REQUEST_STREAK)
     fun cancelDailySummary() = cancel(REQUEST_DAILY)
     fun cancelWeightReminder() = cancel(REQUEST_WEIGHT)
@@ -481,6 +505,7 @@ class NotificationService(private val context: Context) {
         cancelFastingStartReminder()
         cancelFastingAutoStart()
         cancelFastingAutoEnd()
+        MealReminderPlanner.cancelAll(this)
     }
 
     /**
@@ -506,13 +531,22 @@ class NotificationService(private val context: Context) {
 
     fun cancelWidgetMidnightRefresh() = cancel(REQUEST_WIDGET_MIDNIGHT)
 
-    private fun schedule(requestCode: Int, hour: Int, minute: Int, channel: String, title: String, text: String) {
+    private fun schedule(
+        requestCode: Int,
+        hour: Int,
+        minute: Int,
+        channel: String,
+        title: String,
+        text: String,
+        meal: String? = null,
+    ) {
         val am = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
         val intent = Intent(context, ReminderReceiver::class.java).apply {
             putExtra(EXTRA_CHANNEL, channel)
             putExtra(EXTRA_TITLE, title)
             putExtra(EXTRA_TEXT, text)
             putExtra(EXTRA_REQUEST, requestCode)
+            if (meal != null) putExtra(EXTRA_MEAL, meal)
         }
         val pi = PendingIntent.getBroadcast(
             context, requestCode, intent,
@@ -557,6 +591,7 @@ class NotificationService(private val context: Context) {
         const val CHANNEL_FASTING = "fasting_goal"
         const val CHANNEL_WIDGET_MIDNIGHT = "widget_midnight_refresh"
         const val CHANNEL_MODEL_DOWNLOAD = "model_download"
+        const val CHANNEL_MEAL = "meal_reminder"
 
         /** Notification tap destinations (Codeberg #27); also openable via `chompass://go/<dest>`. */
         const val DESTINATION_PROGRESS = "progress"
@@ -576,6 +611,8 @@ class NotificationService(private val context: Context) {
         const val EXTRA_TITLE = "title"
         const val EXTRA_TEXT = "text"
         const val EXTRA_REQUEST = "request"
+        /** [MealType.id] of a meal reminder. */
+        const val EXTRA_MEAL = "meal"
         private const val GOAL_NOTIFICATION_ID = 4242
         private const val APP_UPDATE_NOTIFICATION_ID = 5555
         private const val ONGOING_NOTIFICATION_ID = 4343
@@ -592,6 +629,17 @@ class NotificationService(private val context: Context) {
         private const val REQUEST_WIDGET_MIDNIGHT = 1007
         private const val REQUEST_GOAL = 1008
         private const val REQUEST_ONGOING = 1013
+        private const val REQUEST_MEAL_BREAKFAST = 1014
+        private const val REQUEST_MEAL_LUNCH = 1015
+        private const val REQUEST_MEAL_SNACK = 1016
+        private const val REQUEST_MEAL_DINNER = 1017
+
+        private fun mealRequest(meal: MealType): Int = when (meal) {
+            MealType.BREAKFAST -> REQUEST_MEAL_BREAKFAST
+            MealType.LUNCH -> REQUEST_MEAL_LUNCH
+            MealType.SNACK -> REQUEST_MEAL_SNACK
+            MealType.DINNER, MealType.OTHER -> REQUEST_MEAL_DINNER
+        }
     }
 }
 
@@ -680,6 +728,7 @@ class ReminderReceiver : BroadcastReceiver() {
                         FastingReminderPlanner.rearmStartReminder(container)
                         FastingAutoPlanner.rearm(container)
                         FastingAutoPlanner.heal(container)
+                        MealReminderPlanner.rearm(container)
                         // Reboot clears posted notifications; rewrite today's
                         // snapshot so the ongoing summary (issue #169) returns.
                         container.widgetSnapshotWriter.refresh()
@@ -830,8 +879,26 @@ class ReminderReceiver : BroadcastReceiver() {
                     false
                 }
 
+                val meal = intent.getStringExtra(NotificationService.EXTRA_MEAL)
+                    ?.let { id -> MealType.entries.firstOrNull { it.id == id } }
+
                 var skipReason = "none"
-                val shouldPost = if (channel == NotificationService.CHANNEL_STREAK) {
+                val shouldPost = if (channel == NotificationService.CHANNEL_MEAL) {
+                    if (meal == null) {
+                        false
+                    } else {
+                        // Fail open like the streak gate: a diary read failure still posts.
+                        val todayEntries = runCatching {
+                            container?.foodRepository?.entriesForDate(LocalDate.now())?.first().orEmpty()
+                        }.getOrDefault(emptyList())
+                        val todayUntracked = runCatching {
+                            container != null && LocalDate.now().toString() in container.prefs.untrackedDays.first()
+                        }.getOrDefault(false)
+                        shouldNotifyMeal(todayEntries, meal, todayUntracked).also { post ->
+                            if (!post) skipReason = if (todayUntracked) "dayUntracked" else "mealLogged"
+                        }
+                    }
+                } else if (channel == NotificationService.CHANNEL_STREAK) {
                     val hasFoodToday = runCatching {
                         val c = (context.applicationContext as? ChompassApp)?.container
                             ?: return@runCatching false
@@ -938,6 +1005,8 @@ class ReminderReceiver : BroadcastReceiver() {
                     } else {
                         NotificationService(context).cancelWaterReminder()
                     }
+                } else if (channel == NotificationService.CHANNEL_MEAL && meal != null && container != null) {
+                    MealReminderPlanner.rearmMeal(container, meal)
                 } else if (!rearmConfiguredBodyMetric(context, container, channel)) {
                     // Re-arm at the next local midnight so the reminder fires
                     // daily (even when the streak post was skipped) and stays
