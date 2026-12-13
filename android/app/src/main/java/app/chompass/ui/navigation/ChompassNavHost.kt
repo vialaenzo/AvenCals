@@ -242,6 +242,32 @@ fun ChompassNavHost(
     ) {
     // Codeberg #158: floating pill (default) or classic docked bottom bar.
     val navBarStyle by container.prefs.navBarStyle.collectAsState(initial = NAV_BAR_STYLE_PILL)
+    // One way to a tab, shared by the bar and the swipe between tabs.
+    // Reads the live route rather than [currentRoute], so the swipe handler
+    // below can be remembered once and never restart mid-gesture.
+    fun navigateToTab(target: String) {
+        if (target == nav.currentBackStackEntry?.destination?.route) return
+        // Tapping HOME (the start destination) needs popBackStack
+        // — `navigate(HOME) { popUpTo(HOME); launchSingleTop = true }`
+        // is a no-op because NavController sees HOME at the top of
+        // the stack and skips re-emitting currentBackStackEntry, so
+        // the bar stays selected on the previous tab.
+        if (target == ChompassRoutes.HOME) {
+            nav.popBackStack(ChompassRoutes.HOME, inclusive = false)
+        } else {
+            nav.navigate(target) {
+                popUpTo(ChompassRoutes.HOME) { saveState = true }
+                launchSingleTop = true
+                restoreState = true
+            }
+        }
+    }
+    val onTabSwipe: (Int) -> Unit = remember(nav) {
+        { direction ->
+            adjacentTab(ChompassRoutes.bottomTabs, nav.currentBackStackEntry?.destination?.route, direction)
+                ?.let(::navigateToTab)
+        }
+    }
     Scaffold(
         bottomBar = {
             if (showTabs) {
@@ -252,25 +278,7 @@ fun ChompassNavHost(
                         icon = tab.icon,
                         selectedIcon = tab.selectedIcon,
                         label = stringResource(tab.labelRes),
-                        onClick = {
-                            val target = tab.route
-                            // Tapping HOME (the start destination) needs popBackStack
-                            // — `navigate(HOME) { popUpTo(HOME); launchSingleTop = true }`
-                            // is a no-op because NavController sees HOME at the top of
-                            // the stack and skips re-emitting currentBackStackEntry, so
-                            // the bar stays selected on the previous tab.
-                            if (target != currentRoute) {
-                                if (target == ChompassRoutes.HOME) {
-                                    nav.popBackStack(ChompassRoutes.HOME, inclusive = false)
-                                } else {
-                                    nav.navigate(target) {
-                                        popUpTo(ChompassRoutes.HOME) { saveState = true }
-                                        launchSingleTop = true
-                                        restoreState = true
-                                    }
-                                }
-                            }
-                        },
+                        onClick = { navigateToTab(tab.route) },
                         selected = tab.route == currentRoute,
                         badge = updateAvailable && tab.route == ChompassRoutes.SETTINGS,
                     )
@@ -286,6 +294,9 @@ fun ChompassNavHost(
             Modifier
                 .fillMaxSize()
                 .bottomBarHazeSource(bottomBarHaze)
+                // Swipe between Home, Progress and Settings; only where the
+                // bar shows, so pushed screens and onboarding keep still.
+                .tabSwipe(enabled = showTabs, onSwipe = onTabSwipe)
         ) {
             AmbientBackground(
                 Modifier
