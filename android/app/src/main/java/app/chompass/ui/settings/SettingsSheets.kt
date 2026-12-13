@@ -1,5 +1,7 @@
 package app.chompass.ui.settings
 
+import app.chompass.models.MealType
+import app.chompass.data.MealReminderDefaults
 import app.chompass.ui.components.AvenBubble
 import app.chompass.ui.icons.AvenIcons
 import androidx.annotation.StringRes
@@ -1097,6 +1099,27 @@ internal fun SettingsSheets(
                         onDismiss()
                     },
                 )
+                SettingsSheet.MEAL_REMINDER_BREAKFAST,
+                SettingsSheet.MEAL_REMINDER_LUNCH,
+                SettingsSheet.MEAL_REMINDER_SNACK,
+                SettingsSheet.MEAL_REMINDER_DINNER -> {
+                    val meal = when (sheet) {
+                        SettingsSheet.MEAL_REMINDER_BREAKFAST -> MealType.BREAKFAST
+                        SettingsSheet.MEAL_REMINDER_LUNCH -> MealType.LUNCH
+                        SettingsSheet.MEAL_REMINDER_SNACK -> MealType.SNACK
+                        else -> MealType.DINNER
+                    }
+                    val minutes = ui.mealReminderMinutes[meal] ?: MealReminderDefaults.minutes(meal)
+                    DailySummaryTimeSheet(
+                        title = stringResource(R.string.settings_notif_meal_reminder_time, stringResource(meal.displayNameRes)),
+                        hour = minutes / 60,
+                        minute = minutes % 60,
+                        onSave = { hour, minute ->
+                            vm.setMealReminderTime(meal, hour, minute)
+                            onDismiss()
+                        },
+                    )
+                }
                 SettingsSheet.BODY_FAT_REMINDER_TIME -> DailySummaryTimeSheet(
                     title = stringResource(R.string.settings_notif_weight_reminder_time),
                     hour = ui.bodyFatReminderHour,
