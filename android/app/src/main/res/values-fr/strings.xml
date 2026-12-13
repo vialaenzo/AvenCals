@@ -252,6 +252,7 @@
     <string name="shortcut_barcode_long">Scanner un code-barres</string>
     <string name="add_food_sheet_title">Ajouter un aliment</string>
     <string name="add_food_quick_added">Aliment ajouté · %1$s</string>
+    <string name="add_food_done">Terminer</string>
     <string name="cd_quick_add_food">Ajouter %1$s</string>
     <string name="add_food_hero_photo_sub">Appareil photo ou galerie</string>
     <string name="add_food_hero_note_sub">Décrivez ce que vous avez mangé</string>
