@@ -1,5 +1,9 @@
 package app.chompass.ui.home
 
+import app.chompass.models.FoodGroundingProvenance
+import app.chompass.models.NutrientSourceKind
+import app.chompass.models.NutrientBasis
+import app.chompass.services.label.NutritionLabelOcr
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
@@ -2359,6 +2363,46 @@ class HomeViewModel(private val container: AppContainer) : ViewModel() {
                 analysis = lookup.analysis,
                 imageBytes = lookup.productImageBytes,
                 source = FoodSource.BARCODE,
+                generation = start.generation,
+            )
+        }
+    }
+
+    /**
+     * Nutrition label read on the phone, without AI: Tesseract OCR, then the
+     * key/value parser picks the « 100 g » column (NutritionLabelOcr). The draft
+     * opens at the printed serving when one is read, else at 100 g, with an
+     * « Étiquette » source badge; the label photo is not kept on the entry.
+     */
+    fun readNutritionLabel(imageBytes: ByteArray) {
+        runFoodAnalysis(
+            defaultErrorRes = R.string.label_ocr_unreadable,
+            configure = { state ->
+                state.copy(
+                    pendingImageBytes = null,
+                    pendingAnalysisImages = emptyList(),
+                    pendingFoodSource = FoodSource.NUTRITION_LABEL,
+                    pendingDraftImageFilename = null,
+                )
+            },
+        ) { start ->
+            val reading = NutritionLabelOcr.read(container.appContext, imageBytes)
+                ?: throw IllegalStateException("No nutrition table read")
+            val grams = reading.servingGrams ?: 100.0
+            val analysis = reading.per100g
+                .copy(name = container.appContext.getString(R.string.label_ocr_default_name))
+                .scaled(grams)
+                .copy(
+                    grounding = FoodGroundingProvenance(
+                        sourceKind = NutrientSourceKind.NUTRITION_LABEL,
+                        nutrientBasis = NutrientBasis.PER_100G,
+                        identityEvidence = "on-device OCR (${reading.basis.name.lowercase()})",
+                    ),
+                )
+            savePendingDraft(
+                analysis = analysis,
+                imageBytes = null,
+                source = FoodSource.NUTRITION_LABEL,
                 generation = start.generation,
             )
         }

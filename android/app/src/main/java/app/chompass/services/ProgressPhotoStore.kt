@@ -89,7 +89,7 @@ object ProgressPhotoStore {
     /** Decodes a thumbnail or full photo for display (already upright on disk). */
     fun loadBitmap(file: File): Bitmap? = runCatching { BitmapFactory.decodeFile(file.path) }.getOrNull()
 
-    private fun decodeUpright(bytes: ByteArray, maxDimension: Int): Bitmap? {
+    internal fun decodeUpright(bytes: ByteArray, maxDimension: Int): Bitmap? {
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
         if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null

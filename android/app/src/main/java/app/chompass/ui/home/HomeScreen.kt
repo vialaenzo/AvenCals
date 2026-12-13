@@ -1,5 +1,6 @@
 package app.chompass.ui.home
 
+import androidx.activity.result.PickVisualMediaRequest
 import app.chompass.services.logStreakFlow
 import app.chompass.ui.icons.AvenIcons
 import android.Manifest
@@ -443,6 +444,34 @@ fun HomeScreen(
         } else {
             clearShortcut(ShortcutEntryAction.BARCODE)
             addFoodFlowActive = false
+        }
+    }
+
+    // Nutrition label (no AI): camera, or a picked photo, then on-device OCR.
+    var showLabelCamera by rememberSaveable { mutableStateOf(false) }
+    val labelCameraPermission = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        if (granted) showLabelCamera = true else addFoodFlowActive = false
+    }
+    fun openLabelCamera() {
+        if (ContextCompat.checkSelfPermission(ctx, Manifest.permission.CAMERA) ==
+            PackageManager.PERMISSION_GRANTED
+        ) {
+            showLabelCamera = true
+        } else {
+            labelCameraPermission.launch(Manifest.permission.CAMERA)
+        }
+    }
+    val labelPicker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+        if (uri == null) {
+            addFoodFlowActive = false
+        } else {
+            val bytes = runCatching {
+                ctx.contentResolver.openInputStream(uri)?.use { it.readBytes() }
+            }.getOrNull()
+            addFoodFlowActive = false
+            if (bytes != null) vm.readNutritionLabel(bytes)
         }
     }
 
@@ -1707,6 +1736,10 @@ fun HomeScreen(
                 addFoodFlowActive = true
                 showCopyFromDay = true
             },
+            onReadLabel = {
+                addFoodFlowActive = true
+                openLabelCamera()
+            },
             onManualActive = {
                 addFoodFlowActive = true
                 showManualActive = true
@@ -2180,6 +2213,24 @@ fun HomeScreen(
                 vm.clearAddFoodQuery()
             },
             onDismiss = { planForDayTarget = null },
+        )
+    }
+
+    if (showLabelCamera) {
+        InAppCameraCaptureDialog(
+            onCapture = { bytes ->
+                showLabelCamera = false
+                addFoodFlowActive = false
+                vm.readNutritionLabel(bytes)
+            },
+            onDismiss = {
+                showLabelCamera = false
+                returnToAddFoodGrid()
+            },
+            onOpenGallery = {
+                showLabelCamera = false
+                labelPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+            },
         )
     }
 

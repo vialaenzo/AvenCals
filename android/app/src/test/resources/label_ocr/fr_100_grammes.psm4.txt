@@ -1,0 +1,9 @@
+Informations nutritionnelles               pour 100 grammes
+
+Valeur énergétique                                    1590 kJ
+Lipides                                        2,1g
+Glucides                                               76g
+dont sucres                                            3,5g
+Protéines                                      11g
+
+Sel                                                     0,02 g
