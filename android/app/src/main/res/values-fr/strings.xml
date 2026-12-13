@@ -3013,4 +3013,29 @@ macros rééquilibrées au nouveau total calorique</string>
         <item quantity="many">%1$d photos · dernière le %2$s</item>
         <item quantity="other">%1$d photos · dernière le %2$s</item>
     </plurals>
+    <string name="streak_chip">%1$d j</string>
+    <string name="streak_cd_extend">%1$s, à prolonger aujourd\'hui</string>
+    <string name="streak_title">Série</string>
+    <string name="streak_last_seven_days">Les 7 derniers jours</string>
+    <string name="streak_rule">Un jour compte dès qu\'un aliment est noté. La journée en cours ne casse pas la série avant minuit. Les jours marqués non suivis sont ignorés.</string>
+    <plurals name="streak_cd_days">
+        <item quantity="one">Série : %1$d jour</item>
+        <item quantity="many">Série : %1$d jours</item>
+        <item quantity="other">Série : %1$d jours</item>
+    </plurals>
+    <plurals name="streak_in_a_row">
+        <item quantity="one">jour d\'affilée</item>
+        <item quantity="many">jours d\'affilée</item>
+        <item quantity="other">jours d\'affilée</item>
+    </plurals>
+    <plurals name="streak_record">
+        <item quantity="one">Record : %1$d jour</item>
+        <item quantity="many">Record : %1$d jours</item>
+        <item quantity="other">Record : %1$d jours</item>
+    </plurals>
+    <plurals name="streak_extend_today">
+        <item quantity="one">Notez un aliment aujourd\'hui pour passer à %1$d jour.</item>
+        <item quantity="many">Notez un aliment aujourd\'hui pour passer à %1$d jours.</item>
+        <item quantity="other">Notez un aliment aujourd\'hui pour passer à %1$d jours.</item>
+    </plurals>
 </resources>
