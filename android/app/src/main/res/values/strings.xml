@@ -3017,4 +3017,23 @@
     <string name="settings_notif_meal_reminders">Meal reminders</string>
     <string name="settings_notif_meal_reminders_desc">Breakfast, lunch, snack and dinner, each at its own time. Quiet once something is logged for that meal.</string>
     <string name="settings_notif_meal_reminder_time">%1$s reminder</string>
+    <string name="progress_photos_title">Progress photos</string>
+    <string name="progress_photos_hint">Same place, same light, same pose each week: the changes show best that way. Photos stay on this phone only.</string>
+    <string name="progress_photos_take">Take a photo</string>
+    <string name="progress_photos_pick">From gallery</string>
+    <string name="progress_photos_empty">No photo yet.</string>
+    <string name="progress_photos_card_empty">One photo a week shows what the scale misses.</string>
+    <string name="progress_photos_delete_title">Delete this photo?</string>
+    <string name="progress_photos_delete_message">It is removed from this phone for good.</string>
+    <string name="notif_channel_progress_photo">Progress photo</string>
+    <string name="notif_channel_progress_photo_desc">Every Monday, a reminder to take your progress photo.</string>
+    <string name="notif_progress_photo_title">Monday photo</string>
+    <string name="notif_progress_photo_text">Time for this week\'s progress photo.</string>
+    <string name="settings_notif_progress_photo">Monday progress photo</string>
+    <string name="settings_notif_progress_photo_desc">Every Monday, opens the camera. Quiet if a photo is already taken that day.</string>
+    <string name="settings_notif_progress_photo_time">Monday reminder time</string>
+    <plurals name="progress_photos_count">
+        <item quantity="one">%1$d photo · latest %2$s</item>
+        <item quantity="other">%1$d photos · latest %2$s</item>
+    </plurals>
 </resources>

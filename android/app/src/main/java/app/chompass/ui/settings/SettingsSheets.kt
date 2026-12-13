@@ -1120,6 +1120,15 @@ internal fun SettingsSheets(
                         },
                     )
                 }
+                SettingsSheet.PROGRESS_PHOTO_REMINDER_TIME -> DailySummaryTimeSheet(
+                    title = stringResource(R.string.settings_notif_progress_photo_time),
+                    hour = ui.progressPhotoReminderMinutes / 60,
+                    minute = ui.progressPhotoReminderMinutes % 60,
+                    onSave = { hour, minute ->
+                        vm.setProgressPhotoReminderTime(hour, minute)
+                        onDismiss()
+                    },
+                )
                 SettingsSheet.BODY_FAT_REMINDER_TIME -> DailySummaryTimeSheet(
                     title = stringResource(R.string.settings_notif_weight_reminder_time),
                     hour = ui.bodyFatReminderHour,

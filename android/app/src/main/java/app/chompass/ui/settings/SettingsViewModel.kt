@@ -1,5 +1,10 @@
 package app.chompass.ui.settings
 
+import app.chompass.data.setProgressPhotoReminderMinutes
+import app.chompass.data.setProgressPhotoReminderEnabled
+import app.chompass.data.ProgressPhotoReminderDefaults
+import app.chompass.services.ProgressPhotoStore
+import app.chompass.services.ProgressPhotoReminderPlanner
 import app.chompass.services.MealReminderPlanner
 import app.chompass.models.MealType
 import app.chompass.data.setMealRemindersEnabled
@@ -149,6 +154,9 @@ data class SettingsUiState(
     val mealRemindersEnabled: Boolean = false,
     val mealReminderMinutes: Map<MealType, Int> =
         MealReminderDefaults.MEALS.associateWith { MealReminderDefaults.minutes(it) },
+    /** Monday progress-photo reminder (off by default) and its time, minutes of the day. */
+    val progressPhotoReminderEnabled: Boolean = false,
+    val progressPhotoReminderMinutes: Int = ProgressPhotoReminderDefaults.MINUTES,
     val waterTrackingEnabled: Boolean = false,
     val waterDailyGoalMl: Int = 2_000,
     val waterQuickPresetsMl: List<Int> = WaterQuickPresets.DEFAULT_AMOUNTS_ML,
@@ -631,6 +639,8 @@ class SettingsViewModel(val container: AppContainer) : ViewModel() {
                     bodyFatReminderMinute = snap.bodyFatReminderMinute,
                     mealRemindersEnabled = snap.mealRemindersEnabled,
                     mealReminderMinutes = snap.mealReminderMinutes,
+                    progressPhotoReminderEnabled = snap.progressPhotoReminderEnabled,
+                    progressPhotoReminderMinutes = snap.progressPhotoReminderMinutes,
                     waterTrackingEnabled = snap.waterTrackingEnabled,
                     waterDailyGoalMl = snap.waterDailyGoalMl,
                     waterQuickPresetsMl = snap.waterQuickPresetsMl,
@@ -1809,6 +1819,22 @@ class SettingsViewModel(val container: AppContainer) : ViewModel() {
         { copy(mealReminderMinutes = mealReminderMinutes + (meal to hour * 60 + minute)) },
     )
 
+    fun setProgressPhotoReminderEnabled(v: Boolean) = updateUiPref(
+        {
+            container.prefs.setProgressPhotoReminderEnabled(v)
+            syncNotificationSchedules()
+        },
+        { copy(progressPhotoReminderEnabled = v) },
+    )
+
+    fun setProgressPhotoReminderTime(hour: Int, minute: Int) = updateUiPref(
+        {
+            container.prefs.setProgressPhotoReminderMinutes(hour * 60 + minute)
+            syncNotificationSchedules()
+        },
+        { copy(progressPhotoReminderMinutes = hour * 60 + minute) },
+    )
+
     fun setBodyFatReminderEnabled(v: Boolean) = updateUiPref(
         {
             container.prefs.setBodyFatReminderEnabled(v)
@@ -1848,9 +1874,11 @@ class SettingsViewModel(val container: AppContainer) : ViewModel() {
                     container.notifications.cancelBodyFatReminder()
                     container.notifications.cancelWaterReminder()
                     MealReminderPlanner.cancelAll(container.notifications)
+                    container.notifications.cancelProgressPhotoReminder()
                     return@withContext
                 }
                 MealReminderPlanner.rearm(container)
+                ProgressPhotoReminderPlanner.rearm(container)
 
                 if (container.prefs.streakReminderEnabled.first()) {
                     container.notifications.scheduleStreakReminder(
@@ -2573,6 +2601,7 @@ class SettingsViewModel(val container: AppContainer) : ViewModel() {
             container.prefs.clearAll()
             container.keyStore.clearAll()
             container.imageStore.clearAll()
+            ProgressPhotoStore.clearAll(container.appContext)
             if (tombs.isNotEmpty()) container.prefs.setSyncRevisions(tombs)
             onComplete()
         }

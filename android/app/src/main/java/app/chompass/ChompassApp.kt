@@ -1,5 +1,6 @@
 package app.chompass
 
+import app.chompass.services.ProgressPhotoReminderPlanner
 import app.chompass.services.MealReminderPlanner
 import android.app.Application
 import android.os.Build
@@ -214,6 +215,7 @@ class ChompassApp : Application() {
                     container.notifications.cancelWaterReminder()
                 }
                 MealReminderPlanner.rearm(container)
+                ProgressPhotoReminderPlanner.rearm(container)
             }
             // Fasting goal alarm: cheap idempotent re-arm from the same session
             // fields (reboots drop alarms; app start re-arms like the water chain).

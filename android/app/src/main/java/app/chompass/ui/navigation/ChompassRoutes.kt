@@ -4,6 +4,9 @@ object ChompassRoutes {
     const val ONBOARDING = "onboarding"
     const val HOME = "home"
     const val PROGRESS = "progress"
+    const val PROGRESS_PHOTOS = "progress/photos"
+    /** The same grid, opening the camera on arrival (Monday photo reminder). */
+    const val PROGRESS_PHOTOS_CAPTURE = "progress/photos-capture"
     const val PLAN_WEEK = "plan-week"
     const val SETTINGS = "settings"
     const val SETTINGS_PERSONAL = "settings/personal"
@@ -58,6 +61,8 @@ object ChompassRoutes {
     private val GO_DESTINATIONS = setOf(
         HOME,
         PROGRESS,
+        PROGRESS_PHOTOS,
+        PROGRESS_PHOTOS_CAPTURE,
         SETTINGS,
         SETTINGS_PERSONAL,
         SETTINGS_GOALS,

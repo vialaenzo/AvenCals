@@ -138,7 +138,13 @@ class NotificationService(private val context: Context) {
             NotificationManager.IMPORTANCE_DEFAULT
         ).apply { description = localizedContext.getString(R.string.notif_channel_meal_desc) }
 
-        mgr.createNotificationChannels(listOf(streak, daily, ongoing, goal, weight, bodyFat, appUpdate, water, fasting, modelDownload, meal))
+        val progressPhoto = NotificationChannel(
+            CHANNEL_PROGRESS_PHOTO,
+            localizedContext.getString(R.string.notif_channel_progress_photo),
+            NotificationManager.IMPORTANCE_DEFAULT
+        ).apply { description = localizedContext.getString(R.string.notif_channel_progress_photo_desc) }
+
+        mgr.createNotificationChannels(listOf(streak, daily, ongoing, goal, weight, bodyFat, appUpdate, water, fasting, modelDownload, meal, progressPhoto))
     }
 
     fun canPostNotifications(): Boolean {
@@ -385,6 +391,29 @@ class NotificationService(private val context: Context) {
 
     fun cancelMealReminder(meal: MealType) = cancel(mealRequest(meal))
 
+    /**
+     * Monday progress-photo reminder at [fireAtMillis] (computed by
+     * [ProgressPhotoReminderPlanner]). Skipped at fire time when a photo was
+     * already taken that day; the tap opens the camera on the photos screen.
+     */
+    fun scheduleProgressPhotoReminderAt(fireAtMillis: Long) {
+        val am = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+        val intent = Intent(context, ReminderReceiver::class.java).apply {
+            putExtra(EXTRA_CHANNEL, CHANNEL_PROGRESS_PHOTO)
+            putExtra(EXTRA_TITLE, localizedContext.getString(R.string.notif_progress_photo_title))
+            putExtra(EXTRA_TEXT, localizedContext.getString(R.string.notif_progress_photo_text))
+            putExtra(EXTRA_REQUEST, REQUEST_PROGRESS_PHOTO)
+        }
+        val pi = PendingIntent.getBroadcast(
+            context, REQUEST_PROGRESS_PHOTO, intent,
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+        )
+        DebugTrace.event("op=alarm phase=schedule channel=$CHANNEL_PROGRESS_PHOTO next=$fireAtMillis")
+        am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, fireAtMillis, pi)
+    }
+
+    fun cancelProgressPhotoReminder() = cancel(REQUEST_PROGRESS_PHOTO)
+
     fun cancelStreakReminder() = cancel(REQUEST_STREAK)
     fun cancelDailySummary() = cancel(REQUEST_DAILY)
     fun cancelWeightReminder() = cancel(REQUEST_WEIGHT)
@@ -506,6 +535,7 @@ class NotificationService(private val context: Context) {
         cancelFastingAutoStart()
         cancelFastingAutoEnd()
         MealReminderPlanner.cancelAll(this)
+        cancelProgressPhotoReminder()
     }
 
     /**
@@ -592,10 +622,13 @@ class NotificationService(private val context: Context) {
         const val CHANNEL_WIDGET_MIDNIGHT = "widget_midnight_refresh"
         const val CHANNEL_MODEL_DOWNLOAD = "model_download"
         const val CHANNEL_MEAL = "meal_reminder"
+        const val CHANNEL_PROGRESS_PHOTO = "progress_photo_reminder"
 
         /** Notification tap destinations (Codeberg #27); also openable via `chompass://go/<dest>`. */
         const val DESTINATION_PROGRESS = "progress"
         const val DESTINATION_SETTINGS_AI = "settings/ai"
+        /** ChompassRoutes.PROGRESS_PHOTOS_CAPTURE: the photos grid with the camera open. */
+        const val DESTINATION_PROGRESS_PHOTO_CAPTURE = "progress/photos-capture"
 
         /**
          * Where a notification tap should land, by channel. Weight/body-fat/goal
@@ -605,6 +638,7 @@ class NotificationService(private val context: Context) {
         fun destinationForChannel(channel: String): String? = when (channel) {
             CHANNEL_WEIGHT_GOAL, CHANNEL_WEIGHT_LOG, CHANNEL_BODY_FAT_LOG -> DESTINATION_PROGRESS
             CHANNEL_MODEL_DOWNLOAD -> DESTINATION_SETTINGS_AI
+            CHANNEL_PROGRESS_PHOTO -> DESTINATION_PROGRESS_PHOTO_CAPTURE
             else -> null
         }
         const val EXTRA_CHANNEL = "channel"
@@ -633,6 +667,7 @@ class NotificationService(private val context: Context) {
         private const val REQUEST_MEAL_LUNCH = 1015
         private const val REQUEST_MEAL_SNACK = 1016
         private const val REQUEST_MEAL_DINNER = 1017
+        private const val REQUEST_PROGRESS_PHOTO = 1018
 
         private fun mealRequest(meal: MealType): Int = when (meal) {
             MealType.BREAKFAST -> REQUEST_MEAL_BREAKFAST
@@ -729,6 +764,7 @@ class ReminderReceiver : BroadcastReceiver() {
                         FastingAutoPlanner.rearm(container)
                         FastingAutoPlanner.heal(container)
                         MealReminderPlanner.rearm(container)
+                        ProgressPhotoReminderPlanner.rearm(container)
                         // Reboot clears posted notifications; rewrite today's
                         // snapshot so the ongoing summary (issue #169) returns.
                         container.widgetSnapshotWriter.refresh()
@@ -898,6 +934,12 @@ class ReminderReceiver : BroadcastReceiver() {
                             if (!post) skipReason = if (todayUntracked) "dayUntracked" else "mealLogged"
                         }
                     }
+                } else if (channel == NotificationService.CHANNEL_PROGRESS_PHOTO) {
+                    // Already took this week's photo today: nothing to ask.
+                    val takenToday = runCatching {
+                        ProgressPhotoStore.hasPhotoOn(context, LocalDate.now())
+                    }.getOrDefault(false)
+                    (!takenToday).also { post -> if (!post) skipReason = "photoTaken" }
                 } else if (channel == NotificationService.CHANNEL_STREAK) {
                     val hasFoodToday = runCatching {
                         val c = (context.applicationContext as? ChompassApp)?.container
@@ -1007,6 +1049,9 @@ class ReminderReceiver : BroadcastReceiver() {
                     }
                 } else if (channel == NotificationService.CHANNEL_MEAL && meal != null && container != null) {
                     MealReminderPlanner.rearmMeal(container, meal)
+                } else if (channel == NotificationService.CHANNEL_PROGRESS_PHOTO) {
+                    // Next Monday, from live prefs (or cancelled when switched off).
+                    if (container != null) ProgressPhotoReminderPlanner.rearm(container)
                 } else if (!rearmConfiguredBodyMetric(context, container, channel)) {
                     // Re-arm at the next local midnight so the reminder fires
                     // daily (even when the streak post was skipped) and stays

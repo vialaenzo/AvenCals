@@ -64,6 +64,8 @@ internal object Keys {
         val MEAL_REMINDER_LUNCH_MINUTES = intPreferencesKey("mealReminderLunchMinutes")
         val MEAL_REMINDER_SNACK_MINUTES = intPreferencesKey("mealReminderSnackMinutes")
         val MEAL_REMINDER_DINNER_MINUTES = intPreferencesKey("mealReminderDinnerMinutes")
+        val PROGRESS_PHOTO_REMINDER_ENABLED = booleanPreferencesKey("progressPhotoReminderEnabled")
+        val PROGRESS_PHOTO_REMINDER_MINUTES = intPreferencesKey("progressPhotoReminderMinutes")
         val GOAL_REACHED_NOTIFICATIONS_ENABLED = booleanPreferencesKey("goalReachedNotificationsEnabled")
         val APP_UPDATE_NOTIFICATIONS_ENABLED = booleanPreferencesKey("appUpdateNotificationsEnabled")
         val WATER_TRACKING_ENABLED = booleanPreferencesKey("waterTrackingEnabled")

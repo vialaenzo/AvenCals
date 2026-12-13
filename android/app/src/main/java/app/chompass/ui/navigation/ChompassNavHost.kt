@@ -1,5 +1,6 @@
 package app.chompass.ui.navigation
 
+import app.chompass.ui.progress.ProgressPhotosScreen
 import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
@@ -371,7 +372,19 @@ fun ChompassNavHost(
                         onOpenCustomize = {
                             nav.navigate(ChompassRoutes.CUSTOMIZE_PROGRESS) { launchSingleTop = true }
                         },
+                        onOpenPhotos = {
+                            nav.navigate(ChompassRoutes.PROGRESS_PHOTOS) { launchSingleTop = true }
+                        },
+                        onTakePhoto = {
+                            nav.navigate(ChompassRoutes.PROGRESS_PHOTOS_CAPTURE) { launchSingleTop = true }
+                        },
                     )
+                }
+                composable(ChompassRoutes.PROGRESS_PHOTOS) {
+                    ProgressPhotosScreen(container = container, onBack = { nav.popBackStack() })
+                }
+                composable(ChompassRoutes.PROGRESS_PHOTOS_CAPTURE) {
+                    ProgressPhotosScreen(container = container, autoCapture = true, onBack = { nav.popBackStack() })
                 }
                 composable(ChompassRoutes.SETTINGS) { SettingsScreen(container = container, nav = nav) }
                 composable(ChompassRoutes.SETTINGS_PERSONAL) {
