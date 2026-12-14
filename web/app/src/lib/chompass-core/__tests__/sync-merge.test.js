@@ -352,3 +352,20 @@ test("goal journal merge collapses same-day to last-write-wins", () => {
   assert.equal(day24.source, "manual_switch");
   assert.ok(merged.goal_journal.some((r) => r.date === "2026-07-23"));
 });
+
+test("merge keeps local manual burns against a pre-1.6 remote and stamps 1.6", () => {
+  const local = exportSyncDocument({ manualActive: [{ id: "m1", date: "2026-12-14", name: "Gym", calories: 200 }] });
+  /** @type {any} */
+  const remote = exportSyncDocument({});
+  delete remote.manual_active_entries;
+  const merged = mergeSyncDocuments(local, remote);
+  assert.equal(merged.export.format_version, "1.6");
+  assert.deepEqual(merged.manual_active_entries.map((/** @type {any} */ r) => r.id), ["m1"]);
+
+  // A newer tombstone on the same id wins.
+  /** @type {any} */
+  const deleted = exportSyncDocument({});
+  deleted.manual_active_entries = [{ id: "m1", updated_at: "2099-01-01T00:00:00Z", deleted_at: "2099-01-01T00:00:00Z" }];
+  const merged2 = mergeSyncDocuments(merged, deleted);
+  assert.ok(merged2.manual_active_entries[0].deleted_at);
+});

@@ -148,17 +148,20 @@ const LIST_KEYS = [
   "daily_notes",
   "nicotine_entries",
   "caffeine_entries",
+  "manual_active_entries",
   "recipes",
   "goal_journal",
 ];
 
 /**
  * Version stamp for a merged document, mirroring SyncDocument.mergeRawDocuments:
- * 1.5 iff composition rows survive, else 1.4 iff photo refs do, else 1.3.
+ * 1.6 iff manual active-burn rows survive, else 1.5 iff composition rows do,
+ * else 1.4 iff photo refs do, else 1.3.
  * @param {any} doc
  * @returns {string}
  */
 function mergedFormatVersion(doc) {
+  if ((doc.manual_active_entries ?? []).length > 0) return "1.6";
   if ((doc.body_composition ?? []).length > 0) return "1.5";
   const hasPhotos = [...(doc.food_entries ?? []), ...(doc.favorites ?? [])].some(
     (/** @type {any} */ row) => Array.isArray(row?.photos) && row.photos.length > 0,

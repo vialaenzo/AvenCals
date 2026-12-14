@@ -31,6 +31,7 @@ import {
   liveDailyNotesFromSync,
   liveNicotineFromSync,
   liveCaffeineFromSync,
+  liveManualActiveFromSync,
   liveGoalJournalFromSync,
   liveRecipesFromSync,
 } from "./chompass-core/sync-format.js";
@@ -70,6 +71,12 @@ export async function tombstoneRevision(id, kind = "food") {
   await saveRevisions(revisions);
 }
 
+/** Manual active burns live in prefs (see manual-active.js); read here to avoid an import cycle. */
+async function loadManualActive() {
+  const p = await prefs.load();
+  return Array.isArray(p.manualActiveEntries) ? p.manualActiveEntries : [];
+}
+
 export async function buildLocalSyncDocument() {
   const revisions = await loadRevisions();
   const doc = exportSyncDocument({
@@ -83,6 +90,7 @@ export async function buildLocalSyncDocument() {
     dailyNotes: await dailyNotes.all(),
     nicotine: await nicotine.all(),
     caffeine: await caffeine.all(),
+    manualActive: await loadManualActive(),
     goalJournal: await goalJournal.all(),
     recipes: await recipes.all(),
     revisions,
@@ -181,6 +189,13 @@ export async function applySyncDocument(doc) {
   }
   for (const id of cPart.deletedIds) await caffeine.delete(id);
   for (const entry of liveCaffeineFromSync(cPart.live)) await caffeine.put(entry);
+
+  // Sync 1.6 manual active burns. A pre-1.6 remote has no such array: the
+  // merge then keeps the local rows, so replacing the list never drops one.
+  for (const row of doc.manual_active_entries ?? []) {
+    revisions[row.id] = { updatedAt: row.updated_at, deletedAt: row.deleted_at ?? null, kind: "manual_active" };
+  }
+  await prefs.save({ manualActiveEntries: liveManualActiveFromSync(doc.manual_active_entries ?? []) });
 
   const rPart = partitionLiveAndDeleted(doc.recipes ?? []);
   for (const row of doc.recipes ?? []) {

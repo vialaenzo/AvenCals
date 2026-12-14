@@ -14,13 +14,16 @@ import { microOrNull } from "./constituents.js";
 
 export const SYNC_FORMAT_VERSION = "1.3";
 export const SYNC_KIND = "sync";
-export const SYNC_IMPORT_VERSIONS = new Set(["1.0", "1.1", "1.2", "1.3", "1.4", "1.5"]);
+export const SYNC_IMPORT_VERSIONS = new Set(["1.0", "1.1", "1.2", "1.3", "1.4", "1.5", "1.6"]);
 
 /** Sync 1.4 stamp: emitted iff any exported food/favorite row carries photo refs (Codeberg #122). */
 export const SYNC_PHOTOS_VERSION = "1.4";
 
 /** Sync 1.5 stamp: emitted iff the doc carries scale-composition rows (supersedes 1.4). */
 export const SYNC_COMPOSITION_VERSION = "1.5";
+
+/** Sync 1.6 stamp: emitted iff the doc carries manual active-burn rows (supersedes 1.5 and 1.4). */
+export const SYNC_MANUAL_ACTIVE_VERSION = "1.6";
 
 /** @param {number} n */
 function pad2(n) {
@@ -401,6 +404,7 @@ export function foodEntryFromSyncWire(wire) {
  *   dailyNotes?: import('./models.js').DailyNote[],
  *   nicotine?: import('./models.js').NicotineEntry[],
  *   caffeine?: import('./models.js').CaffeineEntry[],
+ *   manualActive?: { id: string, date: string, name: string, calories: number, createdAtMillis?: number|null }[],
  *   recipes?: import('./models.js').Recipe[],
  *   goalJournal?: import('./macro-plan.js').GoalJournalEntry[],
  *   profile?: { updatedAt: string, deletedAt?: string|null, payload: object }|null,
@@ -447,7 +451,9 @@ export function exportSyncDocument(input) {
       // at most 1.3, so a 1.4 stamp without photos would lock them out. 1.5 iff
       // scale-composition rows ride along (it supersedes 1.4).
       format_version:
-        (input.bodyComposition ?? []).length > 0
+        (input.manualActive ?? []).length > 0
+          ? SYNC_MANUAL_ACTIVE_VERSION
+          : (input.bodyComposition ?? []).length > 0
           ? SYNC_COMPOSITION_VERSION
           : (input.foodEntries ?? []).some((/** @type {any} */ e) => e.photos?.length) ||
             (input.favorites ?? []).some((/** @type {any} */ e) => e.photos?.length)
@@ -548,6 +554,24 @@ export function exportSyncDocument(input) {
         mg: Math.max(0, round1(c.mg ?? 0)),
       };
     }),
+    // Sync 1.6: the user's manual active burns (Android ManualActiveEntry).
+    manual_active_entries: (input.manualActive ?? []).map((m) => {
+      const created = Number.isFinite(m.createdAtMillis)
+        ? new Date(/** @type {number} */ (m.createdAtMillis)).toISOString()
+        : null;
+      const meta = metaFor(m.id, created ?? `${m.date}T00:00:00Z`);
+      /** @type {any} */
+      const row = {
+        id: m.id,
+        updated_at: meta.updated_at,
+        deleted_at: meta.deleted_at,
+        date: m.date,
+        name: m.name,
+        calories: Math.max(0, Math.round(Number(m.calories) || 0)),
+      };
+      if (created) row.created_at = created;
+      return row;
+    }),
     recipes: (input.recipes ?? []).map((r) => {
       const meta = metaFor(r.id, r.createdAt);
       return {
@@ -640,6 +664,7 @@ export function appendTombstones(doc, revisions) {
     daily_note: "daily_notes",
     nicotine: "nicotine_entries",
     caffeine: "caffeine_entries",
+    manual_active: "manual_active_entries",
     recipe: "recipes",
     goal_journal: "goal_journal",
   };
@@ -687,6 +712,7 @@ export function parseSyncDocument(doc) {
   // (#60) rides the same optional-array rule: old docs parse with [].
   const OPTIONAL_ARRAYS = new Set([
     "nicotine_entries", "caffeine_entries", "daily_notes", "goal_journal", "body_composition",
+    "manual_active_entries",
   ]);
   for (const key of [
     "food_entries",
@@ -699,6 +725,7 @@ export function parseSyncDocument(doc) {
     "daily_notes",
     "nicotine_entries",
     "caffeine_entries",
+    "manual_active_entries",
     "recipes",
     "goal_journal",
   ]) {
@@ -843,6 +870,30 @@ export function liveCaffeineFromSync(wires) {
       kind: String(w.kind ?? "coffee"),
       mg: Math.max(0, Number(w.mg) || 0),
     }));
+}
+
+/**
+ * Manual active-burn wire rows (sync 1.6) -> stored entries (live only).
+ * @param {any[]} wires
+ * @returns {{ id: string, date: string, name: string, calories: number, createdAtMillis?: number }[]}
+ */
+export function liveManualActiveFromSync(wires) {
+  return wires
+    .filter(
+      (w) => w && w.id && !w.deleted_at && /^\d{4}-\d{2}-\d{2}/.test(String(w.date ?? "")) && w.calories != null,
+    )
+    .map((w) => {
+      /** @type {{ id: string, date: string, name: string, calories: number, createdAtMillis?: number }} */
+      const entry = {
+        id: String(w.id),
+        date: String(w.date).slice(0, 10),
+        name: String(w.name ?? "").trim() || "Active burn",
+        calories: Math.max(0, Math.round(Number(w.calories) || 0)),
+      };
+      const created = w.created_at ? Date.parse(String(w.created_at)) : NaN;
+      if (Number.isFinite(created)) entry.createdAtMillis = created;
+      return entry;
+    });
 }
 
 /**

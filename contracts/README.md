@@ -15,10 +15,20 @@ Versioned JSON Schemas for cross-app interchange. Fixtures in
 | [`meal-share-v3.schema.json`](meal-share-v3.schema.json) | Meal share payload `v` **3** | `MealShare.kt`, `web/.../meal-share.js` |
 | [`meal-share-v2.schema.json`](meal-share-v2.schema.json) | Meal share **v2** (legacy; still accepted on import) | same |
 | [`meal-share-v1.schema.json`](meal-share-v1.schema.json) | Meal share `v` **1** (legacy; still accepted on import) | same |
+| [`sync-1.6.schema.json`](sync-1.6.schema.json) | User-hosted sync `kind=sync` **1.6** (manual active burns; stamped only when present) | `SyncDocument` / `SyncRepository`, `web/.../sync-format.js` |
 | [`sync-1.3.schema.json`](sync-1.3.schema.json) | User-hosted sync `kind=sync` **1.3** | `SyncDocument` / `SyncRepository`, `web/.../sync-format.js` |
 | [`sync-1.2.schema.json`](sync-1.2.schema.json) | Sync **1.2** (legacy; still accepted on import) | same |
 | [`sync-1.1.schema.json`](sync-1.1.schema.json) | Sync **1.1** (legacy; still accepted on import) | same |
 | [`sync-1.0.schema.json`](sync-1.0.schema.json) | Sync **1.0** (legacy; still accepted on import) | same |
+
+## New in sync 1.6
+
+Optional `manual_active_entries[]`: the user's manual active burns, one record per
+entry `{id, updated_at, deleted_at?, date, name, calories, created_at?}` with the
+`manual_active` revisions kind. `date` is the local day the burn counts for;
+`created_at` (UTC instant) is when it was logged. The 1.6 stamp is emitted only
+when the array has rows, so documents without manual burns keep 1.3/1.4/1.5 and
+older clients keep reading them. Ids are opaque strings (usually UUIDs).
 
 ## New in diary 1.5 / sync 1.3 / meal-share v3
 

@@ -1,6 +1,7 @@
 // @ts-check
 /**
- * Manual active burn entries (Android ManualActiveEntry) — local prefs only, not synced.
+ * Manual active burn entries (Android ManualActiveEntry). Stored in prefs; each
+ * add/edit/delete stamps a sync revision so they ride sync 1.6.
  */
 
 import { prefs } from "./db.js";
@@ -12,6 +13,19 @@ import { prefs } from "./db.js";
  * @property {string} name
  * @property {number} calories
  */
+
+/**
+ * Stamp the sync revision of a manual active burn (kind "manual_active").
+ * @param {string} id
+ * @param {boolean} deleted
+ */
+async function stampRevision(id, deleted) {
+  const p = await prefs.load();
+  const now = new Date().toISOString();
+  const revisions = { ...(p.syncRevisions ?? {}) };
+  revisions[id] = { updatedAt: now, deletedAt: deleted ? now : null, kind: "manual_active" };
+  await prefs.save({ syncRevisions: revisions });
+}
 
 /**
  * @param {string} date
@@ -58,6 +72,7 @@ export async function addManualActiveEntry(entry) {
       { ...entry, name: entry.name.trim() || "Activity" },
     ],
   });
+  await stampRevision(entry.id, false);
 }
 
 /**
@@ -76,15 +91,18 @@ export async function updateManualActiveEntry(id, name, calories) {
         : e
     ),
   });
+  await stampRevision(id, false);
 }
 
 /** @param {string} id */
 export async function deleteManualActiveEntry(id) {
   if (!id) return;
   const current = await loadManualActiveEntries();
+  if (!current.some((e) => e.id === id)) return;
   await prefs.save({
     manualActiveEntries: current.filter((e) => e.id !== id),
   });
+  await stampRevision(id, true);
 }
 
 /**

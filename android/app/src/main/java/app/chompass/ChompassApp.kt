@@ -294,7 +294,7 @@ class AppContainer(app: ChompassApp) {
         // is lateinit but always assigned before any entry can be added.
         onEntriesChanged = { WaterReminderPlanner.rearm(app.container) }
     }
-    val manualActiveRepository = ManualActiveRepository(prefs)
+    val manualActiveRepository = ManualActiveRepository(prefs, syncRepository)
     val nicotineRepository = NicotineRepository(prefs, syncRepository)
     val caffeineRepository = CaffeineRepository(prefs, syncRepository)
     val notesRepository = NotesRepository(prefs, syncRepository)
