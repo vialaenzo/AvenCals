@@ -71,6 +71,7 @@ import app.chompass.ui.components.avenSheetBodyPadding
 import app.chompass.ui.components.energyUnitLabel
 import app.chompass.ui.icons.AvenIcons
 import app.chompass.ui.navigation.LocalEnergyUnit
+import app.chompass.ui.theme.AvenRadius
 import app.chompass.ui.theme.AvenSize
 import app.chompass.ui.theme.AvenSpace
 import app.chompass.ui.theme.AvenTheme
@@ -250,7 +251,7 @@ internal fun OpenGymWorkoutCard(
                 }
                 Column(
                     Modifier
-                        .clip(RoundedCornerShape(AvenSpace.s8))
+                        .clip(RoundedCornerShape(AvenRadius.sm))
                         .clickable(onClickLabel = stringResource(R.string.cd_opengym_edit_total), onClick = onEditTotal)
                         .heightIn(min = AvenSize.touch)
                         .padding(horizontal = AvenSpace.s4),
@@ -436,7 +437,7 @@ internal fun OpenGymWorkoutSheetBody(
                         color = AvenTheme.colors.onSurfaceVariant,
                     )
                 }
-                Text(name, style = AvenType.titleSheet, color = AvenTheme.colors.onSurface)
+                Text(name, style = AvenType.titleSheet, color = AvenTheme.colors.onSurface, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 meta?.let { Text(it, style = AvenType.body.tabular(), color = AvenTheme.colors.onSurfaceVariant) }
             }
 
@@ -447,7 +448,7 @@ internal fun OpenGymWorkoutSheetBody(
             ChompassSurface(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(16.dp))
+                    .clip(RoundedCornerShape(AvenRadius.lg))
                     .let { if (detected != null) it.clickable(onClickLabel = stringResource(R.string.cd_opengym_edit_total), onClick = onEditTotal) else it },
                 padding = 0.dp,
             ) {
