@@ -99,12 +99,16 @@ fun GoalsSettingsScreen(
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp)
             )
             if (display.calorieDisplayMode == HomeCalorieDisplayMode.ADD_ACTIVE) {
-                Text(
-                    stringResource(R.string.home_calorie_mode_add_active_hc_hint),
-                    style = AvenType.caption,
-                    color = MaterialTheme.colorScheme.outline,
-                    modifier = Modifier.padding(horizontal = 16.dp).padding(bottom = 12.dp)
-                )
+                // The "turn on Health Connect" tip only while it isn't connected:
+                // once it is, the watch/phone burn is already what the gauge uses.
+                if (!ui.healthConnectEnabled) {
+                    Text(
+                        stringResource(R.string.home_calorie_mode_add_active_hc_hint),
+                        style = AvenType.caption,
+                        color = MaterialTheme.colorScheme.outline,
+                        modifier = Modifier.padding(horizontal = 16.dp).padding(bottom = 12.dp)
+                    )
+                }
                 HorizontalDivider(color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f))
                 ToggleRow(
                     label = stringResource(R.string.home_calorie_full_credit),
