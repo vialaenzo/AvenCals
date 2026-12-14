@@ -34,6 +34,22 @@
       "calories": 120
     },
     {
+      "id": "c41f8a20-6b3e-4f7d-9d12-5e8a0b3c7f44",
+      "updated_at": "2026-12-14T18:30:00Z",
+      "deleted_at": null,
+      "date": "2026-12-14",
+      "name": "Jambes — volume",
+      "calories": 260,
+      "created_at": "2026-12-14T18:11:00Z",
+      "opengym": {
+        "workout_id": "og-sample-1",
+        "started_at": "2026-12-14T16:42:00Z",
+        "ended_at": "2026-12-14T18:11:00Z",
+        "sets": 22,
+        "manual_total": false
+      }
+    },
+    {
       "id": "9e3b7c11-2f48-4d6a-8c0e-3a5b1d7f9e22",
       "updated_at": "2026-12-14T18:20:00Z",
       "deleted_at": "2026-12-14T18:20:00Z"

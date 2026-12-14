@@ -141,6 +141,8 @@ internal fun SheetReviewToolbar(
     primaryLoading: Boolean = false,
     /** Hairline under the bar: a pinned header, or a body scrolled under it. */
     pinned: Boolean = false,
+    /** Left action label; « Annuler » by default (« Fermer » for read-only sheets). */
+    cancelLabel: String? = null,
 ) {
     // SheetReviewToolbar (design system step 5): 56 high, Cancel as a text
     // button on the left, the `title-sheet` title centred (two lines then an
@@ -158,7 +160,7 @@ internal fun SheetReviewToolbar(
             Box(Modifier.layoutId(ToolbarStartId)) {
                 AvenButton(onClick = onCancel, variant = AvenButtonVariant.Text) {
                     Text(
-                        stringResource(R.string.action_cancel),
+                        cancelLabel ?: stringResource(R.string.action_cancel),
                         style = AvenType.label,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,

@@ -161,6 +161,7 @@ fun HealthDataSettingsScreen(
             backgroundSyncSupported = backgroundSyncSupported,
             onBackgroundSyncToggle = ::onBackgroundSyncToggle,
         )
+        SettingsOpenGymSection(container)
         RelatedLinks(
             rows = listOf(
                 RelatedLink(label = stringResource(R.string.settings_group_data)) {
