@@ -423,7 +423,7 @@
     <string name="settings_section_speech">Reconnaissance vocale</string>
     <string name="settings_section_speech_summary">Fournisseur, langue, clé</string>
     <string name="settings_section_health">Données de santé</string>
-    <string name="settings_section_health_summary">Health Connect, synchronisation en arrière-plan</string>
+    <string name="settings_section_health_summary">Health Connect, synchronisation en arrière-plan, OpenGym</string>
     <string name="settings_group_app_display">App et affichage</string>
     <string name="settings_group_ai">Fournisseur d\'IA</string>
     <string name="settings_group_data">Données et sauvegarde</string>
@@ -3058,4 +3058,42 @@ macros rééquilibrées au nouveau total calorique</string>
         <item>lecture</item>
         <item>scanner</item>
     </string-array>
+    <string-array name="settings_search_kw_opengym">
+        <item>OpenGym</item>
+        <item>salle</item>
+        <item>séance</item>
+        <item>musculation</item>
+        <item>jeton</item>
+        <item>pesée</item>
+    </string-array>
+    <string name="settings_opengym_blurb">Lit vos séances terminées sur votre serveur OpenGym pour en estimer la dépense, et peut lui envoyer vos pesées.</string>
+    <string name="settings_opengym_url">Adresse du serveur</string>
+    <string name="settings_opengym_url_hint">https://opengym.exemple.fr</string>
+    <string name="settings_opengym_token">Jeton d’API</string>
+    <string name="settings_opengym_token_help">Dans OpenGym : Réglages → Jetons d’API → Nouveau jeton. Séances : Voir. Poids corporel : Modifier directement (seulement pour recevoir vos pesées). Laissez le reste sur Non.</string>
+    <string name="settings_opengym_connect">Se connecter</string>
+    <string name="settings_opengym_connecting">Connexion…</string>
+    <string name="settings_opengym_checking">Vérification…</string>
+    <string name="settings_opengym_server">Serveur</string>
+    <string name="settings_opengym_connected">Connecté</string>
+    <string name="settings_opengym_connected_profile">Connecté au profil %1$s</string>
+    <string name="settings_opengym_scopes">Séances : %1$s · Poids : %2$s</string>
+    <string name="settings_opengym_level_off">aucun accès</string>
+    <string name="settings_opengym_level_view">lecture</string>
+    <string name="settings_opengym_level_apply">lecture et écriture</string>
+    <string name="settings_opengym_disconnect">Se déconnecter</string>
+    <string name="settings_opengym_error_token">Le serveur refuse ce jeton. Vérifiez-le, ou créez-en un nouveau dans OpenGym.</string>
+    <string name="settings_opengym_error_unreachable">Le serveur ne répond pas. Vérifiez l’adresse, et que votre réseau (ou Tailscale) y donne accès.</string>
+    <string name="settings_opengym_error_rate">Trop de requêtes pour ce jeton. Réessayez dans une minute.</string>
+    <string name="settings_opengym_error_server">Le serveur a répondu par une erreur (%1$d).</string>
+    <string name="settings_opengym_error_no_workouts">Ce jeton ne lit pas les séances : cochez Séances → Voir dans OpenGym.</string>
+    <string name="settings_opengym_detect">Détecter les séances</string>
+    <string name="settings_opengym_detect_desc">Chaque séance terminée apparaît en carte sous la jauge. Rien n’est ajouté sans votre accord.</string>
+    <string name="settings_opengym_low_estimate">Estimation basse</string>
+    <string name="settings_opengym_low_estimate_desc">Part du calcul exercice par exercice ajoutée au budget. Rester sous 100 couvre l’incertitude du calcul et ce que votre montre compte déjà pendant la séance.</string>
+    <string name="settings_opengym_percent">%1$d %%</string>
+    <string name="settings_opengym_send_weights">Envoyer mes pesées</string>
+    <string name="settings_opengym_send_weights_desc">Vos pesées AvenCals (balance, Health Connect ou saisie) vont dans le poids corporel d’OpenGym.</string>
+    <string name="settings_opengym_send_weights_no_scope">Ce jeton ne peut pas modifier le poids : cochez Poids corporel → Modifier directement dans OpenGym.</string>
+    <string name="settings_opengym_weight_footnote">Le calcul utilise toujours la pesée AvenCals la plus proche de la séance, jamais le poids enregistré dans OpenGym.</string>
 </resources>

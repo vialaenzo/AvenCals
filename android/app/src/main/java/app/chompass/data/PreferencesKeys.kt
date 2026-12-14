@@ -361,6 +361,14 @@ internal object Keys {
         val SYNC_REVISIONS = stringPreferencesKey("syncRevisions")
         val WEBDAV_URL = stringPreferencesKey("webDavUrl")
         val MEALIE_BASE_URL = stringPreferencesKey("mealieBaseUrl")
+        /** OpenGym server root (self-hosted); the scoped `ogt_` token lives in [KeyStore]. */
+        val OPENGYM_BASE_URL = stringPreferencesKey("openGymBaseUrl")
+        /** Offer each finished OpenGym workout as an active burn (default on once connected). */
+        val OPENGYM_DETECT_WORKOUTS = booleanPreferencesKey("openGymDetectWorkouts")
+        /** Send AvenCals weigh-ins to OpenGym's body weight (default on; needs bodyweight: apply). */
+        val OPENGYM_SEND_WEIGHTS = booleanPreferencesKey("openGymSendWeights")
+        /** Share of the full per-exercise estimate that is added (50..100, step 5; default 75). */
+        val OPENGYM_LOW_ESTIMATE_PERCENT = intPreferencesKey("openGymLowEstimatePercent")
         val WEBDAV_USERNAME = stringPreferencesKey("webDavUsername")
         /** Opt-in: auto WebDAV sync once per day on app open. */
         val WEBDAV_ENABLED = booleanPreferencesKey("webDavEnabled")

@@ -97,6 +97,12 @@ class KeyStore(context: Context, prefsOverride: SharedPreferences? = null) {
         if (token.isNullOrEmpty()) delete(MEALIE_TOKEN_KEY) else save(MEALIE_TOKEN_KEY, token)
     }
 
+    /** OpenGym scoped API token (`ogt_…`): reads workouts, may write body weight. */
+    fun openGymToken(): String? = load(OPENGYM_TOKEN_KEY)
+    fun setOpenGymToken(token: String?) {
+        if (token.isNullOrEmpty()) delete(OPENGYM_TOKEN_KEY) else save(OPENGYM_TOKEN_KEY, token)
+    }
+
     fun clearAll() {
         prefs.edit().clear().apply()
     }
@@ -110,6 +116,7 @@ class KeyStore(context: Context, prefsOverride: SharedPreferences? = null) {
         private const val STT_PREFIX = "speechApiKey_"
         private const val WEBDAV_PASSWORD_KEY = "webdav_password"
         private const val MEALIE_TOKEN_KEY = "mealie_token"
+        private const val OPENGYM_TOKEN_KEY = "opengym_token"
 
         /**
          * Open EncryptedSharedPreferences. On Android 14/15 (and occasionally

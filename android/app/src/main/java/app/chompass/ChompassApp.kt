@@ -13,6 +13,7 @@ import app.chompass.data.FastingRepository
 import app.chompass.data.FoodRepository
 import app.chompass.data.KeyStore
 import app.chompass.data.ManualActiveRepository
+import app.chompass.data.OpenGymRepository
 import app.chompass.data.CaffeineRepository
 import app.chompass.scale.ScaleSyncController
 import app.chompass.data.NicotineRepository
@@ -295,6 +296,7 @@ class AppContainer(app: ChompassApp) {
         onEntriesChanged = { WaterReminderPlanner.rearm(app.container) }
     }
     val manualActiveRepository = ManualActiveRepository(prefs, syncRepository)
+    val openGymRepository by lazy(LazyThreadSafetyMode.NONE) { OpenGymRepository(prefs, keyStore) }
     val nicotineRepository = NicotineRepository(prefs, syncRepository)
     val caffeineRepository = CaffeineRepository(prefs, syncRepository)
     val notesRepository = NotesRepository(prefs, syncRepository)
