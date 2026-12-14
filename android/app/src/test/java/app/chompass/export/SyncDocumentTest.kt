@@ -931,13 +931,40 @@ class SyncDocumentTest {
     }
 
     @Test
+    fun openGymLinkRoundTripsOnManualBurn() {
+        val link = app.chompass.models.OpenGymLink(
+            workoutId = "w42",
+            startMillis = Instant.parse("2026-12-14T16:42:00Z").toEpochMilli(),
+            endMillis = Instant.parse("2026-12-14T18:11:00Z").toEpochMilli(),
+            sets = 22,
+            manualTotal = true,
+        )
+        val entry = ManualActiveEntry(id = "og1", date = "2026-12-14", name = "Jambes", calories = 300, openGym = link)
+        val plain = ManualActiveEntry(id = "m1", date = "2026-12-14", name = "Marche", calories = 90)
+        val json = docWithManualActive(listOf(entry, plain))
+        val rows = (SyncDocument.parse(json, ZoneOffset.UTC) as SyncDocument.ParseResult.Success).parsed.manualActive
+        assertEquals(link, rows.first { it.id == "og1" }.entry!!.openGym)
+        assertEquals(null, rows.first { it.id == "m1" }.entry!!.openGym)
+        // Hand-logged burns carry no `opengym` key at all.
+        assertTrue(!json.substringAfter("\"m1\"").substringBefore("}").contains("opengym"))
+    }
+
+    @Test
     fun manualActiveSampleFixtureParses() {
         val json = ParityFixtures.readText("sync-manual-active-sample.json")
         val result = SyncDocument.parse(json, ZoneOffset.UTC)
         assertTrue("expected Success but was $result", result is SyncDocument.ParseResult.Success)
         val rows = (result as SyncDocument.ParseResult.Success).parsed.manualActive
-        assertEquals(3, rows.size)
+        assertEquals(4, rows.size)
         val gym = rows.first { it.entry?.name == "Musculation" }.entry!!
+        assertEquals(null, gym.openGym)
+        // An OpenGym workout added from the Home card keeps its link.
+        val og = rows.first { it.id == "c41f8a20-6b3e-4f7d-9d12-5e8a0b3c7f44" }.entry!!.openGym!!
+        assertEquals("og-sample-1", og.workoutId)
+        assertEquals(Instant.parse("2026-12-14T16:42:00Z").toEpochMilli(), og.startMillis)
+        assertEquals(Instant.parse("2026-12-14T18:11:00Z").toEpochMilli(), og.endMillis)
+        assertEquals(22, og.sets)
+        assertEquals(false, og.manualTotal)
         assertEquals("2026-12-14", gym.date)
         assertEquals(285, gym.calories)
         assertEquals(Instant.parse("2026-12-14T18:15:00Z").toEpochMilli(), gym.createdAtMillis)

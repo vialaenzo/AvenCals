@@ -63,6 +63,7 @@ internal sealed interface OpenGymStatus {
 @Composable
 internal fun SettingsOpenGymSection(container: AppContainer) {
     val repo = container.openGymRepository
+    val workouts = container.openGymWorkoutRepository
     val settings by repo.settings.collectAsState(initial = null)
     val scope = rememberCoroutineScope()
     var status by remember { mutableStateOf<OpenGymStatus>(OpenGymStatus.Idle) }
@@ -91,6 +92,8 @@ internal fun SettingsOpenGymSection(container: AppContainer) {
                 onSuccess = {
                     editing = false
                     tokenField = ""
+                    // Read the workouts at once: the Home card is there on return.
+                    scope.launch { workouts.refresh(force = true) }
                     OpenGymStatus.Ok(it)
                 },
                 onFailure = { OpenGymStatus.Failed(it as? OpenGymClient.Failure ?: OpenGymClient.Failure.Unreachable(it)) },
@@ -119,8 +122,20 @@ internal fun SettingsOpenGymSection(container: AppContainer) {
                 status = OpenGymStatus.Idle
             }
         },
-        onDetectChange = { v -> scope.launch { repo.setDetectWorkouts(v) } },
-        onPercentChange = { v -> scope.launch { repo.setLowEstimatePercent(v) } },
+        onDetectChange = { v ->
+            scope.launch {
+                repo.setDetectWorkouts(v)
+                if (v) workouts.refresh(force = true)
+            }
+        },
+        // A new percentage also moves the burns already added for yesterday and
+        // today (unless their total was typed).
+        onPercentChange = { v ->
+            scope.launch {
+                repo.setLowEstimatePercent(v)
+                workouts.recalculateAdded()
+            }
+        },
         onSendWeightsChange = { v -> scope.launch { repo.setSendWeights(v) } },
     )
 }

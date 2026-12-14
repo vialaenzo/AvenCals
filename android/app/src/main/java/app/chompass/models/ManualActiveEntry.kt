@@ -18,6 +18,12 @@ data class ManualActiveEntry(
      * JSON omits it while null and older builds ignore it (`ignoreUnknownKeys`).
      */
     val createdAtMillis: Long? = null,
+    /**
+     * Set when the burn is an OpenGym workout added from the Home card: the
+     * workout it came from, so the card does not come back while the entry
+     * exists and the row can open the workout's detail. Null for hand-logged burns.
+     */
+    val openGym: OpenGymLink? = null,
 ) {
     fun localDate(): LocalDate = LocalDate.parse(date)
 
@@ -47,3 +53,15 @@ data class ManualActiveEntry(
             )
     }
 }
+
+/** Where an OpenGym-sourced [ManualActiveEntry] came from (sync wire: `opengym`). */
+@Serializable
+data class OpenGymLink(
+    val workoutId: String,
+    val startMillis: Long,
+    val endMillis: Long,
+    /** Completed sets, for the row and the detail header. */
+    val sets: Int = 0,
+    /** True once the user typed the total: « Revenir au calcul » clears it. */
+    val manualTotal: Boolean = false,
+)

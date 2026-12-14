@@ -68,9 +68,11 @@ class OpenGymRepository(
         return OpenGymClient.data(url, token, prefs.allowInsecureHttp.first())
     }
 
+    /** Forgets the server, the token and what was read from it; added burns stay. */
     suspend fun disconnect() {
         keyStore.setOpenGymToken(null)
         prefs.setOpenGymBaseUrlImpl("")
+        prefs.clearOpenGymLocalStateImpl()
     }
 
     suspend fun setDetectWorkouts(v: Boolean) = prefs.setOpenGymDetectWorkoutsImpl(v)

@@ -62,6 +62,24 @@ class ManualActiveRepository(
         sync?.touch(id, SyncDocument.KIND_MANUAL_ACTIVE)
     }
 
+    /**
+     * Sets an OpenGym entry's total (typed by hand when [manualTotal], else the
+     * calculation). Name, date and the workout link are kept. No-op for other entries.
+     */
+    suspend fun setOpenGymTotal(id: String, calories: Int, manualTotal: Boolean) {
+        var changed = false
+        prefs.editListPref(Keys.MANUAL_ACTIVE_ENTRIES, ManualActiveEntry.serializer()) { current ->
+            current.map { entry ->
+                val link = entry.openGym
+                if (entry.id != id || link == null) return@map entry
+                val next = entry.copy(calories = calories.coerceAtLeast(0), openGym = link.copy(manualTotal = manualTotal))
+                if (next != entry) changed = true
+                next
+            }
+        }
+        if (changed) sync?.touch(id, SyncDocument.KIND_MANUAL_ACTIVE)
+    }
+
     /** Removes the entry [id]; returns its index in the stored list (for [restore]), or -1. */
     suspend fun delete(id: String): Int {
         var removedAt = -1

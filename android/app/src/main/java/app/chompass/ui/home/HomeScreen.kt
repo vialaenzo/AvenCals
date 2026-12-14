@@ -193,6 +193,13 @@ fun HomeScreen(
         lifecycleOwner.lifecycle.addObserver(observer)
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
+    // OpenGym: read finished workouts each time Home comes to the foreground
+    // (silent offline; at most once a minute; nothing when not connected).
+    LaunchedEffect(lifecycleOwner) {
+        lifecycleOwner.lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            container.openGymWorkoutRepository.refresh()
+        }
+    }
 
     // Codeberg #53 prompt history: distinct saved analysis prompts (queue
     // entries, newest first), capped, for the note-input sheets' auto-fill.
@@ -251,6 +258,9 @@ fun HomeScreen(
     }
     var showManualActive by rememberSaveable { mutableStateOf(false) }
     var editingManualActive by remember { mutableStateOf<app.chompass.models.ManualActiveEntry?>(null) }
+    // OpenGym workout whose « Séance » sheet is open (from the Home card or the
+    // « Dépense active » row).
+    var openGymDetailId by rememberSaveable { mutableStateOf<String?>(null) }
     var showGroundedEntry by rememberSaveable { mutableStateOf(false) }
     var editingEntry by remember { mutableStateOf<FoodEntry?>(null) }
     /** #159: only a saved-food tap focuses the amount when its edit sheet opens. */
@@ -920,6 +930,15 @@ fun HomeScreen(
                             budgetClass = ui.budgetClassCue,
                         )
                     }
+                    // Mockup proposition 1: a detected OpenGym workout sits under
+                    // the gauge until the user adds or ignores it.
+                    OpenGymWorkoutCards(
+                        container = container,
+                        selectedDate = selectedDate,
+                        snackbarHostState = snackbarHostState,
+                        onOpenDetail = { openGymDetailId = it },
+                        modifier = Modifier.padding(top = AvenSpace.s8),
+                    )
                     // Design v3 (mockup): the gauge, the macro card 8 below with « Voir
                     // plus » inside it, then « Suivis » 12 below as one grouped list
                     // (steps, fasting, water, nicotine, caffeine; E2).
@@ -1988,6 +2007,10 @@ fun HomeScreen(
             onEdit = { editingManualActive = it },
             onDelete = { vm.deleteManualActive(it.id) },
             onUndoDelete = { vm.restoreManualActive(it) },
+            onOpenOpenGym = { entry ->
+                showManualActive = false
+                openGymDetailId = entry.openGym?.workoutId
+            },
         )
     }
 
@@ -1996,6 +2019,15 @@ fun HomeScreen(
             initial = entry,
             onSave = { name, kcal -> vm.updateManualActive(entry.id, name, kcal) },
             onDismiss = { editingManualActive = null },
+        )
+    }
+
+    openGymDetailId?.let { workoutId ->
+        OpenGymWorkoutSheetHost(
+            container = container,
+            workoutId = workoutId,
+            snackbarHostState = snackbarHostState,
+            onDismiss = { openGymDetailId = null },
         )
     }
 

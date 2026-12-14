@@ -81,6 +81,8 @@ fun ManualActiveSheet(
     onEdit: ((ManualActiveEntry) -> Unit)? = null,
     onDelete: ((ManualActiveEntry) -> Unit)? = null,
     onUndoDelete: ((ManualActiveEntry) -> Unit)? = null,
+    /** Opens an OpenGym workout's detail sheet (rows with [ManualActiveEntry.openGym]). */
+    onOpenOpenGym: ((ManualActiveEntry) -> Unit)? = null,
 ) {
     val editing = initial != null
     var name by remember(initial?.id) { mutableStateOf(initial?.name.orEmpty()) }
@@ -165,11 +167,26 @@ fun ManualActiveSheet(
                 if (todayEntries.isNotEmpty()) {
                     AvenListCard {
                         todayEntries.forEach { entry ->
-                            ManualActiveHistoryRow(
-                                entry = entry,
-                                onEdit = onEdit?.let { { it(entry) } },
-                                onDelete = { pendingDelete = entry },
-                            )
+                            if (entry.openGym != null && onOpenOpenGym != null) {
+                                // Mockup `act-del` on a workout: no question, the
+                                // Home card comes back; the note still offers « Défaire ».
+                                OpenGymActiveRow(
+                                    entry = entry,
+                                    onOpen = { onOpenOpenGym(entry) },
+                                    onDelete = {
+                                        onDelete(entry)
+                                        deleted = entry
+                                        showDeleted = true
+                                        deletedNonce++
+                                    },
+                                )
+                            } else {
+                                ManualActiveHistoryRow(
+                                    entry = entry,
+                                    onEdit = onEdit?.let { { it(entry) } },
+                                    onDelete = { pendingDelete = entry },
+                                )
+                            }
                         }
                     }
                 }
