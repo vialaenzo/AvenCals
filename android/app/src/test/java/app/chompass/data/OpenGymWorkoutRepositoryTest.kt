@@ -3,11 +3,15 @@ package app.chompass.data
 import android.app.Application
 import android.content.Context
 import app.chompass.services.opengym.OpenGymCatalogue
+import app.chompass.models.WeightEntry
 import app.chompass.services.opengym.OpenGymClient
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -67,6 +71,8 @@ class OpenGymWorkoutRepositoryTest {
         prefs.clearOpenGymLocalStateImpl()
         prefs.setOpenGymDetectWorkoutsImpl(true)
         prefs.setOpenGymLowEstimatePercentImpl(75)
+        prefs.setOpenGymSendWeightsImpl(true)
+        prefs.setWeightEntries(emptyList())
         val keyStore = KeyStore(app, app.getSharedPreferences("opengym-test", Context.MODE_PRIVATE))
         if (connected) {
             keyStore.setOpenGymToken("ogt_test")
@@ -80,7 +86,15 @@ class OpenGymWorkoutRepositoryTest {
 
     private var fetches = 0
 
-    private fun repo(e: Env, fail: Boolean = false) = OpenGymWorkoutRepository(
+    /** Writes the fake server received: (document, base revision). */
+    private val puts = mutableListOf<Pair<JsonObject, Int>>()
+
+    private fun repo(
+        e: Env,
+        fail: Boolean = false,
+        doc: JsonObject = state,
+        onPut: (JsonObject, OpenGymClient.Snapshot) -> Int = { _, base -> base.rev + 1 },
+    ) = OpenGymWorkoutRepository(
         prefs = e.prefs,
         openGym = e.openGym,
         manualActive = e.manual,
@@ -88,10 +102,88 @@ class OpenGymWorkoutRepositoryTest {
         fetchSnapshot = {
             fetches++
             if (fail) throw OpenGymClient.Failure.Unreachable(java.io.IOException("offline"))
-            OpenGymClient.Snapshot(state, 3, null)
+            OpenGymClient.Snapshot(doc, 3, null)
         },
         clock = clock,
+        putState = { s, base ->
+            puts += s to base.rev
+            onPut(s, base)
+        },
     )
+
+    private fun withBodyweight(rows: String): JsonObject =
+        JsonObject(state + ("bodyweight" to Json.parseToJsonElement(rows)))
+
+    private fun weighIns(e: Env, vararg list: Pair<String, Double>) = runBlocking {
+        e.prefs.setWeightEntries(list.map { (iso, kg) -> WeightEntry(date = Instant.parse(iso), weightKg = kg) })
+    }
+
+    private fun sentDays(i: Int = puts.lastIndex): List<String> =
+        (puts[i].first["bodyweight"] as JsonArray).map { (it as JsonObject)["d"]!!.jsonPrimitive.content }
+
+    @Test
+    fun `refresh sends missing weigh-ins in one write over the revision read`() = runBlocking {
+        val e = env()
+        weighIns(e, "2026-12-13T06:30:00Z" to 78.4, "2026-12-14T06:30:00Z" to 78.0)
+        val r = repo(e, doc = withBodyweight("""[{"d":"2026-10-19","w":74.3,"t":1}]"""))
+        assertNull(r.refresh())
+        assertEquals(1, puts.size)
+        assertEquals(3, puts.single().second)
+        // Only body weight is sent: the rest of the profile is not touched.
+        assertEquals(setOf("bodyweight"), puts.single().first.keys)
+        assertEquals(listOf("2026-10-19", "2026-12-13", "2026-12-14"), sentDays())
+    }
+
+    @Test
+    fun `no write when OpenGym already has them, or sending is off, or the token cannot see body weight`() = runBlocking {
+        val e = env()
+        weighIns(e, "2026-12-14T06:30:00Z" to 78.0)
+        repo(e, doc = withBodyweight("""[{"d":"2026-12-14","w":78.0,"t":1}]""")).refresh()
+        repo(e, doc = state).refresh() // no bodyweight key: not readable with this token
+        e.prefs.setOpenGymSendWeightsImpl(false)
+        repo(e, doc = withBodyweight("[]")).refresh()
+        assertTrue(puts.isEmpty())
+    }
+
+    @Test
+    fun `a conflict merges into the server's document and retries once`() = runBlocking {
+        val e = env()
+        weighIns(e, "2026-12-14T06:30:00Z" to 78.0)
+        val theirs = OpenGymClient.Snapshot(withBodyweight("""[{"d":"2026-12-12","w":77.5,"t":9}]"""), 4, null)
+        var first = true
+        val r = repo(e, doc = withBodyweight("[]"), onPut = { _, base ->
+            if (first) { first = false; throw OpenGymClient.Failure.Conflict(theirs) }
+            base.rev + 1
+        })
+        assertNull(r.refresh())
+        assertEquals(2, puts.size)
+        assertEquals(4, puts[1].second)
+        // Their 12 December weigh-in is kept, ours added.
+        assertEquals(listOf("2026-12-12", "2026-12-14"), sentDays(1))
+    }
+
+    @Test
+    fun `a token without write access is not asked again until sending is switched back on`() = runBlocking {
+        val e = env()
+        weighIns(e, "2026-12-14T06:30:00Z" to 78.0)
+        val r = repo(e, doc = withBodyweight("[]"), onPut = { _, _ -> throw OpenGymClient.Failure.Server(403) })
+        assertTrue(r.refresh() is OpenGymClient.Failure.Server)
+        r.refresh(force = true)
+        assertEquals(1, puts.size)
+        r.resetWeightWriteDenied()
+        r.refresh(force = true)
+        assertEquals(2, puts.size)
+    }
+
+    @Test
+    fun `weigh-ins are sent even with workout detection off, without touching the card cache`() = runBlocking {
+        val e = env()
+        e.prefs.setOpenGymDetectWorkoutsImpl(false)
+        weighIns(e, "2026-12-14T06:30:00Z" to 78.0)
+        repo(e, doc = withBodyweight("[]")).refresh()
+        assertEquals(1, puts.size)
+        assertEquals("", e.prefs.openGymWorkoutCacheImpl.first())
+    }
 
     @Test
     fun `refresh offers yesterday and today, newest first`() = runBlocking {

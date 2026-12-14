@@ -136,7 +136,15 @@ internal fun SettingsOpenGymSection(container: AppContainer) {
                 workouts.recalculateAdded()
             }
         },
-        onSendWeightsChange = { v -> scope.launch { repo.setSendWeights(v) } },
+        onSendWeightsChange = { v ->
+            scope.launch {
+                repo.setSendWeights(v)
+                if (v) {
+                    workouts.resetWeightWriteDenied()
+                    workouts.refresh(force = true)
+                }
+            }
+        },
     )
 }
 

@@ -5,6 +5,7 @@ import app.chompass.models.ManualActiveEntry
 import app.chompass.models.OpenGymLink
 import app.chompass.models.UserProfile
 import app.chompass.models.WeightEntry
+import app.chompass.services.opengym.OpenGymBodyweight
 import app.chompass.services.opengym.OpenGymCatalogue
 import app.chompass.services.opengym.OpenGymClient
 import app.chompass.services.opengym.OpenGymCustomExercise
@@ -17,7 +18,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
@@ -49,6 +52,9 @@ import java.time.LocalDate
  * A workout is *added* while a [ManualActiveEntry] links to it: deleting that
  * entry brings the card back. *Ignored* ids and totals typed before adding
  * stay on this device.
+ *
+ * The same read also feeds « Envoyer mes pesées »: AvenCals weigh-ins OpenGym
+ * lacks go to its body weight in one write ([OpenGymBodyweight]).
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class OpenGymWorkoutRepository(
@@ -58,6 +64,7 @@ class OpenGymWorkoutRepository(
     private val catalogue: suspend () -> OpenGymCatalogue,
     private val fetchSnapshot: suspend () -> OpenGymClient.Snapshot? = { openGym.snapshot() },
     private val clock: Clock = Clock.systemDefaultZone(),
+    private val putState: suspend (JsonObject, OpenGymClient.Snapshot) -> Int? = { s, b -> openGym.put(s, b) },
 ) {
 
     /** One cached workout with its estimate and what the user did with it. */
@@ -88,6 +95,7 @@ class OpenGymWorkoutRepository(
 
     private val refreshLock = Mutex()
     @Volatile private var lastFetch: Instant? = null
+    @Volatile private var weightWriteDenied = false
 
     private data class Cache(val workouts: List<OpenGymWorkout>, val custom: Map<String, OpenGymCustomExercise>)
 
@@ -139,22 +147,26 @@ class OpenGymWorkoutRepository(
     }
 
     /**
-     * Reads the server and refreshes the cache. Silent when offline, not
-     * connected or detection is off; at most once a minute unless [force].
-     * Returns the failure, if any, for callers that want to show it.
+     * One read of the server, then: the workouts cache (when detection is on)
+     * and the weigh-ins push (when « Envoyer mes pesées » is on, one write at
+     * most). Silent when offline or not connected; at most once a minute
+     * unless [force]. Returns the failure, if any, for callers that want it.
      */
     suspend fun refresh(force: Boolean = false): OpenGymClient.Failure? = refreshLock.withLock {
         val settings = openGym.settings.first()
-        if (!settings.connected || !settings.detectWorkouts) return@withLock null
+        val pushWeights = settings.sendWeights && !weightWriteDenied
+        if (!settings.connected || !(settings.detectWorkouts || pushWeights)) return@withLock null
         val now = clock.instant()
         val last = lastFetch
         if (!force && last != null && Duration.between(last, now) < MIN_REFRESH_INTERVAL) return@withLock null
         lastFetch = now
         try {
             val snapshot = fetchSnapshot() ?: return@withLock null
-            prefs.setOpenGymWorkoutCacheImpl(cacheJson(snapshot.state, now))
-            recalculateAdded()
-            null
+            if (settings.detectWorkouts) {
+                prefs.setOpenGymWorkoutCacheImpl(cacheJson(snapshot.state, now))
+                recalculateAdded()
+            }
+            if (pushWeights) pushWeights(snapshot) else null
         } catch (e: CancellationException) {
             throw e
         } catch (e: OpenGymClient.Failure) {
@@ -164,6 +176,53 @@ class OpenGymWorkoutRepository(
             Log.w(TAG, "OpenGym refresh failed: ${e.javaClass.simpleName}")
             OpenGymClient.Failure.Unreachable(e)
         }
+    }
+
+    /**
+     * Sends the AvenCals weigh-ins OpenGym lacks or has differently
+     * ([OpenGymBodyweight.merge]) in one write over [snapshot]. Someone wrote in
+     * between: merge into their document and try once more. A token without
+     * « Poids corporel : Modifier » is not asked again until the app restarts or
+     * the setting is switched back on.
+     */
+    private suspend fun pushWeights(snapshot: OpenGymClient.Snapshot): OpenGymClient.Failure? {
+        val weights = prefs.weightEntries.first()
+        var base = snapshot
+        repeat(2) { attempt ->
+            val body = OpenGymBodyweight.merge(base.state?.get("bodyweight"), weights, clock.zone) ?: return null
+            try {
+                putState(buildJsonObject { put("bodyweight", body) }, base)
+                return null
+            } catch (e: OpenGymClient.Failure.Conflict) {
+                if (attempt == 1) return e
+                base = e.current
+            } catch (e: OpenGymClient.Failure.Server) {
+                if (e.status == 403) weightWriteDenied = true
+                return e
+            }
+        }
+        return null
+    }
+
+    /** « Envoyer mes pesées » switched on again: ask the server even after a refusal. */
+    fun resetWeightWriteDenied() {
+        weightWriteDenied = false
+    }
+
+    /**
+     * Home in the foreground: one [refresh], then another a few seconds after
+     * each new or changed weigh-in (scale, Health Connect, typed), so it reaches
+     * OpenGym without waiting for the next app start. Returns when cancelled.
+     */
+    @OptIn(kotlinx.coroutines.FlowPreview::class)
+    suspend fun followForeground() {
+        refresh()
+        prefs.weightEntries
+            .map { list -> list.map { it.id to it.weightKg } }
+            .distinctUntilChanged()
+            .drop(1)
+            .debounce(WEIGHT_PUSH_DEBOUNCE_MS)
+            .collect { if (openGym.settings.first().sendWeights) refresh(force = true) }
     }
 
     /** Adds [d] to the day's active burn (no-op when already added). */
@@ -251,6 +310,7 @@ class OpenGymWorkoutRepository(
         private val CACHE_WINDOW: Duration = Duration.ofDays(8)
         private const val DEFAULT_WEIGHT_KG = 70.0
         const val MAX_TOTAL_KCAL = 2000
+        private const val WEIGHT_PUSH_DEBOUNCE_MS = 5_000L
 
         /** The card's list: not added, not ignored, dated yesterday or today; newest first. */
         fun pendingOf(list: List<Detected>, today: LocalDate): List<Detected> =

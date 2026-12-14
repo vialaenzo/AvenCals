@@ -68,6 +68,16 @@ class OpenGymRepository(
         return OpenGymClient.data(url, token, prefs.allowInsecureHttp.first())
     }
 
+    /**
+     * Writes [state] (only keys the token may change) over [base]; returns the new
+     * revision, or null when not connected. Throws [OpenGymClient.Failure.Conflict]
+     * with the server's current document when someone wrote in between.
+     */
+    suspend fun put(state: kotlinx.serialization.json.JsonObject, base: OpenGymClient.Snapshot): Int? {
+        val (url, token) = credentials() ?: return null
+        return OpenGymClient.put(url, token, state, base, prefs.allowInsecureHttp.first())
+    }
+
     /** Forgets the server, the token and what was read from it; added burns stay. */
     suspend fun disconnect() {
         keyStore.setOpenGymToken(null)

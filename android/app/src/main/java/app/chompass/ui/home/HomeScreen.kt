@@ -193,11 +193,12 @@ fun HomeScreen(
         lifecycleOwner.lifecycle.addObserver(observer)
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
-    // OpenGym: read finished workouts each time Home comes to the foreground
+    // OpenGym: read finished workouts and send new weigh-ins each time Home
+    // comes to the foreground, then after each weigh-in while it stays there
     // (silent offline; at most once a minute; nothing when not connected).
     LaunchedEffect(lifecycleOwner) {
         lifecycleOwner.lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
-            container.openGymWorkoutRepository.refresh()
+            container.openGymWorkoutRepository.followForeground()
         }
     }
 
