@@ -44,6 +44,7 @@ import app.chompass.services.opengym.OpenGymClient
 import app.chompass.ui.components.AvenBubble
 import app.chompass.ui.components.avenTextFieldColors
 import app.chompass.ui.icons.AvenIcons
+import app.chompass.ui.theme.AvenTheme
 import app.chompass.ui.theme.AvenType
 import kotlinx.coroutines.launch
 
@@ -166,7 +167,7 @@ internal fun OpenGymSectionContent(
         Text(
             stringResource(R.string.settings_opengym_blurb),
             style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            color = AvenTheme.colors.onSurfaceVariant,
             modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 4.dp),
         )
         if (showForm) {
@@ -195,7 +196,7 @@ internal fun OpenGymSectionContent(
                 Text(
                     stringResource(R.string.settings_opengym_token_help),
                     style = AvenType.caption,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = AvenTheme.colors.onSurfaceVariant,
                     modifier = Modifier.padding(top = 8.dp),
                 )
             }
@@ -215,7 +216,7 @@ internal fun OpenGymSectionContent(
                     stringResource(if (busy) R.string.settings_opengym_connecting else R.string.settings_opengym_connect),
                     style = MaterialTheme.typography.bodyLarge,
                     fontWeight = FontWeight.Medium,
-                    color = if (canConnect || busy) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.outline,
+                    color = if (canConnect || busy) AvenTheme.colors.onSurface else AvenTheme.colors.outline,
                 )
             }
         } else {
@@ -288,7 +289,7 @@ private fun OpenGymStatusLine(status: OpenGymStatus, connected: Boolean) {
     Text(
         text,
         style = AvenType.caption,
-        color = if (isError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
+        color = if (isError) AvenTheme.colors.error else AvenTheme.colors.primary,
         modifier = Modifier
             .padding(start = 16.dp, end = 16.dp, bottom = 10.dp)
             .semantics { liveRegion = LiveRegionMode.Polite },
@@ -308,12 +309,12 @@ private fun LowEstimateRow(percent: Int, enabled: Boolean, onChange: (Int) -> Un
             Text(
                 stringResource(R.string.settings_opengym_low_estimate),
                 style = MaterialTheme.typography.bodyLarge,
-                color = if (enabled) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.outline,
+                color = if (enabled) AvenTheme.colors.onSurface else AvenTheme.colors.outline,
             )
             Text(
                 stringResource(R.string.settings_opengym_low_estimate_desc),
                 style = AvenType.caption,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = AvenTheme.colors.onSurfaceVariant,
             )
         }
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(0.dp)) {
@@ -327,7 +328,7 @@ private fun LowEstimateRow(percent: Int, enabled: Boolean, onChange: (Int) -> Un
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
                 textAlign = TextAlign.Center,
-                color = if (enabled) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.outline,
+                color = if (enabled) AvenTheme.colors.onSurface else AvenTheme.colors.outline,
                 modifier = Modifier.widthIn(min = 52.dp),
             )
             IconButton(onClick = { onChange(percent + OpenGymRepository.LOW_ESTIMATE_STEP) }, enabled = canUp) {
