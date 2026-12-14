@@ -13,10 +13,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.absoluteOffset
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
-import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
@@ -107,12 +106,13 @@ class FloatingPillItem(
  * bar takes the navigation-bar inset itself, so content under it should not, and should
  * leave room for inset + 16 + 64 dp (see [BottomNavScrollPadding]).
  *
- * As in the mockup (`.a-nav.float`): the pill spans the width less 16 dp on each side,
+ * Since tabs also switch by swiping, the pill is a compact capsule centred at the bottom:
+ * [PillSlotWidth] per tab, [FloatingPillHeight] high (mockup `.a-nav.float`). It
  * is tinted `nav-bar` (`surface-container-high` with glass off) over the blur, has a
  * hairline, the `shadow-highlight` reflection and the `shadow-fab` drop shadow; tabs
  * share it evenly and show their icon only, outlined at rest and filled when selected
  * (the label stays the tab's accessible name and its tooltip), and the selected tab
- * sits on a 64 x 44 dp `nav-indicator`.
+ * sits on a 56 x 40 dp `nav-indicator`.
  */
 @Composable
 fun ChompassFloatingPillBar(items: List<FloatingPillItem>, modifier: Modifier = Modifier) {
@@ -139,8 +139,6 @@ fun ChompassFloatingPillBar(items: List<FloatingPillItem>, modifier: Modifier = 
             }
             Surface(
                 modifier = Modifier
-                    .weight(1f)
-                    .fillMaxWidth()
                     .height(FloatingPillHeight)
                     // The glass fill is opaque (blur over a solid ground), so the
                     // shadow never darkens the pill itself, as CSS box-shadow.
@@ -163,7 +161,7 @@ fun ChompassFloatingPillBar(items: List<FloatingPillItem>, modifier: Modifier = 
                         modifier = Modifier.align(AbsoluteAlignment.CenterLeft),
                     )
                     Row(
-                        modifier = Modifier.fillMaxSize(),
+                        modifier = Modifier.fillMaxHeight(),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         items.forEachIndexed { index, item ->
@@ -214,7 +212,7 @@ private fun SelectionIndicator(span: IntRange?, modifier: Modifier = Modifier) {
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun RowScope.PillAction(
+private fun PillAction(
     item: FloatingPillItem,
     modifier: Modifier = Modifier,
 ) {
@@ -289,9 +287,9 @@ private fun RowScope.PillAction(
         }
     }
 
-    // The weight must land on this Box so Row still sees it as the direct child; TooltipBox
-    // applies its own modifier to an inner wrapper, which Row can't see
-    Box(modifier = modifier.weight(1f)) {
+    // The width lands on this Box, the slot Row measures; TooltipBox applies its own
+    // modifier to an inner wrapper
+    Box(modifier = modifier.width(PillSlotWidth)) {
         TooltipBox(
             positionProvider = TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.Above),
             tooltip = { PlainTooltip { Text(item.label) } },
@@ -302,8 +300,9 @@ private fun RowScope.PillAction(
     }
 }
 
-internal val FloatingPillHeight = 64.dp
-private val PillActionHeight = 52.dp
-private val PillIndicatorWidth = 64.dp
-private val PillIndicatorHeight = 44.dp
+internal val FloatingPillHeight = 56.dp
+private val PillSlotWidth = 64.dp
+private val PillActionHeight = 44.dp
+private val PillIndicatorWidth = 56.dp
+private val PillIndicatorHeight = 40.dp
 private val PillInset = 6.dp
