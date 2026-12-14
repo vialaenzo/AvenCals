@@ -1,5 +1,7 @@
 package app.chompass.ui.home
 
+import app.chompass.data.labelReaderMode
+import app.chompass.models.LabelReaderMode
 import androidx.activity.result.PickVisualMediaRequest
 import app.chompass.services.logStreakFlow
 import app.chompass.ui.icons.AvenIcons
@@ -181,6 +183,7 @@ fun HomeScreen(
     // Codeberg #20 phase 2: master AI-features switch — hides the AI entry tiles
     // and the What-if row, and ignores the camera/voice launcher shortcuts.
     val aiFeaturesEnabled by container.prefs.aiFeaturesEnabled.collectAsState(initial = true)
+    val labelReaderFirst by container.prefs.labelReaderMode.collectAsState(initial = LabelReaderMode.LOCAL)
     val useSystemDateTimePickers by container.prefs.useSystemDateTimePickers.collectAsState(initial = false)
     val lifecycleOwner = LocalLifecycleOwner.current
     DisposableEffect(lifecycleOwner) {
@@ -449,12 +452,15 @@ fun HomeScreen(
 
     // Nutrition label (no AI): camera, or a picked photo, then on-device OCR.
     var showLabelCamera by rememberSaveable { mutableStateOf(false) }
+    // The reading picked in « Voir plus » (phone or AI), kept across the camera.
+    var labelReaderChoice by rememberSaveable { mutableStateOf(LabelReaderMode.LOCAL.storageKey) }
     val labelCameraPermission = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission()
     ) { granted ->
         if (granted) showLabelCamera = true else addFoodFlowActive = false
     }
-    fun openLabelCamera() {
+    fun openLabelCamera(mode: LabelReaderMode) {
+        labelReaderChoice = mode.storageKey
         if (ContextCompat.checkSelfPermission(ctx, Manifest.permission.CAMERA) ==
             PackageManager.PERMISSION_GRANTED
         ) {
@@ -471,7 +477,7 @@ fun HomeScreen(
                 ctx.contentResolver.openInputStream(uri)?.use { it.readBytes() }
             }.getOrNull()
             addFoodFlowActive = false
-            if (bytes != null) vm.readNutritionLabel(bytes)
+            if (bytes != null) vm.readNutritionLabel(bytes, LabelReaderMode.fromStorage(labelReaderChoice))
         }
     }
 
@@ -1736,10 +1742,11 @@ fun HomeScreen(
                 addFoodFlowActive = true
                 showCopyFromDay = true
             },
-            onReadLabel = {
+            onReadLabel = { mode ->
                 addFoodFlowActive = true
-                openLabelCamera()
+                openLabelCamera(mode)
             },
+            labelReaderFirst = labelReaderFirst,
             onManualActive = {
                 addFoodFlowActive = true
                 showManualActive = true
@@ -2221,7 +2228,7 @@ fun HomeScreen(
             onCapture = { bytes ->
                 showLabelCamera = false
                 addFoodFlowActive = false
-                vm.readNutritionLabel(bytes)
+                vm.readNutritionLabel(bytes, LabelReaderMode.fromStorage(labelReaderChoice))
             },
             onDismiss = {
                 showLabelCamera = false

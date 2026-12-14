@@ -1,7 +1,6 @@
 package app.chompass.ui.home
 
 import app.chompass.services.ai.NutritionLabelAnalysis
-import app.chompass.data.labelReaderMode
 import app.chompass.models.LabelReaderMode
 import app.chompass.models.FoodGroundingProvenance
 import app.chompass.models.NutrientSourceKind
@@ -2377,7 +2376,7 @@ class HomeViewModel(private val container: AppContainer) : ViewModel() {
      * opens at the printed serving when one is read, else at 100 g, with an
      * « Étiquette » source badge; the label photo is not kept on the entry.
      */
-    fun readNutritionLabel(imageBytes: ByteArray) {
+    fun readNutritionLabel(imageBytes: ByteArray, mode: LabelReaderMode) {
         runFoodAnalysis(
             defaultErrorRes = R.string.label_ocr_unreadable,
             configure = { state ->
@@ -2389,7 +2388,7 @@ class HomeViewModel(private val container: AppContainer) : ViewModel() {
                 )
             },
         ) { start ->
-            val (per100g, evidence) = readLabelPer100g(imageBytes)
+            val (per100g, evidence) = readLabelPer100g(imageBytes, mode)
             val grams = per100g.servingSizeGrams?.takeIf { it > 0 } ?: 100.0
             val defaultName = container.appContext.getString(R.string.label_ocr_default_name)
             val analysis = per100g
@@ -2417,8 +2416,7 @@ class HomeViewModel(private val container: AppContainer) : ViewModel() {
      * is read on the phone instead, and only if that fails too does the AI
      * error reach the user. « Sur le téléphone » (default) never leaves the phone.
      */
-    private suspend fun readLabelPer100g(imageBytes: ByteArray): Pair<NutritionLabelAnalysis, String> {
-        val mode = container.prefs.labelReaderMode.first()
+    private suspend fun readLabelPer100g(imageBytes: ByteArray, mode: LabelReaderMode): Pair<NutritionLabelAnalysis, String> {
         val aiOn = container.prefs.aiFeaturesEnabled.first()
         var aiFailure: Exception? = null
         if (mode == LabelReaderMode.AI && aiOn) {

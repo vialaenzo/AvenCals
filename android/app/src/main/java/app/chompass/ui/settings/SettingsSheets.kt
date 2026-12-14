@@ -576,7 +576,7 @@ internal fun SettingsSheets(
                     onSelect = { vm.setServingUnitInferenceMode(it); onDismiss() }
                 )
                 SettingsSheet.LABEL_READER_MODE -> ListSheet(
-                    title = stringResource(R.string.settings_label_reader),
+                    title = stringResource(R.string.label_reader_sheet_title),
                     items = app.chompass.models.LabelReaderMode.entries,
                     label = { stringResource(it.displayNameRes) },
                     subtitle = { stringResource(it.subtitleRes) },
