@@ -1,5 +1,6 @@
 package app.chompass.ui.home
 
+import app.chompass.models.LabelReaderMode
 import app.chompass.ui.icons.AvenIcons
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -62,7 +63,9 @@ fun AddFoodSheet(
     onBarcode: () -> Unit,
     onManual: () -> Unit,
     onCopyFromDay: () -> Unit,
-    onReadLabel: () -> Unit = {},
+    onReadLabel: (LabelReaderMode) -> Unit = {},
+    /** The label reading listed first in « Voir plus » (Réglages › Aliments et saisie). */
+    labelReaderFirst: LabelReaderMode = LabelReaderMode.LOCAL,
     onManualActive: () -> Unit = {},
     onGrounded: () -> Unit = {},
     onQueue: () -> Unit = {},
@@ -127,7 +130,8 @@ fun AddFoodSheet(
             onBarcode = { onDismiss(); onBarcode() },
             onManual = { onDismiss(); onManual() },
             onCopyFromDay = { onDismiss(); onCopyFromDay() },
-            onReadLabel = { onDismiss(); onReadLabel() },
+            onReadLabel = { mode -> onDismiss(); onReadLabel(mode) },
+            labelReaderFirst = labelReaderFirst,
             onManualActive = { onDismiss(); onManualActive() },
             onGrounded = { onDismiss(); onGrounded() },
             onQueue = { onDismiss(); onQueue() },
@@ -190,7 +194,9 @@ internal fun AddFoodSheetContent(
     onBarcode: () -> Unit = {},
     onManual: () -> Unit = {},
     onCopyFromDay: () -> Unit = {},
-    onReadLabel: () -> Unit = {},
+    onReadLabel: (LabelReaderMode) -> Unit = {},
+    /** The label reading listed first in « Voir plus » (Réglages › Aliments et saisie). */
+    labelReaderFirst: LabelReaderMode = LabelReaderMode.LOCAL,
     onManualActive: () -> Unit = {},
     onGrounded: () -> Unit = {},
     /** Codeberg #53: open the analysis queue (pending badge in the label). */
@@ -319,6 +325,7 @@ internal fun AddFoodSheetContent(
             onManual = onManual,
             onCopyFromDay = onCopyFromDay,
             onReadLabel = onReadLabel,
+            labelReaderFirst = labelReaderFirst,
             onManualActive = onManualActive,
             onQueue = onQueue,
             onGrounded = onGrounded,

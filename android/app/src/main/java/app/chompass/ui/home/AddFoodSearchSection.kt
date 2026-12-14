@@ -1,5 +1,6 @@
 package app.chompass.ui.home
 
+import app.chompass.models.LabelReaderMode
 import app.chompass.ui.icons.AvenIcons
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -132,7 +133,9 @@ internal fun AddFoodQueryRow(
     onManual: () -> Unit,
     onCopyFromDay: () -> Unit,
     /** Nutrition label read on the phone (Tesseract), no AI. */
-    onReadLabel: () -> Unit = {},
+    onReadLabel: (LabelReaderMode) -> Unit = {},
+    /** The label reading listed first in « Voir plus » (Réglages › Aliments et saisie). */
+    labelReaderFirst: LabelReaderMode = LabelReaderMode.LOCAL,
     onManualActive: () -> Unit,
     onQueue: () -> Unit,
     onGrounded: () -> Unit,
@@ -231,6 +234,7 @@ internal fun AddFoodQueryRow(
                     onManual = onManual,
                     onCopyFromDay = onCopyFromDay,
                     onReadLabel = onReadLabel,
+                    labelReaderFirst = labelReaderFirst,
                     onManualActive = onManualActive,
                     onQueue = onQueue,
                     onGrounded = onGrounded,
@@ -1140,7 +1144,9 @@ private fun AddFoodMoreButton(
     onManual: () -> Unit,
     onCopyFromDay: () -> Unit,
     /** Nutrition label read on the phone (Tesseract), no AI. */
-    onReadLabel: () -> Unit = {},
+    onReadLabel: (LabelReaderMode) -> Unit = {},
+    /** The label reading listed first in « Voir plus » (Réglages › Aliments et saisie). */
+    labelReaderFirst: LabelReaderMode = LabelReaderMode.LOCAL,
     onManualActive: () -> Unit,
     onQueue: () -> Unit,
     onGrounded: () -> Unit,
@@ -1205,11 +1211,21 @@ private fun AddFoodMoreButton(
                 label = stringResource(R.string.home_menu_copy_from_day),
                 leadingIcon = AvenIcons.Filled.CalendarMonth,
             ) { open = false; onCopyFromDay() }
-            // Works with AI off: on-device OCR of the nutrition table.
-            SheetGlassDropdownMenuItem(
-                label = stringResource(R.string.home_menu_read_label),
-                leadingIcon = AvenIcons.Filled.Description,
-            ) { open = false; onReadLabel() }
+            // Label reading, both ways: on the phone (Tesseract, works with AI
+            // off) and, when AI is on, with the AI. The one chosen in Settings
+            // comes first.
+            val labelModes = buildList {
+                add(LabelReaderMode.LOCAL)
+                if (aiFeaturesEnabled) add(LabelReaderMode.AI)
+            }.sortedBy { if (it == labelReaderFirst) 0 else 1 }
+            labelModes.forEach { mode ->
+                SheetGlassDropdownMenuItem(
+                    label = stringResource(
+                        if (mode == LabelReaderMode.AI) R.string.home_menu_read_label_ai else R.string.home_menu_read_label_local,
+                    ),
+                    leadingIcon = if (mode == LabelReaderMode.AI) AvenIcons.Filled.AutoAwesome else AvenIcons.Filled.Description,
+                ) { open = false; onReadLabel(mode) }
+            }
             SheetGlassDropdownMenuItem(
                 label = stringResource(R.string.home_menu_manual_active),
                 leadingIcon = AvenIcons.AutoMirrored.Filled.DirectionsRun,

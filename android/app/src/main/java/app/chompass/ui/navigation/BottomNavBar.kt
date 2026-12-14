@@ -51,8 +51,8 @@ fun bottomTabs(): List<BottomTab> = BottomTabs
 
 /**
  * Bottom padding of a screen's scroll content: 120 dp above the navigation-bar
- * inset, as the mockup's `.view` (`padding-bottom: 120px`). That is the pill's
- * footprint (16 + 64) plus 40 dp of air, so the last row clears the pill at max
+ * inset, as the mockup's `.view` (`padding-bottom: 120px`). That is the classic
+ * bar's footprint (80) plus 40 dp of air (48 over the 16 + 56 pill), so the last row clears the pill at max
  * scroll. The pill takes the navigation-bar inset itself, so this must repeat
  * it — a plain constant left the last scroll item sitting `inset` low, its
  * bottom corners hidden behind the pill. The classic bar (80 + inset) gets the
@@ -63,7 +63,10 @@ val BottomNavScrollPadding: Dp
         WindowInsets.navigationBars.getBottom(this).toDp()
     }
 
-/** Height the bottom pill takes above the navigation-bar inset: 16 dp margin + 64 dp pill. */
+/**
+ * Height the bottom bar takes above the navigation-bar inset: the classic bar's 80 dp,
+ * which also covers the pill (16 dp margin + 56 dp), so overlays sit clear of either.
+ */
 val BottomNavDockedControlPadding = 80.dp
 
 /**

@@ -159,6 +159,8 @@ internal val SETTINGS_INDEX: List<SettingsIndexEntry> = listOf(
         R.array.settings_search_kw_default_to_grams, ChompassRoutes.SETTINGS_FOOD, AvenIcons.Outlined.LocalDining),
     SettingsIndexEntry(R.string.settings_group_food, R.string.settings_food_log_sort,
         R.array.settings_search_kw_food_log_sort, ChompassRoutes.SETTINGS_FOOD, AvenIcons.Outlined.LocalDining),
+    SettingsIndexEntry(R.string.settings_group_food, R.string.settings_label_reader,
+        R.array.settings_search_kw_label_reader, ChompassRoutes.SETTINGS_FOOD, AvenIcons.Filled.Description),
     SettingsIndexEntry(R.string.settings_group_food, R.string.settings_meal_times,
         R.array.settings_search_kw_meal_times, ChompassRoutes.SETTINGS_FOOD, AvenIcons.Outlined.LocalDining),
     SettingsIndexEntry(R.string.settings_group_food, R.string.settings_photo_note_prompt,
