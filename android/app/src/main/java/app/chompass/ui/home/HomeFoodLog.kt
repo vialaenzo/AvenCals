@@ -611,6 +611,23 @@ internal fun FoodRow(
     } else {
         colors.surfaceContainerLow
     }
+        val echo = ServingUnitOption.homeDisplaySelection(
+            entry.selectedServingUnit,
+            entry.selectedServingQuantity,
+            entry.servingSizeGrams?.takeIf { it > 0 },
+            entry.servingUnitOptions,
+        )
+        val servingText = echo?.let { (qty, option) ->
+            "${ServingUnitOption.formatQuantity(qty)} " + option.displayUnit(
+                qty,
+                stringResource(R.string.unit_serving),
+                stringResource(R.string.unit_serving_plural),
+                stringResource(R.string.unit_package),
+                stringResource(R.string.unit_package_plural),
+                culinaryUnitLabels(),
+            ) + (entry.servingSizeGrams?.takeIf { it > 0 }?.let { " (" + gramsText(it) + ")" } ?: "")
+        } ?: entry.servingSizeGrams?.takeIf { it > 0 }?.let { gramsText(it) }
+    val timeText = timeFmt.format(entry.timestamp).lowercase(Locale.getDefault())
     Row(
         Modifier
             .fillMaxWidth()
@@ -619,14 +636,14 @@ internal fun FoodRow(
             .then(
                 if (isSelected) Modifier.border(AvenSize.focus, colors.primary, rowShape) else Modifier,
             )
-            .padding(horizontal = AvenSpace.s12, vertical = 10.dp),
+            .padding(horizontal = AvenSpace.s12, vertical = if (compact) AvenSpace.s8 else 10.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(AvenSpace.s12)
     ) {
         Box(
             Modifier
-                // R10: 56 / 72 (`size-thumb-md` / `-lg`), radius-md.
-                .size(if (compact) AvenSize.thumbMd else AvenSize.thumbLg)
+                // Compact 44 (`size-thumb-sm`), classic 72 (`size-thumb-lg`), radius-md.
+                .size(if (compact) AvenSize.thumbSm else AvenSize.thumbLg)
                 .clip(MaterialTheme.shapes.medium)
                 .background(colors.surfaceContainerHigh),
             contentAlignment = Alignment.Center
@@ -642,17 +659,27 @@ internal fun FoodRow(
                     },
                     modifier = Modifier.fillMaxSize().clip(MaterialTheme.shapes.medium)
                 )
-                entry.emoji != null -> Text(entry.emoji ?: "", fontSize = if (compact) 26.sp else 36.sp)
+                entry.emoji != null -> Text(entry.emoji ?: "", fontSize = if (compact) 22.sp else 36.sp)
                 else -> Icon(
                     AvenIcons.Filled.Restaurant,
                     contentDescription = null,
                     tint = colors.primary,
-                    modifier = Modifier.size(if (compact) 22.dp else 28.dp)
+                    modifier = Modifier.size(if (compact) 20.dp else 28.dp)
                 )
             }
         }
 
-        Column(
+        if (compact) {
+            CompactFoodRowText(
+                modifier = Modifier.weight(1f),
+                entry = entry,
+                isFavorite = isFavorite,
+                timeText = timeText,
+                servingText = servingText,
+                macroChips = macroChips,
+                showPlanned = planningMode && entry.planned,
+            )
+        } else Column(
             Modifier.weight(1f),
             verticalArrangement = Arrangement.spacedBy(2.dp)
         ) {
@@ -664,7 +691,7 @@ internal fun FoodRow(
                     entry.name,
                     style = AvenType.body,
                     color = colors.onSurface,
-                    maxLines = if (compact) 1 else 2,
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f, fill = false)
                 )
@@ -682,7 +709,7 @@ internal fun FoodRow(
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 Text(
-                    timeFmt.format(entry.timestamp).lowercase(Locale.getDefault()),
+                    timeText,
                     style = AvenType.caption.tabular(),
                     color = colors.onSurfaceVariant,
                 )
@@ -691,22 +718,6 @@ internal fun FoodRow(
                 }
             }
 
-            val echo = ServingUnitOption.homeDisplaySelection(
-                entry.selectedServingUnit,
-                entry.selectedServingQuantity,
-                entry.servingSizeGrams?.takeIf { it > 0 },
-                entry.servingUnitOptions,
-            )
-            val servingText = echo?.let { (qty, option) ->
-                "${ServingUnitOption.formatQuantity(qty)} " + option.displayUnit(
-                    qty,
-                    stringResource(R.string.unit_serving),
-                    stringResource(R.string.unit_serving_plural),
-                    stringResource(R.string.unit_package),
-                    stringResource(R.string.unit_package_plural),
-                    culinaryUnitLabels(),
-                ) + (entry.servingSizeGrams?.takeIf { it > 0 }?.let { " (" + gramsText(it) + ")" } ?: "")
-            } ?: entry.servingSizeGrams?.takeIf { it > 0 }?.let { gramsText(it) }
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -743,6 +754,80 @@ internal fun FoodRow(
                     tint = colors.primary,
                     modifier = Modifier.size(AvenSize.icon),
                 )
+            }
+        }
+    }
+}
+
+/**
+ * Compact food-log row text: two lines instead of four. Name (+ favorite,
+ * planned badge) with the time at the trailing edge; then kcal and serving
+ * with the macro letters at the trailing edge.
+ */
+@Composable
+private fun CompactFoodRowText(
+    modifier: Modifier,
+    entry: FoodEntry,
+    isFavorite: Boolean,
+    timeText: String,
+    servingText: String?,
+    macroChips: List<FoodLogMacroChip>,
+    showPlanned: Boolean,
+) {
+    val colors = AvenTheme.colors
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            Text(
+                entry.name,
+                style = AvenType.body,
+                color = colors.onSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f),
+            )
+            if (isFavorite) {
+                Icon(
+                    AvenIcons.Filled.Favorite,
+                    contentDescription = stringResource(R.string.cd_favorited),
+                    tint = colors.primary,
+                    modifier = Modifier.size(AvenSize.iconXs)
+                )
+            }
+            if (showPlanned) {
+                AvenMiniBadge(stringResource(R.string.diary_planned).uppercase(Locale.getDefault()))
+            }
+            Text(
+                timeText,
+                style = AvenType.caption.tabular(),
+                color = colors.onSurfaceVariant,
+                maxLines = 1,
+                softWrap = false,
+            )
+        }
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            Text(
+                energyText(entry.calories),
+                style = AvenType.numSm,
+                color = colors.kcal,
+                maxLines = 1,
+                softWrap = false,
+            )
+            Text(
+                servingText.orEmpty(),
+                style = AvenType.caption,
+                color = colors.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f),
+            )
+            if (macroChips.isNotEmpty()) {
+                FoodRowMacroLetters(macroChips, entry)
             }
         }
     }
