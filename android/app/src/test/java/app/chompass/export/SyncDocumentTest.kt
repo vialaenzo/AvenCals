@@ -7,6 +7,7 @@ import app.chompass.models.FoodEntry
 import app.chompass.models.FoodSource
 import app.chompass.models.MealType
 import app.chompass.models.CaffeineEntry
+import app.chompass.models.ManualActiveEntry
 import app.chompass.models.NicotineEntry
 import app.chompass.models.WaterEntry
 import kotlinx.serialization.json.Json
@@ -864,5 +865,142 @@ class SyncDocumentTest {
         val live = parsed.compositions.firstNotNullOf { row -> row.entry?.takeIf { it.leanMassKg != null } }
         assertEquals(64.9, live.leanMassKg!!, 0.0001)
         assertTrue(parsed.compositions.any { it.deletedAt != null })
+    }
+
+    private fun docWithManualActive(
+        manualActive: List<ManualActiveEntry>,
+        revisions: Map<String, SyncDocument.Revision> = emptyMap(),
+    ): String = SyncDocument.buildJson(
+        foodEntries = emptyList(),
+        favorites = emptyList(),
+        weights = emptyList(),
+        bodyFats = emptyList(),
+        measurements = emptyList(),
+        water = emptyList(),
+        manualActive = manualActive,
+        recipes = emptyList(),
+        revisions = revisions,
+        zone = ZoneOffset.UTC,
+    )
+
+    private fun rawOf(json: String) =
+        (SyncDocument.parse(json, ZoneOffset.UTC) as SyncDocument.ParseResult.Success).parsed.raw
+
+    @Test
+    fun manualActiveRowsRoundTripAndStamp16() {
+        val logged = Instant.parse("2026-12-14T18:15:00Z")
+        val entry = ManualActiveEntry(
+            date = "2026-12-14",
+            name = "Musculation",
+            calories = 285,
+            createdAtMillis = logged.toEpochMilli(),
+        )
+        val json = docWithManualActive(listOf(entry))
+        assertTrue(
+            "expected a 1.6 stamp",
+            json.contains("\"format_version\": \"${SyncDocument.FORMAT_VERSION_MANUAL_ACTIVE}\""),
+        )
+        val parsed = (SyncDocument.parse(json, ZoneOffset.UTC) as SyncDocument.ParseResult.Success).parsed
+        val row = parsed.manualActive.single()
+        // Without a revision the row's logging instant stands in for updated_at.
+        assertEquals(logged.toString(), row.updatedAt)
+        assertEquals(entry, row.entry)
+    }
+
+    @Test
+    fun manualActiveFreeDocumentKeepsItsStamp() {
+        val json = docWithManualActive(emptyList())
+        assertTrue(json.contains("\"format_version\": \"${SyncDocument.FORMAT_VERSION}\""))
+        assertTrue(json.contains("\"manual_active_entries\": []"))
+    }
+
+    @Test
+    fun deletedManualActiveRowRidesAsTombstone() {
+        val revisions = mapOf(
+            "gone" to SyncDocument.Revision(
+                updatedAt = "2026-12-14T18:20:00Z",
+                deletedAt = "2026-12-14T18:20:00Z",
+                kind = SyncDocument.KIND_MANUAL_ACTIVE,
+            ),
+        )
+        val parsed = (SyncDocument.parse(docWithManualActive(emptyList(), revisions), ZoneOffset.UTC) as SyncDocument.ParseResult.Success).parsed
+        val row = parsed.manualActive.single()
+        assertEquals("gone", row.id)
+        assertEquals("2026-12-14T18:20:00Z", row.deletedAt)
+        assertEquals(null, row.entry)
+    }
+
+    @Test
+    fun openGymLinkRoundTripsOnManualBurn() {
+        val link = app.chompass.models.OpenGymLink(
+            workoutId = "w42",
+            startMillis = Instant.parse("2026-12-14T16:42:00Z").toEpochMilli(),
+            endMillis = Instant.parse("2026-12-14T18:11:00Z").toEpochMilli(),
+            sets = 22,
+            manualTotal = true,
+        )
+        val entry = ManualActiveEntry(id = "og1", date = "2026-12-14", name = "Jambes", calories = 300, openGym = link)
+        val plain = ManualActiveEntry(id = "m1", date = "2026-12-14", name = "Marche", calories = 90)
+        val json = docWithManualActive(listOf(entry, plain))
+        val rows = (SyncDocument.parse(json, ZoneOffset.UTC) as SyncDocument.ParseResult.Success).parsed.manualActive
+        assertEquals(link, rows.first { it.id == "og1" }.entry!!.openGym)
+        assertEquals(null, rows.first { it.id == "m1" }.entry!!.openGym)
+        // Hand-logged burns carry no `opengym` key at all.
+        assertTrue(!json.substringAfter("\"m1\"").substringBefore("}").contains("opengym"))
+    }
+
+    @Test
+    fun manualActiveSampleFixtureParses() {
+        val json = ParityFixtures.readText("sync-manual-active-sample.json")
+        val result = SyncDocument.parse(json, ZoneOffset.UTC)
+        assertTrue("expected Success but was $result", result is SyncDocument.ParseResult.Success)
+        val rows = (result as SyncDocument.ParseResult.Success).parsed.manualActive
+        assertEquals(4, rows.size)
+        val gym = rows.first { it.entry?.name == "Musculation" }.entry!!
+        assertEquals(null, gym.openGym)
+        // An OpenGym workout added from the Home card keeps its link.
+        val og = rows.first { it.id == "c41f8a20-6b3e-4f7d-9d12-5e8a0b3c7f44" }.entry!!.openGym!!
+        assertEquals("og-sample-1", og.workoutId)
+        assertEquals(Instant.parse("2026-12-14T16:42:00Z").toEpochMilli(), og.startMillis)
+        assertEquals(Instant.parse("2026-12-14T18:11:00Z").toEpochMilli(), og.endMillis)
+        assertEquals(22, og.sets)
+        assertEquals(false, og.manualTotal)
+        assertEquals("2026-12-14", gym.date)
+        assertEquals(285, gym.calories)
+        assertEquals(Instant.parse("2026-12-14T18:15:00Z").toEpochMilli(), gym.createdAtMillis)
+        // Non-UUID ids round-trip verbatim; a row without created_at has no time.
+        val walk = rows.first { it.id == "legacy-walk-1" }.entry!!
+        assertEquals(null, walk.createdAtMillis)
+        assertTrue(rows.any { it.deletedAt != null && it.entry == null })
+    }
+
+    @Test
+    fun mergeWithPre16RemoteKeepsLocalManualBurns() {
+        val local = docWithManualActive(listOf(ManualActiveEntry(id = "m1", date = "2026-12-14", name = "Gym", calories = 200)))
+        val remote = """
+            {"export":{"app":"Chompass","kind":"sync","format_version":"1.3"},
+             "food_entries":[],"favorites":[],"weights":[],"body_fat":[],"measurements":[],"water":[],"recipes":[],"profile":null,"prefs":null}
+        """.trimIndent()
+        val merged = SyncDocument.mergeRawDocuments(rawOf(local), rawOf(remote))
+        assertEquals("1.6", merged["export"]!!.jsonObject["format_version"]!!.jsonPrimitive.content)
+        val reparsed = SyncDocument.parse(merged.toString(), ZoneOffset.UTC) as SyncDocument.ParseResult.Success
+        assertEquals(listOf("m1"), reparsed.parsed.manualActive.map { it.id })
+    }
+
+    @Test
+    fun newerTombstoneWinsOverLiveManualBurn() {
+        val live = docWithManualActive(
+            listOf(ManualActiveEntry(id = "m1", date = "2026-12-14", name = "Gym", calories = 200)),
+            mapOf("m1" to SyncDocument.Revision("2026-12-14T18:00:00Z", kind = SyncDocument.KIND_MANUAL_ACTIVE)),
+        )
+        val deleted = docWithManualActive(
+            emptyList(),
+            mapOf("m1" to SyncDocument.Revision("2026-12-14T19:00:00Z", "2026-12-14T19:00:00Z", SyncDocument.KIND_MANUAL_ACTIVE)),
+        )
+        val merged = SyncDocument.mergeRawDocuments(rawOf(live), rawOf(deleted))
+        val reparsed = SyncDocument.parse(merged.toString(), ZoneOffset.UTC) as SyncDocument.ParseResult.Success
+        val row = reparsed.parsed.manualActive.single()
+        assertEquals("2026-12-14T19:00:00Z", row.deletedAt)
+        assertEquals(null, row.entry)
     }
 }

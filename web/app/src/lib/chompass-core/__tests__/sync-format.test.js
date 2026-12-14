@@ -14,6 +14,7 @@ import {
   liveGoalJournalFromSync,
   liveNicotineFromSync,
   liveCaffeineFromSync,
+  liveManualActiveFromSync,
   liveRecipesFromSync,
   appendTombstones,
   UnsupportedSyncFormatError,
@@ -535,4 +536,71 @@ test("recipe ingredients round-trip weight, unit, emoji and every micro (AvenCal
   assert.equal(milk.subRecipeId, "8f0c2b7e-5d1a-4c3e-9a2b-1f4e6d7c8b9a");
   assert.equal(oats.subRecipeId, null);
   assert.equal(milk.baseMicros?.sodiumMg, 44);
+});
+
+// --- Sync 1.6: manual active burns ---
+
+test("manual active burns stamp sync 1.6 and round-trip through the live projection", () => {
+  const created = Date.parse("2026-12-14T18:15:00Z");
+  const doc = exportSyncDocument({
+    manualActive: [{ id: "m1", date: "2026-12-14", name: "Musculation", calories: 285, createdAtMillis: created }],
+  });
+  assert.equal(doc.export.format_version, "1.6");
+  // Without a revision the logging instant stands in for updated_at.
+  assert.equal(doc.manual_active_entries[0].updated_at, "2026-12-14T18:15:00.000Z");
+  const live = liveManualActiveFromSync(parseSyncDocument(doc).manual_active_entries);
+  assert.deepEqual(live, [{ id: "m1", date: "2026-12-14", name: "Musculation", calories: 285, createdAtMillis: created }]);
+});
+
+test("a document without manual burns keeps its stamp; older docs parse with []", () => {
+  const doc = exportSyncDocument({});
+  assert.equal(doc.export.format_version, SYNC_FORMAT_VERSION);
+  assert.deepEqual(doc.manual_active_entries, []);
+  const legacy = parseSyncDocument({
+    export: { app: "Chompass", kind: "sync", format_version: "1.5" },
+    food_entries: [], favorites: [], weights: [], body_fat: [], measurements: [], water: [], recipes: [],
+  });
+  assert.deepEqual(legacy.manual_active_entries, []);
+});
+
+test("manual burn deletes ride as manual_active tombstones", () => {
+  const revisions = {
+    gone: { updatedAt: "2026-12-14T18:20:00Z", deletedAt: "2026-12-14T18:20:00Z", kind: "manual_active" },
+  };
+  const doc = appendTombstones(exportSyncDocument({ revisions }), revisions);
+  assert.deepEqual(doc.manual_active_entries, [
+    { id: "gone", updated_at: "2026-12-14T18:20:00Z", deleted_at: "2026-12-14T18:20:00Z" },
+  ]);
+  assert.equal(liveManualActiveFromSync(doc.manual_active_entries).length, 0);
+});
+
+test("manual active parity fixture parses (live, legacy without created_at, tombstone)", () => {
+  const parsed = parseSyncDocument(loadParityFixture("sync-manual-active-sample.json"));
+  assert.ok(SYNC_IMPORT_VERSIONS.has("1.6"));
+  assert.equal(parsed.manual_active_entries.length, 4);
+  const live = liveManualActiveFromSync(parsed.manual_active_entries);
+  assert.equal(live.length, 3);
+  assert.equal(live[0].calories, 285);
+  assert.equal(live[0].createdAtMillis, Date.parse("2026-12-14T18:15:00Z"));
+  assert.equal(live[1].id, "legacy-walk-1");
+  assert.equal(live[1].createdAtMillis, undefined);
+  assert.equal(live[0].opengym, undefined);
+});
+
+test("manual active rows keep the Android OpenGym link verbatim through a PWA re-export", () => {
+  const parsed = parseSyncDocument(loadParityFixture("sync-manual-active-sample.json"));
+  const live = liveManualActiveFromSync(parsed.manual_active_entries);
+  const og = live.find((m) => m.id === "c41f8a20-6b3e-4f7d-9d12-5e8a0b3c7f44");
+  assert.equal(og.opengym.workout_id, "og-sample-1");
+  const doc = exportSyncDocument({ manualActive: live });
+  const row = doc.manual_active_entries.find((r) => r.id === og.id);
+  assert.deepEqual(row.opengym, {
+    workout_id: "og-sample-1",
+    started_at: "2026-12-14T16:42:00Z",
+    ended_at: "2026-12-14T18:11:00Z",
+    sets: 22,
+    manual_total: false,
+  });
+  const plain = doc.manual_active_entries.find((r) => r.id === "legacy-walk-1");
+  assert.equal("opengym" in plain, false);
 });

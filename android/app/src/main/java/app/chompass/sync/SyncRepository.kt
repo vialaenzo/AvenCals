@@ -68,6 +68,7 @@ class SyncRepository(
             dailyNotes = prefs.noteEntries.first(),
             nicotine = prefs.nicotineEntries.first(),
             caffeine = prefs.caffeineEntries.first(),
+            manualActive = prefs.manualActiveEntries.first(),
             recipes = prefs.recipes.first(),
             goalJournal = prefs.goalJournal.first(),
             revisions = revisions.mapValues { (_, rev) ->
@@ -401,11 +402,14 @@ class SyncRepository(
         return false
     }
 
-    suspend fun touch(id: UUID, kind: String) {
+    suspend fun touch(id: UUID, kind: String) = touch(id.toString(), kind)
+
+    /** [touch] for rows whose id is stored as a string (manual active burns). */
+    suspend fun touch(id: String, kind: String) {
         if (!syncConfigured()) return
         val now = Instant.now().toString()
         val current = prefs.syncRevisions.first().toMutableMap()
-        current[id.toString()] = SyncRevision(updatedAt = now, deletedAt = null, kind = kind)
+        current[id] = SyncRevision(updatedAt = now, deletedAt = null, kind = kind)
         prefs.setSyncRevisions(current)
     }
 
@@ -424,11 +428,14 @@ class SyncRepository(
         prefs.setSyncRevisions(current)
     }
 
-    suspend fun tombstone(id: UUID, kind: String) {
+    suspend fun tombstone(id: UUID, kind: String) = tombstone(id.toString(), kind)
+
+    /** [tombstone] for rows whose id is stored as a string (manual active burns). */
+    suspend fun tombstone(id: String, kind: String) {
         if (!syncConfigured()) return
         val now = Instant.now().toString()
         val current = prefs.syncRevisions.first().toMutableMap()
-        current[id.toString()] = SyncRevision(updatedAt = now, deletedAt = now, kind = kind)
+        current[id] = SyncRevision(updatedAt = now, deletedAt = now, kind = kind)
         prefs.setSyncRevisions(current)
     }
 
@@ -452,13 +459,13 @@ class SyncRepository(
     private suspend fun backfillRevisionsIfNeeded() {
         val revisions = prefs.syncRevisions.first().toMutableMap()
         var changed = false
-        fun track(id: UUID, kind: String) {
-            val key = id.toString()
+        fun trackKey(key: String, kind: String) {
             if (key !in revisions) {
                 revisions[key] = SyncRevision(updatedAt = Instant.now().toString(), deletedAt = null, kind = kind)
                 changed = true
             }
         }
+        fun track(id: UUID, kind: String) = trackKey(id.toString(), kind)
         prefs.foodEntries.first().forEach { track(it.id, "food") }
         prefs.favoriteFoodEntries.first().forEach { track(it.id, "favorite") }
         prefs.weightEntries.first().forEach { track(it.id, "weight") }
@@ -469,6 +476,7 @@ class SyncRepository(
         prefs.noteEntries.first().forEach { track(it.id, "daily_note") }
         prefs.nicotineEntries.first().forEach { track(it.id, "nicotine") }
         prefs.caffeineEntries.first().forEach { track(it.id, "caffeine") }
+        prefs.manualActiveEntries.first().forEach { trackKey(it.id, SyncDocument.KIND_MANUAL_ACTIVE) }
         prefs.recipes.first().forEach { track(it.id, "recipe") }
         if (changed) prefs.setSyncRevisions(revisions)
     }
@@ -491,7 +499,12 @@ class SyncRepository(
             val date = GoalJournal.parseDateOrNull(entry.date) ?: return@forEach
             rows += GoalJournal.idFor(date) to "goal_journal"
         }
-        return wipeTombstones(rows, now.toString())
+        val out = wipeTombstones(rows, now.toString()).toMutableMap()
+        // Manual active burns keep string ids (not always UUIDs).
+        prefs.manualActiveEntries.first().forEach {
+            out[it.id] = SyncRevision(updatedAt = now.toString(), deletedAt = now.toString(), kind = SyncDocument.KIND_MANUAL_ACTIVE)
+        }
+        return out
     }
 
     private suspend fun applyMergedDocument(
@@ -577,6 +590,14 @@ class SyncRepository(
             it.entry
         }
         prefs.setCaffeineEntries(liveCaffeine)
+
+        // Manual active burns (sync 1.6). A pre-1.6 remote has no such array:
+        // the merge then keeps the local rows, so they are never dropped.
+        val liveManualActive = doc.manualActive.mapNotNull {
+            track(it.id, it.updatedAt, it.deletedAt, SyncDocument.KIND_MANUAL_ACTIVE)
+            it.entry
+        }
+        prefs.setManualActiveEntries(liveManualActive)
 
         val liveRecipes = doc.recipes.mapNotNull {
             track(it.id, it.updatedAt, it.deletedAt, "recipe")

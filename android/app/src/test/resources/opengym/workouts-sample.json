@@ -1,0 +1,1114 @@
+{
+ "workouts": [
+  {
+   "id": "w1",
+   "name": "Haut du corps force",
+   "start": 1800000000000,
+   "end": 1800005233313,
+   "entries": [
+    {
+     "id": "0841",
+     "sets": [
+      {
+       "w": 15,
+       "r": 7,
+       "done": true
+      },
+      {
+       "w": 30,
+       "r": 4,
+       "done": true
+      },
+      {
+       "w": 32.5,
+       "r": 4,
+       "done": true
+      },
+      {
+       "w": 32.5,
+       "r": 5,
+       "done": true
+      },
+      {
+       "w": 27.5,
+       "r": 5,
+       "done": true
+      },
+      {
+       "w": 27.5,
+       "r": 4,
+       "done": true
+      }
+     ],
+     "target": {
+      "restSec": 180
+     }
+    },
+    {
+     "id": "1755",
+     "sets": [
+      {
+       "w": 25,
+       "r": 5,
+       "done": true
+      },
+      {
+       "w": 40,
+       "r": 7,
+       "done": true
+      },
+      {
+       "w": 50,
+       "r": 5,
+       "done": true
+      },
+      {
+       "w": 50,
+       "r": 3,
+       "done": true
+      },
+      {
+       "w": 45,
+       "r": 5,
+       "done": true
+      }
+     ],
+     "target": {
+      "restSec": 180
+     }
+    },
+    {
+     "id": "0218",
+     "sets": [
+      {
+       "w": 73,
+       "r": 6,
+       "done": true
+      },
+      {
+       "w": 73,
+       "r": 10,
+       "done": true
+      },
+      {
+       "w": 73,
+       "r": 10,
+       "done": true
+      }
+     ],
+     "target": {
+      "restSec": 150
+     }
+    },
+    {
+     "id": "0201",
+     "sets": [
+      {
+       "w": 29.5,
+       "r": 10,
+       "done": true
+      },
+      {
+       "w": 34.5,
+       "r": 10,
+       "done": true
+      },
+      {
+       "w": 34.5,
+       "r": 10,
+       "done": true
+      }
+     ],
+     "target": {
+      "restSec": 90
+     }
+    },
+    {
+     "id": "cmuhizdag1awi0",
+     "sets": [
+      {
+       "w": 12,
+       "r": 10,
+       "done": true
+      },
+      {
+       "w": 12,
+       "r": 10,
+       "done": true
+      },
+      {
+       "w": 12,
+       "r": 10,
+       "done": true
+      }
+     ],
+     "target": {
+      "restSec": 90
+     }
+    },
+    {
+     "id": "1648",
+     "sets": [
+      {
+       "w": 20,
+       "r": 10,
+       "done": true
+      },
+      {
+       "w": 20,
+       "r": 10,
+       "done": true
+      },
+      {
+       "w": 20,
+       "r": 10,
+       "done": true
+      }
+     ],
+     "target": {
+      "restSec": 90
+     }
+    },
+    {
+     "id": "cmvqt0vpmpra6t",
+     "sets": [
+      {
+       "w": 0,
+       "r": 6,
+       "done": true
+      },
+      {
+       "w": 0,
+       "r": 6,
+       "done": true
+      },
+      {
+       "w": 0,
+       "r": 6,
+       "done": true
+      }
+     ],
+     "target": {
+      "restSec": 75
+     }
+    },
+    {
+     "id": "0175",
+     "sets": [
+      {
+       "w": 0,
+       "r": 10,
+       "done": true
+      },
+      {
+       "w": 0,
+       "r": 10,
+       "done": true
+      },
+      {
+       "w": 0,
+       "r": 10,
+       "done": true
+      }
+     ],
+     "target": {
+      "restSec": 75
+     }
+    }
+   ]
+  },
+  {
+   "id": "w2",
+   "name": "Bas du corps force",
+   "start": 1800086400000,
+   "end": 1800090011268,
+   "entries": [
+    {
+     "id": "0043",
+     "sets": [
+      {
+       "w": 100,
+       "r": 5,
+       "done": true
+      },
+      {
+       "w": 120,
+       "r": 8,
+       "done": true
+      },
+      {
+       "w": 140,
+       "r": 4,
+       "done": true
+      },
+      {
+       "w": 140,
+       "r": 4,
+       "done": true
+      },
+      {
+       "w": 140,
+       "r": 4,
+       "done": true
+      },
+      {
+       "w": 140,
+       "r": 4,
+       "done": true
+      }
+     ],
+     "target": {
+      "restSec": 180
+     }
+    },
+    {
+     "id": "0032",
+     "sets": [
+      {
+       "w": 75,
+       "r": 3,
+       "done": true
+      },
+      {
+       "w": 120,
+       "r": 6,
+       "done": true
+      },
+      {
+       "w": 150,
+       "r": 3,
+       "done": true
+      },
+      {
+       "w": 150,
+       "r": 3,
+       "done": true
+      },
+      {
+       "w": 150,
+       "r": 3,
+       "done": true
+      },
+      {
+       "w": 150,
+       "r": 3,
+       "done": true
+      }
+     ],
+     "target": {
+      "restSec": 180
+     }
+    },
+    {
+     "id": "0743",
+     "sets": [
+      {
+       "w": 55,
+       "r": 5,
+       "done": true
+      },
+      {
+       "w": 100,
+       "r": 5,
+       "done": true
+      },
+      {
+       "w": 100,
+       "r": 5,
+       "done": true
+      },
+      {
+       "w": 100,
+       "r": 5,
+       "done": true
+      },
+      {
+       "w": 100,
+       "r": 5,
+       "done": true
+      }
+     ],
+     "target": {
+      "restSec": 180
+     }
+    },
+    {
+     "id": "0586",
+     "sets": [
+      {
+       "w": 66,
+       "r": 9,
+       "done": true
+      },
+      {
+       "w": 66,
+       "r": 9,
+       "done": true
+      },
+      {
+       "w": 66,
+       "r": 9,
+       "done": true
+      }
+     ],
+     "target": {
+      "restSec": 90
+     }
+    },
+    {
+     "id": "0594",
+     "sets": [
+      {
+       "w": 30,
+       "r": 12,
+       "done": true
+      },
+      {
+       "w": 30,
+       "r": 12,
+       "done": true
+      },
+      {
+       "w": 30,
+       "r": 12,
+       "done": true
+      }
+     ],
+     "target": {
+      "restSec": 90
+     }
+    },
+    {
+     "id": "1456",
+     "sets": [
+      {
+       "w": 22.5,
+       "r": 3,
+       "done": true
+      },
+      {
+       "w": 45,
+       "r": 6,
+       "done": true
+      },
+      {
+       "w": 50,
+       "r": 3,
+       "done": true
+      },
+      {
+       "w": 50,
+       "r": 3,
+       "done": true
+      },
+      {
+       "w": 50,
+       "r": 3,
+       "done": true
+      }
+     ],
+     "target": {
+      "restSec": 150
+     }
+    },
+    {
+     "id": "0178",
+     "sets": [
+      {
+       "w": 7,
+       "r": 12,
+       "done": true
+      },
+      {
+       "w": 7,
+       "r": 12,
+       "done": true
+      },
+      {
+       "w": 7,
+       "r": 12,
+       "done": true
+      }
+     ],
+     "target": {
+      "restSec": 90
+     }
+    },
+    {
+     "id": "0203",
+     "sets": [
+      {
+       "w": 40,
+       "r": 13,
+       "done": true
+      },
+      {
+       "w": 40,
+       "r": 13,
+       "done": true
+      },
+      {
+       "w": 40,
+       "r": 13,
+       "done": true
+      }
+     ],
+     "target": {
+      "restSec": 90
+     }
+    }
+   ]
+  },
+  {
+   "id": "w3",
+   "name": "Bas du corps amplitude",
+   "start": 1800172800000,
+   "end": 1800179668725,
+   "entries": [
+    {
+     "id": "0043",
+     "sets": [
+      {
+       "w": 80,
+       "r": 10,
+       "done": true
+      },
+      {
+       "w": 110,
+       "r": 8,
+       "done": true
+      },
+      {
+       "w": 105,
+       "r": 10,
+       "done": true
+      },
+      {
+       "w": 105,
+       "r": 10,
+       "done": true
+      }
+     ],
+     "target": {}
+    },
+    {
+     "id": "0085",
+     "sets": [
+      {
+       "w": 90,
+       "r": 10,
+       "done": true
+      },
+      {
+       "w": 90,
+       "r": 10,
+       "done": true
+      },
+      {
+       "w": 90,
+       "r": 10,
+       "done": true
+      }
+     ],
+     "target": {}
+    },
+    {
+     "id": "0768",
+     "sets": [
+      {
+       "w": 45,
+       "r": 10,
+       "done": true
+      },
+      {
+       "w": 60,
+       "r": 10,
+       "done": true
+      },
+      {
+       "w": 60,
+       "r": 10,
+       "done": true
+      }
+     ],
+     "target": {}
+    },
+    {
+     "id": "0598",
+     "sets": [
+      {
+       "w": 52,
+       "r": 10,
+       "done": true
+      },
+      {
+       "w": 52,
+       "r": 10,
+       "done": true
+      },
+      {
+       "w": 52,
+       "r": 10,
+       "done": true
+      }
+     ],
+     "target": {}
+    },
+    {
+     "id": "0585",
+     "sets": [
+      {
+       "w": 96,
+       "r": 10,
+       "done": true
+      },
+      {
+       "w": 96,
+       "r": 10,
+       "done": true
+      },
+      {
+       "w": 96,
+       "r": 10,
+       "done": true
+      }
+     ],
+     "target": {}
+    },
+    {
+     "id": "0597",
+     "sets": [
+      {
+       "w": 96,
+       "r": 10,
+       "done": true
+      },
+      {
+       "w": 96,
+       "r": 10,
+       "done": true
+      },
+      {
+       "w": 96,
+       "r": 10,
+       "done": true
+      }
+     ],
+     "target": {}
+    },
+    {
+     "id": "0599",
+     "sets": [
+      {
+       "w": 76,
+       "r": 10,
+       "done": true
+      },
+      {
+       "w": 76,
+       "r": 10,
+       "done": true
+      },
+      {
+       "w": 76,
+       "r": 10,
+       "done": true
+      }
+     ],
+     "target": {}
+    },
+    {
+     "id": "1457",
+     "sets": [
+      {
+       "w": 50,
+       "r": 10,
+       "done": true
+      },
+      {
+       "w": 55,
+       "r": 8,
+       "done": true
+      },
+      {
+       "w": 55,
+       "r": 10,
+       "done": true
+      }
+     ],
+     "target": {}
+    },
+    {
+     "id": "0310",
+     "sets": [
+      {
+       "w": 13,
+       "r": 10,
+       "done": true
+      },
+      {
+       "w": 13,
+       "r": 10,
+       "done": true
+      },
+      {
+       "w": 13,
+       "r": 10,
+       "done": true
+      }
+     ],
+     "target": {}
+    },
+    {
+     "id": "0178",
+     "sets": [
+      {
+       "w": 9.5,
+       "r": 10,
+       "done": true
+      },
+      {
+       "w": 9.5,
+       "r": 10,
+       "done": true
+      },
+      {
+       "w": 9.5,
+       "r": 10,
+       "done": true
+      }
+     ],
+     "target": {
+      "restSec": 90
+     }
+    }
+   ]
+  },
+  {
+   "id": "w4",
+   "name": "Poids du corps",
+   "start": 1800259200000,
+   "end": 1800264519875,
+   "entries": [
+    {
+     "id": "1428",
+     "sets": [
+      {
+       "w": 0,
+       "r": 20,
+       "done": true
+      },
+      {
+       "w": 0,
+       "r": 20,
+       "done": true
+      }
+     ],
+     "target": {
+      "restSec": 20
+     }
+    },
+    {
+     "id": "cmun639axwi489",
+     "sets": [
+      {
+       "w": 0,
+       "r": 20,
+       "done": true
+      },
+      {
+       "w": 0,
+       "r": 19,
+       "done": true
+      },
+      {
+       "w": 0,
+       "r": 20,
+       "done": true
+      }
+     ],
+     "target": {
+      "restSec": 20
+     }
+    },
+    {
+     "id": "0721",
+     "sets": [
+      {
+       "w": 0,
+       "r": 13,
+       "done": true
+      },
+      {
+       "w": 0,
+       "r": 10,
+       "done": true
+      }
+     ],
+     "target": {
+      "restSec": 20
+     }
+    },
+    {
+     "id": "0688",
+     "sets": [
+      {
+       "w": 0,
+       "r": 10,
+       "done": true
+      },
+      {
+       "w": 0,
+       "r": 10,
+       "done": true
+      }
+     ],
+     "target": {
+      "restSec": 90
+     }
+    },
+    {
+     "id": "0652",
+     "sets": [
+      {
+       "w": 0,
+       "r": 8,
+       "done": true
+      },
+      {
+       "w": 0,
+       "r": 8,
+       "done": true
+      },
+      {
+       "w": 0,
+       "r": 8,
+       "done": true
+      },
+      {
+       "w": 0,
+       "r": 8,
+       "done": true
+      }
+     ],
+     "target": {
+      "restSec": 120,
+      "tempo": "1-0-1-2"
+     }
+    },
+    {
+     "id": "1326",
+     "sets": [
+      {
+       "w": 0,
+       "r": 8,
+       "done": true
+      },
+      {
+       "w": 0,
+       "r": 8,
+       "done": true
+      },
+      {
+       "w": 0,
+       "r": 8,
+       "done": true
+      }
+     ],
+     "target": {
+      "restSec": 120,
+      "tempo": "4-0-1-0"
+     }
+    },
+    {
+     "id": "cf81942b4t7nb8q",
+     "sets": [
+      {
+       "w": 0,
+       "r": 10,
+       "done": true
+      },
+      {
+       "w": 0,
+       "r": 10,
+       "done": true
+      },
+      {
+       "w": 0,
+       "r": 10,
+       "done": true
+      }
+     ],
+     "target": {
+      "restSec": 90,
+      "tempo": "5-0-1-0"
+     }
+    },
+    {
+     "id": "0814",
+     "sets": [
+      {
+       "w": 0,
+       "r": 10,
+       "done": true
+      },
+      {
+       "w": 0,
+       "r": 10,
+       "done": true
+      },
+      {
+       "w": 0,
+       "r": 10,
+       "done": true
+      }
+     ],
+     "target": {
+      "restSec": 90
+     }
+    },
+    {
+     "id": "0662",
+     "sets": [
+      {
+       "w": 0,
+       "r": 10,
+       "done": true
+      },
+      {
+       "w": 0,
+       "r": 10,
+       "done": true
+      },
+      {
+       "w": 0,
+       "r": 10,
+       "done": true
+      }
+     ],
+     "target": {
+      "restSec": 90
+     }
+    },
+    {
+     "id": "cmun5wvfa0vx96",
+     "sets": [
+      {
+       "w": 0,
+       "r": 10,
+       "done": true
+      },
+      {
+       "w": 0,
+       "r": 9,
+       "done": true
+      },
+      {
+       "w": 0,
+       "r": 6,
+       "done": true
+      },
+      {
+       "w": 0,
+       "r": 4,
+       "done": true
+      }
+     ],
+     "target": {
+      "restSec": 90
+     }
+    },
+    {
+     "id": "0662",
+     "sets": [
+      {
+       "w": 0,
+       "r": 20,
+       "done": true
+      },
+      {
+       "w": 0,
+       "r": 20,
+       "done": true
+      },
+      {
+       "w": 0,
+       "r": 20,
+       "done": true
+      }
+     ],
+     "target": {
+      "restSec": 120
+     }
+    },
+    {
+     "id": "6423",
+     "sets": [
+      {
+       "w": 0,
+       "r": 10,
+       "done": true
+      },
+      {
+       "w": 0,
+       "r": 10,
+       "done": true
+      },
+      {
+       "w": 0,
+       "r": 10,
+       "done": true
+      }
+     ],
+     "target": {
+      "restSec": 120
+     }
+    },
+    {
+     "id": "cf81942b5wgpfd9",
+     "sets": [
+      {
+       "w": 0,
+       "r": 10,
+       "done": true
+      },
+      {
+       "w": 0,
+       "r": 10,
+       "done": true
+      },
+      {
+       "w": 0,
+       "r": 10,
+       "done": true
+      }
+     ],
+     "target": {
+      "restSec": 120,
+      "tempo": "4-0-1-0"
+     }
+    },
+    {
+     "id": "0662",
+     "sets": [
+      {
+       "w": 0,
+       "r": 30,
+       "done": true
+      }
+     ],
+     "target": {
+      "restSec": 120
+     }
+    },
+    {
+     "id": "6423",
+     "sets": [
+      {
+       "w": 0,
+       "r": 10,
+       "done": true
+      }
+     ],
+     "target": {
+      "restSec": 120
+     }
+    },
+    {
+     "id": "cf81942b5wgpfd9",
+     "sets": [
+      {
+       "w": 0,
+       "r": 10,
+       "done": true
+      },
+      {
+       "w": 0,
+       "r": 10,
+       "done": true
+      }
+     ],
+     "target": {
+      "restSec": 120,
+      "tempo": "4-0-1-0"
+     }
+    },
+    {
+     "id": "cmun5wvfua30f6",
+     "sets": [
+      {
+       "w": 0,
+       "r": 14,
+       "done": true
+      },
+      {
+       "w": 0,
+       "r": 14,
+       "done": true
+      }
+     ],
+     "target": {
+      "restSec": 90
+     }
+    },
+    {
+     "id": "0662",
+     "sets": [
+      {
+       "w": 0,
+       "r": 40,
+       "done": true
+      }
+     ],
+     "target": {
+      "restSec": 90
+     }
+    }
+   ]
+  }
+ ],
+ "customEx": [
+  {
+   "id": "cmuhizdag1awi0",
+   "n": "Inclined curl",
+   "bp": "upper arms",
+   "eq": "cable"
+  },
+  {
+   "id": "cmun5wvfa0vx96",
+   "n": "Pull-ups pyramide isométrique",
+   "bp": "back",
+   "eq": "body weight"
+  },
+  {
+   "id": "cmun5wvfua30f6",
+   "n": "Pull-ups normal + négatif",
+   "bp": "back",
+   "eq": "body weight"
+  },
+  {
+   "id": "cmun639axwi489",
+   "n": "Rotations des coudes",
+   "bp": "upper arms",
+   "eq": "body weight"
+  },
+  {
+   "id": "cmvqt0vpmpra6t",
+   "n": "Dragon Flag",
+   "bp": "waist",
+   "eq": "body weight"
+  },
+  {
+   "id": "cf81942b4t7nb8q",
+   "n": "Dips négatifs",
+   "bp": "upper arms",
+   "eq": "body weight"
+  },
+  {
+   "id": "cf81942b5wgpfd9",
+   "n": "Skull crushers négatifs",
+   "bp": "upper arms",
+   "eq": "body weight"
+  }
+ ]
+}

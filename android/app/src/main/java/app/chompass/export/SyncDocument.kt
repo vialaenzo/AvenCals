@@ -27,6 +27,8 @@ import app.chompass.models.GoalJournalSource
 import app.chompass.models.MealType
 import app.chompass.models.CaffeineEntry
 import app.chompass.models.NicotineEntry
+import app.chompass.models.ManualActiveEntry
+import app.chompass.models.OpenGymLink
 import app.chompass.models.normalizeKindId
 import app.chompass.models.NutrientSourceKind
 import app.chompass.models.Recipe
@@ -52,6 +54,9 @@ import java.util.UUID
  * clients that only accept ≤1.3 would otherwise be locked out. The bytes live
  * as sibling `photos/` files on the WebDAV server (opt-in); API keys stay
  * excluded. Imports also accept 1.0-1.3.
+ * 1.5 adds optional scale-composition rows (`body_composition`).
+ * 1.6 adds the user's manual active burns (`manual_active_entries`), stamped
+ * only when the doc carries that array's rows, so older docs keep their stamp.
  */
 object SyncDocument {
     const val APP_NAME = "Chompass"
@@ -64,7 +69,13 @@ object SyncDocument {
     /** Stamped iff the doc carries scale-composition rows. Supersedes 1.4: a doc with
      *  both photos and composition rows is a 1.5. */
     const val FORMAT_VERSION_COMPOSITION = "1.5"
-    private val SUPPORTED_IMPORT_VERSIONS = setOf("1.0", "1.1", "1.2", "1.3", "1.4", "1.5")
+
+    /** Stamped iff the doc carries manual active-burn rows. Supersedes 1.5 and 1.4. */
+    const val FORMAT_VERSION_MANUAL_ACTIVE = "1.6"
+    private val SUPPORTED_IMPORT_VERSIONS = setOf("1.0", "1.1", "1.2", "1.3", "1.4", "1.5", "1.6")
+
+    /** Revision kind of a manual active burn (sync revisions map, tombstones). */
+    const val KIND_MANUAL_ACTIVE = "manual_active"
 
     private val json = Json {
         ignoreUnknownKeys = true
@@ -87,6 +98,7 @@ object SyncDocument {
         val dailyNotes: List<DailyNoteWire>,
         val nicotine: List<NicotineWire>,
         val caffeine: List<CaffeineWire>,
+        val manualActive: List<ManualActiveWire> = emptyList(),
         val recipes: List<RecipeWire>,
         val goalJournal: List<GoalJournalWire>,
         val profile: SingletonEnvelope?,
@@ -157,6 +169,13 @@ object SyncDocument {
         val entry: CaffeineEntry?,
     )
 
+    data class ManualActiveWire(
+        val id: String,
+        val updatedAt: String,
+        val deletedAt: String?,
+        val entry: ManualActiveEntry?,
+    )
+
     data class RecipeWire(
         val id: String,
         val updatedAt: String,
@@ -206,6 +225,7 @@ object SyncDocument {
                     dailyNotes = arr("daily_notes").mapNotNull { parseDailyNoteWire(it) },
                     nicotine = arr("nicotine_entries").mapNotNull { parseNicotineWire(it) },
                     caffeine = arr("caffeine_entries").mapNotNull { parseCaffeineWire(it) },
+                    manualActive = arr("manual_active_entries").mapNotNull { parseManualActiveWire(it) },
                     recipes = arr("recipes").mapNotNull { parseRecipeWire(it) },
                     goalJournal = arr("goal_journal").mapNotNull { parseGoalJournalWire(it) },
                     profile = parseSingleton(root["profile"]),
@@ -229,6 +249,7 @@ object SyncDocument {
         dailyNotes: List<DailyNote> = emptyList(),
         nicotine: List<NicotineEntry> = emptyList(),
         caffeine: List<CaffeineEntry> = emptyList(),
+        manualActive: List<ManualActiveEntry> = emptyList(),
         recipes: List<Recipe>,
         goalJournal: List<GoalJournalEntry> = emptyList(),
         revisions: Map<String, Revision> = emptyMap(),
@@ -243,6 +264,7 @@ object SyncDocument {
         val anyPhotos = foodEntries.any { it.photoFilenames.isNotEmpty() } ||
             favorites.any { it.photoFilenames.isNotEmpty() }
         val version = when {
+            manualActive.isNotEmpty() -> FORMAT_VERSION_MANUAL_ACTIVE
             compositions.isNotEmpty() -> FORMAT_VERSION_COMPOSITION
             anyPhotos -> FORMAT_VERSION_PHOTOS
             else -> FORMAT_VERSION
@@ -419,6 +441,28 @@ object SyncDocument {
                         )
                     }
                     appendTombstones(revisions, "caffeine", caffeine.map { it.id.toString() }.toSet())
+                },
+            )
+            put(
+                "manual_active_entries",
+                buildJsonArray {
+                    for (m in manualActive) {
+                        val created = m.createdAtMillis?.let { Instant.ofEpochMilli(it).toString() }
+                        val meta = metaFor(m.id, revisions, created ?: "${m.date}T00:00:00Z")
+                        add(
+                            buildJsonObject {
+                                put("id", m.id)
+                                put("updated_at", meta.updatedAt)
+                                putNullable("deleted_at", meta.deletedAt)
+                                put("date", m.date)
+                                put("name", m.name)
+                                put("calories", m.calories)
+                                created?.let { put("created_at", it) }
+                                m.openGym?.let { put("opengym", openGymLinkJson(it)) }
+                            },
+                        )
+                    }
+                    appendTombstones(revisions, KIND_MANUAL_ACTIVE, manualActive.map { it.id }.toSet())
                 },
             )
             put(
@@ -609,12 +653,14 @@ object SyncDocument {
         val mergedFood = mergeList("food_entries")
         val mergedFavorites = mergeList("favorites")
         val mergedCompositions = mergeList("body_composition")
+        val mergedManualActive = mergeList("manual_active_entries")
         // Same rule as buildJson (#122): 1.4 iff the merged doc carries refs; 1.5
         // iff it carries scale-composition rows (which supersedes 1.4).
         val anyPhotos = (mergedFood + mergedFavorites).any { row ->
             (row as? JsonObject)?.get("photos")?.let { it is JsonArray && it.isNotEmpty() } == true
         }
         val mergedVersion = when {
+            mergedManualActive.isNotEmpty() -> FORMAT_VERSION_MANUAL_ACTIVE
             mergedCompositions.isNotEmpty() -> FORMAT_VERSION_COMPOSITION
             anyPhotos -> FORMAT_VERSION_PHOTOS
             else -> FORMAT_VERSION
@@ -641,6 +687,7 @@ object SyncDocument {
                 put(key, mergeList(key))
             }
             put("body_composition", mergedCompositions)
+            put("manual_active_entries", mergedManualActive)
             put("weights", mergeWeights())
             put("profile", mergeSingle("profile"))
             put("prefs", mergeSingle("prefs"))
@@ -1091,6 +1138,50 @@ object SyncDocument {
             },
         )
         return CaffeineWire(id, updatedAt, null, entry)
+    }
+
+    private fun parseManualActiveWire(el: JsonElement): ManualActiveWire? {
+        val o = el.asObjectOrNull() ?: return null
+        val id = o["id"]?.asString()?.takeIf { it.isNotBlank() } ?: return null
+        val updatedAt = o["updated_at"]?.asString() ?: return null
+        val deletedAt = o["deleted_at"]?.asString()
+        if (!deletedAt.isNullOrBlank()) return ManualActiveWire(id, updatedAt, deletedAt, null)
+        val date = o["date"]?.asString()?.take(10)
+            ?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
+            ?: return ManualActiveWire(id, updatedAt, null, null)
+        val calories = o["calories"]?.takeIf { it !is JsonNull }?.asInt()
+            ?: return ManualActiveWire(id, updatedAt, null, null)
+        val entry = ManualActiveEntry(
+            id = id,
+            date = date.toString(),
+            name = ManualActiveEntry.normalizedName(o["name"]?.asString().orEmpty()),
+            calories = calories.coerceAtLeast(0),
+            createdAtMillis = o["created_at"]?.asString()?.let { parseInstant(it) }?.toEpochMilli(),
+            openGym = o["opengym"]?.asObjectOrNull()?.let(::parseOpenGymLink),
+        )
+        return ManualActiveWire(id, updatedAt, null, entry)
+    }
+
+    /** Optional `opengym` object of a 1.6 manual-active row (absent on hand-logged burns). */
+    private fun openGymLinkJson(link: OpenGymLink): JsonObject = buildJsonObject {
+        put("workout_id", link.workoutId)
+        put("started_at", Instant.ofEpochMilli(link.startMillis).toString())
+        put("ended_at", Instant.ofEpochMilli(link.endMillis).toString())
+        put("sets", link.sets)
+        put("manual_total", link.manualTotal)
+    }
+
+    private fun parseOpenGymLink(o: JsonObject): OpenGymLink? {
+        val workoutId = o["workout_id"]?.asString()?.takeIf { it.isNotBlank() } ?: return null
+        val start = parseInstant(o["started_at"]?.asString()) ?: return null
+        val end = parseInstant(o["ended_at"]?.asString()) ?: return null
+        return OpenGymLink(
+            workoutId = workoutId,
+            startMillis = start.toEpochMilli(),
+            endMillis = end.toEpochMilli(),
+            sets = o["sets"]?.takeIf { it !is JsonNull }?.asInt()?.coerceAtLeast(0) ?: 0,
+            manualTotal = o["manual_total"]?.asBoolean() ?: false,
+        )
     }
 
     private fun parseRecipeWire(el: JsonElement): RecipeWire? {

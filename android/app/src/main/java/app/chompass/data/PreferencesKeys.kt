@@ -361,6 +361,24 @@ internal object Keys {
         val SYNC_REVISIONS = stringPreferencesKey("syncRevisions")
         val WEBDAV_URL = stringPreferencesKey("webDavUrl")
         val MEALIE_BASE_URL = stringPreferencesKey("mealieBaseUrl")
+        /** OpenGym server root (self-hosted); the scoped `ogt_` token lives in [KeyStore]. */
+        val OPENGYM_BASE_URL = stringPreferencesKey("openGymBaseUrl")
+        /** Offer each finished OpenGym workout as an active burn (default on once connected). */
+        val OPENGYM_DETECT_WORKOUTS = booleanPreferencesKey("openGymDetectWorkouts")
+        /** Send AvenCals weigh-ins to OpenGym's body weight (default on; needs bodyweight: apply). */
+        val OPENGYM_SEND_WEIGHTS = booleanPreferencesKey("openGymSendWeights")
+        /** Share of the full per-exercise estimate that is added (50..100, step 5; default 75). */
+        val OPENGYM_LOW_ESTIMATE_PERCENT = intPreferencesKey("openGymLowEstimatePercent")
+        /**
+         * Last week's finished OpenGym workouts as read from the server
+         * (`{"workouts":[…],"customEx":[…]}`, raw rows): the Home card and the
+         * detail sheet work offline from it. Device-local, never synced.
+         */
+        val OPENGYM_WORKOUT_CACHE = stringPreferencesKey("openGymWorkoutCache")
+        /** OpenGym workout ids the user chose « Ignorer » for (device-local). */
+        val OPENGYM_IGNORED_WORKOUTS = stringSetPreferencesKey("openGymIgnoredWorkouts")
+        /** Totals typed on a card before « Ajouter » (`{"<workout id>": kcal}`, device-local). */
+        val OPENGYM_PENDING_TOTALS = stringPreferencesKey("openGymPendingTotals")
         val WEBDAV_USERNAME = stringPreferencesKey("webDavUsername")
         /** Opt-in: auto WebDAV sync once per day on app open. */
         val WEBDAV_ENABLED = booleanPreferencesKey("webDavEnabled")

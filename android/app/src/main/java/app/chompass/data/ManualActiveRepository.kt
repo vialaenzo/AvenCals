@@ -1,12 +1,21 @@
 package app.chompass.data
 
+import app.chompass.export.SyncDocument
 import app.chompass.models.ManualActiveEntry
+import app.chompass.sync.SyncRepository
 import java.time.LocalDate
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 
-class ManualActiveRepository(private val prefs: PreferencesStore) {
+/**
+ * Manual active burns. Each add/edit/delete stamps a sync revision so the rows
+ * ride the WebDAV / local-backup document (sync 1.6) like the other logs.
+ */
+class ManualActiveRepository(
+    private val prefs: PreferencesStore,
+    private val sync: SyncRepository? = null,
+) {
     val entries: Flow<List<ManualActiveEntry>> = prefs.manualActiveEntries.map { list ->
         list.sortedByDescending { it.date }
     }
@@ -19,6 +28,7 @@ class ManualActiveRepository(private val prefs: PreferencesStore) {
     suspend fun add(entry: ManualActiveEntry) {
         val normalized = normalize(entry)
         prefs.editListPref(Keys.MANUAL_ACTIVE_ENTRIES, ManualActiveEntry.serializer()) { it + normalized }
+        sync?.touch(normalized.id, SyncDocument.KIND_MANUAL_ACTIVE)
     }
 
     /**
@@ -36,6 +46,7 @@ class ManualActiveRepository(private val prefs: PreferencesStore) {
                 current.toMutableList().apply { add(at, normalized) }
             }
         }
+        sync?.touch(normalized.id, SyncDocument.KIND_MANUAL_ACTIVE)
     }
 
     suspend fun update(id: String, name: String, calories: Int, defaultName: String = ManualActiveEntry.FALLBACK_NAME) {
@@ -48,6 +59,25 @@ class ManualActiveRepository(private val prefs: PreferencesStore) {
                 )
             }
         }
+        sync?.touch(id, SyncDocument.KIND_MANUAL_ACTIVE)
+    }
+
+    /**
+     * Sets an OpenGym entry's total (typed by hand when [manualTotal], else the
+     * calculation). Name, date and the workout link are kept. No-op for other entries.
+     */
+    suspend fun setOpenGymTotal(id: String, calories: Int, manualTotal: Boolean) {
+        var changed = false
+        prefs.editListPref(Keys.MANUAL_ACTIVE_ENTRIES, ManualActiveEntry.serializer()) { current ->
+            current.map { entry ->
+                val link = entry.openGym
+                if (entry.id != id || link == null) return@map entry
+                val next = entry.copy(calories = calories.coerceAtLeast(0), openGym = link.copy(manualTotal = manualTotal))
+                if (next != entry) changed = true
+                next
+            }
+        }
+        if (changed) sync?.touch(id, SyncDocument.KIND_MANUAL_ACTIVE)
     }
 
     /** Removes the entry [id]; returns its index in the stored list (for [restore]), or -1. */
@@ -57,6 +87,7 @@ class ManualActiveRepository(private val prefs: PreferencesStore) {
             removedAt = current.indexOfFirst { it.id == id }
             current.filterNot { it.id == id }
         }
+        if (removedAt >= 0) sync?.tombstone(id, SyncDocument.KIND_MANUAL_ACTIVE)
         return removedAt
     }
 

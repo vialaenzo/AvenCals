@@ -250,6 +250,8 @@ internal val SETTINGS_INDEX: List<SettingsIndexEntry> = listOf(
         R.array.settings_search_kw_manage_health_access, ChompassRoutes.SETTINGS_HEALTH, AvenIcons.Outlined.Favorite),
     SettingsIndexEntry(R.string.settings_section_health, R.string.settings_health_background_sync,
         R.array.settings_search_kw_health_background_sync, ChompassRoutes.SETTINGS_HEALTH, AvenIcons.Outlined.Favorite),
+    SettingsIndexEntry(R.string.settings_section_health, R.string.settings_opengym_title,
+        R.array.settings_search_kw_opengym, ChompassRoutes.SETTINGS_HEALTH, AvenIcons.Outlined.FitnessCenter),
     SettingsIndexEntry(R.string.settings_group_data, R.string.export_diary_title,
         R.array.settings_search_kw_export_diary, ChompassRoutes.SETTINGS_DATA, AvenIcons.Outlined.Sync),
     SettingsIndexEntry(R.string.settings_group_data, R.string.export_body_metrics_title,

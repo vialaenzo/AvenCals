@@ -13,6 +13,9 @@ import app.chompass.data.FastingRepository
 import app.chompass.data.FoodRepository
 import app.chompass.data.KeyStore
 import app.chompass.data.ManualActiveRepository
+import app.chompass.data.OpenGymRepository
+import app.chompass.data.OpenGymWorkoutRepository
+import app.chompass.services.opengym.OpenGymCatalogue
 import app.chompass.data.CaffeineRepository
 import app.chompass.scale.ScaleSyncController
 import app.chompass.data.NicotineRepository
@@ -294,7 +297,20 @@ class AppContainer(app: ChompassApp) {
         // is lateinit but always assigned before any entry can be added.
         onEntriesChanged = { WaterReminderPlanner.rearm(app.container) }
     }
-    val manualActiveRepository = ManualActiveRepository(prefs)
+    val manualActiveRepository = ManualActiveRepository(prefs, syncRepository)
+    val openGymRepository by lazy(LazyThreadSafetyMode.NONE) { OpenGymRepository(prefs, keyStore) }
+    val openGymWorkoutRepository by lazy(LazyThreadSafetyMode.NONE) {
+        OpenGymWorkoutRepository(
+            prefs = prefs,
+            openGym = openGymRepository,
+            manualActive = manualActiveRepository,
+            catalogue = {
+                kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                    OpenGymCatalogue.get(appContext)
+                }
+            },
+        )
+    }
     val nicotineRepository = NicotineRepository(prefs, syncRepository)
     val caffeineRepository = CaffeineRepository(prefs, syncRepository)
     val notesRepository = NotesRepository(prefs, syncRepository)
