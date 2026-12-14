@@ -577,11 +577,30 @@ test("manual burn deletes ride as manual_active tombstones", () => {
 test("manual active parity fixture parses (live, legacy without created_at, tombstone)", () => {
   const parsed = parseSyncDocument(loadParityFixture("sync-manual-active-sample.json"));
   assert.ok(SYNC_IMPORT_VERSIONS.has("1.6"));
-  assert.equal(parsed.manual_active_entries.length, 3);
+  assert.equal(parsed.manual_active_entries.length, 4);
   const live = liveManualActiveFromSync(parsed.manual_active_entries);
-  assert.equal(live.length, 2);
+  assert.equal(live.length, 3);
   assert.equal(live[0].calories, 285);
   assert.equal(live[0].createdAtMillis, Date.parse("2026-12-14T18:15:00Z"));
   assert.equal(live[1].id, "legacy-walk-1");
   assert.equal(live[1].createdAtMillis, undefined);
+  assert.equal(live[0].opengym, undefined);
+});
+
+test("manual active rows keep the Android OpenGym link verbatim through a PWA re-export", () => {
+  const parsed = parseSyncDocument(loadParityFixture("sync-manual-active-sample.json"));
+  const live = liveManualActiveFromSync(parsed.manual_active_entries);
+  const og = live.find((m) => m.id === "c41f8a20-6b3e-4f7d-9d12-5e8a0b3c7f44");
+  assert.equal(og.opengym.workout_id, "og-sample-1");
+  const doc = exportSyncDocument({ manualActive: live });
+  const row = doc.manual_active_entries.find((r) => r.id === og.id);
+  assert.deepEqual(row.opengym, {
+    workout_id: "og-sample-1",
+    started_at: "2026-12-14T16:42:00Z",
+    ended_at: "2026-12-14T18:11:00Z",
+    sets: 22,
+    manual_total: false,
+  });
+  const plain = doc.manual_active_entries.find((r) => r.id === "legacy-walk-1");
+  assert.equal("opengym" in plain, false);
 });

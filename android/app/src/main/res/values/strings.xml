@@ -3115,4 +3115,37 @@
     <string name="settings_opengym_send_weights_desc">Your AvenCals weigh-ins (scale, Health Connect or typed) go to OpenGym’s body weight.</string>
     <string name="settings_opengym_send_weights_no_scope">This token cannot change body weight: tick Body weight → Change directly in OpenGym.</string>
     <string name="settings_opengym_weight_footnote">The estimate always uses your AvenCals weigh-in closest to the workout, never the weight stored in OpenGym.</string>
+    <string name="opengym_card_overline">OpenGym workout detected</string>
+    <string name="opengym_yesterday_range">Yesterday %1$s – %2$s</string>
+    <string name="opengym_details">Details</string>
+    <string name="opengym_ignore">Ignore</string>
+    <string name="opengym_add">Add</string>
+    <string name="opengym_add_kcal">Add %1$s</string>
+    <string name="cd_opengym_edit_total">Edit the workout total</string>
+    <string name="cd_opengym_card">OpenGym workout detected: %1$s, %2$s</string>
+    <string name="opengym_added_snack">“%1$s” added: +%2$s</string>
+    <string name="opengym_ignored_snack">Workout ignored</string>
+    <string name="opengym_sheet_title">Workout</string>
+    <string name="opengym_total_to_add">To add to the budget</string>
+    <string name="opengym_total_added">Added to the budget</string>
+    <string name="opengym_total_manual">Total edited by hand</string>
+    <string name="opengym_total_low">Low estimate: %1$d %% of the calculation</string>
+    <string name="opengym_breakdown_title">Exercise by exercise</string>
+    <string name="opengym_transition">Setting up and moving around</string>
+    <string name="opengym_transition_desc">Time between exercises: %1$s</string>
+    <string name="opengym_full">Full calculation</string>
+    <string name="opengym_low_row">Low estimate (%1$d %%)</string>
+    <string name="opengym_low_row_desc">Settings › Health Data › OpenGym</string>
+    <string name="opengym_footnote">Calculated for %1$s (closest AvenCals weigh-in): intensity of each exercise × time spent, plus rests. About ±30 %% accurate: only the low estimate is added, and nothing without your approval.</string>
+    <string name="opengym_detail_unavailable">The exercise detail is no longer available on this device.</string>
+    <string name="opengym_edit_title">Workout total</string>
+    <string name="opengym_edit_body">What is added to the budget for “%1$s”. The calculation suggests %2$s (low estimate).</string>
+    <string name="opengym_edit_reset">Back to the calculation</string>
+    <string name="opengym_edit_confirm">Confirm</string>
+    <string name="opengym_default_name">OpenGym workout</string>
+    <string name="cd_opengym_row">%1$s, %2$s. Show the detail</string>
+    <plurals name="opengym_sets">
+        <item quantity="one">%d set</item>
+        <item quantity="other">%d sets</item>
+    </plurals>
 </resources>

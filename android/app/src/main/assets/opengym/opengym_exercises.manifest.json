@@ -1,0 +1,15 @@
+{
+  "source": "https://github.com/DuarteSantos8/openGym/tree/97f0c91925106f505838e22e7cdc9ce49a323deb/catalogue",
+  "commit": "97f0c91925106f505838e22e7cdc9ce49a323deb",
+  "license": "AGPL-3.0-only (exercises marked exercisedb upstream: MIT); see third_party/opengym/",
+  "columns": [
+    "id",
+    "category",
+    "body_part",
+    "equipment",
+    "name_en",
+    "name_fr"
+  ],
+  "rows": 6554,
+  "sha256": "cc916769a1d47f1a7b9f1af5a99dc9443c426884ef33a6c757e6fc02538f956c"
+}

@@ -28,6 +28,7 @@ import app.chompass.models.MealType
 import app.chompass.models.CaffeineEntry
 import app.chompass.models.NicotineEntry
 import app.chompass.models.ManualActiveEntry
+import app.chompass.models.OpenGymLink
 import app.chompass.models.normalizeKindId
 import app.chompass.models.NutrientSourceKind
 import app.chompass.models.Recipe
@@ -457,6 +458,7 @@ object SyncDocument {
                                 put("name", m.name)
                                 put("calories", m.calories)
                                 created?.let { put("created_at", it) }
+                                m.openGym?.let { put("opengym", openGymLinkJson(it)) }
                             },
                         )
                     }
@@ -1155,8 +1157,31 @@ object SyncDocument {
             name = ManualActiveEntry.normalizedName(o["name"]?.asString().orEmpty()),
             calories = calories.coerceAtLeast(0),
             createdAtMillis = o["created_at"]?.asString()?.let { parseInstant(it) }?.toEpochMilli(),
+            openGym = o["opengym"]?.asObjectOrNull()?.let(::parseOpenGymLink),
         )
         return ManualActiveWire(id, updatedAt, null, entry)
+    }
+
+    /** Optional `opengym` object of a 1.6 manual-active row (absent on hand-logged burns). */
+    private fun openGymLinkJson(link: OpenGymLink): JsonObject = buildJsonObject {
+        put("workout_id", link.workoutId)
+        put("started_at", Instant.ofEpochMilli(link.startMillis).toString())
+        put("ended_at", Instant.ofEpochMilli(link.endMillis).toString())
+        put("sets", link.sets)
+        put("manual_total", link.manualTotal)
+    }
+
+    private fun parseOpenGymLink(o: JsonObject): OpenGymLink? {
+        val workoutId = o["workout_id"]?.asString()?.takeIf { it.isNotBlank() } ?: return null
+        val start = parseInstant(o["started_at"]?.asString()) ?: return null
+        val end = parseInstant(o["ended_at"]?.asString()) ?: return null
+        return OpenGymLink(
+            workoutId = workoutId,
+            startMillis = start.toEpochMilli(),
+            endMillis = end.toEpochMilli(),
+            sets = o["sets"]?.takeIf { it !is JsonNull }?.asInt()?.coerceAtLeast(0) ?: 0,
+            manualTotal = o["manual_total"]?.asBoolean() ?: false,
+        )
     }
 
     private fun parseRecipeWire(el: JsonElement): RecipeWire? {

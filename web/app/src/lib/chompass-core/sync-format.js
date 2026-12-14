@@ -404,7 +404,7 @@ export function foodEntryFromSyncWire(wire) {
  *   dailyNotes?: import('./models.js').DailyNote[],
  *   nicotine?: import('./models.js').NicotineEntry[],
  *   caffeine?: import('./models.js').CaffeineEntry[],
- *   manualActive?: { id: string, date: string, name: string, calories: number, createdAtMillis?: number|null }[],
+ *   manualActive?: { id: string, date: string, name: string, calories: number, createdAtMillis?: number|null, opengym?: any }[],
  *   recipes?: import('./models.js').Recipe[],
  *   goalJournal?: import('./macro-plan.js').GoalJournalEntry[],
  *   profile?: { updatedAt: string, deletedAt?: string|null, payload: object }|null,
@@ -570,6 +570,8 @@ export function exportSyncDocument(input) {
         calories: Math.max(0, Math.round(Number(m.calories) || 0)),
       };
       if (created) row.created_at = created;
+      // Android OpenGym link: the PWA has no OpenGym client but keeps it verbatim.
+      if (m.opengym && typeof m.opengym === "object") row.opengym = m.opengym;
       return row;
     }),
     recipes: (input.recipes ?? []).map((r) => {
@@ -875,7 +877,7 @@ export function liveCaffeineFromSync(wires) {
 /**
  * Manual active-burn wire rows (sync 1.6) -> stored entries (live only).
  * @param {any[]} wires
- * @returns {{ id: string, date: string, name: string, calories: number, createdAtMillis?: number }[]}
+ * @returns {{ id: string, date: string, name: string, calories: number, createdAtMillis?: number, opengym?: any }[]}
  */
 export function liveManualActiveFromSync(wires) {
   return wires
@@ -883,7 +885,7 @@ export function liveManualActiveFromSync(wires) {
       (w) => w && w.id && !w.deleted_at && /^\d{4}-\d{2}-\d{2}/.test(String(w.date ?? "")) && w.calories != null,
     )
     .map((w) => {
-      /** @type {{ id: string, date: string, name: string, calories: number, createdAtMillis?: number }} */
+      /** @type {{ id: string, date: string, name: string, calories: number, createdAtMillis?: number, opengym?: any }} */
       const entry = {
         id: String(w.id),
         date: String(w.date).slice(0, 10),
@@ -892,6 +894,7 @@ export function liveManualActiveFromSync(wires) {
       };
       const created = w.created_at ? Date.parse(String(w.created_at)) : NaN;
       if (Number.isFinite(created)) entry.createdAtMillis = created;
+      if (w.opengym && typeof w.opengym === "object" && !Array.isArray(w.opengym)) entry.opengym = w.opengym;
       return entry;
     });
 }
