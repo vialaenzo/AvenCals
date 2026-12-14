@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Language-neutral formats: the same in every locale, kept out of the translated strings. -->
+<resources>
+    <!-- OpenGym card, detail sheet and « Dépense active » row. -->
+    <string name="opengym_time_range" translatable="false">%1$s – %2$s</string>
+    <string name="opengym_meta" translatable="false">%1$s · %2$s · %3$s</string>
+    <string name="opengym_row_meta" translatable="false">%1$s · %2$s · OpenGym</string>
+    <string name="opengym_approx" translatable="false">≈ %1$s</string>
+    <string name="opengym_sets_reps" translatable="false">%1$d × %2$s</string>
+    <string name="opengym_minutes" translatable="false">%1$s min</string>
+    <string name="opengym_speed" translatable="false">%1$s km/h</string>
+</resources>

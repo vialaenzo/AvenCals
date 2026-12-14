@@ -3096,4 +3096,37 @@ macros rééquilibrées au nouveau total calorique</string>
     <string name="settings_opengym_send_weights_desc">Vos pesées AvenCals (balance, Health Connect ou saisie) vont dans le poids corporel d’OpenGym.</string>
     <string name="settings_opengym_send_weights_no_scope">Ce jeton ne peut pas modifier le poids : cochez Poids corporel → Modifier directement dans OpenGym.</string>
     <string name="settings_opengym_weight_footnote">Le calcul utilise toujours la pesée AvenCals la plus proche de la séance, jamais le poids enregistré dans OpenGym.</string>
+    <string name="opengym_card_overline">Séance OpenGym détectée</string>
+    <string name="opengym_yesterday_range">Hier %1$s – %2$s</string>
+    <string name="opengym_details">Détails</string>
+    <string name="opengym_ignore">Ignorer</string>
+    <string name="opengym_add">Ajouter</string>
+    <string name="opengym_add_kcal">Ajouter %1$s</string>
+    <string name="cd_opengym_edit_total">Modifier le total de la séance</string>
+    <string name="cd_opengym_card">Séance OpenGym détectée : %1$s, %2$s</string>
+    <string name="opengym_added_snack">« %1$s » ajoutée : +%2$s</string>
+    <string name="opengym_ignored_snack">Séance ignorée</string>
+    <string name="opengym_sheet_title">Séance</string>
+    <string name="opengym_total_to_add">À ajouter au budget</string>
+    <string name="opengym_total_added">Ajouté au budget</string>
+    <string name="opengym_total_manual">Total modifié à la main</string>
+    <string name="opengym_total_low">Estimation basse : %1$d %% du calcul</string>
+    <string name="opengym_breakdown_title">Calcul exercice par exercice</string>
+    <string name="opengym_transition">Installation et déplacements</string>
+    <string name="opengym_transition_desc">Temps entre les exercices : %1$s</string>
+    <string name="opengym_full">Calcul complet</string>
+    <string name="opengym_low_row">Estimation basse (%1$d %%)</string>
+    <string name="opengym_low_row_desc">Réglages › Données de santé › OpenGym</string>
+    <string name="opengym_footnote">Calcul pour %1$s (pesée AvenCals la plus proche) : intensité de chaque exercice × temps passé, plus les repos. Précision d’environ ±30 %% : seule l’estimation basse est ajoutée, et rien sans votre accord.</string>
+    <string name="opengym_detail_unavailable">Le détail des exercices n’est plus disponible sur cet appareil.</string>
+    <string name="opengym_edit_title">Total de la séance</string>
+    <string name="opengym_edit_body">La dépense ajoutée au budget pour « %1$s ». Le calcul propose %2$s (estimation basse).</string>
+    <string name="opengym_edit_reset">Revenir au calcul</string>
+    <string name="opengym_edit_confirm">Valider</string>
+    <string name="opengym_default_name">Séance OpenGym</string>
+    <string name="cd_opengym_row">%1$s, %2$s. Voir le détail</string>
+    <plurals name="opengym_sets">
+        <item quantity="one">%d série</item>
+        <item quantity="other">%d séries</item>
+    </plurals>
 </resources>

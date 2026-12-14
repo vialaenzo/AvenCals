@@ -984,6 +984,40 @@
                 "null"
               ],
               "description": "ISO-8601 UTC instant the burn was logged (shown as the row's time); absent on older rows"
+            },
+            "opengym": {
+              "type": [
+                "object",
+                "null"
+              ],
+              "description": "Present when the burn is an OpenGym workout added from the Android Home card. Clients without OpenGym support keep it verbatim.",
+              "required": [
+                "workout_id",
+                "started_at",
+                "ended_at"
+              ],
+              "properties": {
+                "workout_id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "started_at": {
+                  "type": "string",
+                  "description": "ISO-8601 UTC workout start"
+                },
+                "ended_at": {
+                  "type": "string",
+                  "description": "ISO-8601 UTC workout end"
+                },
+                "sets": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "manual_total": {
+                  "type": "boolean",
+                  "description": "True when the user typed the total instead of keeping the calculation"
+                }
+              }
             }
           }
         }
