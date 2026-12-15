@@ -1767,8 +1767,8 @@
     <string name="settings_weather_updated_date">%1$s %2$s</string>
     <string name="settings_weather_updated_today">actualizado %1$s</string>
     <string name="settings_weather_updated_yesterday">ayer %1$s</string>
-    <string name="settings_webdav_auto_sync">Sincronizar al abrir</string>
-    <string name="settings_webdav_auto_sync_desc">Una vez al día al abrir la app, si WebDAV está configurado. Desactivado por defecto. Sincronizar ahora manualmente sigue funcionando en cualquier momento.</string>
+    <string name="settings_webdav_auto_sync">Sincronizar automáticamente</string>
+    <string name="settings_webdav_auto_sync_desc">Al abrir la app, unos segundos después de cada cambio y al salir de ella, si WebDAV está configurado. Desactivado por defecto. Sincronizar ahora manualmente sigue funcionando en cualquier momento.</string>
     <string name="settings_webdav_password">Contraseña</string>
     <string name="settings_webdav_save">Guardar ajustes de WebDAV</string>
     <string name="settings_webdav_saved">Ajustes de WebDAV guardados.</string>

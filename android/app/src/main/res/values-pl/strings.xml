@@ -1237,8 +1237,8 @@
     <string name="settings_webdav_username">Nazwa użytkownika</string>
     <string name="settings_webdav_password">Hasło</string>
     <string name="settings_webdav_save">Zapisz ustawienia WebDAV</string>
-    <string name="settings_webdav_auto_sync">Synchronizuj przy otwarciu</string>
-    <string name="settings_webdav_auto_sync_desc">Raz dziennie po otwarciu aplikacji, jeśli WebDAV jest skonfigurowany. Wyłączone domyślnie. Ręczna synchronizacja nadal działa w dowolnym momencie.</string>
+    <string name="settings_webdav_auto_sync">Synchronizuj automatycznie</string>
+    <string name="settings_webdav_auto_sync_desc">Po otwarciu aplikacji, kilka sekund po każdej zmianie i przy jej opuszczeniu, jeśli WebDAV jest skonfigurowany. Wyłączone domyślnie. Ręczna synchronizacja nadal działa w dowolnym momencie.</string>
     <string name="export_sync_title">Eksportuj JSON synchronizacji</string>
     <string name="import_sync_title">Importuj JSON synchronizacji</string>
     <string name="settings_sync_now">Synchronizuj teraz</string>

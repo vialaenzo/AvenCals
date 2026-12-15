@@ -2237,9 +2237,9 @@ für dich ein</string>
 
     <string name="settings_webdav_save">WebDAV-Einstellungen speichern</string>
 
-    <string name="settings_webdav_auto_sync">Beim Öffnen synchronisieren</string>
+    <string name="settings_webdav_auto_sync">Automatisch synchronisieren</string>
 
-    <string name="settings_webdav_auto_sync_desc">Einmal täglich beim Öffnen der App, sofern WebDAV konfiguriert ist. Standardmäßig deaktiviert. Die manuelle Synchronisierung funktioniert weiterhin jederzeit.</string>
+    <string name="settings_webdav_auto_sync_desc">Beim Öffnen der App, einige Sekunden nach jeder Änderung und beim Verlassen, sofern WebDAV konfiguriert ist. Standardmäßig deaktiviert. Die manuelle Synchronisierung funktioniert weiterhin jederzeit.</string>
 
     <string name="export_sync_title">Synchronisierungs-JSON exportieren</string>
 

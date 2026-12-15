@@ -1659,8 +1659,8 @@
     <string name="settings_weather_updated_date">%1$s %2$s</string>
     <string name="settings_weather_updated_today">bijgewerkt %1$s</string>
     <string name="settings_weather_updated_yesterday">gisteren %1$s</string>
-    <string name="settings_webdav_auto_sync">Synchroniseren bij openen</string>
-    <string name="settings_webdav_auto_sync_desc">Eén keer per dag bij het openen van de app, wanneer WebDAV is geconfigureerd. Standaard uit. Handmatig synchroniseren werkt nog altijd.</string>
+    <string name="settings_webdav_auto_sync">Automatisch synchroniseren</string>
+    <string name="settings_webdav_auto_sync_desc">Bij het openen van de app, enkele seconden na elke wijziging en bij het verlaten, wanneer WebDAV is geconfigureerd. Standaard uit. Handmatig synchroniseren werkt nog altijd.</string>
     <string name="settings_webdav_password">Wachtwoord</string>
     <string name="settings_webdav_save">WebDAV-instellingen opslaan</string>
     <string name="settings_webdav_saved">WebDAV-instellingen opgeslagen.</string>

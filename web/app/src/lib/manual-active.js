@@ -4,7 +4,7 @@
  * add/edit/delete stamps a sync revision so they ride sync 1.6.
  */
 
-import { prefs } from "./db.js";
+import { notifyLocalChange, prefs } from "./db.js";
 
 /**
  * @typedef {Object} ManualActiveEntry
@@ -25,6 +25,7 @@ async function stampRevision(id, deleted) {
   const revisions = { ...(p.syncRevisions ?? {}) };
   revisions[id] = { updatedAt: now, deletedAt: deleted ? now : null, kind: "manual_active" };
   await prefs.save({ syncRevisions: revisions });
+  notifyLocalChange();
 }
 
 /**

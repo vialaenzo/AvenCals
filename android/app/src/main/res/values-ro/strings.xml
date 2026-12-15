@@ -1682,8 +1682,8 @@
     <string name="settings_weather_updated_date">%1$s %2$s</string>
     <string name="settings_weather_updated_today">actualizat %1$s</string>
     <string name="settings_weather_updated_yesterday">ieri %1$s</string>
-    <string name="settings_webdav_auto_sync">Sincronizează la deschidere</string>
-    <string name="settings_webdav_auto_sync_desc">O dată pe zi când deschizi aplicația, dacă WebDAV este configurat. Dezactivat implicit. Sincronizarea manuală funcționează oricând.</string>
+    <string name="settings_webdav_auto_sync">Sincronizează automat</string>
+    <string name="settings_webdav_auto_sync_desc">Când deschizi aplicația, la câteva secunde după fiecare modificare și când o părăsești, dacă WebDAV este configurat. Dezactivat implicit. Sincronizarea manuală funcționează oricând.</string>
     <string name="settings_webdav_password">Parolă</string>
     <string name="settings_webdav_save">Salvează setările WebDAV</string>
     <string name="settings_webdav_saved">Setările WebDAV au fost salvate.</string>

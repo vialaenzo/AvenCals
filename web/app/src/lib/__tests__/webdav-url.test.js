@@ -56,45 +56,18 @@ test("normalizeEtagForIfMatch strips weak prefix", () => {
   assert.equal(normalizeEtagForIfMatch('"x"'), '"x"');
 });
 
-test("shouldAutoSyncWebDav is once per day and opt-in", () => {
-  assert.equal(
-    shouldAutoSyncWebDav({
-      enabled: false,
-      configured: true,
-      today: "2026-07-31",
-      lastSyncAt: null,
-      lastAutoSyncDay: null,
-    }),
-    false,
-  );
-  assert.equal(
-    shouldAutoSyncWebDav({
-      enabled: true,
-      configured: true,
-      today: "2026-07-31",
-      lastSyncAt: null,
-      lastAutoSyncDay: null,
-    }),
-    true,
-  );
-  assert.equal(
-    shouldAutoSyncWebDav({
-      enabled: true,
-      configured: true,
-      today: "2026-07-31",
-      lastSyncAt: null,
-      lastAutoSyncDay: "2026-07-31",
-    }),
-    false,
-  );
-  assert.equal(
-    shouldAutoSyncWebDav({
-      enabled: true,
-      configured: true,
-      today: "2026-07-31",
-      lastSyncAt: "2026-07-31T08:00:00.000Z",
-      lastAutoSyncDay: null,
-    }),
-    false,
-  );
+test("shouldAutoSyncWebDav runs on every open, opt-in, a minute apart (AvenCals)", () => {
+  const now = new Date("2026-12-15T12:00:00.000Z");
+  const base = { enabled: true, configured: true, now };
+  assert.equal(shouldAutoSyncWebDav({ ...base, enabled: false, lastSyncAt: null }), false);
+  assert.equal(shouldAutoSyncWebDav({ ...base, configured: false, lastSyncAt: null }), false);
+  assert.equal(shouldAutoSyncWebDav({ ...base, lastSyncAt: null }), true);
+  // Same day, hours later: the old once-a-day gate is gone.
+  assert.equal(shouldAutoSyncWebDav({ ...base, lastSyncAt: "2026-12-15T08:00:00.000Z" }), true);
+  assert.equal(shouldAutoSyncWebDav({ ...base, lastSyncAt: "2026-12-15T11:59:00.000Z" }), true);
+  // Right after another sync: skipped.
+  assert.equal(shouldAutoSyncWebDav({ ...base, lastSyncAt: "2026-12-15T11:59:30.000Z" }), false);
+  // Unreadable or future stamps never block.
+  assert.equal(shouldAutoSyncWebDav({ ...base, lastSyncAt: "hier" }), true);
+  assert.equal(shouldAutoSyncWebDav({ ...base, lastSyncAt: "2026-12-16T12:00:00.000Z" }), true);
 });

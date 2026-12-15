@@ -106,6 +106,16 @@ export async function rawStore(storeName) {
 /** @type {number} */
 let revisionHooksSuppressed = 0;
 
+/** AvenCals: fired after a synced record changes locally; lib/sync.js initAutoSync debounces a sync. */
+export const LOCAL_CHANGE_EVENT = "avencals-local-change";
+
+/** Tell the automatic WebDAV sync (lib/sync.js initAutoSync) that a synced record changed. */
+export function notifyLocalChange() {
+  if (typeof globalThis.dispatchEvent === "function" && typeof CustomEvent === "function") {
+    globalThis.dispatchEvent(new CustomEvent(LOCAL_CHANGE_EVENT));
+  }
+}
+
 /**
  * Suppress sync revision touch/tombstone while applying a merged sync document.
  * @template T
@@ -131,6 +141,7 @@ async function touchRevision(id, kind) {
   const revisions = { ...(p.syncRevisions ?? {}) };
   revisions[id] = { updatedAt: new Date().toISOString(), deletedAt: null, kind };
   await prefs.save({ syncRevisions: revisions });
+  notifyLocalChange();
 }
 
 /**
@@ -144,6 +155,7 @@ async function tombstoneRevision(id, kind) {
   const now = new Date().toISOString();
   revisions[id] = { updatedAt: now, deletedAt: now, kind };
   await prefs.save({ syncRevisions: revisions });
+  notifyLocalChange();
 }
 
 export const foodEntries = {

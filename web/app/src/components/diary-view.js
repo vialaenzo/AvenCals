@@ -1,4 +1,5 @@
 // @ts-check
+import { SYNC_APPLIED_EVENT } from "../lib/sync.js";
 import { foodEntries, profile as profileStore, water, dailyNotes, nicotine, caffeine, prefs, goalJournal, untrackedDays } from "../lib/db.js";
 import { dailyTargets, estimatedDailyActiveCalories } from "../lib/chompass-core/formulas.js";
 import { CAFFEINE_KIND_MG, CAFFEINE_QUICK_KINDS, NICOTINE_QUICK_KINDS, dailyNoteIdFor } from "../lib/chompass-core/models.js";
@@ -640,10 +641,16 @@ export class DiaryView extends HTMLElement {
     this._sheet = null;
     /** @type {string|null} */
     this._renderedDay = null;
+    /** @type {(() => void)|null} */
+    this._onSyncApplied = null;
   }
 
   connectedCallback() {
     this.render();
+    // AvenCals: a background WebDAV sync (open, tab focus, after a change) may bring
+    // entries from the phone; redraw the day. Same guard as the minute ticks.
+    this._onSyncApplied = () => this.render();
+    window.addEventListener(SYNC_APPLIED_EVENT, this._onSyncApplied);
     // Day-rollover journal trigger (#60): a CYCLE/WEEKDAYS switch lands at
     // midnight while the app is open (a PWA has no background alarms); the
     // refresh core is a no-op when nothing changed.
@@ -666,6 +673,7 @@ export class DiaryView extends HTMLElement {
   }
 
   disconnectedCallback() {
+    if (this._onSyncApplied) window.removeEventListener(SYNC_APPLIED_EVENT, this._onSyncApplied);
     clearInterval(this._fastingTick);
     clearInterval(this._dayRolloverTick);
     this._sheet?.close();

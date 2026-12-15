@@ -1699,8 +1699,8 @@
     <string name="settings_weather_updated_date">%1$s %2$s</string>
     <string name="settings_weather_updated_today">حُدّث %1$s</string>
     <string name="settings_weather_updated_yesterday">أمس %1$s</string>
-    <string name="settings_webdav_auto_sync">المزامنة عند الفتح</string>
-    <string name="settings_webdav_auto_sync_desc">مرة يوميًا عند فتح التطبيق، إذا كان WebDAV مهيأ. معطّل افتراضيًا. تظل المزامنة اليدوية تعمل في أي وقت.</string>
+    <string name="settings_webdav_auto_sync">المزامنة تلقائيًا</string>
+    <string name="settings_webdav_auto_sync_desc">عند فتح التطبيق، وبعد بضع ثوانٍ من كل تغيير، وعند مغادرته، إذا كان WebDAV مهيأ. معطّل افتراضيًا. تظل المزامنة اليدوية تعمل في أي وقت.</string>
     <string name="settings_webdav_password">كلمة المرور</string>
     <string name="settings_webdav_save">حفظ إعدادات WebDAV</string>
     <string name="settings_webdav_saved">تم حفظ إعدادات WebDAV.</string>
