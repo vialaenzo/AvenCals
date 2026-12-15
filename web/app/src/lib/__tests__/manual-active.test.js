@@ -27,6 +27,19 @@ describe("manual active burn helpers", () => {
     });
   });
 
+  it("resolveWebActiveBurn: the phone's measured burn wins, a measured 0 stays (AvenCals)", () => {
+    assert.deepEqual(resolveWebActiveBurn(400, 150, 320), { calories: 470, source: "measured" });
+    // Morning with nothing measured yet: sedentary budget, not the full goal.
+    assert.deepEqual(resolveWebActiveBurn(400, 0, 0), { calories: 0, source: "measured" });
+    assert.deepEqual(resolveWebActiveBurn(400, 150, null), { calories: 550, source: "estimated" });
+  });
+
+  it("resolveGaugeTarget counts manual kcal once next to a measured burn (AvenCals)", () => {
+    const burn = resolveWebActiveBurn(400, 50, 469);
+    assert.equal(resolveGaugeTarget(2200, 1800, burn, 50, true), 2200 + 50 + 469);
+    assert.equal(resolveGaugeTarget(2200, 1800, burn, 50, false), 1800 + 519);
+  });
+
   it("addActiveGaugeTarget falls back to full target without burn", () => {
     assert.equal(addActiveGaugeTarget(2200, 1800, null), 2200);
     assert.equal(addActiveGaugeTarget(2200, 1800, { calories: 400 }), 2200);

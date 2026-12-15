@@ -137,6 +137,7 @@ export const de = Object.freeze({
   "diary.calorie_budget_title": "Das heutige Kalorienbudget",
   "diary.calorie_budget_goal_plus_active": "Ziel {goal} + {active} aktiv",
   "diary.calorie_budget_awaiting": "Dein Ziel wächst, sobald Aktivitätsverbrauch erfasst wird",
+  "diary.calorie_budget_source_measured": "Aktive Kalorien, von Health Connect auf deinem Handy gemessen (gelesen {time})",
   "diary.calorie_budget_source_estimated": "Aktive Kalorien aus deinem Aktivitätslevel geschätzt",
   "diary.calorie_budget_source_manual": "Kalorien, die du manuell eingetragen hast",
   "diary.calorie_budget_goal": "Tagesziel {goal} {unit}",

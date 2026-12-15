@@ -28,6 +28,7 @@ import app.chompass.models.BodyMeasurement
 import app.chompass.models.BodyCompositionEntry
 import app.chompass.models.FoodEntry
 import app.chompass.models.GoalJournal
+import app.chompass.models.HealthActivityDay
 import app.chompass.models.WeightEntry
 import java.time.Instant
 import java.time.LocalDate
@@ -48,6 +49,11 @@ class SyncRepository(
     private val imageStore: app.chompass.services.FoodImageStore? = null,
     /** Runs the debounced automatic sync after local changes (AvenCals). */
     private val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.IO),
+    /**
+     * Reads the measured Health Connect days for sync 1.7 (AvenCals); null when Health Connect
+     * is off, lacks the energy permission or refuses the read. Absent in tests.
+     */
+    private val readHealthActivity: (suspend () -> List<HealthActivityDay>?)? = null,
 ) {
     private val json = Json { ignoreUnknownKeys = true; isLenient = true }
 
@@ -56,6 +62,29 @@ class SyncRepository(
     private val syncing = AtomicBoolean(false)
     private val changedDuringSync = AtomicBoolean(false)
     @Volatile private var debounceJob: Job? = null
+
+    /** One Health Connect read per sync: a sync exports the document two or three times. */
+    @Volatile private var healthActivityMemo: Pair<Long, List<HealthActivityDay>>? = null
+
+    /**
+     * Measured activity days for the document (sync 1.7, AvenCals): a fresh Health Connect read,
+     * kept as the cache; when the read is refused (closed app without the background
+     * permission), the last foreground reading, so the computer keeps the last known burn.
+     */
+    private suspend fun healthActivityForExport(): List<HealthActivityDay> {
+        val reader = readHealthActivity ?: return emptyList()
+        val now = System.currentTimeMillis()
+        healthActivityMemo?.let { (at, days) -> if (now - at < HEALTH_ACTIVITY_MEMO_MS) return days }
+        val fresh = runCatching { reader() }.getOrNull()
+        val days = if (fresh != null) {
+            prefs.setHealthActivityDaysCache(fresh)
+            fresh
+        } else {
+            prefs.healthActivityDaysCache()
+        }
+        healthActivityMemo = now to days
+        return days
+    }
 
     sealed class SyncResult {
         data class Success(val message: String) : SyncResult()
@@ -88,6 +117,7 @@ class SyncRepository(
             nicotine = prefs.nicotineEntries.first(),
             caffeine = prefs.caffeineEntries.first(),
             manualActive = prefs.manualActiveEntries.first(),
+            healthActivity = healthActivityForExport(),
             recipes = prefs.recipes.first(),
             goalJournal = prefs.goalJournal.first(),
             revisions = revisions.mapValues { (_, rev) ->
@@ -780,3 +810,6 @@ internal fun wipeTombstones(rows: List<Pair<UUID, String>>, now: String): Map<St
     }
     return out
 }
+
+/** A sync's two or three exports share one Health Connect read (AvenCals, sync 1.7). */
+private const val HEALTH_ACTIVITY_MEMO_MS = 30_000L

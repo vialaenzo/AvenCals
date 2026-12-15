@@ -1,5 +1,6 @@
 package app.chompass
 
+import app.chompass.models.HealthActivityDay
 import app.chompass.services.ProgressPhotoReminderPlanner
 import app.chompass.services.MealReminderPlanner
 import android.app.Application
@@ -274,7 +275,20 @@ class AppContainer(app: ChompassApp) {
     val health = HealthConnectManager(app)
     val homeActivityReader = HomeActivityReader(health, prefs)
 
-    val syncRepository = SyncRepository(prefs, keyStore, appContext = appContext, imageStore = imageStore)
+    val syncRepository = SyncRepository(
+        prefs,
+        keyStore,
+        appContext = appContext,
+        imageStore = imageStore,
+        // Sync 1.7 (AvenCals): the watch's measured burn for devices without Health Connect.
+        readHealthActivity = {
+            if (prefs.healthConnectEnabled.first() && health.isAvailable()) {
+                health.readActivityDays(HealthActivityDay.SYNC_DAYS)
+            } else {
+                null
+            }
+        },
+    )
     val profileRepository = ProfileRepository(prefs)
     val goalJournalService = GoalJournalService(prefs, profileRepository)
     val foodRepository = FoodRepository(prefs, health, imageStore, syncRepository)

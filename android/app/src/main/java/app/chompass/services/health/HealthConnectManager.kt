@@ -337,6 +337,9 @@ class HealthConnectManager(private val context: Context) {
 
     suspend fun readDailyEnergy(date: LocalDate): DailyEnergyBurn? = reader.readDailyEnergy(date)
 
+    /** Today and the days before as sync 1.7 rows (AvenCals); null without energy read or when reads fail. */
+    suspend fun readActivityDays(days: Int): List<app.chompass.models.HealthActivityDay>? = reader.readActivityDays(days)
+
     suspend fun readRecentEnergySummary(days: Int = 14): HealthEnergySummary? =
         reader.readRecentEnergySummary(days)
 
