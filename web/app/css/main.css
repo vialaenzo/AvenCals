@@ -1076,6 +1076,28 @@ main.view {
   text-overflow: ellipsis;
 }
 
+/* AvenCals: watch workouts under the active burn list (read-only rows). */
+.manual-active-watch__title {
+  margin: var(--space-16) var(--space-4) var(--space-8);
+  font: var(--t-title-section);
+}
+
+.manual-active-row--watch .manual-active-row__edit {
+  cursor: default;
+}
+
+.manual-active-row--watch .manual-active-row__name {
+  display: grid;
+  gap: var(--space-2);
+  white-space: normal;
+}
+
+.manual-active-row__meta {
+  font: var(--t-caption);
+  font-variant-numeric: tabular-nums;
+  color: var(--on-surface-variant);
+}
+
 .manual-active-row__kcal {
   font: var(--t-num-sm);
   font-variant-numeric: tabular-nums;

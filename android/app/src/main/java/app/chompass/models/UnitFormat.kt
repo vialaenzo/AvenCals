@@ -50,6 +50,11 @@ object UnitFormat {
         if (useMetric) String.format(locale, "%.1f kg", kg)
         else String.format(locale, "%.1f lbs", kgToLbs(kg))
 
+    /** "2.5 km" or "1.6 mi" (one decimal, app display locale) — AvenCals watch workouts. */
+    fun distance(meters: Int, useMetric: Boolean, locale: Locale = Locale.getDefault()): String =
+        if (useMetric) String.format(locale, "%.1f km", meters / 1000.0)
+        else String.format(locale, "%.1f mi", meters / 1609.344)
+
     /** "18.3%" from an already-scaled percentage value. */
     fun percent(value: Double, locale: Locale = Locale.getDefault()): String =
         String.format(locale, "%.1f%%", value)

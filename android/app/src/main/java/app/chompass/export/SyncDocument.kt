@@ -29,6 +29,7 @@ import app.chompass.models.CaffeineEntry
 import app.chompass.models.NicotineEntry
 import app.chompass.models.ManualActiveEntry
 import app.chompass.models.HealthActivityDay
+import app.chompass.models.WatchWorkout
 import app.chompass.models.OpenGymLink
 import app.chompass.models.normalizeKindId
 import app.chompass.models.NutrientSourceKind
@@ -1196,6 +1197,28 @@ object SyncDocument {
         d.totalKcal?.let { put("total_kcal", it) }
         d.steps?.let { put("steps", it) }
         put("source", "health_connect")
+        // Watch workouts of the day (display only: a slice of the totals above).
+        if (d.workouts.isNotEmpty()) {
+            put(
+                "workouts",
+                buildJsonArray {
+                    for (w in d.workouts) add(watchWorkoutJson(w))
+                },
+            )
+        }
+    }
+
+    /** One `workouts` item of a `health_activity_days` row (1.7, AvenCals). */
+    fun watchWorkoutJson(w: WatchWorkout): JsonObject = buildJsonObject {
+        put("id", w.id)
+        put("start", Instant.ofEpochMilli(w.startMillis).toString())
+        put("end", Instant.ofEpochMilli(w.endMillis).toString())
+        put("type", w.type)
+        w.title?.let { put("title", it) }
+        w.activeKcal?.let { put("active_kcal", it) }
+        w.steps?.let { put("steps", it) }
+        w.distanceMeters?.let { put("distance_m", it) }
+        put("source", w.source)
     }
 
     /** Optional `opengym` object of a 1.6 manual-active row (absent on hand-logged burns). */

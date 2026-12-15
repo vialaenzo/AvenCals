@@ -18,7 +18,7 @@ import kotlin.math.abs
  * next tab, right to the previous one.
  *
  * Gestures that already own a horizontal drag keep it: the diary rows
- * (favourite / delete), the day swipe over the gauge and macros, scrolling
+ * (favourite / delete), the day swipe above « Suivis » (date, gauge, macros), scrolling
  * rows. They sit deeper in the tree, see each move first and consume it once
  * past their slop, which cancels this one. Sheets live in their own windows
  * and never reach it.

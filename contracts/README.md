@@ -32,7 +32,10 @@ so the newest reading of a day wins the merge. The phone sends today and the 13
 days before (from its last foreground read when Health Connect refuses a
 background read); other clients keep every row and send them back unchanged.
 The PWA uses the viewed day's `active_kcal` as the measured active burn in its
-calorie gauge. The 1.7 stamp is emitted only when the array has rows.
+calorie gauge. A row may carry `workouts[]` `{id, start, end, type, title?,
+active_kcal?, steps?, distance_m?, source}`: the sessions started on a watch that
+day, shown read-only under « Dépense active »; their kcal and steps are a share of
+the day's totals, never added. The 1.7 stamp is emitted only when the array has rows.
 
 ## New in sync 1.6
 

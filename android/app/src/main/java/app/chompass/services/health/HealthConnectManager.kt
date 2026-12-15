@@ -14,6 +14,7 @@ import androidx.health.connect.client.records.ActiveCaloriesBurnedRecord
 import androidx.health.connect.client.records.BodyFatRecord
 import androidx.health.connect.client.records.BodyWaterMassRecord
 import androidx.health.connect.client.records.BoneMassRecord
+import androidx.health.connect.client.records.DistanceRecord
 import androidx.health.connect.client.records.ExerciseSessionRecord
 import androidx.health.connect.client.records.HeightRecord
 import androidx.health.connect.client.records.HydrationRecord
@@ -67,6 +68,17 @@ class HealthConnectManager(private val context: Context) {
         )
     }
 
+    private val watchWorkouts by lazy {
+        WatchWorkoutReader(
+            client = { client },
+            granted = { granted() },
+            stepsRead = stepsRead,
+            exerciseRead = exerciseRead,
+            distanceRead = distanceRead,
+            hasEnergyRead = { hasEnergyRead() },
+        )
+    }
+
     fun sdkStatus(): HealthConnectSdkStatus =
         when (HealthConnectClient.getSdkStatus(context)) {
             HealthConnectClient.SDK_AVAILABLE -> HealthConnectSdkStatus.Available
@@ -106,6 +118,8 @@ class HealthConnectManager(private val context: Context) {
     private val totalEnergyRead = HealthPermission.getReadPermission(TotalCaloriesBurnedRecord::class)
     private val stepsRead = HealthPermission.getReadPermission(StepsRecord::class)
     private val exerciseRead = HealthPermission.getReadPermission(ExerciseSessionRecord::class)
+    /** AvenCals: distance of a watch workout, display only. */
+    private val distanceRead = HealthPermission.getReadPermission(DistanceRecord::class)
     private val heightWrite = HealthPermission.getWritePermission(HeightRecord::class)
     private val sleepRead = HealthPermission.getReadPermission(SleepSessionRecord::class)
     private val restingHrRead = HealthPermission.getReadPermission(RestingHeartRateRecord::class)
@@ -120,7 +134,7 @@ class HealthConnectManager(private val context: Context) {
     private val corePermissions: Set<String> = setOf(
         weightRead, weightWrite, nutritionRead, nutritionWrite,
         bodyFatRead, bodyFatWrite, activeEnergyRead, totalEnergyRead,
-        stepsRead, exerciseRead, heightWrite, sleepRead, restingHrRead, hydrationRead, hydrationWrite,
+        stepsRead, exerciseRead, distanceRead, heightWrite, sleepRead, restingHrRead, hydrationRead, hydrationWrite,
         boneMassRead, bodyWaterMassRead, leanBodyMassRead
     )
 
@@ -337,8 +351,29 @@ class HealthConnectManager(private val context: Context) {
 
     suspend fun readDailyEnergy(date: LocalDate): DailyEnergyBurn? = reader.readDailyEnergy(date)
 
-    /** Today and the days before as sync 1.7 rows (AvenCals); null without energy read or when reads fail. */
-    suspend fun readActivityDays(days: Int): List<app.chompass.models.HealthActivityDay>? = reader.readActivityDays(days)
+    /**
+     * Today and the days before as sync 1.7 rows (AvenCals), each with its watch workouts;
+     * null without energy read or when reads fail. A refused workout read keeps the days.
+     */
+    suspend fun readActivityDays(days: Int): List<app.chompass.models.HealthActivityDay>? {
+        val rows = reader.readActivityDays(days) ?: return null
+        if (rows.isEmpty()) return rows
+        val zone = java.time.ZoneId.systemDefault()
+        val from = LocalDate.parse(rows.first().date).atStartOfDay(zone).toInstant()
+        val to = LocalDate.parse(rows.last().date).plusDays(1).atStartOfDay(zone).toInstant()
+        val byDay = watchWorkouts.read(from, to, zone).orEmpty().groupBy { it.date }
+        return rows.map { it.copy(workouts = byDay[it.date].orEmpty()) }
+    }
+
+    /** Workouts started on a watch on [date] (AvenCals), oldest first; null without the exercise read. */
+    suspend fun readWatchWorkouts(date: LocalDate): List<app.chompass.models.WatchWorkout>? {
+        val zone = java.time.ZoneId.systemDefault()
+        return watchWorkouts.read(
+            from = date.atStartOfDay(zone).toInstant(),
+            to = date.plusDays(1).atStartOfDay(zone).toInstant(),
+            zone = zone,
+        )
+    }
 
     suspend fun readRecentEnergySummary(days: Int = 14): HealthEnergySummary? =
         reader.readRecentEnergySummary(days)
@@ -400,7 +435,8 @@ class HealthConnectManager(private val context: Context) {
          *  v8 = added HydrationRecord write permission (water sync).
          *  v9 = added BoneMass/BodyWaterMass/LeanBodyMass read calls. The manifest
          *  declarations were missing, so the system never offered those toggles and
-         *  the version stamp skipped the re-ask. v10 declares the reads and prompts. */
-        const val CURRENT_TYPES_VERSION = 10
+         *  the version stamp skipped the re-ask. v10 declares the reads and prompts.
+         *  v11 = added Distance read (AvenCals: distance of watch workouts). */
+        const val CURRENT_TYPES_VERSION = 11
     }
 }

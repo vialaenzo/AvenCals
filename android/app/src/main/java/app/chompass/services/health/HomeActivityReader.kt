@@ -1,6 +1,7 @@
 package app.chompass.services.health
 
 import app.chompass.data.PreferencesStore
+import app.chompass.models.WatchWorkout
 import kotlinx.coroutines.flow.first
 import kotlinx.serialization.Serializable
 import java.time.LocalDate
@@ -33,6 +34,11 @@ data class HomeActivitySnapshot(
      * sedentary budget instead of substituting the whole estimated day.
      */
     val energyLive: Boolean = false,
+    /**
+     * Workouts started on a watch that day (AvenCals), shown under « Dépense active ».
+     * Display only: their kcal and steps are already inside [activeCalories] and [steps].
+     */
+    val workouts: List<WatchWorkout> = emptyList(),
 )
 
 /**
@@ -60,6 +66,7 @@ class HomeActivityReader(
         val energy = if (energyLive) health.readDailyEnergy(date) else null
         val active = energy?.active?.toInt() ?: 0
         val hasData = steps > 0L || active > 0 || (energy?.total ?: 0.0) > 0.0
+        val workouts = if (caps.exerciseRead) health.readWatchWorkouts(date).orEmpty() else emptyList()
         return HomeActivitySnapshot(
             date = date,
             steps = steps,
@@ -67,6 +74,7 @@ class HomeActivityReader(
             totalCalories = energy?.total?.toInt(),
             source = if (hasData) ActivityDataSource.HEALTH_CONNECT else ActivityDataSource.UNAVAILABLE,
             energyLive = energyLive,
+            workouts = workouts,
         )
     }
 

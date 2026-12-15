@@ -728,312 +728,317 @@ fun HomeScreen(
                 }
             }
 
-            // Calorie hero + macros + View More — grouped so the day-swipe gesture covers only
-            // this top region, not the food log below "View More". Swipe left/right to change day;
-            // the horizontal-only detector lets the LazyColumn keep scrolling vertically.
+            // Date line + calorie hero + macros + View More, then « Suivis ». The day-swipe
+            // gesture covers only the region above « Suivis » (AvenCals): from the « Suivis »
+            // title down, a horizontal swipe moves between the three tabs instead. The
+            // horizontal-only detector lets the LazyColumn keep scrolling vertically.
             item {
                 val canSwipeForward = canAdvanceDiaryDay(selectedDate, today)
                 val prevDayLabel = stringResource(R.string.home_a11y_prev_day)
                 val nextDayLabel = stringResource(R.string.home_a11y_next_day)
-                Column(
-                    modifier = Modifier
-                        .pointerInput(selectedDate) {
-                            var accum = 0f
-                            var horizontalLocked = false
-                            val threshold = 120.dp.toPx()
-                            val deadZone = 16.dp.toPx()
-                            detectHorizontalDragGestures(
-                                onDragStart = {
-                                    accum = 0f
-                                    horizontalLocked = false
-                                },
-                                onDragCancel = {
-                                    accum = 0f
-                                    horizontalLocked = false
-                                },
-                                onHorizontalDrag = { change, amount ->
-                                    accum += amount
-                                    if (!horizontalLocked && kotlin.math.abs(accum) > deadZone) {
-                                        horizontalLocked = true
-                                    }
-                                    if (horizontalLocked) {
-                                        change.consume()
-                                    }
-                                },
-                                onDragEnd = {
-                                    if (accum > threshold) {
-                                        vm.setSelectedDate(selectedDate.minusDays(1))
-                                    } else if (accum < -threshold) {
-                                        val next = selectedDate.plusDays(1)
-                                        if (canAdvanceDiaryDay(selectedDate, today)) vm.setSelectedDate(next)
-                                    }
-                                    accum = 0f
-                                    horizontalLocked = false
-                                }
-                            )
-                        }
-                        .semantics {
-                            customActions = buildList {
-                                add(
-                                    CustomAccessibilityAction(prevDayLabel) {
-                                        vm.setSelectedDate(selectedDate.minusDays(1))
-                                        true
+                Column {
+                    // Day swipe above « Suivis » only: the « Suivis » title, its rows
+                    // and everything below keep the swipe between the three tabs.
+                    Column(
+                        modifier = Modifier
+                            .pointerInput(selectedDate) {
+                                var accum = 0f
+                                var horizontalLocked = false
+                                val threshold = 120.dp.toPx()
+                                val deadZone = 16.dp.toPx()
+                                detectHorizontalDragGestures(
+                                    onDragStart = {
+                                        accum = 0f
+                                        horizontalLocked = false
                                     },
+                                    onDragCancel = {
+                                        accum = 0f
+                                        horizontalLocked = false
+                                    },
+                                    onHorizontalDrag = { change, amount ->
+                                        accum += amount
+                                        if (!horizontalLocked && kotlin.math.abs(accum) > deadZone) {
+                                            horizontalLocked = true
+                                        }
+                                        if (horizontalLocked) {
+                                            change.consume()
+                                        }
+                                    },
+                                    onDragEnd = {
+                                        if (accum > threshold) {
+                                            vm.setSelectedDate(selectedDate.minusDays(1))
+                                        } else if (accum < -threshold) {
+                                            val next = selectedDate.plusDays(1)
+                                            if (canAdvanceDiaryDay(selectedDate, today)) vm.setSelectedDate(next)
+                                        }
+                                        accum = 0f
+                                        horizontalLocked = false
+                                    }
                                 )
-                                if (canSwipeForward) {
+                            }
+                            .semantics {
+                                customActions = buildList {
                                     add(
-                                        CustomAccessibilityAction(nextDayLabel) {
-                                            vm.setSelectedDate(selectedDate.plusDays(1))
+                                        CustomAccessibilityAction(prevDayLabel) {
+                                            vm.setSelectedDate(selectedDate.minusDays(1))
                                             true
                                         },
                                     )
+                                    if (canSwipeForward) {
+                                        add(
+                                            CustomAccessibilityAction(nextDayLabel) {
+                                                vm.setSelectedDate(selectedDate.plusDays(1))
+                                                true
+                                            },
+                                        )
+                                    }
                                 }
                             }
-                        }
-                ) {
-                    // Date line (mockup `home()`): previous / next day chevrons in
-                    // 48dp targets at the edges, the day centred in `title-section`.
-                    // « Next » dims to 0.38 at the diary's forward limit. Away from
-                    // today, the title jumps back to today (Today pill kept).
-                    Row(
-                        Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 16.dp)
-                            .padding(top = AvenSpace.s8, bottom = AvenSpace.s4),
-                        verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        DayNavButton(
-                            backward = true,
-                            enabled = true,
-                            label = prevDayLabel,
-                            onClick = { vm.setSelectedDate(selectedDate.minusDays(1)) },
-                        )
-                        AnimatedContent(
-                            targetState = selectedDate,
-                            transitionSpec = {
-                                val dir = if (targetState > initialState) 1 else -1
-                                (fadeIn(animationSpec = AppMotion.spatialSpring()) +
-                                    slideInHorizontally(animationSpec = AppMotion.spatialSpring()) { dir * it / 8 })
-                                    .togetherWith(
-                                        fadeOut(animationSpec = AppMotion.spatialSpring()) +
-                                            slideOutHorizontally(animationSpec = AppMotion.spatialSpring()) { -dir * it / 8 },
-                                    )
-                            },
-                            label = "dayCaption",
-                            contentAlignment = Alignment.Center,
-                            modifier = Modifier.weight(1f),
-                        ) { date ->
-                            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                                if (date == today) {
-                                    // Mockup: the streak pill sits 8 after the title,
-                                    // the pair centred between the chevrons.
-                                    Row(
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.spacedBy(AvenSpace.s8),
-                                    ) {
-                                        Text(
-                                            stringResource(R.string.home_today),
-                                            style = AvenType.titleSection,
-                                            color = AvenTheme.colors.onSurface,
-                                            maxLines = 1,
-                                            modifier = Modifier.semantics { heading() },
+                        // Date line (mockup `home()`): previous / next day chevrons in
+                        // 48dp targets at the edges, the day centred in `title-section`.
+                        // « Next » dims to 0.38 at the diary's forward limit. Away from
+                        // today, the title jumps back to today (Today pill kept).
+                        Row(
+                            Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 16.dp)
+                                .padding(top = AvenSpace.s8, bottom = AvenSpace.s4),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            DayNavButton(
+                                backward = true,
+                                enabled = true,
+                                label = prevDayLabel,
+                                onClick = { vm.setSelectedDate(selectedDate.minusDays(1)) },
+                            )
+                            AnimatedContent(
+                                targetState = selectedDate,
+                                transitionSpec = {
+                                    val dir = if (targetState > initialState) 1 else -1
+                                    (fadeIn(animationSpec = AppMotion.spatialSpring()) +
+                                        slideInHorizontally(animationSpec = AppMotion.spatialSpring()) { dir * it / 8 })
+                                        .togetherWith(
+                                            fadeOut(animationSpec = AppMotion.spatialSpring()) +
+                                                slideOutHorizontally(animationSpec = AppMotion.spatialSpring()) { -dir * it / 8 },
                                         )
-                                        logStreak?.let { streak ->
-                                            StreakChip(streak = streak, onClick = { showStreakDialog = true })
-                                        }
-                                    }
-                                } else {
-                                    val jumpCd = stringResource(R.string.home_jump_to_today)
-                                    // Date plus a Today pill: the whole strip jumps back,
-                                    // not just the date text.
-                                    Row(
-                                        Modifier
-                                            .clip(CapsuleShape)
-                                            .clickable { vm.setSelectedDate(LocalDate.now()) }
-                                            .semantics { contentDescription = jumpCd },
-                                        verticalAlignment = Alignment.CenterVertically,
-                                    ) {
-                                        Text(
-                                            homeDayTitle(date, today),
-                                            style = AvenType.titleSection,
-                                            color = AvenTheme.colors.onSurface,
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis,
-                                            modifier = Modifier.weight(1f, fill = false),
-                                        )
-                                        Spacer(Modifier.width(AvenSpace.s8))
-                                        Surface(
-                                            shape = CapsuleShape,
-                                            color = AvenTheme.colors.primaryContainer,
+                                },
+                                label = "dayCaption",
+                                contentAlignment = Alignment.Center,
+                                modifier = Modifier.weight(1f),
+                            ) { date ->
+                                Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                                    if (date == today) {
+                                        // Mockup: the streak pill sits 8 after the title,
+                                        // the pair centred between the chevrons.
+                                        Row(
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.spacedBy(AvenSpace.s8),
                                         ) {
-                                            Row(
-                                                Modifier.padding(start = 8.dp, end = 6.dp, top = 2.dp, bottom = 2.dp),
-                                                verticalAlignment = Alignment.CenterVertically,
+                                            Text(
+                                                stringResource(R.string.home_today),
+                                                style = AvenType.titleSection,
+                                                color = AvenTheme.colors.onSurface,
+                                                maxLines = 1,
+                                                modifier = Modifier.semantics { heading() },
+                                            )
+                                            logStreak?.let { streak ->
+                                                StreakChip(streak = streak, onClick = { showStreakDialog = true })
+                                            }
+                                        }
+                                    } else {
+                                        val jumpCd = stringResource(R.string.home_jump_to_today)
+                                        // Date plus a Today pill: the whole strip jumps back,
+                                        // not just the date text.
+                                        Row(
+                                            Modifier
+                                                .clip(CapsuleShape)
+                                                .clickable { vm.setSelectedDate(LocalDate.now()) }
+                                                .semantics { contentDescription = jumpCd },
+                                            verticalAlignment = Alignment.CenterVertically,
+                                        ) {
+                                            Text(
+                                                homeDayTitle(date, today),
+                                                style = AvenType.titleSection,
+                                                color = AvenTheme.colors.onSurface,
+                                                maxLines = 1,
+                                                overflow = TextOverflow.Ellipsis,
+                                                modifier = Modifier.weight(1f, fill = false),
+                                            )
+                                            Spacer(Modifier.width(AvenSpace.s8))
+                                            Surface(
+                                                shape = CapsuleShape,
+                                                color = AvenTheme.colors.primaryContainer,
                                             ) {
-                                                Text(
-                                                    stringResource(R.string.home_today),
-                                                    style = AvenType.labelSm,
-                                                    color = AvenTheme.colors.onPrimaryContainer,
-                                                )
-                                                Icon(
-                                                    AvenIcons.AutoMirrored.Outlined.Reply,
-                                                    contentDescription = null,
-                                                    tint = AvenTheme.colors.onPrimaryContainer,
-                                                    modifier = Modifier.size(14.dp),
-                                                )
+                                                Row(
+                                                    Modifier.padding(start = 8.dp, end = 6.dp, top = 2.dp, bottom = 2.dp),
+                                                    verticalAlignment = Alignment.CenterVertically,
+                                                ) {
+                                                    Text(
+                                                        stringResource(R.string.home_today),
+                                                        style = AvenType.labelSm,
+                                                        color = AvenTheme.colors.onPrimaryContainer,
+                                                    )
+                                                    Icon(
+                                                        AvenIcons.AutoMirrored.Outlined.Reply,
+                                                        contentDescription = null,
+                                                        tint = AvenTheme.colors.onPrimaryContainer,
+                                                        modifier = Modifier.size(14.dp),
+                                                    )
+                                                }
                                             }
                                         }
                                     }
                                 }
                             }
-                        }
-                        DayNavButton(
-                            backward = false,
-                            enabled = canSwipeForward,
-                            label = nextDayLabel,
-                            onClick = { vm.setSelectedDate(selectedDate.plusDays(1)) },
-                        )
-                    }
-                    if (showStreakDialog) {
-                        logStreak?.let { streak ->
-                            StreakDialog(streak = streak, onDismiss = { showStreakDialog = false })
-                        }
-                    }
-                    val baseGoal = ui.gaugeBaseCalorieGoal
-                    val activeCalories = ui.displayActiveCalories
-                    val calorieMode = ui.effectiveCalorieMode
-                    if (ui.homeDisplay.calorieHeroLayout != HomeCalorieHeroLayout.HIDDEN) {
-                        CalorieHero(
-                            current = ui.loggedCaloriesToday,
-                            baseGoal = baseGoal,
-                            planned = ui.plannedCaloriesToday,
-                        activeCalories = activeCalories,
-                        displayMode = calorieMode,
-                        dayTypeLabel = ui.dayTypeLabel,
-                        dayTypeColor = ui.resolvedDayTargets.profileId?.let { id ->
-                            ui.profile?.macroPlan?.profileById(id)
-                                ?.let { p -> dayTypeColor(p.colorKey, id) }
-                        },
-                        onDayTypeClick = { showDayTypeSheet = true },
-                        untracked = ui.viewedDayUntracked,
-                        onUntrackedClick = { showUntrackedSheet = true },
-                        activeCalorieSource = ui.resolvedActiveBurn?.source,
-                        showActiveCalories = ui.homeDisplay.showActiveCalories,
-                        liveActiveBurn = ui.liveActiveBurn,
-                        burnShade = ui.activeBurnShade,
-                        restingBurn = ui.restingBurnToday,
-                        recalcDetailsAvailable = ui.lastRecalcSheet != null,
-                        onShowRecalcDetails = { vm.openRecalcDetails() },
-                            goalDerivation = ui.goalDerivation,
-                            layout = ui.homeDisplay.calorieHeroLayout,
-                            onActiveCaloriesClick = { showManualActive = true },
-                            displayTarget = ui.heroCalorieGoal,
-                            budgetClass = ui.budgetClassCue,
-                        )
-                    }
-                    // Mockup proposition 1: a detected OpenGym workout sits under
-                    // the gauge until the user adds or ignores it.
-                    OpenGymWorkoutCards(
-                        container = container,
-                        selectedDate = selectedDate,
-                        snackbarHostState = snackbarHostState,
-                        onOpenDetail = { openGymDetailId = it },
-                        modifier = Modifier.padding(top = AvenSpace.s8),
-                    )
-                    // Design v3 (mockup): the gauge, the macro card 8 below with « Voir
-                    // plus » inside it, then « Suivis » 12 below as one grouped list
-                    // (steps, fasting, water, nicotine, caffeine; E2).
-                    // Current/goal resolved once per state change instead of
-                    // per card per recomposition (current() scans the day's
-                    // entries; goal() re-derives from the resolved targets).
-                    val loggedEntries = remember(ui.todayEntries) {
-                        ui.todayEntries.filter { !it.planned }
-                    }
-                    val plannedEntries = remember(ui.todayEntries) {
-                        ui.todayEntries.filter { it.planned }
-                    }
-                    val macroCardValues = remember(
-                        ui.homeTopNutrients, loggedEntries, plannedEntries, resolvedTargets,
-                        ui.profile, ui.optionalNutrientGoals, ui.macroGoalScale, ui.caffeineTodayMg,
-                    ) {
-                        ui.homeTopNutrients.associateWith { nutrient ->
-                            val logged = when (nutrient) {
-                                HomeTopNutrient.CALORIES -> ui.loggedCaloriesToday.toDouble()
-                                HomeTopNutrient.CAFFEINE -> ui.caffeineTodayMg
-                                else -> nutrient.current(loggedEntries)
-                            }
-                            val planned = when (nutrient) {
-                                HomeTopNutrient.CALORIES -> ui.plannedCaloriesToday.toDouble()
-                                HomeTopNutrient.CAFFEINE -> 0.0
-                                else -> nutrient.current(plannedEntries)
-                            }
-                            val goal = if (nutrient == HomeTopNutrient.CALORIES) {
-                                ui.heroCalorieGoal
-                            } else {
-                                nutrient.goal(resolvedTargets, ui.profile, ui.optionalNutrientGoals, ui.macroGoalScale)
-                            }
-                            Triple(logged, planned, goal)
-                        }
-                    }
-                    Spacer(Modifier.height(AvenSpace.s8))
-                    if (ui.homeDisplay.macroCardLayout == null) {
-                        val macroLines = ui.homeTopNutrients.map { nutrient ->
-                            val (current, _, goal) = macroCardValues.getValue(nutrient)
-                            HomeMacroLine(
-                                label = stringResource(nutrient.displayNameRes),
-                                textColor = if (nutrient == HomeTopNutrient.CARBS) {
-                                    AvenTheme.colors.macroCarbsText
-                                } else {
-                                    nutrientAccentColor(nutrient)
-                                },
-                                barColor = nutrientAccentColor(nutrient),
-                                current = current,
-                                goal = goal.toDouble(),
-                                unit = stringResource(nutrient.unitRes),
-                                isFloor = nutrient == HomeTopNutrient.FAT,
+                            DayNavButton(
+                                backward = false,
+                                enabled = canSwipeForward,
+                                label = nextDayLabel,
+                                onClick = { vm.setSelectedDate(selectedDate.plusDays(1)) },
                             )
                         }
-                        HomeMacroLinesCard(
-                            lines = macroLines,
-                            onViewMore = { nutritionDetailScope = "day" },
-                            modifier = Modifier.padding(horizontal = 16.dp),
-                        )
-                    } else {
-                        // A card layout picked in Settings (classic tubes, slim line)
-                        // keeps its row of cards and the « Voir plus » under it.
-                        Row(
-                            Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 16.dp),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            ui.homeTopNutrients.forEach { nutrient ->
-                                val (current, planned, goal) = macroCardValues.getValue(nutrient)
-                                MacroCard(
-                                    label = stringResource(nutrient.displayNameRes),
-                                    shortLabel = stringResource(
-                                        ui.homeDisplay.cardLabelRes(nutrient)
-                                    ),
-                                    current = current,
-                                    goal = goal,
-                                    fatFloor = nutrient == HomeTopNutrient.FAT,
-                                    isEnergy = nutrient == HomeTopNutrient.CALORIES,
-                                    unit = stringResource(nutrient.unitRes),
-                                    accentColor = nutrientAccentColor(nutrient),
-                                    modifier = Modifier.weight(1f),
-                                    planned = planned,
-                                    layout = ui.homeDisplay.macroCardLayout,
-                                )
+                        if (showStreakDialog) {
+                            logStreak?.let { streak ->
+                                StreakDialog(streak = streak, onDismiss = { showStreakDialog = false })
                             }
                         }
-                        Row(
-                            Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 16.dp),
-                            horizontalArrangement = Arrangement.End,
+                        val baseGoal = ui.gaugeBaseCalorieGoal
+                        val activeCalories = ui.displayActiveCalories
+                        val calorieMode = ui.effectiveCalorieMode
+                        if (ui.homeDisplay.calorieHeroLayout != HomeCalorieHeroLayout.HIDDEN) {
+                            CalorieHero(
+                                current = ui.loggedCaloriesToday,
+                                baseGoal = baseGoal,
+                                planned = ui.plannedCaloriesToday,
+                            activeCalories = activeCalories,
+                            displayMode = calorieMode,
+                            dayTypeLabel = ui.dayTypeLabel,
+                            dayTypeColor = ui.resolvedDayTargets.profileId?.let { id ->
+                                ui.profile?.macroPlan?.profileById(id)
+                                    ?.let { p -> dayTypeColor(p.colorKey, id) }
+                            },
+                            onDayTypeClick = { showDayTypeSheet = true },
+                            untracked = ui.viewedDayUntracked,
+                            onUntrackedClick = { showUntrackedSheet = true },
+                            activeCalorieSource = ui.resolvedActiveBurn?.source,
+                            showActiveCalories = ui.homeDisplay.showActiveCalories,
+                            liveActiveBurn = ui.liveActiveBurn,
+                            burnShade = ui.activeBurnShade,
+                            restingBurn = ui.restingBurnToday,
+                            recalcDetailsAvailable = ui.lastRecalcSheet != null,
+                            onShowRecalcDetails = { vm.openRecalcDetails() },
+                                goalDerivation = ui.goalDerivation,
+                                layout = ui.homeDisplay.calorieHeroLayout,
+                                onActiveCaloriesClick = { showManualActive = true },
+                                displayTarget = ui.heroCalorieGoal,
+                                budgetClass = ui.budgetClassCue,
+                            )
+                        }
+                        // Mockup proposition 1: a detected OpenGym workout sits under
+                        // the gauge until the user adds or ignores it.
+                        OpenGymWorkoutCards(
+                            container = container,
+                            selectedDate = selectedDate,
+                            snackbarHostState = snackbarHostState,
+                            onOpenDetail = { openGymDetailId = it },
+                            modifier = Modifier.padding(top = AvenSpace.s8),
+                        )
+                        // Design v3 (mockup): the gauge, the macro card 8 below with « Voir
+                        // plus » inside it, then « Suivis » 12 below as one grouped list
+                        // (steps, fasting, water, nicotine, caffeine; E2).
+                        // Current/goal resolved once per state change instead of
+                        // per card per recomposition (current() scans the day's
+                        // entries; goal() re-derives from the resolved targets).
+                        val loggedEntries = remember(ui.todayEntries) {
+                            ui.todayEntries.filter { !it.planned }
+                        }
+                        val plannedEntries = remember(ui.todayEntries) {
+                            ui.todayEntries.filter { it.planned }
+                        }
+                        val macroCardValues = remember(
+                            ui.homeTopNutrients, loggedEntries, plannedEntries, resolvedTargets,
+                            ui.profile, ui.optionalNutrientGoals, ui.macroGoalScale, ui.caffeineTodayMg,
                         ) {
-                            Box(modifier = Modifier.clickable { nutritionDetailScope = "day" }) {
-                                ViewMoreButton()
+                            ui.homeTopNutrients.associateWith { nutrient ->
+                                val logged = when (nutrient) {
+                                    HomeTopNutrient.CALORIES -> ui.loggedCaloriesToday.toDouble()
+                                    HomeTopNutrient.CAFFEINE -> ui.caffeineTodayMg
+                                    else -> nutrient.current(loggedEntries)
+                                }
+                                val planned = when (nutrient) {
+                                    HomeTopNutrient.CALORIES -> ui.plannedCaloriesToday.toDouble()
+                                    HomeTopNutrient.CAFFEINE -> 0.0
+                                    else -> nutrient.current(plannedEntries)
+                                }
+                                val goal = if (nutrient == HomeTopNutrient.CALORIES) {
+                                    ui.heroCalorieGoal
+                                } else {
+                                    nutrient.goal(resolvedTargets, ui.profile, ui.optionalNutrientGoals, ui.macroGoalScale)
+                                }
+                                Triple(logged, planned, goal)
+                            }
+                        }
+                        Spacer(Modifier.height(AvenSpace.s8))
+                        if (ui.homeDisplay.macroCardLayout == null) {
+                            val macroLines = ui.homeTopNutrients.map { nutrient ->
+                                val (current, _, goal) = macroCardValues.getValue(nutrient)
+                                HomeMacroLine(
+                                    label = stringResource(nutrient.displayNameRes),
+                                    textColor = if (nutrient == HomeTopNutrient.CARBS) {
+                                        AvenTheme.colors.macroCarbsText
+                                    } else {
+                                        nutrientAccentColor(nutrient)
+                                    },
+                                    barColor = nutrientAccentColor(nutrient),
+                                    current = current,
+                                    goal = goal.toDouble(),
+                                    unit = stringResource(nutrient.unitRes),
+                                    isFloor = nutrient == HomeTopNutrient.FAT,
+                                )
+                            }
+                            HomeMacroLinesCard(
+                                lines = macroLines,
+                                onViewMore = { nutritionDetailScope = "day" },
+                                modifier = Modifier.padding(horizontal = 16.dp),
+                            )
+                        } else {
+                            // A card layout picked in Settings (classic tubes, slim line)
+                            // keeps its row of cards and the « Voir plus » under it.
+                            Row(
+                                Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 16.dp),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                ui.homeTopNutrients.forEach { nutrient ->
+                                    val (current, planned, goal) = macroCardValues.getValue(nutrient)
+                                    MacroCard(
+                                        label = stringResource(nutrient.displayNameRes),
+                                        shortLabel = stringResource(
+                                            ui.homeDisplay.cardLabelRes(nutrient)
+                                        ),
+                                        current = current,
+                                        goal = goal,
+                                        fatFloor = nutrient == HomeTopNutrient.FAT,
+                                        isEnergy = nutrient == HomeTopNutrient.CALORIES,
+                                        unit = stringResource(nutrient.unitRes),
+                                        accentColor = nutrientAccentColor(nutrient),
+                                        modifier = Modifier.weight(1f),
+                                        planned = planned,
+                                        layout = ui.homeDisplay.macroCardLayout,
+                                    )
+                                }
+                            }
+                            Row(
+                                Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 16.dp),
+                                horizontalArrangement = Arrangement.End,
+                            ) {
+                                Box(modifier = Modifier.clickable { nutritionDetailScope = "day" }) {
+                                    ViewMoreButton()
+                                }
                             }
                         }
                     }
@@ -2012,6 +2017,10 @@ fun HomeScreen(
                 showManualActive = false
                 openGymDetailId = entry.openGym?.workoutId
             },
+            watchWorkouts = ui.activitySnapshot.workouts,
+            dayMeasuredActiveKcal = ui.activitySnapshot.activeCalories,
+            daySteps = ui.activitySnapshot.steps,
+            useMetric = ui.weightMetric,
         )
     }
 

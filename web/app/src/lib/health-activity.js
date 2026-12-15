@@ -14,8 +14,49 @@ import { prefs } from "./db.js";
  *   total_kcal?: number|null,
  *   steps?: number|null,
  *   source?: string,
+ *   workouts?: any[],
  * }} HealthActivityRow
  */
+
+/**
+ * @typedef {{
+ *   id: string,
+ *   start: string,
+ *   end: string,
+ *   type: string,
+ *   title: string|null,
+ *   activeKcal: number|null,
+ *   steps: number|null,
+ *   distanceM: number|null,
+ * }} WatchWorkout
+ */
+
+const WORKOUT_TYPES = new Set(["running", "walking", "cycling", "swimming", "hiking", "strength", "other"]);
+
+/**
+ * A row's watch workouts (sync 1.7 `workouts`, AvenCals), well formed and oldest first.
+ * Display only: their kcal and steps are a share of the day's totals, never added.
+ * @param {any} row
+ * @returns {WatchWorkout[]}
+ */
+export function watchWorkoutsFromRow(row) {
+  const list = Array.isArray(row?.workouts) ? row.workouts : [];
+  /** @param {any} v */
+  const count = (v) => (v != null && Number.isFinite(Number(v)) && Number(v) >= 0 ? Math.round(Number(v)) : null);
+  return list
+    .filter((w) => w && typeof w.id === "string" && !Number.isNaN(Date.parse(w.start)) && !Number.isNaN(Date.parse(w.end)))
+    .map((w) => ({
+      id: w.id,
+      start: w.start,
+      end: w.end,
+      type: WORKOUT_TYPES.has(w.type) ? w.type : "other",
+      title: typeof w.title === "string" && w.title.trim() ? w.title.trim() : null,
+      activeKcal: count(w.active_kcal),
+      steps: count(w.steps),
+      distanceM: count(w.distance_m),
+    }))
+    .sort((a, b) => Date.parse(a.start) - Date.parse(b.start));
+}
 
 const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -43,7 +84,7 @@ export function liveHealthActivityFromSync(rows) {
  * The phone's reading for a day, or null when it sent none.
  * @param {HealthActivityRow[]} rows
  * @param {string} date YYYY-MM-DD
- * @returns {{ activeKcal: number, totalKcal: number|null, steps: number|null, readAt: string }|null}
+ * @returns {{ activeKcal: number, totalKcal: number|null, steps: number|null, readAt: string, workouts: WatchWorkout[] }|null}
  */
 export function measuredActivityForDay(rows, date) {
   const row = (rows ?? []).find((r) => r.date === date);
@@ -55,6 +96,7 @@ export function measuredActivityForDay(rows, date) {
     totalKcal: row.total_kcal != null && Number.isFinite(total) ? Math.round(total) : null,
     steps: row.steps != null && Number.isFinite(steps) ? Math.round(steps) : null,
     readAt: row.updated_at,
+    workouts: watchWorkoutsFromRow(row),
   };
 }
 

@@ -45,7 +45,19 @@
       "active_kcal": 388,
       "total_kcal": 2605,
       "steps": 8120,
-      "source": "health_connect"
+      "source": "health_connect",
+      "workouts": [
+        {
+          "id": "hc-session-run-1",
+          "start": "2026-12-14T17:42:00Z",
+          "end": "2026-12-14T17:58:00Z",
+          "type": "running",
+          "active_kcal": 182,
+          "steps": 1850,
+          "distance_m": 2512,
+          "source": "com.huami.watch.hmwatchmanager"
+        }
+      ]
     },
     {
       "id": "hc-activity-2026-12-15",
