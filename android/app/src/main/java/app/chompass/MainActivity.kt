@@ -315,7 +315,8 @@ open class MainActivity : ComponentActivity() {
             // Pull any new external weight / body-fat readings (e.g. a Withings scale)
             // from Health Connect into the app on every foreground (issue #91).
             container.syncHealthConnectReads()
-            // Opt-in WebDAV: at most once per local day on open (manual Sync now always available).
+            // Opt-in WebDAV: on every open unless a sync finished under a minute ago (AvenCals);
+            // edits and leaving the app schedule their own syncs. Manual Sync now always available.
             container.syncRepository.maybeAutoSyncWebDav()
             // Opt-in local backup: same once-a-day cadence into the chosen folder.
             container.syncRepository.maybeAutoBackupLocalFile()
@@ -332,6 +333,14 @@ open class MainActivity : ComponentActivity() {
         // so the icon is already updated when the user looks at the launcher. If the
         // process dies before the swap lands, the next cold start applies it anyway.
         if (!isChangingConfigurations) {
+            // Opt-in WebDAV (AvenCals): push what was just logged once the user leaves, so the
+            // computer sees it without waiting for the next open. The worker survives the stop.
+            lifecycleScope.launch(Dispatchers.IO) {
+                val container = (application as ChompassApp).container
+                if (container.syncRepository.autoSyncReady()) {
+                    app.chompass.sync.WebDavSyncWorker.scheduleOnLeave(applicationContext)
+                }
+            }
             lifecycleScope.launch(Dispatchers.IO) {
                 val container = (application as ChompassApp).container
                 val themeColor = AppThemeColor.fromKey(container.prefs.appThemeColor.first())

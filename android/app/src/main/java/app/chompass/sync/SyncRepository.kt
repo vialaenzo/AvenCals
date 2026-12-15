@@ -5,7 +5,17 @@ import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.net.Uri
 import app.chompass.R
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import app.chompass.data.KeyStore
@@ -24,6 +34,7 @@ import java.time.LocalDate
 import java.time.YearMonth
 import java.time.ZoneId
 import java.util.UUID
+import java.util.concurrent.atomic.AtomicBoolean
 
 /**
  * Builds / applies sync-1.0 documents and optionally exchanges them over user-hosted WebDAV.
@@ -35,8 +46,16 @@ class SyncRepository(
     private val appContext: Context,
     /** Local photo bytes + hashing for the opt-in WebDAV photo phase (#122). */
     private val imageStore: app.chompass.services.FoodImageStore? = null,
+    /** Runs the debounced automatic sync after local changes (AvenCals). */
+    private val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.IO),
 ) {
     private val json = Json { ignoreUnknownKeys = true; isLenient = true }
+
+    /** One sync at a time: the open sync, the debounced one and the worker's never overlap. */
+    private val syncMutex = Mutex()
+    private val syncing = AtomicBoolean(false)
+    private val changedDuringSync = AtomicBoolean(false)
+    @Volatile private var debounceJob: Job? = null
 
     sealed class SyncResult {
         data class Success(val message: String) : SyncResult()
@@ -100,28 +119,52 @@ class SyncRepository(
         )
     }
 
-    /**
-     * Opt-in foreground auto-sync: at most once per local calendar day when WebDAV is configured.
-     * Returns null when skipped; otherwise the result of [syncNow].
-     */
-    suspend fun maybeAutoSyncWebDav(zone: ZoneId = ZoneId.systemDefault()): SyncResult? {
+    /** True when automatic WebDAV sync is switched on and the URL, user and password are set. */
+    suspend fun autoSyncReady(): Boolean {
+        if (!prefs.webDavEnabled.first()) return false
         val url = normalizeWebDavUrl(prefs.webDavUrl.first())
         val user = prefs.webDavUsername.first().trim()
         val password = keyStore.webDavPassword().orEmpty()
-        val today = LocalDate.now(zone)
-        if (!shouldAutoRunOnOpen(
+        return url.isNotEmpty() && user.isNotEmpty() && password.isNotEmpty()
+    }
+
+    /**
+     * Opt-in automatic sync when the app comes to the foreground (AvenCals): every open,
+     * unless a sync finished less than a minute ago. Returns null when skipped; otherwise
+     * the result of [syncNow]. Edits and leaving the app schedule their own syncs
+     * ([scheduleAutoSync], [WebDavSyncWorker]).
+     */
+    suspend fun maybeAutoSyncWebDav(zone: ZoneId = ZoneId.systemDefault()): SyncResult? {
+        if (!shouldAutoSyncWebDavOnOpen(
                 enabled = prefs.webDavEnabled.first(),
-                configured = url.isNotEmpty() && user.isNotEmpty() && password.isNotEmpty(),
-                today = today,
-                lastRunAtIso = prefs.lastSyncAt.first(),
-                lastAutoRunDayIso = prefs.webDavAutoSyncDay.first(),
-                zone = zone,
+                configured = autoSyncReady(),
+                now = Instant.now(),
+                lastSyncAtIso = prefs.lastSyncAt.first(),
             )
         ) {
             return null
         }
-        prefs.setWebDavAutoSyncDay(today.toString())
         return syncNow(zone)
+    }
+
+    /**
+     * Automatic sync shortly after the last local change (AvenCals): each new change restarts
+     * the [delayMs] wait, so a meal logged in several steps syncs once. Only the wait is
+     * cancelled by a newer change, never a sync that already started. No-op when automatic
+     * sync is off. A change made while a sync runs schedules one more sync once it ends.
+     */
+    fun scheduleAutoSync(delayMs: Long = AUTO_SYNC_DEBOUNCE_MS) {
+        debounceJob?.cancel()
+        debounceJob = scope.launch {
+            delay(delayMs)
+            withContext(NonCancellable) {
+                if (autoSyncReady()) runCatching { syncNow() }
+            }
+        }
+    }
+
+    private fun onLocalChange() {
+        if (syncing.get()) changedDuringSync.set(true) else scheduleAutoSync()
     }
 
     /**
@@ -178,6 +221,20 @@ class SyncRepository(
     suspend fun syncNow(
         zone: ZoneId = ZoneId.systemDefault(),
         onStatus: ((String) -> Unit)? = null,
+    ): SyncResult = syncMutex.withLock {
+        syncing.set(true)
+        try {
+            syncNowLocked(zone, onStatus)
+        } finally {
+            syncing.set(false)
+            // A change made while this sync ran may have missed its PUT: sync once more.
+            if (changedDuringSync.getAndSet(false)) scheduleAutoSync()
+        }
+    }
+
+    private suspend fun syncNowLocked(
+        zone: ZoneId,
+        onStatus: ((String) -> Unit)?,
     ): SyncResult {
         val url = normalizeWebDavUrl(prefs.webDavUrl.first())
         val user = prefs.webDavUsername.first().trim()
@@ -398,7 +455,7 @@ class SyncRepository(
             val byId = refsUpdatedFavorites.associateBy { it.id }
             prefs.setFavoritesAtomic(prefs.favoriteFoodEntries.first().map { byId[it.id] ?: it })
         }
-        if (refTouchUpdates.isNotEmpty()) touchMany(refTouchUpdates)
+        if (refTouchUpdates.isNotEmpty()) touchMany(refTouchUpdates, fromSync = true)
         return false
     }
 
@@ -411,6 +468,7 @@ class SyncRepository(
         val current = prefs.syncRevisions.first().toMutableMap()
         current[id] = SyncRevision(updatedAt = now, deletedAt = null, kind = kind)
         prefs.setSyncRevisions(current)
+        onLocalChange()
     }
 
     /**
@@ -418,7 +476,7 @@ class SyncRepository(
      * Day): one revisions-map write instead of one full-file DataStore edit
      * per entry.
      */
-    suspend fun touchMany(updates: List<Pair<UUID, String>>) {
+    suspend fun touchMany(updates: List<Pair<UUID, String>>, fromSync: Boolean = false) {
         if (updates.isEmpty() || !syncConfigured()) return
         val now = Instant.now().toString()
         val current = prefs.syncRevisions.first().toMutableMap()
@@ -426,6 +484,8 @@ class SyncRepository(
             current[id.toString()] = SyncRevision(updatedAt = now, deletedAt = null, kind = kind)
         }
         prefs.setSyncRevisions(current)
+        // The photo phase stamps refs inside a sync: not a user change, no follow-up sync.
+        if (!fromSync) onLocalChange()
     }
 
     suspend fun tombstone(id: UUID, kind: String) = tombstone(id.toString(), kind)
@@ -437,6 +497,7 @@ class SyncRepository(
         val current = prefs.syncRevisions.first().toMutableMap()
         current[id] = SyncRevision(updatedAt = now, deletedAt = now, kind = kind)
         prefs.setSyncRevisions(current)
+        onLocalChange()
     }
 
     /**

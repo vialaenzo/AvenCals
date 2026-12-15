@@ -17,6 +17,8 @@ import {
   goalJournal,
   prefs,
   withRevisionHooksSuppressed,
+  notifyLocalChange,
+  LOCAL_CHANGE_EVENT,
 } from "./db.js";
 import {
   exportSyncDocument,
@@ -62,6 +64,7 @@ export async function touchRevision(id, kind = "food") {
   const now = new Date().toISOString();
   revisions[id] = { updatedAt: now, deletedAt: null, kind };
   await saveRevisions(revisions);
+  notifyLocalChange();
 }
 
 export async function tombstoneRevision(id, kind = "food") {
@@ -69,6 +72,7 @@ export async function tombstoneRevision(id, kind = "food") {
   const now = new Date().toISOString();
   revisions[id] = { updatedAt: now, deletedAt: now, kind };
   await saveRevisions(revisions);
+  notifyLocalChange();
 }
 
 /** Manual active burns live in prefs (see manual-active.js); read here to avoid an import cycle. */
@@ -328,11 +332,31 @@ export function webDavPutPreconditionHeaders(etag, notFound) {
   return {};
 }
 
+/** AvenCals: fired on window after a sync merged the remote document into this browser. */
+export const SYNC_APPLIED_EVENT = "avencals-sync-applied";
+
+/** One sync at a time: the open sync, the debounced one and Sync now queue behind each other. */
+/** @type {Promise<unknown>} */
+let syncQueue = Promise.resolve();
+
 /**
- * Pull-merge-push against the configured WebDAV URL.
+ * Pull-merge-push against the configured WebDAV URL. Calls queue behind a running sync, so
+ * two never merge from the same stale snapshot.
  * @returns {Promise<{ ok: boolean, message: string }>}
  */
-export async function syncWebDavNow() {
+export function syncWebDavNow() {
+  const run = syncQueue.then(() => syncWebDavNowUnqueued());
+  syncQueue = run.catch(() => null);
+  return run.then((result) => {
+    if (result.ok && typeof globalThis.dispatchEvent === "function" && typeof CustomEvent === "function") {
+      globalThis.dispatchEvent(new CustomEvent(SYNC_APPLIED_EVENT));
+    }
+    return result;
+  });
+}
+
+/** @returns {Promise<{ ok: boolean, message: string }>} */
+async function syncWebDavNowUnqueued() {
   const cfg = await loadWebDavSettings();
   cfg.url = normalizeWebDavUrl(cfg.url);
   if (!cfg.url || !cfg.username || !cfg.password) {
@@ -432,40 +456,75 @@ export function localCalendarDay(d = new Date()) {
   return `${y}-${m}-${day}`;
 }
 
+/** Minimum gap between two automatic syncs on open / tab focus (Android AUTO_SYNC_OPEN_MIN_INTERVAL_SECONDS). */
+export const AUTO_SYNC_OPEN_MIN_INTERVAL_MS = 60_000;
+
+/** Quiet time after the last local change before the automatic sync (Android AUTO_SYNC_DEBOUNCE_MS). */
+export const AUTO_SYNC_DEBOUNCE_MS = 20_000;
+
 /**
- * Mirrors Android shouldAutoSyncWebDav.
- * @param {{ enabled: boolean, configured: boolean, today: string, lastSyncAt: string|null, lastAutoSyncDay: string|null }} args
+ * Mirrors Android shouldAutoSyncWebDavOnOpen (AvenCals): every open or return to the tab,
+ * unless a sync finished less than a minute ago. The old once-a-day gate is gone.
+ * @param {{ enabled: boolean, configured: boolean, now: Date, lastSyncAt: string|null, minIntervalMs?: number }} args
  * @returns {boolean}
  */
-export function shouldAutoSyncWebDav({ enabled, configured, today, lastSyncAt, lastAutoSyncDay }) {
+export function shouldAutoSyncWebDav({ enabled, configured, now, lastSyncAt, minIntervalMs = AUTO_SYNC_OPEN_MIN_INTERVAL_MS }) {
   if (!enabled || !configured) return false;
-  if (lastAutoSyncDay === today) return false;
-  if (lastSyncAt) {
-    const last = new Date(lastSyncAt);
-    if (!Number.isNaN(last.getTime()) && localCalendarDay(last) === today) return false;
-  }
-  return true;
+  if (!lastSyncAt) return true;
+  const last = new Date(lastSyncAt).getTime();
+  if (Number.isNaN(last) || last > now.getTime()) return true;
+  return now.getTime() - last >= minIntervalMs;
 }
 
 /**
- * Opt-in auto-sync: at most once per local calendar day when WebDAV is configured.
+ * Opt-in automatic sync on open and when the tab comes back. With `force`, skips the
+ * one-minute gap (the debounced sync after a local change).
+ * @param {{ force?: boolean }} [opts]
  * @returns {Promise<{ ok: boolean, message: string }|null>} null when skipped
  */
-export async function maybeAutoSyncWebDav() {
+export async function maybeAutoSyncWebDav({ force = false } = {}) {
   const cfg = await loadWebDavSettings();
   cfg.url = normalizeWebDavUrl(cfg.url);
-  const today = localCalendarDay();
-  if (
-    !shouldAutoSyncWebDav({
-      enabled: cfg.autoSync,
-      configured: Boolean(cfg.url && cfg.username && cfg.password),
-      today,
-      lastSyncAt: cfg.lastSyncAt,
-      lastAutoSyncDay: cfg.autoSyncDay,
-    })
-  ) {
+  const configured = Boolean(cfg.url && cfg.username && cfg.password);
+  if (!cfg.autoSync || !configured) return null;
+  if (!force && !shouldAutoSyncWebDav({ enabled: true, configured, now: new Date(), lastSyncAt: cfg.lastSyncAt })) {
     return null;
   }
-  await saveWebDavSettings({ ...cfg, autoSyncDay: today });
   return syncWebDavNow();
+}
+
+/** @type {ReturnType<typeof setTimeout>|null} */
+let autoSyncTimer = null;
+
+/**
+ * Debounced automatic sync after a local change: each change restarts the wait, so an
+ * entry saved in several steps syncs once. No-op when automatic sync is off.
+ * @param {number} [delayMs]
+ */
+export function scheduleAutoSync(delayMs = AUTO_SYNC_DEBOUNCE_MS) {
+  if (autoSyncTimer) clearTimeout(autoSyncTimer);
+  autoSyncTimer = setTimeout(() => {
+    autoSyncTimer = null;
+    maybeAutoSyncWebDav({ force: true }).catch(() => null);
+  }, delayMs);
+}
+
+/**
+ * Wires the automatic sync (AvenCals), once at app start: a sync shortly after each local
+ * change, another when the tab comes back to the front, and the pending one right away
+ * when the tab is hidden (the browser may freeze it before the timer fires).
+ */
+export function initAutoSync() {
+  if (typeof globalThis.addEventListener !== "function") return;
+  globalThis.addEventListener(LOCAL_CHANGE_EVENT, () => scheduleAutoSync());
+  if (typeof document === "undefined") return;
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") {
+      maybeAutoSyncWebDav().catch(() => null);
+    } else if (autoSyncTimer) {
+      clearTimeout(autoSyncTimer);
+      autoSyncTimer = null;
+      maybeAutoSyncWebDav({ force: true }).catch(() => null);
+    }
+  });
 }

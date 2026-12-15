@@ -1679,8 +1679,8 @@
     <string name="settings_weather_updated_date">%1$s %2$s</string>
     <string name="settings_weather_updated_today">%1$s 更新</string>
     <string name="settings_weather_updated_yesterday">昨天 %1$s</string>
-    <string name="settings_webdav_auto_sync">打开时同步</string>
-    <string name="settings_webdav_auto_sync_desc">配置 WebDAV 后，每天打开应用时同步一次。默认关闭。手动“立即同步”随时可用。</string>
+    <string name="settings_webdav_auto_sync">自动同步</string>
+    <string name="settings_webdav_auto_sync_desc">配置 WebDAV 后，在打开应用时、每次更改后几秒以及离开应用时同步。默认关闭。手动“立即同步”随时可用。</string>
     <string name="settings_webdav_password">密码</string>
     <string name="settings_webdav_save">保存 WebDAV 设置</string>
     <string name="settings_webdav_saved">WebDAV 设置已保存。</string>

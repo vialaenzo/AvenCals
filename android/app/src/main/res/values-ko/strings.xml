@@ -1677,8 +1677,8 @@
     <string name="settings_weather_updated_date">%1$s %2$s</string>
     <string name="settings_weather_updated_today">%1$s 업데이트됨</string>
     <string name="settings_weather_updated_yesterday">어제 %1$s</string>
-    <string name="settings_webdav_auto_sync">열 때 동기화</string>
-    <string name="settings_webdav_auto_sync_desc">WebDAV가 설정된 경우 앱을 열 때 하루 한 번. 기본적으로 꺼져 있어요. 수동 동기화는 언제든 작동해요.</string>
+    <string name="settings_webdav_auto_sync">자동으로 동기화</string>
+    <string name="settings_webdav_auto_sync_desc">WebDAV가 설정된 경우 앱을 열 때, 변경할 때마다 몇 초 후, 앱을 나갈 때 동기화해요. 기본적으로 꺼져 있어요. 수동 동기화는 언제든 작동해요.</string>
     <string name="settings_webdav_password">비밀번호</string>
     <string name="settings_webdav_save">WebDAV 설정 저장</string>
     <string name="settings_webdav_saved">WebDAV 설정이 저장되었어요.</string>

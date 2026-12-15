@@ -1233,8 +1233,8 @@
     <string name="settings_webdav_username">Kullanıcı adı</string>
     <string name="settings_webdav_password">Parola</string>
     <string name="settings_webdav_save">WebDAV ayarlarını kaydet</string>
-    <string name="settings_webdav_auto_sync">Açılışta senkronize et</string>
-    <string name="settings_webdav_auto_sync_desc">WebDAV yapılandırıldıysa uygulamayı açtığında günde bir kez. Varsayılan olarak kapalı. Şimdi Senkronize Et yine de istediğin zaman çalışır.</string>
+    <string name="settings_webdav_auto_sync">Otomatik senkronize et</string>
+    <string name="settings_webdav_auto_sync_desc">WebDAV yapılandırıldıysa uygulamayı açtığında, her değişiklikten birkaç saniye sonra ve uygulamadan çıktığında. Varsayılan olarak kapalı. Şimdi Senkronize Et yine de istediğin zaman çalışır.</string>
     <string name="export_sync_title">Senkronizasyon JSON\'u dışa aktar</string>
     <string name="import_sync_title">Senkronizasyon JSON\'u içe aktar</string>
     <string name="settings_sync_now">Şimdi senkronize et</string>

@@ -1678,8 +1678,8 @@ bilirsən?</string>
     <string name="settings_weather_updated_date">%1$s %2$s</string>
     <string name="settings_weather_updated_today">%1$s yenilənib</string>
     <string name="settings_weather_updated_yesterday">dünən %1$s</string>
-    <string name="settings_webdav_auto_sync">Açılışda sinxronlaşdır</string>
-    <string name="settings_webdav_auto_sync_desc">WebDAV konfiqurasiya edilibsə, tətbiqi açdıqda gündə bir dəfə. Standart olaraq söndürülüb. Əl ilə sinxronlaşdırma hər zaman işləyir.</string>
+    <string name="settings_webdav_auto_sync">Avtomatik sinxronlaşdır</string>
+    <string name="settings_webdav_auto_sync_desc">WebDAV konfiqurasiya edilibsə, tətbiqi açdıqda, hər dəyişiklikdən bir neçə saniyə sonra və tətbiqdən çıxdıqda. Standart olaraq söndürülüb. Əl ilə sinxronlaşdırma hər zaman işləyir.</string>
     <string name="settings_webdav_password">Şifrə</string>
     <string name="settings_webdav_save">WebDAV parametrlərini saxla</string>
     <string name="settings_webdav_saved">WebDAV parametrləri saxlanıldı.</string>

@@ -1679,8 +1679,8 @@
     <string name="settings_weather_updated_date">%1$s %2$s</string>
     <string name="settings_weather_updated_today">%1$s अपडेट हुआ</string>
     <string name="settings_weather_updated_yesterday">कल %1$s</string>
-    <string name="settings_webdav_auto_sync">खोलने पर सिंक</string>
-    <string name="settings_webdav_auto_sync_desc">WebDAV कॉन्फ़िगर होने पर ऐप खोलते समय दिन में एक बार। डिफ़ॉल्ट रूप से बंद। मैन्युअल सिंक किसी भी समय काम करता है।</string>
+    <string name="settings_webdav_auto_sync">अपने-आप सिंक करें</string>
+    <string name="settings_webdav_auto_sync_desc">WebDAV कॉन्फ़िगर होने पर ऐप खोलते समय, हर बदलाव के कुछ सेकंड बाद और ऐप छोड़ते समय। डिफ़ॉल्ट रूप से बंद। मैन्युअल सिंक किसी भी समय काम करता है।</string>
     <string name="settings_webdav_password">पासवर्ड</string>
     <string name="settings_webdav_save">WebDAV सेटिंग्स सहेजें</string>
     <string name="settings_webdav_saved">WebDAV सेटिंग्स सहेजी गईं।</string>

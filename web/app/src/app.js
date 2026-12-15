@@ -15,7 +15,7 @@ import { prefs, profile } from "./lib/db.js";
 import { initInstallPrompt, maybeShowInstallBanner } from "./lib/install-prompt.js";
 import { initUpdatePrompt } from "./lib/update-prompt.js";
 import { activateFromPrefs, t } from "./lib/i18n/index.js";
-import { maybeAutoSyncWebDav } from "./lib/sync.js";
+import { initAutoSync, maybeAutoSyncWebDav } from "./lib/sync.js";
 import { refreshGoalJournal } from "./lib/goal-journal-store.js";
 
 const view = document.getElementById("view");
@@ -160,6 +160,9 @@ maybeSeedFromUrl()
   // existed back to their recipe (before sync, so the marker ships with it).
   .then(() => backfillRecipeIds().catch(() => 0))
   .then(() => maybeAutoSyncWebDav().catch(() => null));
+
+// AvenCals: automatic WebDAV sync after each change and when the tab comes back.
+initAutoSync();
 
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {

@@ -1907,8 +1907,8 @@
     <string name="settings_weather_updated_date">%1$s %2$s</string>
     <string name="settings_weather_updated_today">обновлено %1$s</string>
     <string name="settings_weather_updated_yesterday">вчера %1$s</string>
-    <string name="settings_webdav_auto_sync">Синхронизация при открытии</string>
-    <string name="settings_webdav_auto_sync_desc">Раз в день при открытии приложения, если WebDAV настроен. По умолчанию выключено. Ручная синхронизация работает в любой момент.</string>
+    <string name="settings_webdav_auto_sync">Синхронизировать автоматически</string>
+    <string name="settings_webdav_auto_sync_desc">При открытии приложения, через несколько секунд после каждого изменения и при выходе из него, если WebDAV настроен. По умолчанию выключено. Ручная синхронизация работает в любой момент.</string>
     <string name="settings_webdav_password">Пароль</string>
     <string name="settings_webdav_save">Сохранить настройки WebDAV</string>
     <string name="settings_webdav_saved">Настройки WebDAV сохранены.</string>
