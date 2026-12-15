@@ -1088,4 +1088,41 @@ class SyncDocumentTest {
         val rows = (result as SyncDocument.ParseResult.Success).parsed.raw[SyncDocument.HEALTH_ACTIVITY_KEY]!!.jsonArray
         assertEquals(3, rows.size)
     }
+
+    @Test
+    fun watchWorkoutsRideInsideTheDayRow() {
+        val run = app.chompass.models.WatchWorkout(
+            id = "hc-session-run-1",
+            date = "2026-12-14",
+            startMillis = Instant.parse("2026-12-14T17:42:00Z").toEpochMilli(),
+            endMillis = Instant.parse("2026-12-14T17:58:00Z").toEpochMilli(),
+            type = app.chompass.models.WatchWorkout.TYPE_RUNNING,
+            activeKcal = 182,
+            steps = 1850,
+            distanceMeters = 2512,
+            source = "com.huami.watch.hmwatchmanager",
+        )
+        val json = docWithHealthActivity(
+            listOf(
+                hcDay("2026-12-14", 388, "2026-12-15T07:30:00Z").copy(workouts = listOf(run)),
+                hcDay("2026-12-15", 0, "2026-12-15T08:00:00Z"),
+            ),
+        )
+        val rows = rawOf(json)[SyncDocument.HEALTH_ACTIVITY_KEY]!!.jsonArray.map { it.jsonObject }
+        val day = rows.first { it["date"]!!.jsonPrimitive.content == "2026-12-14" }
+        // Display only: the day totals stay what was measured.
+        assertEquals(388, day["active_kcal"]!!.jsonPrimitive.content.toInt())
+        val w = day["workouts"]!!.jsonArray.single().jsonObject
+        assertEquals("hc-session-run-1", w["id"]!!.jsonPrimitive.content)
+        assertEquals("2026-12-14T17:42:00Z", w["start"]!!.jsonPrimitive.content)
+        assertEquals("2026-12-14T17:58:00Z", w["end"]!!.jsonPrimitive.content)
+        assertEquals("running", w["type"]!!.jsonPrimitive.content)
+        assertEquals(182, w["active_kcal"]!!.jsonPrimitive.content.toInt())
+        assertEquals(1850L, w["steps"]!!.jsonPrimitive.content.toLong())
+        assertEquals(2512, w["distance_m"]!!.jsonPrimitive.content.toInt())
+        assertTrue(w["title"] == null)
+        // A day without workouts carries no key at all.
+        assertTrue(rows.first { it["date"]!!.jsonPrimitive.content == "2026-12-15" }["workouts"] == null)
+        assertEquals(16, run.durationMinutes)
+    }
 }

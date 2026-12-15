@@ -36,6 +36,7 @@ import androidx.compose.ui.unit.dp
 import app.chompass.R
 import app.chompass.models.EnergyFormat
 import app.chompass.models.ManualActiveEntry
+import app.chompass.models.WatchWorkout
 import app.chompass.ui.components.AvenButton
 import app.chompass.ui.components.AvenButtonVariant
 import app.chompass.ui.components.AvenField
@@ -83,6 +84,12 @@ fun ManualActiveSheet(
     onUndoDelete: ((ManualActiveEntry) -> Unit)? = null,
     /** Opens an OpenGym workout's detail sheet (rows with [ManualActiveEntry.openGym]). */
     onOpenOpenGym: ((ManualActiveEntry) -> Unit)? = null,
+    /** AvenCals: the day's workouts started on a watch, shown read-only under the list. */
+    watchWorkouts: List<WatchWorkout> = emptyList(),
+    /** The day's measured active kcal and steps the watch workouts are a share of. */
+    dayMeasuredActiveKcal: Int = 0,
+    daySteps: Long = 0L,
+    useMetric: Boolean = true,
 ) {
     val editing = initial != null
     var name by remember(initial?.id) { mutableStateOf(initial?.name.orEmpty()) }
@@ -190,6 +197,13 @@ fun ManualActiveSheet(
                         }
                     }
                 }
+                // AvenCals: display only, nothing here feeds the total above or the gauge.
+                WatchWorkoutsSection(
+                    workouts = watchWorkouts,
+                    dayActiveKcal = dayMeasuredActiveKcal,
+                    daySteps = daySteps,
+                    useMetric = useMetric,
+                )
             }
             AnimatedVisibility(visible = showDeleted, enter = fadeIn(), exit = fadeOut()) {
                 deleted?.let { entry ->

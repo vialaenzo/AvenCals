@@ -326,6 +326,48 @@ function servingEchoText(entry) {
   )}`;
 }
 
+/**
+ * « Séances de la montre » under the « Dépense active » list (AvenCals, mirrors Android
+ * WatchWorkoutsSection): read-only rows, then a note that the figures are already inside the
+ * measured burn and the steps — nothing is added.
+ * @param {ReturnType<typeof measuredActivityForDay>} measured
+ * @param {"kcal"|"kj"} unit
+ */
+function watchWorkoutsHtml(measured, unit) {
+  const workouts = measured?.workouts ?? [];
+  if (!workouts.length) return "";
+  /** @param {string} iso */
+  const clock = (iso) => new Date(iso).toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" });
+  const daySteps = measured?.steps ?? null;
+  const rows = workouts
+    .map((w) => {
+      const minutes = Math.max(0, Math.round((Date.parse(w.end) - Date.parse(w.start)) / 60000));
+      const parts = [t("manual_active.watch_time_range", { start: clock(w.start), end: clock(w.end), minutes })];
+      if (w.distanceM) parts.push(`${formatNumber(Math.round(w.distanceM / 100) / 10)} km`);
+      if (w.steps) {
+        parts.push(
+          daySteps != null && daySteps >= w.steps
+            ? t("manual_active.watch_steps_of_total", { steps: formatNumber(w.steps), total: formatNumber(daySteps) })
+            : t("manual_active.watch_steps", { steps: formatNumber(w.steps) }),
+        );
+      }
+      const name = w.title ?? t(`manual_active.watch_type_${w.type}`);
+      return `
+      <div class="manual-active-row manual-active-row--watch">
+        <div class="manual-active-row__edit">
+          <span class="manual-active-row__icon" aria-hidden="true">${directionsRun}</span>
+          <span class="manual-active-row__name">${escapeHtml(name)}<span class="manual-active-row__meta">${escapeHtml(parts.join(" · "))}</span></span>
+          ${w.activeKcal != null ? `<span class="manual-active-row__kcal">${formatEnergy(w.activeKcal, unit)}</span>` : ""}
+        </div>
+      </div>`;
+    })
+    .join("");
+  return `
+    <h3 class="manual-active-watch__title">${escapeHtml(t("manual_active.watch_title"))}</h3>
+    <div class="manual-active-list">${rows}</div>
+    <p class="add-food-hint">${escapeHtml(t("manual_active.watch_note", { kcal: formatEnergy(measured?.activeKcal ?? 0, unit) }))}</p>`;
+}
+
 /** Android BurnShadeCaption: "380/560 active" (live/typical), else "560 active". The over-typical suffix is Android-only. */
 function burnCaptionText(zoneActive, burn) {
   if (!burn) return t("diary.burn_active", { amount: zoneActive });
@@ -1746,6 +1788,9 @@ export class DiaryView extends HTMLElement {
       </div>`
       )
       .join("");
+    // AvenCals: the phone's watch workouts for this day (sync 1.7), display only.
+    const measured = measuredActivityForDay(await loadHealthActivityDays(), this.date);
+    const watchHtml = watchWorkoutsHtml(measured, unit);
     const sheet = openSheet({
       title: t("manual_active.title_short"),
       body: `
@@ -1765,6 +1810,7 @@ export class DiaryView extends HTMLElement {
                <div class="manual-active-list">${rows}</div>`
             : `<p class="add-food-hint">${escapeHtml(t("manual_active.history_empty"))}</p>`
         }
+        ${watchHtml}
       `,
     });
     const list = /** @type {HTMLElement|null} */ (sheet.body.querySelector("[data-wheel]"));

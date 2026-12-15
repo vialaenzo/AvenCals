@@ -21,6 +21,8 @@ data class HealthActivityDay(
     val steps: Long? = null,
     /** When this phone read the values (UTC instant): the sync row's `updated_at`. */
     val readAt: String,
+    /** Workouts started on a watch that day (display only: already inside the totals). */
+    val workouts: List<WatchWorkout> = emptyList(),
 ) {
     /** Stable sync id: one row per day, the newest reading wins the merge. */
     val syncId: String get() = idFor(date)

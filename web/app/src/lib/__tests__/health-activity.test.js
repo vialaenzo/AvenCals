@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { loadParityFixture } from "../parity-fixtures.js";
 import { exportSyncDocument, parseSyncDocument, SYNC_IMPORT_VERSIONS } from "../chompass-core/sync-format.js";
 import { mergeSyncDocuments } from "../chompass-core/sync-merge.js";
-import { liveHealthActivityFromSync, measuredActiveByDay, measuredActivityForDay } from "../health-activity.js";
+import { liveHealthActivityFromSync, measuredActiveByDay, measuredActivityForDay, watchWorkoutsFromRow } from "../health-activity.js";
 
 /** @param {string} date @param {number} active @param {string} readAt */
 const row = (date, active, readAt) => ({
@@ -29,6 +29,7 @@ test("health activity parity fixture parses and reads per day", () => {
     totalKcal: 2731,
     steps: 11240,
     readAt: "2026-12-14T08:00:00Z",
+    workouts: [],
   });
   // A morning with nothing measured yet is a real 0, without total or steps.
   assert.deepEqual(measuredActivityForDay(rows, "2026-12-15"), {
@@ -36,6 +37,7 @@ test("health activity parity fixture parses and reads per day", () => {
     totalKcal: null,
     steps: null,
     readAt: "2026-12-15T13:00:00Z",
+    workouts: [],
   });
   assert.equal(measuredActivityForDay(rows, "2026-12-01"), null);
   assert.equal(measuredActiveByDay(rows)["2026-12-14"], 388);
@@ -76,4 +78,45 @@ test("malformed or tombstoned rows are dropped", () => {
     null,
   ]);
   assert.deepEqual(live, []);
+});
+
+test("watch workouts ride the day row and read back for display", () => {
+  const doc = parseSyncDocument(loadParityFixture("sync-health-activity-sample.json"));
+  const rows = liveHealthActivityFromSync(doc.health_activity_days);
+  const day = measuredActivityForDay(rows, "2026-12-14");
+  assert.deepEqual(day.workouts, [
+    {
+      id: "hc-session-run-1",
+      start: "2026-12-14T17:42:00Z",
+      end: "2026-12-14T17:58:00Z",
+      type: "running",
+      title: null,
+      activeKcal: 182,
+      steps: 1850,
+      distanceM: 2512,
+    },
+  ]);
+  // Display only: the day's totals are what the phone measured, workouts change nothing.
+  assert.equal(day.activeKcal, 388);
+  assert.equal(day.steps, 8120);
+  assert.deepEqual(measuredActivityForDay(rows, "2026-12-13").workouts, []);
+  // The PWA re-exports the row, workouts included, unchanged.
+  const again = exportSyncDocument({ healthActivity: rows });
+  assert.deepEqual(again.health_activity_days.find((r) => r.date === "2026-12-14").workouts, doc.health_activity_days.find((r) => r.date === "2026-12-14").workouts);
+});
+
+test("watch workouts: unknown types fall back, malformed items are dropped", () => {
+  const list = watchWorkoutsFromRow({
+    workouts: [
+      { id: "b", start: "2026-12-14T19:00:00Z", end: "2026-12-14T19:30:00Z", type: "paddle", title: "  " },
+      { id: "a", start: "2026-12-14T07:00:00Z", end: "2026-12-14T07:20:00Z", type: "walking", steps: -3 },
+      { id: "bad", start: "hier", end: "2026-12-14T07:20:00Z", type: "running" },
+      null,
+    ],
+  });
+  assert.deepEqual(list.map((w) => [w.id, w.type, w.title, w.steps]), [
+    ["a", "walking", null, null],
+    ["b", "other", null, null],
+  ]);
+  assert.deepEqual(watchWorkoutsFromRow({}), []);
 });

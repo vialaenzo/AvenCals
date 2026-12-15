@@ -3148,4 +3148,17 @@
         <item quantity="one">%d set</item>
         <item quantity="other">%d sets</item>
     </plurals>
+    <!-- AvenCals: watch workouts under « Active burn » (display only) -->
+    <string name="watch_workouts_title">Watch workouts</string>
+    <string name="watch_workouts_note">Already inside your measured burn (%1$s) and your steps: nothing is added.</string>
+    <string name="watch_workout_time_range">%1$s – %2$s · %3$d min</string>
+    <string name="watch_workout_steps_of_total">%1$s of %2$s steps</string>
+    <string name="watch_workout_steps">%1$s steps</string>
+    <string name="watch_workout_type_running">Run</string>
+    <string name="watch_workout_type_walking">Walk</string>
+    <string name="watch_workout_type_cycling">Ride</string>
+    <string name="watch_workout_type_swimming">Swim</string>
+    <string name="watch_workout_type_hiking">Hike</string>
+    <string name="watch_workout_type_strength">Strength training</string>
+    <string name="watch_workout_type_other">Workout</string>
 </resources>

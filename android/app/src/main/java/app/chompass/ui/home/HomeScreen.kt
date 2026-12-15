@@ -2012,6 +2012,10 @@ fun HomeScreen(
                 showManualActive = false
                 openGymDetailId = entry.openGym?.workoutId
             },
+            watchWorkouts = ui.activitySnapshot.workouts,
+            dayMeasuredActiveKcal = ui.activitySnapshot.activeCalories,
+            daySteps = ui.activitySnapshot.steps,
+            useMetric = ui.weightMetric,
         )
     }
 
