@@ -246,6 +246,47 @@ internal class HealthConnectReader(
     }
 
     /**
+     * Today and the [days] - 1 days before as [HealthActivityDay] rows for sync 1.7 (AvenCals):
+     * active and total kcal plus steps, one aggregate per day. Needs the energy read
+     * permission (null without it, so the caller can tell "no permission" from "no data"); a
+     * day with nothing recorded is a real 0, as the Home gauge treats it. Steps ride along only
+     * when readable. Null as well when Health Connect refuses the reads (app in the background
+     * without the background permission): the caller then keeps its last foreground reading.
+     */
+    suspend fun readActivityDays(days: Int, now: Instant = Instant.now()): List<app.chompass.models.HealthActivityDay>? {
+        val c = client() ?: return null
+        if (!hasEnergyRead()) return null
+        val withSteps = stepsRead in granted()
+        val zone = ZoneId.systemDefault()
+        val today = LocalDate.now(zone)
+        val readAt = now.toString()
+        val out = mutableListOf<app.chompass.models.HealthActivityDay>()
+        for (offset in (maxOf(1, days) - 1) downTo 0) {
+            val date = today.minusDays(offset.toLong())
+            val start = date.atStartOfDay(zone).toInstant()
+            val end = date.plusDays(1).atStartOfDay(zone).toInstant()
+            val metrics = buildSet {
+                add(ActiveCaloriesBurnedRecord.ACTIVE_CALORIES_TOTAL)
+                add(TotalCaloriesBurnedRecord.ENERGY_TOTAL)
+                if (withSteps) add(StepsRecord.COUNT_TOTAL)
+            }
+            val result = runCatching {
+                c.aggregate(AggregateRequest(metrics = metrics, timeRangeFilter = TimeRangeFilter.between(start, end)))
+            }.getOrNull() ?: return null
+            out += app.chompass.models.HealthActivityDay(
+                date = date.toString(),
+                activeKcal = (result[ActiveCaloriesBurnedRecord.ACTIVE_CALORIES_TOTAL]?.inKilocalories ?: 0.0)
+                    .roundToInt().coerceAtLeast(0),
+                totalKcal = result[TotalCaloriesBurnedRecord.ENERGY_TOTAL]?.inKilocalories
+                    ?.takeIf { it > 0.0 }?.roundToInt(),
+                steps = if (withSteps) result[StepsRecord.COUNT_TOTAL] ?: 0L else null,
+                readAt = readAt,
+            )
+        }
+        return out
+    }
+
+    /**
      * Active kcal for each clock hour of [date]. Index is the hour in
      * [ZoneId.systemDefault]. -1 means that hour was not in the response.
      * Null means the read failed; the caller leaves that date unchanged.

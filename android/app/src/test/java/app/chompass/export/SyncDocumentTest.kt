@@ -1003,4 +1003,89 @@ class SyncDocumentTest {
         assertEquals("2026-12-14T19:00:00Z", row.deletedAt)
         assertEquals(null, row.entry)
     }
+
+    // --- Sync 1.7 (AvenCals): measured Health Connect activity days ---
+
+    private fun docWithHealthActivity(days: List<app.chompass.models.HealthActivityDay>): String =
+        SyncDocument.buildJson(
+            foodEntries = emptyList(),
+            favorites = emptyList(),
+            weights = emptyList(),
+            bodyFats = emptyList(),
+            measurements = emptyList(),
+            water = emptyList(),
+            healthActivity = days,
+            recipes = emptyList(),
+            zone = ZoneOffset.UTC,
+        )
+
+    private fun hcDay(date: String, active: Int, readAt: String, total: Int? = 2400, steps: Long? = 8000) =
+        app.chompass.models.HealthActivityDay(
+            date = date,
+            activeKcal = active,
+            totalKcal = total,
+            steps = steps,
+            readAt = readAt,
+        )
+
+    @Test
+    fun healthActivityDaysRideAs17Rows() {
+        val json = docWithHealthActivity(
+            listOf(
+                hcDay("2026-12-14", 512, "2026-12-15T08:00:00Z"),
+                hcDay("2026-12-15", 0, "2026-12-15T08:00:00Z", total = null, steps = null),
+            ),
+        )
+        assertTrue(json.contains("\"format_version\": \"${SyncDocument.FORMAT_VERSION_HEALTH_ACTIVITY}\""))
+        val rows = rawOf(json)[SyncDocument.HEALTH_ACTIVITY_KEY]!!.jsonArray.map { it.jsonObject }
+        assertEquals(2, rows.size)
+        val past = rows.first { it["date"]!!.jsonPrimitive.content == "2026-12-14" }
+        assertEquals("hc-activity-2026-12-14", past["id"]!!.jsonPrimitive.content)
+        assertEquals("2026-12-15T08:00:00Z", past["updated_at"]!!.jsonPrimitive.content)
+        assertEquals(512, past["active_kcal"]!!.jsonPrimitive.content.toInt())
+        assertEquals(2400, past["total_kcal"]!!.jsonPrimitive.content.toInt())
+        assertEquals(8000L, past["steps"]!!.jsonPrimitive.content.toLong())
+        // A morning with nothing measured yet is a real 0; unknown total / steps stay out.
+        val today = rows.first { it["date"]!!.jsonPrimitive.content == "2026-12-15" }
+        assertEquals(0, today["active_kcal"]!!.jsonPrimitive.content.toInt())
+        assertTrue(today["total_kcal"] == null && today["steps"] == null)
+    }
+
+    @Test
+    fun documentWithoutHealthActivityKeepsItsStamp() {
+        val json = docWithHealthActivity(emptyList())
+        assertTrue(json.contains("\"format_version\": \"${SyncDocument.FORMAT_VERSION}\""))
+    }
+
+    @Test
+    fun healthActivityMergeKeepsOlderDaysAndTheNewestReading() {
+        val remote = rawOf(
+            docWithHealthActivity(
+                listOf(
+                    hcDay("2026-11-30", 300, "2026-11-30T21:00:00Z"),
+                    hcDay("2026-12-15", 120, "2026-12-15T09:00:00Z"),
+                ),
+            ),
+        )
+        val local = rawOf(docWithHealthActivity(listOf(hcDay("2026-12-15", 410, "2026-12-15T13:00:00Z"))))
+        val merged = SyncDocument.mergeRawDocuments(local, remote)
+        assertEquals(
+            SyncDocument.FORMAT_VERSION_HEALTH_ACTIVITY,
+            merged["export"]!!.jsonObject["format_version"]!!.jsonPrimitive.content,
+        )
+        val byDate = merged[SyncDocument.HEALTH_ACTIVITY_KEY]!!.jsonArray
+            .map { it.jsonObject }
+            .associateBy { it["date"]!!.jsonPrimitive.content }
+        assertEquals(setOf("2026-11-30", "2026-12-15"), byDate.keys)
+        assertEquals(410, byDate.getValue("2026-12-15")["active_kcal"]!!.jsonPrimitive.content.toInt())
+    }
+
+    @Test
+    fun healthActivitySampleFixtureParses() {
+        val json = ParityFixtures.readText("sync-health-activity-sample.json")
+        val result = SyncDocument.parse(json, ZoneOffset.UTC)
+        assertTrue("expected Success but was $result", result is SyncDocument.ParseResult.Success)
+        val rows = (result as SyncDocument.ParseResult.Success).parsed.raw[SyncDocument.HEALTH_ACTIVITY_KEY]!!.jsonArray
+        assertEquals(3, rows.size)
+    }
 }

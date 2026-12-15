@@ -107,14 +107,21 @@ export async function deleteManualActiveEntry(id) {
 }
 
 /**
- * Resolve ADD_ACTIVE burn without Health Connect (estimate + manual).
- * Mirrors Android HomeCalorieDisplay.resolveActiveBurn for the web path.
+ * Resolve ADD_ACTIVE burn (estimate + manual, or the phone's measured burn + manual).
+ * Mirrors Android HomeCalorieDisplay.resolveActiveBurn for the web path: a measured burn
+ * (sync 1.7, AvenCals) wins over the estimate, and a measured 0 is a valid "no activity yet"
+ * burn that keeps the gauge on the sedentary budget.
  * @param {number} estimatedDailyActive
  * @param {number} manualKcal
+ * @param {number|null} [measuredKcal] the phone's Health Connect active kcal for the day
+ * @returns {{ calories: number, source: "measured"|"estimated"|"manual" }|null}
  */
-export function resolveWebActiveBurn(estimatedDailyActive, manualKcal) {
-  const estimated = Math.max(0, Math.round(estimatedDailyActive) || 0);
+export function resolveWebActiveBurn(estimatedDailyActive, manualKcal, measuredKcal = null) {
   const manual = Math.max(0, Math.round(manualKcal) || 0);
+  if (measuredKcal != null && Number.isFinite(measuredKcal)) {
+    return { calories: Math.max(0, Math.round(measuredKcal)) + manual, source: "measured" };
+  }
+  const estimated = Math.max(0, Math.round(estimatedDailyActive) || 0);
   const total = estimated + manual;
   if (total <= 0) return null;
   return {
@@ -139,8 +146,9 @@ export function addActiveGaugeTarget(fullTarget, sedentaryBudget, burn) {
  * HomeCalorieDisplay.resolveGaugeBudget's ADD_ACTIVE paths. Hold-back
  * (fullCredit false) delegates to [addActiveGaugeTarget] unchanged. Full
  * credit keeps the full goal and adds only the manual eat-back plus a
- * measured burn — web has no measured source today (estimate-only), so the
- * estimate already inside the full goal is never stacked on top.
+ * measured burn (the phone's, via sync 1.7); the estimate already inside the
+ * full goal is never stacked on top. A measured burn's calories include the
+ * manual kcal, counted once.
  * @param {number} fullTarget  dailyTargets.calories
  * @param {number} sedentaryBudget
  * @param {{ calories: number, source?: string }|null} burn
@@ -150,6 +158,6 @@ export function addActiveGaugeTarget(fullTarget, sedentaryBudget, burn) {
 export function resolveGaugeTarget(fullTarget, sedentaryBudget, burn, manualKcal, fullCredit) {
   if (!fullCredit) return addActiveGaugeTarget(fullTarget, sedentaryBudget, burn);
   const manual = Math.max(0, Math.round(manualKcal) || 0);
-  const measured = burn && burn.source === "measured" ? burn.calories : 0;
+  const measured = burn && burn.source === "measured" ? Math.max(0, burn.calories - manual) : 0;
   return Math.max(0, fullTarget) + manual + measured;
 }

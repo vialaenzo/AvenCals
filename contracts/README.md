@@ -15,11 +15,24 @@ Versioned JSON Schemas for cross-app interchange. Fixtures in
 | [`meal-share-v3.schema.json`](meal-share-v3.schema.json) | Meal share payload `v` **3** | `MealShare.kt`, `web/.../meal-share.js` |
 | [`meal-share-v2.schema.json`](meal-share-v2.schema.json) | Meal share **v2** (legacy; still accepted on import) | same |
 | [`meal-share-v1.schema.json`](meal-share-v1.schema.json) | Meal share `v` **1** (legacy; still accepted on import) | same |
+| [`sync-1.7.schema.json`](sync-1.7.schema.json) | User-hosted sync `kind=sync` **1.7** (Health Connect activity days; stamped only when present) | `SyncDocument` / `SyncRepository`, `web/.../sync-format.js` |
 | [`sync-1.6.schema.json`](sync-1.6.schema.json) | User-hosted sync `kind=sync` **1.6** (manual active burns; stamped only when present) | `SyncDocument` / `SyncRepository`, `web/.../sync-format.js` |
 | [`sync-1.3.schema.json`](sync-1.3.schema.json) | User-hosted sync `kind=sync` **1.3** | `SyncDocument` / `SyncRepository`, `web/.../sync-format.js` |
 | [`sync-1.2.schema.json`](sync-1.2.schema.json) | Sync **1.2** (legacy; still accepted on import) | same |
 | [`sync-1.1.schema.json`](sync-1.1.schema.json) | Sync **1.1** (legacy; still accepted on import) | same |
 | [`sync-1.0.schema.json`](sync-1.0.schema.json) | Sync **1.0** (legacy; still accepted on import) | same |
+
+## New in sync 1.7 (AvenCals)
+
+Optional `health_activity_days[]`: the Health Connect activity the Android phone
+measured per local day, `{id: "hc-activity-YYYY-MM-DD", updated_at, deleted_at: null,
+date, active_kcal, total_kcal?, steps?, source: "health_connect"}`. Readings, not
+user records: no revisions kind, never tombstoned; `updated_at` is the read time,
+so the newest reading of a day wins the merge. The phone sends today and the 13
+days before (from its last foreground read when Health Connect refuses a
+background read); other clients keep every row and send them back unchanged.
+The PWA uses the viewed day's `active_kcal` as the measured active burn in its
+calorie gauge. The 1.7 stamp is emitted only when the array has rows.
 
 ## New in sync 1.6
 

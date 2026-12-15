@@ -2,6 +2,7 @@
 /**
  * Build / apply sync-1.0 documents against IndexedDB, and optional WebDAV sync.
  */
+import { liveHealthActivityFromSync } from "./health-activity.js";
 import {
   foodEntries,
   favorites,
@@ -81,6 +82,12 @@ async function loadManualActive() {
   return Array.isArray(p.manualActiveEntries) ? p.manualActiveEntries : [];
 }
 
+/** Sync 1.7 Health Connect days (AvenCals), kept in prefs; see health-activity.js. */
+async function loadHealthActivityRows() {
+  const p = await prefs.load();
+  return Array.isArray(p.healthActivityDays) ? p.healthActivityDays : [];
+}
+
 export async function buildLocalSyncDocument() {
   const revisions = await loadRevisions();
   const doc = exportSyncDocument({
@@ -95,6 +102,7 @@ export async function buildLocalSyncDocument() {
     nicotine: await nicotine.all(),
     caffeine: await caffeine.all(),
     manualActive: await loadManualActive(),
+    healthActivity: await loadHealthActivityRows(),
     goalJournal: await goalJournal.all(),
     recipes: await recipes.all(),
     revisions,
@@ -200,6 +208,10 @@ export async function applySyncDocument(doc) {
     revisions[row.id] = { updatedAt: row.updated_at, deletedAt: row.deleted_at ?? null, kind: "manual_active" };
   }
   await prefs.save({ manualActiveEntries: liveManualActiveFromSync(doc.manual_active_entries ?? []) });
+
+  // Sync 1.7 (AvenCals): the phone's measured activity. No revisions: readings, not
+  // user records. A pre-1.7 remote merges to the local rows, so none is dropped.
+  await prefs.save({ healthActivityDays: liveHealthActivityFromSync(doc.health_activity_days ?? []) });
 
   const rPart = partitionLiveAndDeleted(doc.recipes ?? []);
   for (const row of doc.recipes ?? []) {

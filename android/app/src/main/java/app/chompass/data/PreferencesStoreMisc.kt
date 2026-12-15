@@ -39,6 +39,16 @@ internal suspend fun PreferencesStore.debugActivityDayImpl(date: LocalDate): Deb
         .decodeList(Keys.DEBUG_ACTIVITY_DAYS, DebugActivityDay.serializer(), json)
         .firstOrNull { it.date == date.toString() }
 
+// -- Health Connect activity days (sync 1.7, AvenCals) -------------------
+/// Last days read from Health Connect, reused by a sync that cannot read it (no background
+/// permission while the app is closed), so the computer keeps the last known burn.
+internal suspend fun PreferencesStore.healthActivityDaysCacheImpl(): List<app.chompass.models.HealthActivityDay> =
+    dataStore.data.first()
+        .decodeList(Keys.HEALTH_ACTIVITY_DAYS_CACHE, app.chompass.models.HealthActivityDay.serializer(), json)
+
+internal suspend fun PreferencesStore.setHealthActivityDaysCacheImpl(days: List<app.chompass.models.HealthActivityDay>) =
+    setListPref(Keys.HEALTH_ACTIVITY_DAYS_CACHE, app.chompass.models.HealthActivityDay.serializer(), days)
+
 // -- Debug resting-shade flag (home hero A/B) ---------------------------
 internal val PreferencesStore.debugShowRestingShadeImpl: Flow<Boolean>
     get() = dataStore.data.map { it[Keys.DEBUG_SHOW_RESTING_SHADE] ?: false }

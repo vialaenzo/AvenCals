@@ -1,4 +1,5 @@
 // @ts-check
+import { loadHealthActivityDays, measuredActiveByDay, measuredActivityForDay } from "../lib/health-activity.js";
 import { SYNC_APPLIED_EVENT } from "../lib/sync.js";
 import { foodEntries, profile as profileStore, water, dailyNotes, nicotine, caffeine, prefs, goalJournal, untrackedDays } from "../lib/db.js";
 import { dailyTargets, estimatedDailyActiveCalories } from "../lib/chompass-core/formulas.js";
@@ -71,6 +72,7 @@ import {
   computeDayTypeActiveStats,
   resolveActiveTypical,
   sumManualByDay,
+  mergeDayTotals,
 } from "../lib/chompass-core/day-type-active.js";
 import { setDayAssignment } from "../lib/chompass-core/macro-plan-edit.js";
 import { resolveDay, resolveDayJournaled } from "../lib/chompass-core/macro-plan.js";
@@ -739,18 +741,25 @@ export class DiaryView extends HTMLElement {
       untrackedRow ? t("untracked.chip") : t("untracked.chip_mark"),
     )}</button>`;
     let calorieTarget = targets?.calories ?? 0;
-    /** @type {{ goal: number, active: number, live: number, typical: number, typicalIsDayType?: boolean, typicalDayTypeName?: string|null, source: string, awaiting: false } | { goal: number, awaiting: true } | null} */
+    /** @type {{ goal: number, active: number, live: number, typical: number, typicalIsDayType?: boolean, typicalDayTypeName?: string|null, source: string, measuredAt?: string|null, awaiting: false } | { goal: number, awaiting: true } | null} */
     let gaugeInfo = null;
     if (prof && targets && appPrefs.calorieGaugeMode === "add_active") {
       const { sedentaryBudget, estimatedDailyActive } = estimatedDailyActiveCalories(prof, targets.calories);
-      const stats = computeDayTypeActiveStats(journal, sumManualByDay(allManual), this.date);
+      // AvenCals: the phone's Health Connect days (sync 1.7). The viewed day's reading wins
+      // over the estimate, and past readings feed the typical burn, as on Android.
+      const hcRows = await loadHealthActivityDays();
+      const stats = computeDayTypeActiveStats(
+        journal,
+        mergeDayTotals(measuredActiveByDay(hcRows), sumManualByDay(allManual)),
+        this.date,
+      );
       const typicalRes = resolveActiveTypical(dayResolved?.profileId, stats, 0, estimatedDailyActive);
       const typical = typicalRes.kcal;
-      const burn = resolveWebActiveBurn(typical, manualKcal);
-      // Full credit stacks the manual eat-back (and a measured
-      // burn, which web does not have) on the full goal; hold-back delegates
-      // to addActiveGaugeTarget. The numbers coincide on web — the estimate
-      // already sits inside the full goal.
+      const measured = measuredActivityForDay(hcRows, this.date);
+      const burn = resolveWebActiveBurn(typical, manualKcal, measured ? measured.activeKcal : null);
+      // Full credit stacks the manual eat-back and a measured burn on the full
+      // goal; hold-back delegates to addActiveGaugeTarget. Without a measured
+      // burn the numbers coincide — the estimate already sits inside the full goal.
       calorieTarget = resolveGaugeTarget(
         targets.calories,
         sedentaryBudget,
@@ -762,11 +771,13 @@ export class DiaryView extends HTMLElement {
         ? {
             goal: sedentaryBudget,
             active: burn.calories,
-            live: Math.round(manualKcal),
+            // Measured: the phone's reading + manual logs so far; else the manual logs.
+            live: burn.source === "measured" ? burn.calories : Math.round(manualKcal),
             typical,
             typicalIsDayType: typicalRes.typicalIsDayType,
             typicalDayTypeName: dayResolved?.profileName ?? null,
             source: burn.source,
+            measuredAt: burn.source === "measured" && measured ? measured.readAt : null,
             awaiting: false,
           }
         : { goal: sedentaryBudget, awaiting: true };
@@ -1221,7 +1232,13 @@ export class DiaryView extends HTMLElement {
     }
     if ("active" in info) {
       const sourceLine =
-        info.source === "estimated"
+        info.source === "measured"
+          ? t("diary.calorie_budget_source_measured", {
+              time: info.measuredAt
+                ? new Date(info.measuredAt).toLocaleString(undefined, { dateStyle: "short", timeStyle: "short" })
+                : "—",
+            })
+          : info.source === "estimated"
           ? t("diary.calorie_budget_source_estimated")
           : t("diary.calorie_budget_source_manual");
       openInfo({
@@ -1408,7 +1425,11 @@ export class DiaryView extends HTMLElement {
     const hasOverride = plan?.dayAssignments?.[today] != null;
     const allManual = await loadManualActiveEntries();
     const journal = await goalJournal.all();
-    const stats = computeDayTypeActiveStats(journal, sumManualByDay(allManual), today);
+    const stats = computeDayTypeActiveStats(
+      journal,
+      mergeDayTotals(measuredActiveByDay(await loadHealthActivityDays()), sumManualByDay(allManual)),
+      today,
+    );
     const sheet = openSheet({
       title: t("day_types.sheet_title"),
       body: `

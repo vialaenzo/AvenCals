@@ -28,6 +28,7 @@ import app.chompass.models.MealType
 import app.chompass.models.CaffeineEntry
 import app.chompass.models.NicotineEntry
 import app.chompass.models.ManualActiveEntry
+import app.chompass.models.HealthActivityDay
 import app.chompass.models.OpenGymLink
 import app.chompass.models.normalizeKindId
 import app.chompass.models.NutrientSourceKind
@@ -57,6 +58,9 @@ import java.util.UUID
  * 1.5 adds optional scale-composition rows (`body_composition`).
  * 1.6 adds the user's manual active burns (`manual_active_entries`), stamped
  * only when the doc carries that array's rows, so older docs keep their stamp.
+ * 1.7 (AvenCals) adds the Health Connect activity this phone measured per day
+ * (`health_activity_days`: active / total kcal, steps), for devices without
+ * Health Connect; stamped only when rows are present.
  */
 object SyncDocument {
     const val APP_NAME = "Chompass"
@@ -72,7 +76,13 @@ object SyncDocument {
 
     /** Stamped iff the doc carries manual active-burn rows. Supersedes 1.5 and 1.4. */
     const val FORMAT_VERSION_MANUAL_ACTIVE = "1.6"
-    private val SUPPORTED_IMPORT_VERSIONS = setOf("1.0", "1.1", "1.2", "1.3", "1.4", "1.5", "1.6")
+
+    /** Stamped iff the doc carries Health Connect activity days (AvenCals). Supersedes 1.6–1.4. */
+    const val FORMAT_VERSION_HEALTH_ACTIVITY = "1.7"
+    private val SUPPORTED_IMPORT_VERSIONS = setOf("1.0", "1.1", "1.2", "1.3", "1.4", "1.5", "1.6", "1.7")
+
+    /** Sync array of the measured Health Connect activity days (1.7). */
+    const val HEALTH_ACTIVITY_KEY = "health_activity_days"
 
     /** Revision kind of a manual active burn (sync revisions map, tombstones). */
     const val KIND_MANUAL_ACTIVE = "manual_active"
@@ -250,6 +260,7 @@ object SyncDocument {
         nicotine: List<NicotineEntry> = emptyList(),
         caffeine: List<CaffeineEntry> = emptyList(),
         manualActive: List<ManualActiveEntry> = emptyList(),
+        healthActivity: List<HealthActivityDay> = emptyList(),
         recipes: List<Recipe>,
         goalJournal: List<GoalJournalEntry> = emptyList(),
         revisions: Map<String, Revision> = emptyMap(),
@@ -264,6 +275,7 @@ object SyncDocument {
         val anyPhotos = foodEntries.any { it.photoFilenames.isNotEmpty() } ||
             favorites.any { it.photoFilenames.isNotEmpty() }
         val version = when {
+            healthActivity.isNotEmpty() -> FORMAT_VERSION_HEALTH_ACTIVITY
             manualActive.isNotEmpty() -> FORMAT_VERSION_MANUAL_ACTIVE
             compositions.isNotEmpty() -> FORMAT_VERSION_COMPOSITION
             anyPhotos -> FORMAT_VERSION_PHOTOS
@@ -465,6 +477,15 @@ object SyncDocument {
                     appendTombstones(revisions, KIND_MANUAL_ACTIVE, manualActive.map { it.id }.toSet())
                 },
             )
+            // 1.7: measured Health Connect days. Readings, not user records: no revisions,
+            // no tombstones; the read time is the row's updated_at, so the newest reading
+            // of a day wins the merge and older days already on the server stay there.
+            put(
+                HEALTH_ACTIVITY_KEY,
+                buildJsonArray {
+                    for (d in healthActivity) add(healthActivityJson(d))
+                },
+            )
             put(
                 "recipes",
                 buildJsonArray {
@@ -654,12 +675,14 @@ object SyncDocument {
         val mergedFavorites = mergeList("favorites")
         val mergedCompositions = mergeList("body_composition")
         val mergedManualActive = mergeList("manual_active_entries")
+        val mergedHealthActivity = mergeList(HEALTH_ACTIVITY_KEY)
         // Same rule as buildJson (#122): 1.4 iff the merged doc carries refs; 1.5
         // iff it carries scale-composition rows (which supersedes 1.4).
         val anyPhotos = (mergedFood + mergedFavorites).any { row ->
             (row as? JsonObject)?.get("photos")?.let { it is JsonArray && it.isNotEmpty() } == true
         }
         val mergedVersion = when {
+            mergedHealthActivity.isNotEmpty() -> FORMAT_VERSION_HEALTH_ACTIVITY
             mergedManualActive.isNotEmpty() -> FORMAT_VERSION_MANUAL_ACTIVE
             mergedCompositions.isNotEmpty() -> FORMAT_VERSION_COMPOSITION
             anyPhotos -> FORMAT_VERSION_PHOTOS
@@ -688,6 +711,7 @@ object SyncDocument {
             }
             put("body_composition", mergedCompositions)
             put("manual_active_entries", mergedManualActive)
+            put(HEALTH_ACTIVITY_KEY, mergedHealthActivity)
             put("weights", mergeWeights())
             put("profile", mergeSingle("profile"))
             put("prefs", mergeSingle("prefs"))
@@ -1160,6 +1184,18 @@ object SyncDocument {
             openGym = o["opengym"]?.asObjectOrNull()?.let(::parseOpenGymLink),
         )
         return ManualActiveWire(id, updatedAt, null, entry)
+    }
+
+    /** One `health_activity_days` row (1.7). */
+    fun healthActivityJson(d: HealthActivityDay): JsonObject = buildJsonObject {
+        put("id", d.syncId)
+        put("updated_at", d.readAt)
+        put("deleted_at", JsonNull)
+        put("date", d.date)
+        put("active_kcal", d.activeKcal.coerceAtLeast(0))
+        d.totalKcal?.let { put("total_kcal", it) }
+        d.steps?.let { put("steps", it) }
+        put("source", "health_connect")
     }
 
     /** Optional `opengym` object of a 1.6 manual-active row (absent on hand-logged burns). */
