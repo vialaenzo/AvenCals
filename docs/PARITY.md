@@ -8,7 +8,7 @@ For formula / wire-format correctness (not feature lists), see:
 - [`CALCULATION_METHODS.md`](CALCULATION_METHODS.md): formula register + change checklist
 - [`../testdata/parity/`](../testdata/parity/): shared golden fixtures (formulas, wire samples, AI defaults, pref defaults, goal-prompt fragments)
 - [`../contracts/`](../contracts/): JSON Schemas for diary / body-metrics / meal-share (structural / version guard; see contracts README)
-- `devenv tasks run release:check-parity`: PWA tests + schema validation + **this matrix’s structure check** (also runs inside `release:package`)
+- `devenv tasks run release:check-parity`: PWA tests + schema validation + **this matrix’s structure check**
 
 | Surface | Status | Android | PWA | Notes |
 |---------|--------|---------|-----|-------|

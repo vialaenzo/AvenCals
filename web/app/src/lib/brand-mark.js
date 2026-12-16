@@ -57,8 +57,8 @@ export function brandMarkSvg(options = {}) {
 }
 
 /**
- * The « avencals » wordmark: the type and peach-tinted tail of the original
- * bitten-"o" wordmark, split after « aven ».
+ * The « avencals » wordmark: the type of the original bitten-"o" wordmark,
+ * split after « aven », with « cals » in the fixed brand peach.
  *
  * @param {string} [className]
  * @returns {string}

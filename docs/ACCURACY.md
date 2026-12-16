@@ -1,6 +1,6 @@
 # How accurate is AI food logging?
 
-Site post (draft until published): [chompass.app/blog/ai-food-logging-accuracy/](https://chompass.app/blog/ai-food-logging-accuracy/).
+These are the Chompass benchmarks; AvenCals uses the same AI prompts and providers.
 
 Chompass is BYOK: you bring a cloud AI key (or run Gemma 4 on-device on Android), so
 food-analysis accuracy depends mostly on the model you pick, not on anything unique

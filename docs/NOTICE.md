@@ -1,9 +1,10 @@
 # NOTICE
 
-Chompass is a fork of [Fud AI](https://github.com/apoorvdarshan/fud-ai).
+AvenCals is a modified version of [Chompass](https://codeberg.org/fitguy/chompass), itself a fork of [Fud AI](https://github.com/apoorvdarshan/fud-ai).
 
 - Copyright (c) 2026 Apoorv Darshan — portions previously distributed under the MIT license below.
-- Modifications and additions Copyright (c) 2026 fitguy — licensed under the GNU GPL, version 3 or later (see [LICENSE](../LICENSE)).
+- Chompass modifications and additions Copyright (c) 2026 fitguy — licensed under the GNU GPL, version 3 or later (see [LICENSE](../LICENSE)).
+- AvenCals modifications and additions Copyright (c) 2026 vialaenzo — licensed under the GNU GPL, version 3 or later.
 
 The MIT license grant for the upstream-derived portions is preserved below, as required by its terms. Third-party components (barcode scanning, food databases, assets) keep their own licenses — see [ASSET_CREDITS.md](ASSET_CREDITS.md).
 

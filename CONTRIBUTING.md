@@ -1,4 +1,6 @@
-# Contributing to Chompass
+# Contributing to AvenCals
+
+AvenCals is a personal fork of [Chompass](https://codeberg.org/fitguy/Chompass). A bug that also exists in Chompass is best reported upstream, so both apps get the fix.
 
 Android is the product of record; the PWA under `web/` stays data-compatible via shared fixtures. Environment setup: [`docs/DEVELOPMENT.md`](docs/DEVELOPMENT.md).
 
@@ -8,7 +10,7 @@ Android is the product of record; the PWA under `web/` stays data-compatible via
 |------|--------|----------------|
 | **A: Android only** | `android/` | `devenv shell` → `build-debug` or `devenv tasks run build:debug`; unit tests: `./gradlew :app:testDebugUnitTest` |
 | **B: Shared domain** | Kotlin + `web/app/src/lib/chompass-core/` + `testdata/parity/` ± `contracts/` | After A: `devenv tasks run ci:verify` (or `release:check-parity`) |
-| **C: Release / site / F-Droid** | `docs/CHANGELOG.md`, `website/`, `docs/fdroid/`, metadata | [`docs/RELEASE.md`](docs/RELEASE.md); do **not** push fdroiddata |
+| **C: Release** | `docs/CHANGELOG.md`, `.github/workflows/` | [`docs/RELEASE.md`](docs/RELEASE.md) |
 
 Most UI bugs are Tier A. Formula, export JSON, AI defaults, or locale-contract changes are Tier B.
 
@@ -46,11 +48,9 @@ Maintainer setup is WSL2 build + Windows host USB adb. If you are on **native Li
 
 ## Reporting issues
 
-File issues on [Codeberg](https://codeberg.org/fitguy/Chompass/issues). Two
-templates are available (bug report, feature request); questions can use a
-blank issue. A good report has: app version (Settings > About), phone model +
-Android version, and repro steps. Check the latest release first: the
-maintainer ships fixes in batches and many reports are already fixed. If the
+File issues on [GitHub](https://github.com/vialaenzo/AvenCals/issues). A good
+report has: app version (Settings > About), phone model +
+Android version, and repro steps. Check the latest release first. If the
 issue touches nutrition formulas, diary export/import, meal sharing, or Health
 Connect data, say so: those live in Kotlin **and** the PWA
 (`web/app/src/lib/chompass-core/`) and must change together
@@ -58,8 +58,9 @@ Connect data, say so: those live in Kotlin **and** the PWA
 
 ## Submitting changes
 
-Open a pull request on Codeberg (draft is fine); rebase onto `main` before
-asking for review. Opening a PR licenses your contribution under the
+Open a pull request on GitHub (draft is fine); rebase onto `main` before
+asking for review. CI runs the Android unit tests, a debug APK build and the
+PWA tests on it, and merging into `main` publishes a release. Opening a PR licenses your contribution under the
 project's [GPL-3.0-or-later license](LICENSE). Review depth scales with the diff: small
 changes are reviewed inline on the PR, large ones get a written findings
 round. Review checks:
@@ -83,4 +84,3 @@ path, never an author identity.
 ## Do not
 
 - Commit secrets, keystores, diary exports, or release APKs
-- Open F-Droid inclusion or update MRs (see [`docs/FDROID_SUBMISSION.md`](docs/FDROID_SUBMISSION.md); the listing is live: F-Droid `checkupdates` handles updates)

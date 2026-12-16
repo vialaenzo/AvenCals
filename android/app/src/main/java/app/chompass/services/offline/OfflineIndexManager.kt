@@ -73,16 +73,19 @@ internal data class PackManifest(
  * Installed entries are validated against the stored file digest at startup;
  * a mismatch drops the entry and the file.
  *
- * Publishing (maintainer): create a Codeberg release tagged
- * `offline-index-<yyyymmdd>` on fitguy/Chompass and attach the pack assets;
- * [resolveManifest] picks the newest such release by the naming contract.
+ * Publishing (maintainer): create a GitHub release tagged
+ * `offline-index-<yyyymmdd>` on vialaenzo/AvenCals (pre-release, never marked
+ * latest, so the app update check keeps pointing at the app releases) and attach
+ * the pack assets; [resolveManifest] picks the newest such tag by the naming
+ * contract. Tags are looked up directly, so the pack release is found however
+ * many app releases come after it.
  */
 class OfflineIndexManager(
     context: Context,
     private val prefs: PreferencesStore,
     private val client: OkHttpClient = FoodAnalysisService.defaultClient,
-    private val releasesApiUrl: String =
-        "https://codeberg.org/api/v1/repos/fitguy/chompass/releases?limit=50",
+    /** GitHub REST base of the repository holding the pack releases, ending with "/". */
+    private val repoApiUrl: String = "https://api.github.com/repos/vialaenzo/AvenCals/",
     private val diskFreeBytes: (File) -> Long = { dir -> StatFs(dir.path).availableBytes },
 ) {
     private val appContext = context.applicationContext
@@ -229,14 +232,18 @@ class OfflineIndexManager(
      * from the tag).
      */
     internal suspend fun resolveManifest(pack: PackDescriptor): PackManifest {
-        val body = fetchText(releasesApiUrl)
+        val refsBody = fetchText("${repoApiUrl}git/matching-refs/tags/$RELEASE_TAG_PREFIX")
             ?: throw IOException("Could not reach the offline index release list")
-        val releases = runCatching { org.json.JSONArray(body) }.getOrNull()
+        val refs = runCatching { org.json.JSONArray(refsBody) }.getOrNull()
             ?: throw IOException("Offline index release list was not valid JSON")
-        for (i in 0 until releases.length()) {
-            val release = releases.optJSONObject(i) ?: continue
-            val tag = release.optString("tag_name")
-            if (!tag.startsWith(RELEASE_TAG_PREFIX)) continue
+        val tags = (0 until refs.length())
+            .mapNotNull { refs.optJSONObject(it)?.optString("ref")?.removePrefix("refs/tags/") }
+            .filter { it.startsWith(RELEASE_TAG_PREFIX) }
+            .sortedDescending()
+        for (tag in tags) {
+            val release = fetchText("${repoApiUrl}releases/tags/$tag")
+                ?.let { runCatching { org.json.JSONObject(it) }.getOrNull() }
+                ?: continue
             val version = tag.removePrefix(RELEASE_TAG_PREFIX)
             val assets = release.optJSONArray("assets") ?: continue
             val manifestAsset = (0 until assets.length())

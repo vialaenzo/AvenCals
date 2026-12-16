@@ -17,7 +17,7 @@ The Add Food sheet reads two bundled offline databases, each under its own licen
 
 ## Offline barcode packs (download)
 
-The optional packs in Settings → Food & Entry → Offline product data are separate release assets on the Codeberg releases of Chompass, the project AvenCals is based on, never bundled into the APK:
+The optional packs in Settings → Food & Entry → Offline product data are separate release assets on AvenCals' GitHub releases (tag `offline-index-<version>`, first built by Chompass), never bundled into the APK:
 
 - **usda-gtins**: USDA FoodData Central branded foods (public domain), built by `scripts/build_usda_gtin_index.py` from the pinned FoodData Central bulk release. Cite USDA when redistributing.
 - **off-de**: Open Food Facts Germany slice, built by `scripts/build_off_country_index.py` from the OFF product dataset. Open Food Facts data is available under the [Open Database License (ODbL)](https://opendatacommons.org/licenses/odbl/1-0/); a derived pack is distributed with its source link (recorded in each pack manifest).
@@ -26,7 +26,7 @@ The optional packs in Settings → Food & Entry → Offline product data are sep
 
 The Chompass mark — a bitten compass ring with a two-facet needle pointing into the bite — is original artwork by fitguy, distinct from upstream Fud AI artwork (which was provided by the original project owner). Geometry, palette, and motion are transcribed from the design study [`brand/logo-system.html`](brand/logo-system.html), which is the reference for the mark.
 
-`scripts/assets/build_icon_mark.py` emits the three mark SVGs (light, noir, mask) plus the BIMI logo `website/static/bimi/logo.svg`; `scripts/generate_icons.py` then emits the launcher density set, adaptive layers, splash marks, and the PWA/website/store-listing icons (via `resvg`). The script also writes a generated brand preview (`scripts/chompass_icon_master.png`); edit the SVG, not the PNG. The default brand is a cream `#FFF6EC` tile carrying the Ripened ring `#FFD9C2 → #FF9A6C → #E0685E → #8C2E4A` with the ink needle. Plum (the default accent) and Peach share that icon, so changing the default accent needs no asset regeneration.
+`scripts/assets/build_icon_mark.py` emits the three mark SVGs (light, noir, mask) plus the README banner `docs/brand/banner.svg` (its wordmark is outlined from `scripts/assets/fonts/manrope-600.woff2`, Manrope under the SIL Open Font License 1.1); `scripts/generate_icons.py` then emits the launcher density set, adaptive layers, splash marks, and the PWA/store-listing icons (via `resvg`). The script also writes a generated brand preview (`scripts/chompass_icon_master.png`); edit the SVG, not the PNG. The default brand is a cream `#FFF6EC` tile carrying the Ripened ring `#FFD9C2 → #FF9A6C → #E0685E → #8C2E4A` with the ink needle. Plum (the default accent) and Peach share that icon, so changing the default accent needs no asset regeneration.
 
 On API 31+ the splash icon is an `AnimatedVectorDrawable` that follows the study's intro: the ring
 trims in over 900 ms, the needle spins three turns (1.45 s) and the dial chomps at 1.08 s. Pre-31

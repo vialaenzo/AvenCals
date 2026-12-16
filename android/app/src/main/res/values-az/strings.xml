@@ -765,7 +765,7 @@ bilirsən?</string>
     <string name="about_update_available">Yeniləmə mövcuddur</string>
     <string name="about_update_checking">Yeniləmələr yoxlanılır…</string>
     <string name="about_update_details_format">Cari %1$s → Son %2$s</string>
-    <string name="about_update_fdroid_note">Yeniləmələr F-Droid vasitəsilə çatdırılır</string>
+    <string name="about_update_source_note">Yeniləmələr GitHub-da dərc olunur</string>
     <string name="about_upstream">Fud AI-ə əsaslanır (orijinal layihə)</string>
     <string name="about_version_format">Versiya %1$s</string>
     <string name="action_advanced">Ətraflı</string>
