@@ -1629,6 +1629,11 @@
               ]
             }
           }
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Rules the review was computed with (2: the weigh-in of a Monday is the first one from that Monday to the Wednesday after). Absent = 1."
         }
       },
       "required": [

@@ -46,6 +46,7 @@ import app.chompass.R
 import app.chompass.models.LocaleFormat
 import app.chompass.models.WeeklyReview
 import app.chompass.services.ProgressPhotoStore
+import app.chompass.services.review.WeeklyReviewCalculator
 import app.chompass.services.review.WeeklyReviewService
 import app.chompass.ui.components.AvenFilterChip
 import app.chompass.ui.components.ChompassSurface
@@ -271,13 +272,12 @@ private fun PhotoStrip(review: WeeklyReview, onOpenPhotos: () -> Unit) {
 }
 
 /**
- * The photo of each compared Monday — this one, and 1, 4 and 8 weeks before — as the latest
- * photo of the week ending on that Monday, or null when none was taken.
+ * The photo of each compared Monday — this one, and 1, 4 and 8 weeks before — with the weigh-in
+ * rule (Monday to Wednesday, else the week before), or null when none was taken.
  */
 internal fun reviewPhotoWeeks(monday: LocalDate, photoDays: List<LocalDate>): List<Pair<Int, LocalDate?>> =
     listOf(0, 1, 4, 8).map { weeks ->
-        val m = monday.minusWeeks(weeks.toLong())
-        weeks to photoDays.filter { !it.isAfter(m) && it.isAfter(m.minusDays(7)) }.maxOrNull()
+        weeks to WeeklyReviewCalculator.mondayDay(photoDays, monday.minusWeeks(weeks.toLong()))
     }
 
 private fun mondayLabel(iso: String): String =

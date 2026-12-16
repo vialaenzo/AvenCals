@@ -99,6 +99,7 @@ object WeeklyReviewCalculator {
             weekStart = weekStart.toString(),
             weekEnd = weekEnd.toString(),
             computedAt = input.now.toString(),
+            version = VERSION,
             body = body,
             food = food,
             activity = activity,
@@ -110,20 +111,35 @@ object WeeklyReviewCalculator {
 
     // -- Body: Monday to Monday ------------------------------------------------------------
 
-    /** Latest value of the window ending on [monday] (the Monday, else the days before it, up to 6). */
-    private fun <T> latestAround(items: List<T>, monday: LocalDate, zone: ZoneId, at: (T) -> Instant): T? {
-        val from = monday.minusDays(6).atStartOfDay(zone).toInstant()
-        val to = monday.plusDays(1).atStartOfDay(zone).toInstant()
-        return items.filter { val t = at(it); !t.isBefore(from) && t.isBefore(to) }.maxByOrNull(at)
+    /** Version of these rules, stored in each review ([WeeklyReview.version]). 2: Monday–Wednesday weigh-in. */
+    const val VERSION = 2
+
+    /** Days after the Monday still counted as its weigh-in (the scale often lands on the Tuesday). */
+    const val WEIGH_IN_DAYS_AFTER = 2L
+
+    /**
+     * The reading of [monday]: the first one from the Monday to the Wednesday after, else the
+     * latest of the six days before the Monday (a weigh-in skipped that week).
+     */
+    fun <T> mondayReading(items: List<T>, monday: LocalDate, zone: ZoneId, at: (T) -> Instant): T? {
+        fun start(d: LocalDate) = d.atStartOfDay(zone).toInstant()
+        fun inRange(t: Instant, from: LocalDate, toExclusive: LocalDate) = !t.isBefore(start(from)) && t.isBefore(start(toExclusive))
+        return items.filter { inRange(at(it), monday, monday.plusDays(WEIGH_IN_DAYS_AFTER + 1)) }.minByOrNull(at)
+            ?: items.filter { inRange(at(it), monday.minusDays(6), monday) }.maxByOrNull(at)
     }
+
+    /** Same rule for a day-only value (the progress photo). */
+    fun mondayDay(days: List<LocalDate>, monday: LocalDate): LocalDate? =
+        days.filter { !it.isBefore(monday) && !it.isAfter(monday.plusDays(WEIGH_IN_DAYS_AFTER)) }.minOrNull()
+            ?: days.filter { !it.isBefore(monday.minusDays(6)) && it.isBefore(monday) }.maxOrNull()
 
     private fun body(input: WeeklyReviewInput): ReviewBody {
         val zone = input.zone
         val m = input.monday
-        fun weightAt(day: LocalDate) = latestAround(input.weights, day, zone) { it.date }
-        fun fatAt(day: LocalDate) = latestAround(input.bodyFats, day, zone) { it.date }
+        fun weightAt(day: LocalDate) = mondayReading(input.weights, day, zone) { it.date }
+        fun fatAt(day: LocalDate) = mondayReading(input.bodyFats, day, zone) { it.date }
         fun compAt(day: LocalDate, pick: (BodyCompositionEntry) -> Double?) =
-            latestAround(input.compositions.filter { pick(it) != null }, day, zone) { it.date }?.let(pick)
+            mondayReading(input.compositions.filter { pick(it) != null }, day, zone) { it.date }?.let(pick)
 
         val weight = weightAt(m)
         val previous = weightAt(m.minusDays(7))
@@ -201,7 +217,7 @@ object WeeklyReviewCalculator {
         }
         val n = logged.size.toDouble()
         val avgProtein = protein.values.sum() / n
-        val weight = latestAround(input.weights, input.monday, zone) { it.date }?.weightKg ?: input.profile?.weightKg
+        val weight = mondayReading(input.weights, input.monday, zone) { it.date }?.weightKg ?: input.profile?.weightKg
         val totals = input.activityDays.associate { it.date to it.totalKcal }
         val balanceDays = logged.filter { (totals[it.toString()] ?: 0) > 0 }
         val balance = if (balanceDays.isEmpty()) null else balanceDays.sumOf { kcal.getValue(it) - totals.getValue(it.toString())!! }
