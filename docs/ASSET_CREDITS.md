@@ -17,7 +17,7 @@ The Add Food sheet reads two bundled offline databases, each under its own licen
 
 ## Offline barcode packs (download)
 
-The optional packs in Settings → Food & Entry → Offline product data are separate release assets on the Codeberg releases of Chompass, the project AvenCals is based on, never bundled into the APK:
+The optional packs in Settings → Food & Entry → Offline product data are separate release assets on AvenCals' GitHub releases (tag `offline-index-<version>`, first built by Chompass), never bundled into the APK:
 
 - **usda-gtins**: USDA FoodData Central branded foods (public domain), built by `scripts/build_usda_gtin_index.py` from the pinned FoodData Central bulk release. Cite USDA when redistributing.
 - **off-de**: Open Food Facts Germany slice, built by `scripts/build_off_country_index.py` from the OFF product dataset. Open Food Facts data is available under the [Open Database License (ODbL)](https://opendatacommons.org/licenses/odbl/1-0/); a derived pack is distributed with its source link (recorded in each pack manifest).

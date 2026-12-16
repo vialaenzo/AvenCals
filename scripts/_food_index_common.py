@@ -137,7 +137,7 @@ def emit_barcode_pack(
     out_dir: Path,
 ) -> tuple[Path, Path]:
     """Gzip [db_path] into ``<pack-id>-<version>.sqlite.gz`` and write the manifest
-    JSON (``sha256``/``bytes`` describe the ``.gz``; ``url`` is the Codeberg
+    JSON (``sha256``/``bytes`` describe the ``.gz``; ``url`` is the GitHub
     release asset location by the naming contract). Returns (gz, manifest)."""
     import gzip
 
@@ -156,7 +156,7 @@ def emit_barcode_pack(
         "license": license_text,
         "source": source,
         "url": (
-            f"https://codeberg.org/fitguy/chompass/releases/download/"
+            f"https://github.com/vialaenzo/AvenCals/releases/download/"
             f"offline-index-{version}/{pack_id}-{version}.sqlite.gz"
         ),
     }
