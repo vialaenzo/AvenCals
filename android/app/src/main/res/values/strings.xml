@@ -3175,4 +3175,9 @@
     <string name="settings_notif_checkin_item_desc">Monday, in the check-in with the photo</string>
     <string name="settings_notif_checkin_time">Monday check-in time</string>
     <string name="settings_notif_checkin_background_hint">Turn on Health → Background sync so the check-in sees a scale weigh-in before you open AvenCals.</string>
+    <!-- AvenCals: share of the day's steps taken during watch workouts (display only) -->
+    <string name="home_steps_in_run">of which %1$s while running</string>
+    <string name="home_steps_in_walk">of which %1$s on a walk</string>
+    <string name="home_steps_in_hike">of which %1$s on a hike</string>
+    <string name="home_steps_in_workouts">of which %1$s in workouts</string>
 </resources>

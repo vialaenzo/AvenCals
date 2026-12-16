@@ -1,5 +1,7 @@
 package app.chompass.ui.home
 
+import androidx.annotation.StringRes
+import app.chompass.models.WatchWorkout
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -225,9 +227,12 @@ internal fun StepsTrackerRow(
     steps: Long,
     goal: Int,
     modifier: Modifier = Modifier,
+    /** AvenCals: the day's watch workouts, for « dont 2 283 en course » (a share, never added). */
+    workouts: List<WatchWorkout> = emptyList(),
 ) {
     val colors = AvenTheme.colors
     val progress = if (goal > 0) (steps.toFloat() / goal).coerceIn(0f, 1f) else 0f
+    val share = workoutStepsShare(workouts, steps)
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(TrackerRowGap)) {
         TrackerRowHeader(
             label = stringResource(R.string.home_steps_label),
@@ -235,7 +240,38 @@ internal fun StepsTrackerRow(
             goal = if (goal > 0) LocaleFormat.integer(goal) else null,
         )
         if (goal > 0) AvenTrackerBar(progress = progress, color = colors.primary)
+        if (share != null) {
+            Text(
+                stringResource(workoutStepsLabel(share.type), LocaleFormat.integer(share.steps)),
+                style = AvenType.caption.tabular(),
+                color = colors.onSurfaceVariant,
+                maxLines = 1,
+            )
+        }
     }
+}
+
+/** Steps of the day's watch workouts, with their type when they share one (null = mixed). */
+internal data class WorkoutStepsShare(val steps: Long, val type: String?)
+
+/**
+ * The part of [daySteps] taken during watch workouts, or null when there is none to show.
+ * Capped at the day total: both come from the same deduplicated Health Connect counts.
+ */
+internal fun workoutStepsShare(workouts: List<WatchWorkout>, daySteps: Long): WorkoutStepsShare? {
+    val counted = workouts.filter { (it.steps ?: 0L) > 0L }
+    if (counted.isEmpty() || daySteps <= 0L) return null
+    val steps = counted.sumOf { it.steps ?: 0L }.coerceAtMost(daySteps)
+    val type = counted.map { it.type }.distinct().singleOrNull()
+    return WorkoutStepsShare(steps, type)
+}
+
+@StringRes
+private fun workoutStepsLabel(type: String?): Int = when (type) {
+    WatchWorkout.TYPE_RUNNING -> R.string.home_steps_in_run
+    WatchWorkout.TYPE_WALKING -> R.string.home_steps_in_walk
+    WatchWorkout.TYPE_HIKING -> R.string.home_steps_in_hike
+    else -> R.string.home_steps_in_workouts
 }
 
 /** Gap between a « Suivis » row's lines (mockup `A.trackRow` column, 6). */

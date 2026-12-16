@@ -1050,6 +1050,7 @@ fun HomeScreen(
                                     StepsTrackerRow(
                                         steps = ui.activitySnapshot.steps,
                                         goal = ui.homeDisplay.stepGoal,
+                                        workouts = ui.activitySnapshot.workouts,
                                     )
                                 },
                             )
