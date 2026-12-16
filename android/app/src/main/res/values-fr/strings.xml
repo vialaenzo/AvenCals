@@ -1761,7 +1761,7 @@
     <string name="settings_sync_blurb">Synchronisation facultative hébergée par l\'utilisateur. Pointez Android et la PWA vers le même fichier WebDAV (par exemple Nextcloud), ou partagez un JSON de synchronisation. AvenCals n\'exécute pas de serveur de synchronisation. Les clés API et les photos d\'aliments ne sont pas incluses.</string>
     <string name="settings_sync_now">Synchroniser maintenant</string>
     <string name="settings_local_backup_section">Sauvegarde locale</string>
-    <string name="settings_local_backup_blurb">Enregistre une copie de votre journal et de vos mesures dans un fichier. AvenCals écrit Chompass-sync.json dans le dossier choisi et le remplace à chaque sauvegarde. Les photos ne sont pas incluses. Pour restaurer, utilisez « Importer le JSON de synchronisation ».</string>
+    <string name="settings_local_backup_blurb">Enregistre une copie de votre journal et de vos mesures dans un fichier. AvenCals écrit AvenCals-sync.json dans le dossier choisi et le remplace à chaque sauvegarde. Les photos ne sont pas incluses. Pour restaurer, utilisez « Importer le JSON de synchronisation ».</string>
     <string name="settings_local_backup_enable">Activer la sauvegarde locale</string>
     <string name="settings_local_backup_folder">Dossier</string>
     <string name="settings_local_backup_no_folder">Aucun dossier choisi</string>

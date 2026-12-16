@@ -1839,7 +1839,7 @@ export class SettingsView extends HTMLElement {
     const status = /** @type {HTMLElement|null} */ (this.querySelector("#sync-status"));
     this.querySelector("#export-sync")?.addEventListener("click", async () => {
       const doc = await buildLocalSyncDocument();
-      await downloadJson(doc, `Chompass-sync-${new Date().toISOString().slice(0, 10)}.json`);
+      await downloadJson(doc, `AvenCals-sync-${new Date().toISOString().slice(0, 10)}.json`);
       if (status) status.textContent = t("settings.sync.exported");
     });
     this.querySelector("#import-sync")?.addEventListener("change", async (ev) => {
@@ -2361,13 +2361,13 @@ export class SettingsView extends HTMLElement {
       .filter((n) => n.date >= dateRange.start && n.date <= dateRange.end)
       .map((n) => ({ date: n.date, text: n.text }));
     if (format === "csv") {
-      await downloadText(exportDiaryCsv(entries), `Chompass-Food-Diary-${dateRange.start}_to_${dateRange.end}.csv`, "text/csv");
+      await downloadText(exportDiaryCsv(entries), `AvenCals-Food-Diary-${dateRange.start}_to_${dateRange.end}.csv`, "text/csv");
       return;
     }
     if (format === "md") {
       await downloadText(
         exportDiaryMarkdown(entries, dateRange, targets, notes),
-        `Chompass-Food-Diary-${dateRange.start}_to_${dateRange.end}.md`,
+        `AvenCals-Food-Diary-${dateRange.start}_to_${dateRange.end}.md`,
         "text/markdown"
       );
       return;
@@ -2386,18 +2386,18 @@ export class SettingsView extends HTMLElement {
     }
     const untracked = await untrackedDays.all();
     const doc = exportDiary({ entries, targets: targetsByDay, dateRange, notes, untrackedDays: untracked });
-    await downloadJson(doc, `Chompass-Food-Diary-${dateRange.start}_to_${dateRange.end}.json`);
+    await downloadJson(doc, `AvenCals-Food-Diary-${dateRange.start}_to_${dateRange.end}.json`);
   }
 
   async onExportBodyMetrics() {
     const format = /** @type {HTMLSelectElement|null} */ (this.querySelector("#body-format"))?.value || "json";
     const [w, bf, m] = await Promise.all([weights.all(), bodyFat.all(), measurements.all()]);
     if (format === "csv") {
-      await downloadText(exportBodyMetricsCsv({ weights: w, bodyFat: bf, measurements: m }), "Chompass-Body-Metrics.csv", "text/csv");
+      await downloadText(exportBodyMetricsCsv({ weights: w, bodyFat: bf, measurements: m }), "AvenCals-Body-Metrics.csv", "text/csv");
       return;
     }
     const doc = exportBodyMetrics({ weights: w, bodyFat: bf, measurements: m });
-    await downloadJson(doc, `Chompass-Weight-Import.json`);
+    await downloadJson(doc, `AvenCals-Weight-Import.json`);
   }
 
   async onImportDiary(ev) {

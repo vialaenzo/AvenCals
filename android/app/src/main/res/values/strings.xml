@@ -2026,7 +2026,7 @@
     <string name="import_sync_title">Import sync JSON</string>
     <string name="settings_sync_now">Sync now</string>
     <string name="settings_local_backup_section">Local backup</string>
-    <string name="settings_local_backup_blurb">Save a copy of your diary and body data to a file. AvenCals writes Chompass-sync.json in the folder you choose and replaces it on each backup. Photos are not included. Use Import sync JSON to restore it.</string>
+    <string name="settings_local_backup_blurb">Save a copy of your diary and body data to a file. AvenCals writes AvenCals-sync.json in the folder you choose and replaces it on each backup. Photos are not included. Use Import sync JSON to restore it.</string>
     <string name="settings_local_backup_enable">Enable local backup</string>
     <string name="settings_local_backup_folder">Folder</string>
     <string name="settings_local_backup_no_folder">No folder chosen</string>

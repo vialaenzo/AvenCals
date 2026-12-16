@@ -29,7 +29,7 @@ enum class BodyMetricsFormat(val label: String, val ext: String, val mime: Strin
  * 1.0 export and older importers keep working.
  */
 object BodyMetricsExporter {
-    const val APP_NAME = "Chompass"
+    const val APP_NAME = "AvenCals"
     const val KIND = "body_metrics"
     const val FORMAT_VERSION = "1.0"
 
@@ -85,7 +85,7 @@ object BodyMetricsExporter {
             BodyMetricsFormat.JSON -> json(weights, bodyFats, measurements, scaleRows)
             BodyMetricsFormat.CSV -> csv(weights, bodyFats, measurements, scaleRows)
         }
-        return "Chompass-Body-Metrics.${format.ext}" to content
+        return "AvenCals-Body-Metrics.${format.ext}" to content
     }
 
     // --- CSV (long format, backwards compatible with the 1.7 export) ---

@@ -68,7 +68,7 @@ object DiaryImporter {
             ?: return DiaryImportResult.UnsupportedFormat("missing export metadata")
         val appRaw = export["app"]?.asString().orEmpty().trim()
         val app = appRaw.lowercase()
-        if (app != "chompass" && app != "fud ai" && app != "nofud") {
+        if (app != "avencals" && app != "chompass" && app != "fud ai" && app != "nofud") {
             return DiaryImportResult.UnsupportedFormat(
                 if (appRaw.isEmpty()) "missing app" else "unrecognized app \"$appRaw\"",
             )

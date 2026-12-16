@@ -453,7 +453,7 @@ export function exportSyncDocument(input) {
 
   return {
     export: {
-      app: "Chompass",
+      app: "AvenCals",
       kind: SYNC_KIND,
       // 1.4 only when photo refs are actually in the doc — older clients accept
       // at most 1.3, so a 1.4 stamp without photos would lock them out. 1.5 iff
@@ -716,7 +716,7 @@ export function parseSyncDocument(doc) {
     throw new UnsupportedSyncFormatError("Missing export header");
   }
   const app = String(exp.app ?? "").trim().toLowerCase();
-  if (app !== "chompass" && app !== "nofud" && app !== "fud ai") {
+  if (app !== "avencals" && app !== "chompass" && app !== "nofud" && app !== "fud ai") {
     throw new UnsupportedSyncFormatError(`Unsupported app: ${exp.app}`);
   }
   if (exp.kind !== SYNC_KIND) {

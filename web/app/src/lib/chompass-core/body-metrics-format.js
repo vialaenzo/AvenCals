@@ -126,7 +126,7 @@ export function exportBodyMetrics({ weights, bodyFat, measurements, bodyComposit
   /** @type {any} */
   const doc = {
     export: {
-      app: "Chompass",
+      app: "AvenCals",
       kind: BODY_METRICS_KIND,
       // 1.1 iff composition rows ride along; otherwise byte-identical to the 1.0 shape.
       format_version: bodyComposition.length > 0
@@ -164,7 +164,7 @@ export async function importBodyMetrics(doc) {
   const exp = doc?.export;
   if (!exp || typeof exp.app !== "string") throw new UnsupportedFormatError("missing export.app");
   const app = exp.app.trim().toLowerCase();
-  if (app !== "chompass" && app !== "nofud" && app !== "fud ai") throw new UnsupportedFormatError(`unrecognized app "${exp.app}"`);
+  if (app !== "avencals" && app !== "chompass" && app !== "nofud" && app !== "fud ai") throw new UnsupportedFormatError(`unrecognized app "${exp.app}"`);
   if (exp.kind !== BODY_METRICS_KIND) throw new UnsupportedFormatError(`unrecognized kind "${exp.kind}"`);
   if (!BODY_METRICS_SUPPORTED_VERSIONS.includes(exp.format_version)) {
     throw new UnsupportedFormatError(`unsupported format_version "${exp.format_version}"`);
