@@ -27,6 +27,8 @@ import { prefs } from "./db.js";
  *   activity?: Record<string, any>,
  *   recovery?: Record<string, any>,
  *   goals?: Record<string, any>,
+ *   days?: { date: string, kcal?: number|null, targetKcal?: number|null, untracked?: boolean, steps?: number|null }[],
+ *   version?: number,
  * }} WeeklyReview
  */
 
@@ -63,260 +65,220 @@ export async function loadWeeklyReviewRows() {
 }
 
 /**
- * @typedef {{ label: string, value: string, detail?: string|null }} ReviewRow
- * @typedef {{ titleKey: string, rows: ReviewRow[] }} ReviewSection
+ * @typedef {{ icon: string, tone?: string, label: string, value?: string|null, detail?: string|null }} ReviewRow
  * @typedef {{
  *   t: (key: string, vars?: Record<string, any>) => string,
+ *   tp: (key: string, count: number, vars?: Record<string, any>) => string,
  *   num: (value: number, digits?: number) => string,
  *   shortDay: (iso: string) => string,
+ *   dayMonth: (iso: string) => string,
  *   weightUnit: "kg"|"lb",
  * }} ReviewFormat
  */
 
-const LB_PER_KG = 2.2046226218;
-const MINUS = "−";
-const SEP = " · ";
+export const LB_PER_KG = 2.2046226218;
+export const MINUS = "−";
+export const SEP = " · ";
+/** A logged day within this share of its calorie target counts as « in target » (Android TARGET_TOLERANCE). */
+export const TARGET_TOLERANCE = 0.1;
+/** Days after the Monday still counted as its weigh-in (Android WEIGH_IN_DAYS_AFTER). */
+export const WEIGH_IN_DAYS_AFTER = 2;
 
 /**
- * The review's sections with only the lines that have data, empty sections left out —
- * mirrors Android ReviewRows.kt so both apps show the same Bilan.
- * @param {WeeklyReview} review
- * @param {ReviewFormat} f
- * @returns {ReviewSection[]}
+ * Real change against the chosen pace, as Android `WeeklyReviewCalculator.paceDiff`: 0 within
+ * 0.2 kg of it, 1 further in the goal's direction (faster), −1 behind (slower); null without a pace.
+ * @param {number} deltaKg
+ * @param {number|null|undefined} targetWeeklyKg
+ * @returns {-1|0|1|null}
  */
-export function reviewSections(review, f) {
+export function paceDiff(deltaKg, targetWeeklyKg) {
+  if (targetWeeklyKg == null || targetWeeklyKg === 0) return null;
+  const gap = deltaKg - targetWeeklyKg;
+  if (Math.abs(gap) <= 0.2) return 0;
+  const faster = targetWeeklyKg < 0 ? gap < 0 : gap > 0;
+  return faster ? 1 : -1;
+}
+
+/**
+ * How a change reads: arrow direction and tone (`good`, `warn`, or `flat` under [flat]).
+ * @param {number} value
+ * @param {boolean} goodWhenDown
+ * @param {number} flat
+ * @returns {{ dir: "up"|"down"|"flat", tone: "good"|"warn"|"flat" }}
+ */
+export function deltaTone(value, goodWhenDown, flat) {
+  if (Math.abs(value) < flat) return { dir: "flat", tone: "flat" };
+  const good = goodWhenDown ? value <= 0 : value >= 0;
+  return { dir: value < 0 ? "down" : "up", tone: good ? "good" : "warn" };
+}
+
+/**
+ * Share of the way from the first weigh-in to the goal weight, 0–1; null without both ends.
+ * @param {number|null|undefined} start
+ * @param {number} current
+ * @param {number|null|undefined} goal
+ */
+export function goalProgress(start, current, goal) {
+  if (start == null || goal == null || Math.abs(start - goal) <= 0.05) return null;
+  return Math.min(1, Math.max(0, (start - current) / (start - goal)));
+}
+
+/**
+ * Weigh-ins of the last Mondays up to [monday] (at most 9), oldest first.
+ * @param {WeeklyReviewRow[]} rows newest first
+ * @param {string} monday
+ * @returns {{ monday: string, kg: number }[]}
+ */
+export function mondayCurve(rows, monday) {
+  return rows
+    .filter((r) => r.monday <= monday)
+    .slice(0, 9)
+    .map((r) => ({ monday: r.monday, kg: r.review.body?.weightKg }))
+    .filter((p) => typeof p.kg === "number")
+    .map((p) => ({ monday: p.monday, kg: /** @type {number} */ (p.kg) }))
+    .reverse();
+}
+
+/**
+ * The week's bars: each day's height share of the tallest value and its state — `in` within
+ * ±10 % of its target, `over` above it, `off` otherwise, `none` when nothing was logged.
+ * @param {WeeklyReview} review
+ * @returns {{ target: number|null, max: number, days: { date: string, kcal: number|null, state: "in"|"off"|"over"|"none", share: number, steps: number|null }[] }}
+ */
+export function dayBars(review) {
+  const days = Array.isArray(review.days) ? review.days : [];
+  const targets = days.map((d) => d.targetKcal).filter((v) => typeof v === "number" && v > 0);
+  const target = review.food?.avgTargetKcal ?? (targets.length ? Math.round(targets.reduce((a, b) => a + b, 0) / targets.length) : null);
+  const max = Math.max(1, ...days.map((d) => (typeof d.kcal === "number" ? d.kcal : 0)), target ? Math.round(target * 1.25) : 0);
+  return {
+    target,
+    max,
+    days: days.map((d) => {
+      const kcal = typeof d.kcal === "number" ? d.kcal : null;
+      const t = d.targetKcal ?? target;
+      /** @type {"in"|"off"|"over"|"none"} */
+      let state = "none";
+      if (kcal != null) {
+        state = t && kcal > t * (1 + TARGET_TOLERANCE) ? "over" : t && Math.abs(kcal - t) <= t * TARGET_TOLERANCE ? "in" : "off";
+      }
+      return { date: d.date, kcal, state, share: kcal != null ? kcal / max : 0.5, steps: typeof d.steps === "number" ? d.steps : null };
+    }),
+  };
+}
+
+/**
+ * Number formatting shared by the rows and the page.
+ * @param {ReviewFormat} f
+ */
+export function reviewUnits(f) {
   const { t, num } = f;
   const lb = f.weightUnit === "lb";
   const unit = lb ? "lb" : "kg";
   /** @param {number} kg */
-  const weight = (kg) => `${num(lb ? kg * LB_PER_KG : kg, 1)} ${unit}`;
-  /** @param {number} kg */
-  const weightDelta = (kg) => {
-    const v = lb ? kg * LB_PER_KG : kg;
-    const r = Math.abs(v) < 0.05 ? 0 : v;
-    return `${r > 0 ? "+" : r < 0 ? MINUS : ""}${num(Math.abs(r), 1)} ${unit}`;
+  const toUnit = (kg) => (lb ? kg * LB_PER_KG : kg);
+  return {
+    unit,
+    toUnit,
+    /** @param {number} kg */
+    weight: (kg) => `${num(toUnit(kg), 1)} ${unit}`,
+    /** @param {number} kg */
+    weightAbs: (kg) => `${num(Math.abs(toUnit(kg)), 1)} ${unit}`,
+    /** @param {number} kg */
+    weightDelta: (kg) => {
+      const v = toUnit(kg);
+      const r = Math.abs(v) < 0.05 ? 0 : v;
+      return `${r > 0 ? "+" : r < 0 ? MINUS : ""}${num(Math.abs(r), 1)} ${unit}`;
+    },
+    /** @param {number} v */
+    signedInt: (v) => (v > 0 ? `+${num(v, 0)}` : v < 0 ? `${MINUS}${num(-v, 0)}` : "0"),
+    /** @param {number} kcal */
+    kcal: (kcal) => t("review.kcal", { value: num(kcal, 0) }),
+    /** @param {number} m */
+    hm: (m) => `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, "0")}`,
+    /** @param {number} s seconds per km */
+    pace: (s) => {
+      const sec = lb ? Math.floor(s * 1.609344) : s;
+      return `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")} ${lb ? "/mi" : "/km"}`;
+    },
+    /** @param {number} m */
+    distance: (m) => (lb ? `${num(m / 1609.344, 1)} mi` : `${num(m / 1000, 1)} km`),
+    /** @param {string} key @param {number} count @param {Record<string, any>} [vars] */
+    plural: (key, count, vars = {}) => f.tp(key, count, vars),
   };
-  /** @param {number} v */
-  const signedInt = (v) => (v > 0 ? `+${num(v, 0)}` : v < 0 ? `${MINUS}${num(-v, 0)}` : "0");
-  /** @param {number} kcal */
-  const kcal = (kcal) => t("review.kcal", { value: num(kcal, 0) });
-  /** @param {string} s */
-  const perDay = (s) => t("review.per_day", { value: s });
-  /** @param {(string|null|undefined|false)[]} parts */
-  const join = (parts, sep = SEP) => parts.filter(Boolean).join(sep) || null;
+}
+
+/**
+ * Sleep and resting heart rate, when the watch writes them.
+ * @param {WeeklyReview} review
+ * @param {ReviewFormat} f
+ * @returns {ReviewRow[]}
+ */
+export function recoveryRows(review, f) {
+  const { t } = f;
+  const u = reviewUnits(f);
+  const r = review.recovery ?? {};
   /** @param {number} m */
   const clock = (m) => {
     const x = ((m % 1440) + 1440) % 1440;
     return `${String(Math.floor(x / 60)).padStart(2, "0")}:${String(x % 60).padStart(2, "0")}`;
   };
-  /** @param {number} m */
-  const hm = (m) => `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, "0")}`;
-  /** @param {number} s */
-  const pace = (s) => {
-    const sec = lb ? Math.floor(s * 1.609344) : s;
-    return `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")} ${lb ? "/mi" : "/km"}`;
-  };
-  /** @param {number} m */
-  const distance = (m) => (lb ? `${num(m / 1609.344, 1)} mi` : `${num(m / 1000, 1)} km`);
-  /** @param {string} key @param {number} count @param {Record<string, any>} [vars] */
-  const plural = (key, count, vars = {}) => t(`${key}_${count === 1 ? "one" : "other"}`, { count, ...vars });
-
-  const b = review.body ?? {};
-  const fd = review.food ?? {};
-  const a = review.activity ?? {};
-  const w = a.workouts ?? {};
-  const r = review.recovery ?? {};
-  const g = review.goals ?? {};
-
   /** @type {ReviewRow[]} */
-  const body = [];
-  if (b.weightKg != null) {
-    body.push({
-      label: t("review.weight"),
-      value: weight(b.weightKg),
-      detail: join([
-        b.previousWeightKg != null && t("review.vs_last_monday", { value: weightDelta(b.weightKg - b.previousWeightKg) }),
-        b.fourWeeksWeightKg != null && t("review.in_four_weeks", { value: weightDelta(b.weightKg - b.fourWeeksWeightKg) }),
-        b.weightDate && b.weightDate !== review.monday && t("review.weighed_on", { date: f.shortDay(b.weightDate) }),
-      ]),
-    });
-    if (b.goalWeightKg != null) {
-      body.push({
-        label: t("review.goal_weight"),
-        value: weight(b.goalWeightKg),
-        detail: join([
-          t("review.left_to_goal", { value: weight(Math.abs(b.weightKg - b.goalWeightKg)) }),
-          b.targetWeeklyKg && t("review.chosen_pace", { value: weightDelta(b.targetWeeklyKg) }),
-        ]),
-      });
-    }
-  }
-  if (b.bodyFatPct != null) {
-    body.push({
-      label: t("review.body_fat"),
-      value: `${num(b.bodyFatPct, 1)} %`,
-      detail: join([
-        b.fatMassKg != null && weight(b.fatMassKg),
-        b.fatMassKg != null && b.previousFatMassKg != null && t("review.vs_last_monday", { value: weightDelta(b.fatMassKg - b.previousFatMassKg) }),
-      ]),
-    });
-  }
-  if (b.leanMassKg != null) {
-    body.push({
-      label: t("review.lean_mass"),
-      value: weight(b.leanMassKg),
-      detail: join([
-        b.previousLeanMassKg != null && t("review.vs_last_monday", { value: weightDelta(b.leanMassKg - b.previousLeanMassKg) }),
-        t(b.leanMassMeasured ? "review.lean_measured" : "review.lean_derived"),
-      ]),
-    });
-  }
-  if (b.bodyWaterKg != null) body.push({ label: t("review.body_water"), value: weight(b.bodyWaterKg) });
-  if (b.boneMassKg != null) body.push({ label: t("review.bone_mass"), value: weight(b.boneMassKg) });
-  if (b.bmrAppKcal != null) {
-    body.push({
-      label: t("review.bmr"),
-      value: kcal(b.bmrAppKcal),
-      detail: join([t("review.bmr_app"), b.bmrScaleKcal != null && t("review.bmr_scale", { value: num(b.bmrScaleKcal, 0) })]),
-    });
-  } else if (b.bmrScaleKcal != null) {
-    body.push({ label: t("review.bmr"), value: kcal(b.bmrScaleKcal), detail: t("review.bmr_scale_only") });
-  }
-
-  /** @type {ReviewRow[]} */
-  const food = [];
-  const daysLogged = fd.daysLogged ?? 0;
-  const daysUntracked = fd.daysUntracked ?? 0;
-  if (fd.avgKcal != null) {
-    food.push({
-      label: t("review.calories"),
-      value: perDay(kcal(fd.avgKcal)),
-      detail: join([
-        fd.avgTargetKcal != null && t("review.target", { value: kcal(fd.avgTargetKcal) }),
-        plural("review.days_in_target", fd.daysInTarget ?? 0, { total: daysLogged }),
-      ]),
-    });
-  }
-  if (daysLogged > 0 || daysUntracked > 0) {
-    food.push({
-      label: t("review.days_logged"),
-      value: t("review.x_of_7", { count: daysLogged }),
-      detail: daysUntracked > 0 ? plural("review.days_untracked", daysUntracked) : null,
-    });
-  }
-  if (fd.proteinAvgG != null) {
-    food.push({
-      label: t("review.protein"),
-      value: t("review.g_per_day", { value: fd.proteinAvgG }),
-      detail: join([
-        fd.proteinPerKg != null && t("review.g_per_kg", { value: num(fd.proteinPerKg, 1) }),
-        fd.proteinTargetG != null && plural("review.protein_target", fd.proteinDaysHit ?? 0, { target: fd.proteinTargetG }),
-      ]),
-    });
-  }
-  if (fd.carbsAvgG != null) {
-    food.push({ label: t("review.carbs"), value: t("review.g_per_day", { value: fd.carbsAvgG }), detail: fd.carbsTargetG != null ? t("review.target", { value: `${fd.carbsTargetG} g` }) : null });
-  }
-  if (fd.fatAvgG != null) {
-    food.push({ label: t("review.fat"), value: t("review.g_per_day", { value: fd.fatAvgG }), detail: fd.fatTargetG != null ? t("review.target", { value: `${fd.fatTargetG} g` }) : null });
-  }
-  if (fd.fiberAvgG != null) food.push({ label: t("review.fiber"), value: perDay(`${num(fd.fiberAvgG, 1)} g`) });
-  if (fd.highestDay) food.push({ label: t("review.highest_day"), value: kcal(fd.highestDay.kcal), detail: f.shortDay(fd.highestDay.date) });
-  if (fd.lowestDay) food.push({ label: t("review.lowest_day"), value: kcal(fd.lowestDay.kcal), detail: f.shortDay(fd.lowestDay.date) });
-  if (fd.energyBalanceKcal != null) {
-    food.push({
-      label: t("review.energy_balance"),
-      value: t("review.kcal", { value: signedInt(fd.energyBalanceKcal) }),
-      detail: join([
-        fd.theoreticalChangeKg != null && t("review.theoretical_change", { value: weightDelta(fd.theoreticalChangeKg) }),
-        b.weightKg != null && b.previousWeightKg != null && t("review.real_change", { value: weightDelta(b.weightKg - b.previousWeightKg) }),
-      ]),
-    });
-  }
-  if (fd.caffeineAvgMg != null) food.push({ label: t("review.caffeine"), value: perDay(`${fd.caffeineAvgMg} mg`) });
-  if (fd.nicotineAvgCount != null) food.push({ label: t("review.nicotine"), value: perDay(num(fd.nicotineAvgCount, 1)) });
-
-  /** @type {ReviewRow[]} */
-  const activity = [];
-  if (a.stepsAvg != null) {
-    activity.push({
-      label: t("review.steps"),
-      value: perDay(num(a.stepsAvg, 0)),
-      detail: join([
-        a.stepsTotal != null && t("review.total", { value: num(a.stepsTotal, 0) }),
-        a.previousStepsAvg != null && t("review.vs_previous_week", { value: signedInt(a.stepsAvg - a.previousStepsAvg) }),
-        a.stepGoal != null && plural("review.days_over_goal", a.daysOverStepGoal ?? 0, { goal: num(a.stepGoal, 0) }),
-      ]),
-    });
-  }
-  if (a.activeAvgKcal != null) {
-    activity.push({
-      label: t("review.active"),
-      value: perDay(kcal(a.activeAvgKcal)),
-      detail: a.previousActiveAvgKcal != null ? t("review.vs_previous_week", { value: signedInt(a.activeAvgKcal - a.previousActiveAvgKcal) }) : null,
-    });
-  }
-  if ((w.count ?? 0) > 0) {
-    const best = w.bestRunPaceSecPerKm != null && w.avgRunPaceSecPerKm != null && w.bestRunPaceSecPerKm < w.avgRunPaceSecPerKm
-      ? t("review.best_pace", { value: pace(w.bestRunPaceSecPerKm) })
-      : null;
-    activity.push({
-      label: t("review.watch_workouts"),
-      value: num(w.count, 0),
-      detail: join([
-        `${w.durationMin ?? 0} min`,
-        (w.distanceM ?? 0) > 0 && distance(w.distanceM),
-        (w.activeKcal ?? 0) > 0 && kcal(w.activeKcal),
-        w.avgRunPaceSecPerKm != null && join([t("review.run_pace", { value: pace(w.avgRunPaceSecPerKm) }), best], " "),
-        w.avgHeartRate != null && t("manual_active.watch_heart_rate_avg", { avg: w.avgHeartRate }),
-      ]),
-    });
-  }
-  if ((a.openGymCount ?? 0) > 0) {
-    activity.push({ label: t("review.opengym"), value: num(a.openGymCount, 0), detail: (a.openGymKcal ?? 0) > 0 ? kcal(a.openGymKcal) : null });
-  }
-
-  /** @type {ReviewRow[]} */
-  const recovery = [];
+  const rows = [];
   if (r.sleepAvgMin != null) {
-    recovery.push({
+    rows.push({
+      icon: "bedtime",
       label: t("review.sleep"),
-      value: hm(r.sleepAvgMin),
-      detail: join([
-        r.previousSleepAvgMin != null && t("review.vs_previous_week", { value: `${signedInt(r.sleepAvgMin - r.previousSleepAvgMin)} min` }),
+      value: u.hm(r.sleepAvgMin),
+      detail: [
+        r.previousSleepAvgMin != null && t("review.vs_previous_week", { value: `${u.signedInt(r.sleepAvgMin - r.previousSleepAvgMin)} min` }),
         r.bedtimeAvgMin != null && t("review.bedtime", { value: clock(r.bedtimeAvgMin) }),
         r.wakeAvgMin != null && t("review.wake", { value: clock(r.wakeAvgMin) }),
-      ]),
+      ].filter(Boolean).join(SEP) || null,
     });
   }
   if (r.restingHrAvg != null) {
-    recovery.push({
+    rows.push({
+      icon: "monitorHeart",
       label: t("review.resting_hr"),
       value: `${r.restingHrAvg} bpm`,
-      detail: r.previousRestingHrAvg != null ? t("review.vs_previous_week", { value: signedInt(r.restingHrAvg - r.previousRestingHrAvg) }) : null,
+      detail: r.previousRestingHrAvg != null ? t("review.vs_previous_week", { value: u.signedInt(r.restingHrAvg - r.previousRestingHrAvg) }) : null,
     });
   }
+  return rows;
+}
 
+/**
+ * This week's calorie target change and its reason, the macro targets and the streak.
+ * @param {WeeklyReview} review
+ * @param {ReviewFormat} f
+ * @returns {ReviewRow[]}
+ */
+export function goalRows(review, f) {
+  const { t } = f;
+  const u = reviewUnits(f);
+  const g = review.goals ?? {};
   /** @type {ReviewRow[]} */
-  const goals = [];
+  const rows = [];
   if (g.caloriesAfter != null) {
     const changed = g.caloriesBefore != null && g.caloriesBefore !== g.caloriesAfter;
-    goals.push({
+    rows.push({
+      icon: "tune",
       label: t("review.calorie_goal"),
-      value: kcal(g.caloriesAfter),
-      detail: join([changed ? t("review.goal_changed", { value: kcal(g.caloriesBefore) }) : t("review.goal_unchanged"), g.adjustmentReason], "\n"),
+      value: u.kcal(g.caloriesAfter),
+      detail: [changed ? t("review.goal_changed", { value: u.kcal(g.caloriesBefore) }) : t("review.goal_unchanged"), g.adjustmentReason].filter(Boolean).join(SEP),
     });
   }
   if (g.proteinG != null || g.carbsG != null || g.fatG != null) {
-    goals.push({ label: t("review.macro_goals"), value: t("review.macros_value", { p: g.proteinG ?? 0, c: g.carbsG ?? 0, f: g.fatG ?? 0 }) });
+    rows.push({ icon: "pieChart", label: t("review.macro_goals"), value: null, detail: t("review.macros_value", { p: g.proteinG ?? 0, c: g.carbsG ?? 0, f: g.fatG ?? 0 }) });
   }
-  if (g.streakDays != null) goals.push({ label: t("review.streak"), value: plural("review.days", g.streakDays) });
-
-  return [
-    { titleKey: "review.section_body", rows: body },
-    { titleKey: "review.section_food", rows: food },
-    { titleKey: "review.section_activity", rows: activity },
-    { titleKey: "review.section_recovery", rows: recovery },
-    { titleKey: "review.section_goals", rows: goals },
-  ].filter((s) => s.rows.length > 0);
+  if (g.streakDays != null) {
+    rows.push({
+      icon: "flame",
+      tone: "kcal",
+      label: t("review.streak"),
+      value: u.plural("review.days", g.streakDays),
+      detail: t("review.streak_until", { date: f.dayMonth(review.weekEnd) }),
+    });
+  }
+  return rows;
 }
