@@ -3191,59 +3191,35 @@
     <string name="review_duration_hm" translatable="false">%1$d h %2$02d</string>
     <!-- AvenCals « Bilan » tab -->
     <string name="nav_review">Review</string>
-    <string name="review_week_range">Week of %1$s to %2$s</string>
     <string name="review_empty_title">No review yet</string>
     <string name="review_empty_text">Every Monday, AvenCals sums up the week before: your weigh-in, what you ate, your activity and your sleep. The first one appears after a week of logging.</string>
-    <string name="review_section_summary">In short</string>
-    <string name="review_section_body">Body</string>
     <string name="review_section_food">Food</string>
     <string name="review_section_activity">Activity</string>
     <string name="review_section_recovery">Recovery</string>
     <string name="review_section_goals">Goals</string>
-    <string name="review_no_photo">No progress photo this Monday</string>
     <string name="review_photo_this_monday">This Monday</string>
-    <string name="review_photo_weeks_before">%1$d wk before</string>
-    <string name="review_vs_last_monday">%1$s vs last Monday</string>
-    <string name="review_in_four_weeks">%1$s in 4 weeks</string>
-    <string name="review_weighed_on">weighed on %1$s</string>
-    <string name="review_weight">Weight</string>
-    <string name="review_goal_weight">Goal weight</string>
-    <string name="review_chosen_pace">chosen pace %1$s/week</string>
     <string name="review_left_to_goal">%1$s to go</string>
     <string name="review_body_fat">Body fat</string>
     <string name="review_lean_mass">Lean mass</string>
-    <string name="review_lean_measured">measured by the scale</string>
-    <string name="review_lean_derived">from weight and body fat</string>
     <string name="review_body_water">Body water</string>
     <string name="review_bone_mass">Bone mass</string>
     <string name="review_bmr">Basal metabolic rate</string>
     <string name="review_bmr_app">AvenCals</string>
-    <string name="review_bmr_scale">scale: %1$s kcal</string>
     <string name="review_bmr_scale_only">from the scale</string>
-    <string name="review_target">target %1$s</string>
     <string name="review_calories">Calories</string>
     <string name="review_per_day">%1$s/day</string>
-    <string name="review_days_logged">Days logged</string>
-    <string name="review_x_of_7">%1$d of 7</string>
     <string name="review_g_per_kg">%1$s g/kg</string>
     <string name="review_protein">Protein</string>
-    <string name="review_g_per_day">%1$d g/day</string>
     <string name="review_carbs">Carbs</string>
     <string name="review_fat">Fat</string>
     <string name="review_fiber">Fibre</string>
-    <string name="review_highest_day">Highest day</string>
-    <string name="review_lowest_day">Lowest day</string>
-    <string name="review_real_change">actual %1$s</string>
     <string name="review_theoretical_change">%1$s in theory</string>
-    <string name="review_energy_balance">Energy balance</string>
     <string name="review_caffeine">Caffeine</string>
     <string name="review_nicotine">Nicotine</string>
     <string name="review_total">%1$s in total</string>
     <string name="review_vs_previous_week">%1$s vs the week before</string>
     <string name="review_steps">Steps</string>
     <string name="review_active">Active burn</string>
-    <string name="review_best_pace">(best %1$s)</string>
-    <string name="review_run_pace">run pace %1$s</string>
     <string name="review_watch_workouts">Watch workouts</string>
     <string name="review_opengym">OpenGym sessions</string>
     <string name="review_bedtime">bed %1$s</string>
@@ -3257,19 +3233,64 @@
     <string name="review_macros_value">P %1$d g · C %2$d g · F %3$d g</string>
     <string name="review_streak">Logging streak</string>
     <string name="review_kcal" translatable="false">%1$s kcal</string>
-    <string name="review_minutes" translatable="false">%1$d min</string>
-    <string name="review_grams" translatable="false">%1$d g</string>
-    <plurals name="review_days_in_target">
-        <item quantity="one">%1$d of %2$d days within target</item>
-        <item quantity="other">%1$d of %2$d days within target</item>
+    <string name="review_status_open">Updated until %1$s</string>
+    <string name="review_status_frozen">Frozen</string>
+    <string name="review_monday">Monday %1$s</string>
+    <string name="review_week_short">week of %1$s to %2$s</string>
+    <string name="review_previous_monday">Previous Monday</string>
+    <string name="review_next_monday">Next Monday</string>
+    <string name="review_no_weigh_in_title">No weigh-in this Monday</string>
+    <string name="review_no_weigh_in_text">The first weigh-in from Monday to Wednesday counts for this review.</string>
+    <string name="review_weigh_in_of">Weigh-in of %1$s</string>
+    <string name="review_pace_on">On the chosen pace</string>
+    <string name="review_pace_faster">Faster than planned</string>
+    <string name="review_pace_slower">Slower than planned</string>
+    <string name="review_one_week">1 wk.</string>
+    <string name="review_four_weeks">4 wk.</string>
+    <string name="review_goal_start">%1$s start</string>
+    <string name="review_goal_end">%1$s goal</string>
+    <string name="review_curve_description">Weigh-ins of the last %1$d Mondays</string>
+    <string name="review_curve_now">this Monday</string>
+    <string name="review_unit_kcal_day">kcal/day</string>
+    <string name="review_unit_g_day">g/day</string>
+    <string name="review_unit_per_day">/day</string>
+    <string name="review_vs_week_before">Change from the week before</string>
+    <string name="review_section_composition">Composition</string>
+    <string name="review_scale_on">scale · %1$s</string>
+    <string name="review_bmr_both">AvenCals %1$s · scale %2$s kcal</string>
+    <string name="review_goal_kcal">Goal %1$s kcal</string>
+    <string name="review_legend_in_target">In target (±10 %)</string>
+    <string name="review_legend_off_target">Off target</string>
+    <string name="review_legend_untracked">Not logged</string>
+    <string name="review_week_balance">Week\'s balance</string>
+    <string name="review_high_low">Highest · lowest</string>
+    <string name="review_daily_averages">Averages per logged day</string>
+    <string name="review_steps_per_day">Steps per day</string>
+    <string name="review_active_detail">measured by the watch, per day</string>
+    <string name="review_photos">Photos</string>
+    <string name="review_photos_hint">same framing, same light</string>
+    <string name="review_photo_weeks_short">−%1$d wk.</string>
+    <string name="review_take_photo">Take this Monday\'s photo</string>
+    <string name="review_streak_until">up to Sunday %1$s</string>
+    <plurals name="review_curve_from">
+        <item quantity="one">%d week ago</item>
+        <item quantity="other">%d weeks ago</item>
+    </plurals>
+    <plurals name="review_days_logged_of_7">
+        <item quantity="one">%d day logged of 7</item>
+        <item quantity="other">%d days logged of 7</item>
+    </plurals>
+    <plurals name="review_days_in_target_short">
+        <item quantity="one">%d day in target</item>
+        <item quantity="other">%d days in target</item>
+    </plurals>
+    <plurals name="review_protein_hit">
+        <item quantity="one">protein reached %1$d day of %2$d</item>
+        <item quantity="other">protein reached %1$d days of %2$d</item>
     </plurals>
     <plurals name="review_days_untracked">
         <item quantity="one">%1$d marked untracked</item>
         <item quantity="other">%1$d marked untracked</item>
-    </plurals>
-    <plurals name="review_protein_target">
-        <item quantity="one">target %1$d g reached %2$d day</item>
-        <item quantity="other">target %1$d g reached %2$d days</item>
     </plurals>
     <plurals name="review_days_over_goal">
         <item quantity="one">%1$d day at %2$s or more</item>

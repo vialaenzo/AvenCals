@@ -1633,7 +1633,46 @@
         "version": {
           "type": "integer",
           "minimum": 1,
-          "description": "Rules the review was computed with (2: the weigh-in of a Monday is the first one from that Monday to the Wednesday after). Absent = 1."
+          "description": "Rules the review was computed with (2: the weigh-in of a Monday is the first one from that Monday to the Wednesday after; 3: adds days, food.previousAvgKcal / previousProteinAvgG, body.startWeightKg and activity.workouts.byType). Absent = 1."
+        },
+        "days": {
+          "type": "array",
+          "maxItems": 7,
+          "description": "Version 3 on: the seven days of the week, Monday first, for the day-by-day bars. Absent in older reviews.",
+          "items": {
+            "type": "object",
+            "required": [
+              "date"
+            ],
+            "properties": {
+              "date": {
+                "type": "string",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+              },
+              "kcal": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "description": "Calories logged that day; absent or null when nothing was logged."
+              },
+              "targetKcal": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "untracked": {
+                "type": "boolean"
+              },
+              "steps": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              }
+            }
+          }
         }
       },
       "required": [

@@ -14,6 +14,8 @@ import app.chompass.models.ReviewDay
 import app.chompass.models.ReviewFood
 import app.chompass.models.ReviewGoals
 import app.chompass.models.ReviewRecovery
+import app.chompass.models.ReviewWeekDay
+import app.chompass.models.ReviewWorkoutType
 import app.chompass.models.ReviewWorkouts
 import app.chompass.models.UserProfile
 import app.chompass.models.WatchWorkout
@@ -105,14 +107,19 @@ object WeeklyReviewCalculator {
             activity = activity,
             recovery = recovery,
             goals = goals,
+            days = weekDays(input, days),
         )
         return review.copy(summary = summary(review, writer))
     }
 
     // -- Body: Monday to Monday ------------------------------------------------------------
 
-    /** Version of these rules, stored in each review ([WeeklyReview.version]). 2: Monday–Wednesday weigh-in. */
-    const val VERSION = 2
+    /**
+     * Version of these rules, stored in each review ([WeeklyReview.version]). 2: Monday–Wednesday
+     * weigh-in. 3: day-by-day [WeeklyReview.days], week-before food averages, start weight,
+     * workouts per type.
+     */
+    const val VERSION = 3
 
     /** Days after the Monday still counted as its weigh-in (the scale often lands on the Tuesday). */
     const val WEIGH_IN_DAYS_AFTER = 2L
@@ -144,6 +151,8 @@ object WeeklyReviewCalculator {
         val weight = weightAt(m)
         val previous = weightAt(m.minusDays(7))
         val fourWeeks = weightAt(m.minusDays(28))
+        val lastDay = m.plusDays(WEIGH_IN_DAYS_AFTER + 1).atStartOfDay(zone).toInstant()
+        val start = input.weights.filter { it.date.isBefore(lastDay) }.minByOrNull { it.date }
         val fat = fatAt(m)?.bodyFatFraction
         val previousFat = fatAt(m.minusDays(7))?.bodyFatFraction
         val measuredLean = compAt(m) { it.leanMassKg }
@@ -167,6 +176,7 @@ object WeeklyReviewCalculator {
             previousWeightKg = previousKg?.round(2),
             fourWeeksWeightKg = fourWeeks?.weightKg?.round(2),
             goalWeightKg = profile?.goalWeightKg,
+            startWeightKg = start?.weightKg?.round(2),
             targetWeeklyKg = profile?.let(::signedWeeklyKg),
             bodyFatPct = fat?.let { (it * 100).round(1) },
             previousBodyFatPct = previousFat?.let { (it * 100).round(1) },
@@ -192,16 +202,40 @@ object WeeklyReviewCalculator {
 
     // -- Food -----------------------------------------------------------------------------
 
+    private fun loggedByDay(input: WeeklyReviewInput, days: List<LocalDate>): Map<LocalDate, List<FoodEntry>> {
+        val week = days.toSet()
+        return input.food.filter { !it.planned }
+            .groupBy { it.timestamp.atZone(input.zone).toLocalDate() }
+            .filterKeys { it in week }
+    }
+
+    /** The seven days for the bars: calories against that day's target, untracked mark, steps. */
+    private fun weekDays(input: WeeklyReviewInput, days: List<LocalDate>): List<ReviewWeekDay> {
+        val byDay = loggedByDay(input, days)
+        val steps = input.activityDays.associate { it.date to it.steps }
+        return days.map { d ->
+            val logged = byDay[d]
+            ReviewWeekDay(
+                date = d.toString(),
+                kcal = logged?.sumOf { it.calories },
+                targetKcal = input.targetsFor(d)?.calories?.takeIf { it > 0 },
+                untracked = logged == null && d in input.untrackedDays,
+                steps = steps[d.toString()]?.toInt(),
+            )
+        }
+    }
+
     private fun food(input: WeeklyReviewInput, days: List<LocalDate>): ReviewFood {
         val zone = input.zone
         val week = days.toSet()
-        val byDay = input.food.filter { !it.planned }
-            .groupBy { it.timestamp.atZone(zone).toLocalDate() }
-            .filterKeys { it in week }
+        val byDay = loggedByDay(input, days)
+        val before = loggedByDay(input, days.map { it.minusDays(7) })
+        val previousKcal = before.values.takeIf { it.isNotEmpty() }?.let { l -> (l.sumOf { d -> d.sumOf { it.calories } } / l.size.toDouble()).roundToInt() }
+        val previousProtein = before.values.takeIf { it.isNotEmpty() }?.let { l -> (l.sumOf { d -> d.sumOf { it.protein } } / l.size).roundToInt() }
         val logged = days.filter { it in byDay }
         val untracked = days.count { it in input.untrackedDays && it !in byDay }
         if (logged.isEmpty()) {
-            return ReviewFood(daysUntracked = untracked, caffeineAvgMg = caffeineAvg(input, week), nicotineAvgCount = nicotineAvg(input, week))
+            return ReviewFood(daysUntracked = untracked, previousAvgKcal = previousKcal, previousProteinAvgG = previousProtein, caffeineAvgMg = caffeineAvg(input, week), nicotineAvgCount = nicotineAvg(input, week))
         }
         val kcal = logged.associateWith { d -> byDay.getValue(d).sumOf { it.calories } }
         val protein = logged.associateWith { d -> byDay.getValue(d).sumOf { it.protein } }
@@ -229,6 +263,8 @@ object WeeklyReviewCalculator {
             daysUntracked = untracked,
             avgKcal = (kcal.values.sum() / n).roundToInt(),
             avgTargetKcal = withTarget.takeIf { it.isNotEmpty() }?.let { l -> l.sumOf { targets.getValue(it)!!.calories } / l.size },
+            previousAvgKcal = previousKcal,
+            previousProteinAvgG = previousProtein,
             daysInTarget = inTarget,
             proteinAvgG = avgProtein.roundToInt(),
             proteinTargetG = withTarget.takeIf { it.isNotEmpty() }?.let { l -> l.sumOf { targets.getValue(it)!!.proteinG } / l.size },
@@ -303,6 +339,21 @@ object WeeklyReviewCalculator {
             avgRunPaceSecPerKm = if (runMeters > 0) (runSeconds * 1000.0 / runMeters).toInt() else null,
             bestRunPaceSecPerKm = runs.mapNotNull { it.paceSecondsPerKm }.minOrNull(),
             avgHeartRate = hr.takeIf { it.isNotEmpty() }?.let { (it.sum() / it.size.toDouble()).roundToInt() },
+            byType = list.groupBy { it.type }.map { (type, ws) ->
+                val paced = ws.filter { (it.distanceMeters ?: 0) > 0 && it.paceSecondsPerKm != null }
+                val meters = paced.sumOf { it.distanceMeters ?: 0 }
+                val seconds = paced.sumOf { (it.endMillis - it.startMillis) / 1000.0 }
+                val typeHr = ws.mapNotNull { it.avgHeartRate }
+                ReviewWorkoutType(
+                    type = type,
+                    count = ws.size,
+                    durationMin = (ws.sumOf { it.endMillis - it.startMillis } / 60_000L).toInt(),
+                    distanceM = ws.sumOf { it.distanceMeters ?: 0 },
+                    activeKcal = ws.sumOf { it.activeKcal ?: 0 },
+                    avgPaceSecPerKm = if (meters > 0) (seconds * 1000.0 / meters).toInt() else null,
+                    avgHeartRate = typeHr.takeIf { it.isNotEmpty() }?.let { (it.sum() / it.size.toDouble()).roundToInt() },
+                )
+            }.sortedWith(compareByDescending<ReviewWorkoutType> { it.count }.thenByDescending { it.durationMin }),
         )
     }
 

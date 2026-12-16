@@ -5,7 +5,17 @@ import assert from "node:assert/strict";
 import { loadParityFixture } from "../parity-fixtures.js";
 import { exportSyncDocument, parseSyncDocument, SYNC_IMPORT_VERSIONS } from "../chompass-core/sync-format.js";
 import { mergeSyncDocuments } from "../chompass-core/sync-merge.js";
-import { liveWeeklyReviewsFromSync, reviewSections } from "../weekly-review.js";
+import {
+  dayBars,
+  deltaTone,
+  goalProgress,
+  goalRows,
+  liveWeeklyReviewsFromSync,
+  mondayCurve,
+  paceDiff,
+  recoveryRows,
+  reviewUnits,
+} from "../weekly-review.js";
 import { en } from "../i18n/catalogs/en.js";
 
 /** @param {string} monday @param {string} computedAt @param {number} weightKg */
@@ -69,32 +79,59 @@ const fmt = {
   num: (v, d = 0) => v.toFixed(d),
   /** @param {string} iso */
   shortDay: (iso) => iso,
+  /** @param {string} iso */
+  dayMonth: (iso) => iso.slice(5),
+  /** @param {string} key @param {number} count @param {Record<string, any>} [vars] */
+  tp: (key, count, vars = {}) => fmt.t(`${key}_${count === 1 ? "one" : "other"}`, { count, ...vars }),
   weightUnit: /** @type {"kg"} */ ("kg"),
 };
 
-test("review sections mirror Android: only lines with data, plurals, units", () => {
+test("pace, deltas and goal progress read like Android", () => {
+  assert.equal(paceDiff(-0.6, -0.5), 0);
+  assert.equal(paceDiff(-1.0, -0.5), 1);
+  assert.equal(paceDiff(0.1, -0.5), -1);
+  assert.equal(paceDiff(0.6, 0.25), 1);
+  assert.equal(paceDiff(-0.5, null), null);
+  assert.deepEqual(deltaTone(-0.6, true, 0.05), { dir: "down", tone: "good" });
+  assert.deepEqual(deltaTone(90, true, 25), { dir: "up", tone: "warn" });
+  assert.deepEqual(deltaTone(10, false, 25), { dir: "flat", tone: "flat" });
+  assert.equal(goalProgress(84, 80, 75)?.toFixed(3), "0.444");
+  assert.equal(goalProgress(84, 86, 75), 0);
+  assert.equal(goalProgress(null, 80, 75), null);
+});
+
+test("the Bilan page's data: day bars, Monday curve, recovery and goal rows", () => {
   const doc = parseSyncDocument(loadParityFixture("sync-weekly-review-sample.json"));
   const [full, sparse] = liveWeeklyReviewsFromSync(doc.weekly_reviews);
-  const sections = reviewSections(full.review, fmt);
-  assert.deepEqual(sections.map((s) => s.titleKey), [
-    "review.section_body", "review.section_food", "review.section_activity", "review.section_recovery", "review.section_goals",
-  ]);
-  const byLabel = Object.fromEntries(sections.flatMap((s) => s.rows).map((r) => [r.label, r]));
-  assert.equal(byLabel.Weight.value, "80.0 kg");
-  assert.equal(byLabel.Weight.detail, "\u22120.6 kg vs last Monday · \u22122.0 kg in 4 weeks");
-  assert.equal(byLabel["Basal metabolic rate"].detail, "AvenCals · scale: 1720 kcal");
-  assert.equal(byLabel.Calories.detail, "target 2000 kcal · 4 of 5 days within target");
-  assert.equal(byLabel["Days logged"].detail, "1 marked untracked");
-  assert.equal(byLabel["Energy balance"].value, "\u22121900 kcal");
-  assert.equal(byLabel.Sleep.value, "7 h 30");
-  assert.match(byLabel.Sleep.detail ?? "", /bed 00:00 · up 07:30/);
-  assert.equal(byLabel["Logging streak"].value, "12 days");
-  assert.equal(byLabel["Calorie goal"].detail, "was 2100 kcal\nLe poids baisse au rythme prévu.");
+  const bars = dayBars(full.review);
+  assert.equal(bars.target, 2000);
+  assert.deepEqual(bars.days.map((d) => d.state), ["off", "off", "off", "none", "off", "off", "in"]);
+  assert.equal(bars.days[3].kcal, null);
+  assert.equal(bars.days[1].steps, 9100);
+  assert.ok(bars.days.every((d) => d.share > 0 && d.share <= 1));
+  assert.deepEqual(dayBars(sparse.review).days, []);
 
-  // The sparse review keeps only its weight and steps.
-  const thin = reviewSections(sparse.review, fmt);
-  assert.deepEqual(thin.map((s) => s.rows.map((r) => r.label)), [["Weight"], ["Steps"]]);
+  const rows = [full, sparse, row("2026-11-30", "2026-12-01T07:00:00Z", 80.6), row("2026-11-23", "2026-11-24T07:00:00Z", 81.3)]
+    .sort((a, b) => b.monday.localeCompare(a.monday));
+  const curve = mondayCurve(rows, full.monday);
+  assert.equal(curve[curve.length - 1].monday, full.monday);
+  assert.ok(curve.every((p, i) => i === 0 || p.monday > curve[i - 1].monday));
+  assert.equal(curve[0].kg, 81.3);
+  assert.deepEqual(mondayCurve(rows, "2026-11-23").map((p) => p.kg), [81.3]);
 
-  const lb = reviewSections(full.review, { ...fmt, weightUnit: "lb" });
-  assert.equal(lb[0].rows[0].value, "176.4 lb");
+  const recovery = recoveryRows(full.review, fmt);
+  assert.deepEqual(recovery.map((r) => r.icon), ["bedtime", "monitorHeart"]);
+  assert.equal(recovery[0].value, "7 h 30");
+  assert.match(recovery[0].detail ?? "", /bed 00:00 · up 07:30/);
+  const goals = goalRows(full.review, fmt);
+  assert.deepEqual(goals.map((r) => r.label), ["Calorie goal", "Macro goals", "Logging streak"]);
+  assert.equal(goals[0].detail, "was 2100 kcal · Le poids baisse au rythme prévu.");
+  assert.equal(goals[2].value, "12 days");
+  assert.equal(goals[2].detail, "up to Sunday 12-13");
+  assert.deepEqual(recoveryRows(sparse.review, fmt), []);
+
+  const lb = reviewUnits({ ...fmt, weightUnit: "lb" });
+  assert.equal(lb.weight(80), "176.4 lb");
+  assert.equal(reviewUnits(fmt).weightDelta(-0.6), "\u22120.6 kg");
+  assert.equal(reviewUnits(fmt).pace(380), "6:20 /km");
 });

@@ -118,6 +118,64 @@ class WeeklyReviewCalculatorTest {
     }
 
     @Test
+    fun weekDaysPreviousAveragesStartWeightAndWorkoutTypes() {
+        val days = (0L until 7L).map { monday.minusDays(7).plusDays(it) }
+        val walk = WatchWorkout(
+            id = "w", date = days[1].toString(), startMillis = 0, endMillis = 40 * 60_000L,
+            type = WatchWorkout.TYPE_WALKING, activeKcal = 150, distanceMeters = 4000, source = "z",
+        )
+        fun run(id: String, day: LocalDate, meters: Int, minutes: Long, hr: Int) = WatchWorkout(
+            id = id, date = day.toString(), startMillis = 0, endMillis = minutes * 60_000L,
+            type = WatchWorkout.TYPE_RUNNING, activeKcal = 300, distanceMeters = meters, source = "z", avgHeartRate = hr,
+        )
+        val r = compute(
+            base().copy(
+                weights = listOf(
+                    WeightEntry(date = at(monday.minusDays(90)), weightKg = 84.0),
+                    WeightEntry(date = at(monday), weightKg = 80.0),
+                    // After the Monday's window: not a start candidate anyway, and never before it.
+                    WeightEntry(date = at(monday.plusDays(10)), weightKg = 79.0),
+                ),
+                food = listOf(food(days[0], 1800, 120.0), food(days[2], 2200, 100.0)) +
+                    listOf(food(days[0].minusDays(7), 2400, 90.0), food(days[1].minusDays(7), 2000, 110.0)),
+                untrackedDays = setOf(days[5]),
+                targetsFor = { DayTargets(2000, 140, 220, 65) },
+                activityDays = days.mapIndexed { i, d ->
+                    HealthActivityDay(
+                        date = d.toString(), activeKcal = 300, steps = 8000L + i, readAt = "x",
+                        workouts = when (i) {
+                            0 -> listOf(run("a", d, 5000, 30, 150))
+                            1 -> listOf(walk)
+                            3 -> listOf(run("b", d, 10000, 65, 160))
+                            else -> emptyList()
+                        },
+                    )
+                },
+            ),
+        )
+        assertEquals(84.0, r.body.startWeightKg)
+        assertEquals(2200, r.food.previousAvgKcal)
+        assertEquals(100, r.food.previousProteinAvgG)
+        assertEquals(7, r.days.size)
+        assertEquals("2026-12-07", r.days[0].date)
+        assertEquals(1800, r.days[0].kcal)
+        assertEquals(2000, r.days[0].targetKcal)
+        assertNull(r.days[1].kcal)
+        assertFalse(r.days[1].untracked)
+        assertTrue(r.days[5].untracked)
+        assertEquals(8006, r.days[6].steps)
+        val types = r.activity.workouts.byType
+        assertEquals(listOf(WatchWorkout.TYPE_RUNNING, WatchWorkout.TYPE_WALKING), types.map { it.type })
+        assertEquals(2, types[0].count)
+        assertEquals(95, types[0].durationMin)
+        assertEquals(15000, types[0].distanceM)
+        // 95 min over 15 km: 6:20 /km.
+        assertEquals(380, types[0].avgPaceSecPerKm)
+        assertEquals(155, types[0].avgHeartRate)
+        assertNull(types[1].avgHeartRate)
+    }
+
+    @Test
     fun skippedMondayFallsBackToTheWeekAndNothingIsInvented() {
         val r = compute(base().copy(weights = listOf(WeightEntry(date = at(monday.minusDays(2)), weightKg = 79.9))))
         assertEquals(79.9, r.body.weightKg)

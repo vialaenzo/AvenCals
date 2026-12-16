@@ -103,7 +103,7 @@ internal fun HomeMacroLinesCard(
 }
 
 @Composable
-private fun HomeMacroLineRow(line: HomeMacroLine) {
+internal fun HomeMacroLineRow(line: HomeMacroLine) {
     val colors = AvenTheme.colors
     val goal = line.goal
     val progress = if (goal > 0) (line.current / goal).toFloat().coerceIn(0f, 1f) else 0f
@@ -379,7 +379,7 @@ private fun TrackerBubble(icon: ImageVector, color: Color) {
 }
 
 @Composable
-private fun HomeHairline() {
+internal fun HomeHairline() {
     Box(
         Modifier
             .fillMaxWidth()
@@ -390,7 +390,7 @@ private fun HomeHairline() {
 
 /** Home card chrome (mockup `.a-card` / `.a-list`): the fill, `radius-xl`, a hairline. */
 @Composable
-private fun Modifier.homeCard(fill: Color): Modifier = this
+internal fun Modifier.homeCard(fill: Color): Modifier = this
     .clip(AvenCardShape)
     .background(fill)
     .border(AvenSize.hairline, AvenTheme.colors.outlineVariant, AvenCardShape)

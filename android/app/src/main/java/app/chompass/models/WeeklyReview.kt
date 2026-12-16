@@ -32,6 +32,21 @@ data class WeeklyReview(
     val activity: ReviewActivity = ReviewActivity(),
     val recovery: ReviewRecovery = ReviewRecovery(),
     val goals: ReviewGoals = ReviewGoals(),
+    /** The seven days of the week, Monday first, for the day-by-day bars (version 3 on; empty before). */
+    val days: List<ReviewWeekDay> = emptyList(),
+)
+
+/** One day of the reviewed week: what was eaten against that day's target, and the steps. */
+@Serializable
+data class ReviewWeekDay(
+    val date: String,
+    /** Calories logged that day; null when nothing was logged. */
+    val kcal: Int? = null,
+    /** Calorie target in effect that day, when known. */
+    val targetKcal: Int? = null,
+    /** Marked « not tracked » (nothing logged on purpose). */
+    val untracked: Boolean = false,
+    val steps: Int? = null,
 )
 
 /** Weigh-in of [WeeklyReview.monday] against the Monday before and four weeks before. */
@@ -43,6 +58,8 @@ data class ReviewBody(
     val previousWeightKg: Double? = null,
     val fourWeeksWeightKg: Double? = null,
     val goalWeightKg: Double? = null,
+    /** First weigh-in ever recorded (up to this one): the start of the goal bar. */
+    val startWeightKg: Double? = null,
     /** Chosen pace, kg per week (negative to lose). */
     val targetWeeklyKg: Double? = null,
     /** Body fat as a percentage (18.3), this Monday and the one before. */
@@ -75,6 +92,9 @@ data class ReviewFood(
     /** Averages over the logged days. */
     val avgKcal: Int? = null,
     val avgTargetKcal: Int? = null,
+    /** The same averages for the week before, for the change shown next to them. */
+    val previousAvgKcal: Int? = null,
+    val previousProteinAvgG: Int? = null,
     /** Logged days within ±10 % of that day's calorie target. */
     val daysInTarget: Int = 0,
     val proteinAvgG: Int? = null,
@@ -107,6 +127,20 @@ data class ReviewWorkouts(
     val avgRunPaceSecPerKm: Int? = null,
     val bestRunPaceSecPerKm: Int? = null,
     /** Mean of the sessions' average heart rates. */
+    val avgHeartRate: Int? = null,
+    /** The same figures per workout type (WatchWorkout.TYPE_*), most sessions first. */
+    val byType: List<ReviewWorkoutType> = emptyList(),
+)
+
+@Serializable
+data class ReviewWorkoutType(
+    val type: String,
+    val count: Int = 0,
+    val durationMin: Int = 0,
+    val distanceM: Int = 0,
+    val activeKcal: Int = 0,
+    /** Distance-weighted average pace, s/km, for types with a distance (running, walking, hiking). */
+    val avgPaceSecPerKm: Int? = null,
     val avgHeartRate: Int? = null,
 )
 
