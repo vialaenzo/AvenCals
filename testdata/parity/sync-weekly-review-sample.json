@@ -105,7 +105,8 @@
           "previousLeanMassKg": 64.48,
           "bmrAppKcal": 1770,
           "bmrScaleKcal": 1720,
-          "photoDate": "2026-12-14"
+          "photoDate": "2026-12-14",
+          "startWeightKg": 84.2
         },
         "food": {
           "daysLogged": 5,
@@ -131,7 +132,9 @@
             "kcal": 2000
           },
           "energyBalanceKcal": -1900,
-          "theoreticalChangeKg": -0.25
+          "theoreticalChangeKg": -0.25,
+          "previousAvgKcal": 2210,
+          "previousProteinAvgG": 104
         },
         "activity": {
           "stepsAvg": 8286,
@@ -148,7 +151,25 @@
             "activeKcal": 320,
             "avgRunPaceSecPerKm": 360,
             "bestRunPaceSecPerKm": 360,
-            "avgHeartRate": 150
+            "avgHeartRate": 150,
+            "byType": [
+              {
+                "type": "running",
+                "count": 2,
+                "durationMin": 95,
+                "distanceM": 15000,
+                "activeKcal": 640,
+                "avgPaceSecPerKm": 380,
+                "avgHeartRate": 155
+              },
+              {
+                "type": "cycling",
+                "count": 1,
+                "durationMin": 52,
+                "distanceM": 21700,
+                "activeKcal": 470
+              }
+            ]
           },
           "openGymCount": 1,
           "openGymKcal": 180
@@ -169,7 +190,52 @@
           "carbsG": 220,
           "fatG": 65,
           "streakDays": 12
-        }
+        },
+        "version": 3,
+        "days": [
+          {
+            "date": "2026-12-07",
+            "kcal": 1086,
+            "targetKcal": 1950,
+            "steps": 5200
+          },
+          {
+            "date": "2026-12-08",
+            "kcal": 1721,
+            "targetKcal": 1950,
+            "steps": 9100
+          },
+          {
+            "date": "2026-12-09",
+            "kcal": 1546,
+            "targetKcal": 1950,
+            "steps": 7400
+          },
+          {
+            "date": "2026-12-10",
+            "targetKcal": 1950,
+            "untracked": true,
+            "steps": 12030
+          },
+          {
+            "date": "2026-12-11",
+            "kcal": 1466,
+            "targetKcal": 1950,
+            "steps": 6100
+          },
+          {
+            "date": "2026-12-12",
+            "kcal": 1360,
+            "targetKcal": 1950,
+            "steps": 8800
+          },
+          {
+            "date": "2026-12-13",
+            "kcal": 1969,
+            "targetKcal": 1950,
+            "steps": 4200
+          }
+        ]
       }
     },
     {

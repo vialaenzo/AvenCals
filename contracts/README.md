@@ -35,7 +35,10 @@ language. Keys equal to their default (null, 0, false, empty) may be absent. Com
 snapshots, not user records: no revisions kind, never tombstoned; `updated_at` is the
 computation time, so the newest computation of a Monday wins the merge. A review is
 recomputed from its Monday to the Wednesday and frozen from the Thursday on; `version`
-(absent = 1) names the rules, and a review with older rules is recomputed once. Android also takes back
+(absent = 1) names the rules, and a review with older rules is recomputed once. Version 3
+adds `days` (the seven days, Monday first: `kcal`, `targetKcal`, `untracked`, `steps`) for the
+day-by-day bars, `food.previousAvgKcal` / `previousProteinAvgG`, `body.startWeightKg` (first
+weigh-in, the start of the goal bar) and `activity.workouts.byType`. Android also takes back
 the Mondays it lacks (reinstall: Health Connect keeps about 30 days); the PWA keeps
 every row, shows them on its « Bilan » tab and sends them back unchanged. The 1.8 stamp
 is emitted only when the array has rows (it supersedes 1.7).
