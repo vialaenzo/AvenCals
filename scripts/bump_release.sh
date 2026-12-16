@@ -13,7 +13,6 @@
 #   - android/app/build.gradle.kts        versionName / versionCode
 #   - docs/CHANGELOG.md                   [Unreleased] -> [NEW] - <date>, fresh Unreleased header
 #   - docs/fdroid/app.chompass.yml        CurrentVersion/Code + new Builds entry (HEAD commit)
-#   - website/hugo.toml                   params.version
 #   - metadata/app.chompass.yml           CurrentVersion/Code + new Builds entry
 #
 # Not written (add by hand before tagging):
@@ -30,7 +29,6 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 GRADLE_FILE="$ROOT/android/app/build.gradle.kts"
 CHANGELOG="$ROOT/docs/CHANGELOG.md"
 FDROID_YML="$ROOT/docs/fdroid/app.chompass.yml"
-HUGO_TOML="$ROOT/website/hugo.toml"
 METADATA_YML="$ROOT/metadata/app.chompass.yml"
 
 if [[ $# -ne 2 ]]; then
@@ -103,11 +101,7 @@ open(path, "w").write(s)
 PYEOF
 echo "  updated $FDROID_YML (build pinned to $HEAD_COMMIT)"
 
-# 4. website/hugo.toml
-sed -i "s/^  version = '.*'/  version = '$NEW_NAME'/" "$HUGO_TOML"
-echo "  updated $HUGO_TOML"
-
-# 5. metadata/app.chompass.yml (F-Droid metadata mirror)
+# 4. metadata/app.chompass.yml (F-Droid metadata mirror)
 uv run python - "$METADATA_YML" "$NEW_NAME" "$NEW_CODE" "$HEAD_COMMIT" <<'PYEOF'
 import sys, re
 path, name, code, commit = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4]
@@ -131,6 +125,6 @@ open(path, "w").write(s)
 PYEOF
 echo "  updated $METADATA_YML"
 
-# 6. Verify everything agrees
+# 5. Verify everything agrees
 "$ROOT/scripts/check_release_metadata.sh"
 echo "Release bump complete: $NEW_NAME ($NEW_CODE)"

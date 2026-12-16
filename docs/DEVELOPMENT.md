@@ -131,70 +131,6 @@ locale/animation scales. A full run also refreshes the F-Droid listing images
 (`metadata/en-US/images/phoneScreenshots/`). See
 [`RELEASE.md`](RELEASE.md) § Release screenshots.
 
-## Project website (Codeberg Pages)
-
-Hugo site sources live in [`website/`](../website/). Screenshots are mounted from [`screenshots/`](screenshots/) at build time. Live URL: [chompass.app](https://chompass.app/).
-
-### Codeberg repo settings (manual)
-
-In the Codeberg UI under **Settings**:
-
-1. **Website** (or project description link): `https://chompass.app/`
-2. **Description** (About; paste): `Free, open-source calorie tracker. No ads, no trackers. Android app and installable browser PWA (any modern browser; Chromium works best). Community fork of Fud AI with BYOK food logging, keto modes, and open exports.`
-3. **Topics** (suggested): `pwa`, `web`, `android`, `calorie-tracker`, `privacy`, `foss`, `health-connect`, `keto`
-
-Leave the site URL in the **Website** field only (do not repeat it in the description).
-
-### Preview / build
-
-```bash
-site-serve   # http://localhost:1313/Chompass/
-site-build   # writes website/public/
-# or:
-devenv tasks run site:serve
-devenv tasks run site:build
-```
-
-Keep `website/hugo.toml` `params.version` in sync with `versionName` in `android/app/build.gradle.kts` (`devenv tasks run release:check-metadata` verifies this).
-
-### One-time webhook (Codeberg UI)
-
-1. Repo **Settings → Webhooks → Add webhook**
-2. Type: **Forgejo**
-3. Target URL: `https://chompass.app/`
-4. Branch filter: `pages`
-5. Save (do **not** use “Test delivery”; it fails by design)
-
-### Deploy
-
-Pushes use the SSH Host alias **`codeberg-fitguy`** (see `~/.ssh/config`) so Codeberg authenticates as **fitguy**, not KewLE (bare `codeberg.org` may pick the KewLE key first).
-
-**On release:** [`publish_release.sh`](../scripts/publish_release.sh) redeploys Pages automatically after uploading APKs (pass `--skip-pages` to skip).
-
-**Ad hoc** (copy/logo/content changes without a release):
-
-```bash
-./scripts/deploy_pages.sh          # build + force-push pages
-./scripts/deploy_pages.sh --dry-run
-# or: site-deploy / devenv tasks run site:deploy
-```
-
-Optional overrides: `PAGES_SSH_HOST`, `PAGES_PUSH_URL`, `PAGES_REMOTE`, `PAGES_BRANCH`.
-
-For day-to-day git on this repo, prefer the same host in `origin`:
-
-```bash
-git remote set-url origin ssh://git@codeberg-fitguy/fitguy/nofud.git
-```
-
-Update product copy in `website/content/` when messaging changes, then run `deploy_pages.sh` again.
-
-Regenerate the social card after logo changes:
-
-```bash
-uv run --with pillow python scripts/generate_og_image.py
-```
-
 ## App icon
 
 Chompass uses original launcher and splash artwork (distinct from Fud AI). The editable source is the SVG mark `scripts/assets/chompass_icon_mark.svg`. Regenerate themed variants with:
@@ -207,10 +143,10 @@ Requires `resvg` on `PATH`, or `nix` so the script can run `nix shell nixpkgs#re
 
 - Density `mipmap-*` PNGs (legacy pre-masked fallbacks) and splash `ic_logo*` drawables
 - Adaptive launcher layers: `drawable-nodpi/ic_launcher_foreground.png`, `ic_launcher_monochrome.png`, per-theme `drawable/ic_launcher_background_*.xml`, and `mipmap-anydpi-v26/ic_launcher_*.xml` (system icon shape + Material You themed icons)
-- PWA / F-Droid / website store icons (still pre-shaped squircles)
+- PWA and F-Droid store icons (still pre-shaped squircles)
 - Generated brand preview `scripts/chompass_icon_master.png` (do not edit)
 
-Edit the mark SVG (or regenerate it via `uv run python scripts/assets/build_icon_mark.py`) before running the command. See [ASSET_CREDITS.md](ASSET_CREDITS.md).
+Edit the mark SVG (or regenerate it via `uv run --with fonttools --with brotli python scripts/assets/build_icon_mark.py`, which also redraws the README banner `docs/brand/banner.svg`) before running the command. See [ASSET_CREDITS.md](ASSET_CREDITS.md).
 
 ## On-device LLM
 

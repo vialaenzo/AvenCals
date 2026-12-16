@@ -33,5 +33,4 @@ machine: signing keys, API-key files, personal health-data exports, build
 outputs, dataset caches. Everything else that only exists on the
 maintainer's machine — agent configuration, lab notebooks, executed plans,
 personal workflow scripts — is untracked through `.git/info/exclude`,
-which stays in this clone. Docs and the website only link files that are
-tracked.
+which stays in this clone. Docs only link files that are tracked.

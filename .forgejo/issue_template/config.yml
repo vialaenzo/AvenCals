@@ -12,6 +12,3 @@ contact_links:
   - name: The math seems wrong
     url: https://codeberg.org/fitguy/Chompass/src/branch/main/docs/CALCULATION_METHODS.md
     about: Formula register and audit of every calculation
-  - name: Website
-    url: https://chompass.app/
-    about: Project website and web app

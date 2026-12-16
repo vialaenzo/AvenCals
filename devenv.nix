@@ -24,7 +24,6 @@
   packages = [
     pkgs.pngquant
     pkgs.android-tools
-    pkgs.hugo
     pkgs.nodejs
     pkgs.typescript
     pkgs.ktlint
@@ -48,9 +47,6 @@
   scripts.build-debug.exec = "cd android && ./gradlew :app:assembleDebug";
   scripts.install-debug.exec = "./scripts/install_debug.sh";
   scripts.build-release.exec = "cd android && ./gradlew :app:assembleRelease";
-  scripts.site-serve.exec = "hugo server -D -s website --baseURL http://localhost:1313/Chompass/ -d /tmp/chompass-hugo-public";
-  scripts.site-build.exec = "hugo --minify -s website";
-  scripts.site-deploy.exec = "./scripts/deploy_pages.sh";
   scripts.pwa-test.exec = "cd web && TZ=UTC node --test app/src/lib/chompass-core/__tests__/*.test.js app/src/lib/__tests__/*.test.js";
   scripts.pwa-typecheck.exec = "cd web && tsc --checkJs --noEmit -p tsconfig.json";
   scripts.pwa-serve.exec = "node web/serve.mjs";
@@ -100,7 +96,7 @@
 
   tasks."release:check-metadata" = {
     exec = "./scripts/check_release_metadata.sh";
-    description = "Verify version consistency across build.gradle.kts, docs/CHANGELOG.md, website/hugo.toml, and docs/fdroid metadata";
+    description = "Verify version consistency across build.gradle.kts, docs/CHANGELOG.md and docs/fdroid metadata";
   };
 
   tasks."release:publish" = {
@@ -193,20 +189,5 @@
   tasks."benchmark:food-accuracy-smoke" = {
     exec = "./scripts/check_food_accuracy_smoke.sh";
     description = "Deterministic food-accuracy smoke (stub eval + grounded metrics + retrieval golden)";
-  };
-
-  tasks."site:serve" = {
-    exec = "hugo server -D -s website --baseURL http://localhost:1313/Chompass/ -d /tmp/chompass-hugo-public";
-    description = "Preview the Codeberg Pages Hugo site locally (publishDir outside the repo so the static-app mount cannot trigger rebuild loops)";
-  };
-
-  tasks."site:build" = {
-    exec = "hugo --minify -s website";
-    description = "Build the static Codeberg Pages site into website/public";
-  };
-
-  tasks."site:deploy" = {
-    exec = "./scripts/deploy_pages.sh";
-    description = "Build site and force-push the orphan pages branch for Codeberg Pages webhook deploy";
   };
 }

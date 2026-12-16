@@ -116,10 +116,9 @@
       </a>
     </nav>
 
-    <!-- Version-aware module entry: demo.html loads with ?v=<site version>
-       (see website/layouts/index.html). Pass it down so the entry module is
-       cache-busted in lockstep with the page; inner imports revalidate by
-       ETag (Codeberg Pages: max-age=60, stale-while-revalidate=3600). -->
+    <!-- Version-aware module entry: an embedding page may load demo.html with
+       ?v=<version>. Pass it down so the entry module is cache-busted in
+       lockstep with the page; inner imports revalidate by ETag. -->
     <script type="module">
       const v = new URLSearchParams(location.search).get("v") || "dev";
       await import(`./src/demo/demo-main.js?v=${encodeURIComponent(v)}`);

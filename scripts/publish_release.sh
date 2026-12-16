@@ -9,7 +9,6 @@
 #   ./scripts/publish_release.sh 1.0.0
 #   ./scripts/publish_release.sh 1.0.0 --with-screenshots
 #   ./scripts/publish_release.sh 1.0.0 --assets-only   # resume partial upload
-#   ./scripts/publish_release.sh 1.0.0 --skip-pages    # skip Codeberg Pages redeploy
 #
 # or persist a login:
 #   nix shell nixpkgs#tea -c tea logins add -n codeberg-release -u https://codeberg.org -t "$CODEBERG_TOKEN"
@@ -18,10 +17,6 @@
 # CODEBERG_TOKEN, scopes read:user + write:repository) via
 # CODEBERG_LOGIN=codeberg-release. The default tea login `codeberg` is
 # issue-triage only (no write:repository) — never publish with it.
-#
-# After a successful asset upload, rebuilds and force-pushes the Hugo site to the
-# orphan `pages` branch (same as ./scripts/deploy_pages.sh) so fitguy.codeberg.page
-# picks up the new version. Requires hugo (devenv) or nixpkgs#hugo, plus SSH as fitguy.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -29,7 +24,6 @@ CODEBERG_REPO="${CODEBERG_REPO:-fitguy/chompass}"
 LOGIN="${CODEBERG_LOGIN:-codeberg}"
 WITH_SCREENSHOTS=0
 ASSETS_ONLY=0
-SKIP_PAGES=0
 PRERELEASE=0
 POSITIONAL=()
 for arg in "$@"; do
@@ -42,10 +36,6 @@ for arg in "$@"; do
       ;;
     --prerelease)
       PRERELEASE=1
-      SKIP_PAGES=1
-      ;;
-    --skip-pages)
-      SKIP_PAGES=1
       ;;
     -h|--help)
       cat <<'EOF'
@@ -55,11 +45,7 @@ Options:
   --with-screenshots   Also attach release-screenshots/*.png (needs extra quota)
   --assets-only        Skip release creation; upload missing assets to an existing tag
   --prerelease         Publish as a beta: prerelease flag, Chompass-beta-<version>.apk,
-                      no Pages deploy, no F-Droid metadata touch
-  --skip-pages         Do not rebuild/redeploy the Codeberg Pages site
-
-After uploading assets, redeploys the Hugo site (scripts/deploy_pages.sh) unless
---skip-pages is set. Keep website/hugo.toml params.version in sync with the release.
+                      no F-Droid metadata touch
 
 Uploads the universal APK + SHA256SUMS. Resume with --assets-only after the
 release page exists:
@@ -127,20 +113,6 @@ run_tea() {
     "${prefix[@]}" tea "$@"
   else
     "${prefix[@]}" nix shell nixpkgs#tea -c tea "$@"
-  fi
-}
-
-deploy_pages() {
-  if [[ "$SKIP_PAGES" -eq 1 ]]; then
-    echo "==> Skipping Codeberg Pages deploy (--skip-pages)"
-    return 0
-  fi
-
-  echo "==> Redeploying Codeberg Pages site"
-  if command -v hugo >/dev/null 2>&1; then
-    "$ROOT/scripts/deploy_pages.sh"
-  else
-    nix shell nixpkgs#hugo -c bash "$ROOT/scripts/deploy_pages.sh"
   fi
 }
 
@@ -341,6 +313,5 @@ if [[ ${#SCREENSHOT_ASSETS[@]} -gt 0 ]]; then
   upload_assets "screenshots" "${SCREENSHOT_ASSETS[@]}"
 fi
 
-deploy_pages
 
 echo "Published: https://codeberg.org/fitguy/chompass/releases/tag/${TAG}"

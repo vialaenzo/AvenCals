@@ -1,8 +1,7 @@
 #!/usr/bin/env bash
 # Capture release screenshots from the REAL app on a physical Android device.
 #
-# These are the published images (README, Hugo site, optional Codeberg release
-# attachments): native panel resolution, real Compose frames, real seeded data,
+# These are the published images (README, optional release attachments): native panel resolution, real Compose frames, real seeded data,
 # real system bars. The JVM `screenshotTest` previews stay a pixel-regression
 # harness only (see scripts/export_release_screenshots.sh).
 #

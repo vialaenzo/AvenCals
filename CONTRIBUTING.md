@@ -8,7 +8,7 @@ Android is the product of record; the PWA under `web/` stays data-compatible via
 |------|--------|----------------|
 | **A: Android only** | `android/` | `devenv shell` → `build-debug` or `devenv tasks run build:debug`; unit tests: `./gradlew :app:testDebugUnitTest` |
 | **B: Shared domain** | Kotlin + `web/app/src/lib/chompass-core/` + `testdata/parity/` ± `contracts/` | After A: `devenv tasks run ci:verify` (or `release:check-parity`) |
-| **C: Release / site / F-Droid** | `docs/CHANGELOG.md`, `website/`, `docs/fdroid/`, metadata | [`docs/RELEASE.md`](docs/RELEASE.md); do **not** push fdroiddata |
+| **C: Release / F-Droid** | `docs/CHANGELOG.md`, `docs/fdroid/`, metadata | [`docs/RELEASE.md`](docs/RELEASE.md); do **not** push fdroiddata |
 
 Most UI bugs are Tier A. Formula, export JSON, AI defaults, or locale-contract changes are Tier B.
 

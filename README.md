@@ -15,7 +15,7 @@
 
 <div align="center">
 
-<img src="website/static/img/banner.svg" alt="Chompass — private calorie tracking" width="600" />
+<img src="docs/brand/banner.svg" alt="Chompass — private calorie tracking" width="600" />
 
 **Private calorie tracking for Android and the browser**
 

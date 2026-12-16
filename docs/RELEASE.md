@@ -57,17 +57,16 @@ Codeberg uploads **universal only** (`Chompass-fdroid-<version>.apk` + `SHA256SU
 1. Bump `versionCode` / `versionName` in `android/app/build.gradle.kts`
 2. Update `docs/CHANGELOG.md` (`## [Unreleased]` → new `## [X.Y.Z] - YYYY-MM-DD` section) and add `metadata/en-US/changelogs/<versionCode>.txt` (F-Droid `checkupdates` copies this; without it the version ships with no store changelog)
 3. **Update design-doc status lines** for features shipping in this release: `Status: shipped in <x.y.z> (date)` in the affected design docs (`docs/*_DESIGN.md`) (convention documented in [`docs/README.md`](README.md))
-4. Bump `website/hugo.toml` `params.version` (same as `versionName`)
-5. Bump `web/app/src/lib/version.js` `APP_VERSION` and its copy in `web/app/sw.js` (About + update toast read it); bump `CACHE_NAME` in `sw.js` whenever shell assets changed
-6. Optional: sync `docs/fdroid/app.chompass.yml` and run `devenv tasks run release:check-metadata`
-7. Commit, tag, push:
+4. Bump `web/app/src/lib/version.js` `APP_VERSION` and its copy in `web/app/sw.js` (About + update toast read it); bump `CACHE_NAME` in `sw.js` whenever shell assets changed
+5. Optional: sync `docs/fdroid/app.chompass.yml` and run `devenv tasks run release:check-metadata`
+6. Commit, tag, push:
 
 ```bash
 git tag -a v1.0.0 -m "Chompass 1.0.0 - initial public release"
 git push origin v1.0.0
 ```
 
-7. Publish APKs and redeploy the project site:
+7. Publish APKs:
 
 ```bash
 # One-time: create a token at https://codeberg.org/user/settings/applications
@@ -90,11 +89,11 @@ Run the release scripts with `CODEBERG_LOGIN=codeberg-release` (both
 login `codeberg` (`~/.config/tea/config.yml`) is **issue-triage only**: it
 deliberately lacks `write:repository` and must not be used to publish.
 
-`publish_release.sh` uploads F-Droid APK assets + `SHA256SUMS`, pastes changelog notes, then runs [`deploy_pages.sh`](../scripts/deploy_pages.sh) so [chompass.app](https://chompass.app/) shows the new version. Use `--skip-pages` to skip the site step.
+`publish_release.sh` uploads F-Droid APK assets + `SHA256SUMS` and pastes changelog notes.
 
 The former **`play` flavor is disabled**; see [`DISTRIBUTION.md`](DISTRIBUTION.md).
 
-The script auto-runs `nix shell nixpkgs#tea` / `nixpkgs#hugo` when those tools are not on PATH (e.g. outside devenv).
+The script auto-runs `nix shell nixpkgs#tea` when it is not on PATH (e.g. outside devenv).
 
 Stable download URL pattern: `https://codeberg.org/fitguy/chompass/releases/download/v<version>/Chompass-fdroid-<version>.apk`
 
