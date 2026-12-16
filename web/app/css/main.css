@@ -6983,3 +6983,72 @@ body.install-banner-open.update-toast-open {
 .recipe-off-status {
   margin: var(--space-4) 0;
 }
+
+/* AvenCals « Bilan » tab (review-view.js): Monday chips, label / value rows, summary. */
+.review-mondays {
+  display: flex;
+  gap: var(--space-8);
+  overflow-x: auto;
+  padding: var(--space-4) 0 var(--space-8);
+  scrollbar-width: none;
+}
+
+.review-mondays .chip {
+  flex: none;
+}
+
+.review-muted {
+  margin: 0;
+  font: var(--t-caption);
+  color: var(--on-surface-variant);
+}
+
+.review-week {
+  margin: 0 var(--space-4) var(--space-12);
+}
+
+.review-summary {
+  margin: 0;
+  padding-left: var(--space-20);
+  display: grid;
+  gap: var(--space-8);
+  font: var(--t-body);
+  color: var(--on-surface);
+}
+
+.review-summary li::marker {
+  color: var(--primary);
+}
+
+.review-rows {
+  margin: 0;
+  display: grid;
+  gap: var(--space-12);
+}
+
+.review-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  column-gap: var(--space-12);
+}
+
+.review-row dt {
+  font: var(--t-body);
+  color: var(--on-surface);
+}
+
+.review-row__value {
+  margin: 0;
+  font: var(--t-num-sm);
+  color: var(--on-surface);
+  text-align: right;
+}
+
+.review-row__detail {
+  grid-column: 1 / -1;
+  margin: 0;
+  font: var(--t-caption);
+  color: var(--on-surface-variant);
+  white-space: pre-line;
+}
+

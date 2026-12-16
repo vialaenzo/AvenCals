@@ -14,7 +14,7 @@ import { microOrNull } from "./constituents.js";
 
 export const SYNC_FORMAT_VERSION = "1.3";
 export const SYNC_KIND = "sync";
-export const SYNC_IMPORT_VERSIONS = new Set(["1.0", "1.1", "1.2", "1.3", "1.4", "1.5", "1.6", "1.7"]);
+export const SYNC_IMPORT_VERSIONS = new Set(["1.0", "1.1", "1.2", "1.3", "1.4", "1.5", "1.6", "1.7", "1.8"]);
 
 /** Sync 1.4 stamp: emitted iff any exported food/favorite row carries photo refs (Codeberg #122). */
 export const SYNC_PHOTOS_VERSION = "1.4";
@@ -27,6 +27,9 @@ export const SYNC_MANUAL_ACTIVE_VERSION = "1.6";
 
 /** Sync 1.7 stamp (AvenCals): emitted iff the doc carries Health Connect activity days (supersedes 1.6–1.4). */
 export const SYNC_HEALTH_ACTIVITY_VERSION = "1.7";
+
+/** Sync 1.8 stamp (AvenCals): emitted iff the doc carries weekly reviews (supersedes 1.7–1.4). */
+export const SYNC_WEEKLY_REVIEWS_VERSION = "1.8";
 
 /** @param {number} n */
 function pad2(n) {
@@ -409,6 +412,7 @@ export function foodEntryFromSyncWire(wire) {
  *   caffeine?: import('./models.js').CaffeineEntry[],
  *   manualActive?: { id: string, date: string, name: string, calories: number, createdAtMillis?: number|null, opengym?: any }[],
  *   healthActivity?: any[],
+ *   weeklyReviews?: any[],
  *   recipes?: import('./models.js').Recipe[],
  *   goalJournal?: import('./macro-plan.js').GoalJournalEntry[],
  *   profile?: { updatedAt: string, deletedAt?: string|null, payload: object }|null,
@@ -455,7 +459,9 @@ export function exportSyncDocument(input) {
       // at most 1.3, so a 1.4 stamp without photos would lock them out. 1.5 iff
       // scale-composition rows ride along (it supersedes 1.4).
       format_version:
-        (input.healthActivity ?? []).length > 0
+        (input.weeklyReviews ?? []).length > 0
+          ? SYNC_WEEKLY_REVIEWS_VERSION
+          : (input.healthActivity ?? []).length > 0
           ? SYNC_HEALTH_ACTIVITY_VERSION
           : (input.manualActive ?? []).length > 0
           ? SYNC_MANUAL_ACTIVE_VERSION
@@ -583,6 +589,7 @@ export function exportSyncDocument(input) {
     // Sync 1.7 (AvenCals): the phone's measured Health Connect days. Readings the PWA
     // only keeps and sends back: copied verbatim, original updated_at included.
     health_activity_days: (input.healthActivity ?? []).map((/** @type {any} */ row) => ({ ...row })),
+    weekly_reviews: (input.weeklyReviews ?? []).map((/** @type {any} */ row) => ({ ...row })),
     recipes: (input.recipes ?? []).map((r) => {
       const meta = metaFor(r.id, r.createdAt);
       return {
@@ -723,7 +730,7 @@ export function parseSyncDocument(doc) {
   // (#60) rides the same optional-array rule: old docs parse with [].
   const OPTIONAL_ARRAYS = new Set([
     "nicotine_entries", "caffeine_entries", "daily_notes", "goal_journal", "body_composition",
-    "manual_active_entries", "health_activity_days",
+    "manual_active_entries", "health_activity_days", "weekly_reviews",
   ]);
   for (const key of [
     "food_entries",
@@ -738,6 +745,7 @@ export function parseSyncDocument(doc) {
     "caffeine_entries",
     "manual_active_entries",
     "health_activity_days",
+    "weekly_reviews",
     "recipes",
     "goal_journal",
   ]) {

@@ -46,7 +46,8 @@ class TabSwipeTest {
     fun adjacentTab_stepsWithinTheTabs() {
         val tabs = ChompassRoutes.bottomTabs
         assertEquals(ChompassRoutes.PROGRESS, adjacentTab(tabs, ChompassRoutes.HOME, 1))
-        assertEquals(ChompassRoutes.SETTINGS, adjacentTab(tabs, ChompassRoutes.PROGRESS, 1))
+        assertEquals(ChompassRoutes.REVIEW, adjacentTab(tabs, ChompassRoutes.PROGRESS, 1))
+        assertEquals(ChompassRoutes.SETTINGS, adjacentTab(tabs, ChompassRoutes.REVIEW, 1))
         assertEquals(ChompassRoutes.HOME, adjacentTab(tabs, ChompassRoutes.PROGRESS, -1))
     }
 

@@ -16,11 +16,27 @@ Versioned JSON Schemas for cross-app interchange. Fixtures in
 | [`meal-share-v2.schema.json`](meal-share-v2.schema.json) | Meal share **v2** (legacy; still accepted on import) | same |
 | [`meal-share-v1.schema.json`](meal-share-v1.schema.json) | Meal share `v` **1** (legacy; still accepted on import) | same |
 | [`sync-1.7.schema.json`](sync-1.7.schema.json) | User-hosted sync `kind=sync` **1.7** (Health Connect activity days; stamped only when present) | `SyncDocument` / `SyncRepository`, `web/.../sync-format.js` |
+| [`sync-1.8.schema.json`](sync-1.8.schema.json) | User-hosted sync `kind=sync` **1.8** (weekly reviews; stamped only when present) | `SyncDocument` / `SyncRepository`, `web/.../sync-format.js` |
 | [`sync-1.6.schema.json`](sync-1.6.schema.json) | User-hosted sync `kind=sync` **1.6** (manual active burns; stamped only when present) | `SyncDocument` / `SyncRepository`, `web/.../sync-format.js` |
 | [`sync-1.3.schema.json`](sync-1.3.schema.json) | User-hosted sync `kind=sync` **1.3** | `SyncDocument` / `SyncRepository`, `web/.../sync-format.js` |
 | [`sync-1.2.schema.json`](sync-1.2.schema.json) | Sync **1.2** (legacy; still accepted on import) | same |
 | [`sync-1.1.schema.json`](sync-1.1.schema.json) | Sync **1.1** (legacy; still accepted on import) | same |
 | [`sync-1.0.schema.json`](sync-1.0.schema.json) | Sync **1.0** (legacy; still accepted on import) | same |
+
+## New in sync 1.8 (AvenCals)
+
+Optional `weekly_reviews[]`: the « Bilan » weekly reviews the Android phone computed,
+`{id: "review-YYYY-MM-DD", updated_at, deleted_at: null, monday, review}`. `review` is
+the snapshot exactly as the phone stores it (camelCase keys, `WeeklyReview`): the week
+Monday–Sunday before `monday` plus that Monday's weigh-in, with body, food, activity,
+recovery and goal figures and up to three summary lines already localized in the phone
+language. Keys equal to their default (null, 0, false, empty) may be absent. Computed
+snapshots, not user records: no revisions kind, never tombstoned; `updated_at` is the
+computation time, so the newest computation of a Monday wins the merge. A review is
+recomputed during its Monday and frozen from the Tuesday on. Android also takes back
+the Mondays it lacks (reinstall: Health Connect keeps about 30 days); the PWA keeps
+every row, shows them on its « Bilan » tab and sends them back unchanged. The 1.8 stamp
+is emitted only when the array has rows (it supersedes 1.7).
 
 ## New in sync 1.7 (AvenCals)
 

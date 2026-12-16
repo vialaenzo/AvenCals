@@ -1,5 +1,7 @@
 package app.chompass.services
 
+import app.chompass.models.WeeklyReview
+
 /**
  * « Bilan du lundi » (AvenCals): one Monday notification for the weekly weigh-in, body fat and
  * progress photo, replacing the daily weight and body-fat reminders. It lists only what is still
@@ -31,11 +33,33 @@ internal fun mondayCheckInActive(weightWanted: Boolean, bodyFatWanted: Boolean, 
     weightWanted || bodyFatWanted || photoWanted
 
 /**
- * Where the notification's tap leads: the progress photo camera when the photo is all that is
- * missing, the Progress screen (weigh-in) otherwise.
+ * Key figures of the week for the Monday notification (AvenCals « Bilan »): the weight change
+ * since last Monday, the average calories and the average steps, each only when known.
  */
-internal fun mondayCheckInDestination(missing: List<CheckInItem>): String =
-    if (missing == listOf(CheckInItem.PHOTO)) {
+internal data class MondayFigures(val weightDeltaKg: Double?, val avgKcal: Int?, val stepsAvg: Int?)
+
+/** The figures of [review], or null when it has none of them (nothing worth announcing). */
+internal fun mondayFigures(review: WeeklyReview?): MondayFigures? {
+    if (review == null) return null
+    val b = review.body
+    val delta = if (b.weightKg != null && b.previousWeightKg != null) b.weightKg - b.previousWeightKg else null
+    val figures = MondayFigures(delta, review.food.avgKcal, review.activity.stepsAvg)
+    return figures.takeIf { delta != null || it.avgKcal != null || it.stepsAvg != null }
+}
+
+/** Post when something is missing or when there is a review to announce. */
+internal fun mondayCheckInShouldPost(missing: List<CheckInItem>, figures: MondayFigures?): Boolean =
+    missing.isNotEmpty() || figures != null
+
+/**
+ * Where the notification's tap leads: the « Bilan » tab when there is a review to read; otherwise
+ * the progress photo camera when the photo is all that is missing, the Progress screen (weigh-in)
+ * otherwise. The weigh-in and photo actions still lead straight to their screens.
+ */
+internal fun mondayCheckInDestination(missing: List<CheckInItem>, hasReview: Boolean = false): String =
+    if (hasReview) {
+        NotificationService.DESTINATION_REVIEW
+    } else if (missing == listOf(CheckInItem.PHOTO)) {
         NotificationService.DESTINATION_PROGRESS_PHOTO_CAPTURE
     } else {
         NotificationService.DESTINATION_PROGRESS

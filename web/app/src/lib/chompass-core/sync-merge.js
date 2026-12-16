@@ -150,12 +150,14 @@ const LIST_KEYS = [
   "caffeine_entries",
   "manual_active_entries",
   "health_activity_days",
+  "weekly_reviews",
   "recipes",
   "goal_journal",
 ];
 
 /**
  * Version stamp for a merged document, mirroring SyncDocument.mergeRawDocuments:
+ * 1.8 iff weekly reviews survive (AvenCals « Bilan »), else
  * 1.7 iff Health Connect activity days survive (AvenCals), else
  * 1.6 iff manual active-burn rows survive, else 1.5 iff composition rows do,
  * else 1.4 iff photo refs do, else 1.3.
@@ -163,6 +165,7 @@ const LIST_KEYS = [
  * @returns {string}
  */
 function mergedFormatVersion(doc) {
+  if ((doc.weekly_reviews ?? []).length > 0) return "1.8";
   if ((doc.health_activity_days ?? []).length > 0) return "1.7";
   if ((doc.manual_active_entries ?? []).length > 0) return "1.6";
   if ((doc.body_composition ?? []).length > 0) return "1.5";

@@ -3,6 +3,7 @@
  * Build / apply sync-1.0 documents against IndexedDB, and optional WebDAV sync.
  */
 import { liveHealthActivityFromSync } from "./health-activity.js";
+import { liveWeeklyReviewsFromSync, loadWeeklyReviewRows } from "./weekly-review.js";
 import {
   foodEntries,
   favorites,
@@ -103,6 +104,7 @@ export async function buildLocalSyncDocument() {
     caffeine: await caffeine.all(),
     manualActive: await loadManualActive(),
     healthActivity: await loadHealthActivityRows(),
+    weeklyReviews: await loadWeeklyReviewRows(),
     goalJournal: await goalJournal.all(),
     recipes: await recipes.all(),
     revisions,
@@ -212,6 +214,8 @@ export async function applySyncDocument(doc) {
   // Sync 1.7 (AvenCals): the phone's measured activity. No revisions: readings, not
   // user records. A pre-1.7 remote merges to the local rows, so none is dropped.
   await prefs.save({ healthActivityDays: liveHealthActivityFromSync(doc.health_activity_days ?? []) });
+  // Sync 1.8 (AvenCals « Bilan »): the phone's weekly reviews, kept and sent back unchanged.
+  await prefs.save({ weeklyReviews: liveWeeklyReviewsFromSync(doc.weekly_reviews ?? []) });
 
   const rPart = partitionLiveAndDeleted(doc.recipes ?? []);
   for (const row of doc.recipes ?? []) {
