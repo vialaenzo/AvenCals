@@ -1318,7 +1318,7 @@
     <string name="about_update_checking">Güncellemeler Kontrol Ediliyor</string>
     <string name="about_update_available">Güncelleme Mevcut</string>
     <string name="about_update_details_format">Geçerli %1$s → En son %2$s</string>
-    <string name="about_update_fdroid_note">Güncellemeler F-Droid üzerinden sunulur</string>
+    <string name="about_update_source_note">Güncellemeler GitHub\'da yayımlanır</string>
     <string name="about_update_action">Güncelle</string>
     <string name="about_check_updates">Güncellemeleri Kontrol Et</string>
     <string name="about_app_version">Uygulama Sürümü</string>

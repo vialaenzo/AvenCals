@@ -1322,7 +1322,7 @@
     <string name="about_update_checking">Sprawdzanie aktualizacji</string>
     <string name="about_update_available">Dostępna aktualizacja</string>
     <string name="about_update_details_format">Obecna %1$s → najnowsza %2$s</string>
-    <string name="about_update_fdroid_note">Aktualizacje są dostarczane przez F-Droid</string>
+    <string name="about_update_source_note">Aktualizacje są publikowane na GitHubie</string>
     <string name="about_update_action">Aktualizuj</string>
     <string name="about_check_updates">Sprawdź aktualizacje</string>
     <string name="about_app_version">Wersja aplikacji</string>

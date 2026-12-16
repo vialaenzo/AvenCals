@@ -2,10 +2,9 @@
 """Guard the brand tokens that are duplicated across surfaces.
 
 `docs/brand/logo-system.html` is the source of truth. `BrandPalette.kt` is its
-Kotlin transcription; the PWA CSS, the PWA mark gradients and the site CSS each
-carry a subset by hand. That duplication already drifted once (the PWA kept the
-pre-brand teal values and the site ambient kept a teal-green field), so this
-check pins the pairs that must stay byte-identical.
+Kotlin transcription; the PWA CSS and the PWA mark gradients carry a subset by
+hand. That duplication already drifted once (the PWA kept the pre-brand teal
+values), so this check pins the pairs that must stay byte-identical.
 
 Run from the repo root; stdlib only.
 """
@@ -23,8 +22,6 @@ WORDMARK = ROOT / "android/app/src/main/java/app/chompass/ui/components/Chompass
 PWA_CSS = ROOT / "web/app/css/main.css"
 PWA_TOKENS = ROOT / "web/app/css/tokens.css"
 PWA_INDEX = ROOT / "web/app/index.html"
-SITE_CSS = ROOT / "website/assets/css/main.css"
-SITE_MARK = ROOT / "website/layouts/partials/mark.html"
 
 failures: list[str] = []
 
@@ -153,8 +150,6 @@ def main() -> int:
     pwa_css = read(PWA_CSS)
     pwa_tokens = read(PWA_TOKENS)
     pwa_index = read(PWA_INDEX)
-    site_css = read(SITE_CSS)
-    site_mark = read(SITE_MARK)
 
     palette = {
         name: value
@@ -258,21 +253,9 @@ def main() -> int:
         elif [hex6(c) for c in expect_gradient] != ripened_glow:
             failures.append(f"PWA cp-mark-ripened-glow: {expect_gradient} != {ripened_glow}")
 
-    # --- site --------------------------------------------------------------
-    if palette:
-        expect("site --brand-peach", css_root_value(site_css, ":root", "brand-peach"), palette["Peach300"])
-        expect("site --teal", css_root_value(site_css, ":root", "teal"), palette["Fig300"])
-        expect("site mark needle A", css_decl(site_css, ".chompass-mark__needle-a", "fill"), palette["Cream"])
-        if ripened_glow:
-            site_stops = gradient_stops(site_mark, "chompass-mark-glow")
-            if site_stops is None:
-                failures.append("site chompass-mark-glow: gradient not found")
-            elif [hex6(c) for c in site_stops] != ripened_glow:
-                failures.append(f"site chompass-mark-glow: {site_stops} != {ripened_glow}")
-
     # --- wordmark tokens ---------------------------------------------------
-    # The wordmark numbers are duplicated by hand across Kotlin, the PWA and
-    # the site; these checks keep them identical.
+    # The wordmark numbers are duplicated by hand across Kotlin and the PWA;
+    # these checks keep them identical.
     # « cals » is the fixed brand peach on both platforms: Kotlin Peach300 / Peach700
     # (pinned above as --brand-peach), the PWA's .wordmark__tail reads that token.
     if "BrandPalette.Peach300 else BrandPalette.Peach700" not in wordmark_src:
@@ -288,19 +271,18 @@ def main() -> int:
         failures.append("ChompassMark.WordmarkSplitGap: missing")
     elif gap:
         expected_gap = f"{gap:g}em"
-        for label, css in (("PWA", pwa_css), ("site", site_css)):
-            expect_token(
-                f"{label} .wordmark__tail margin-left",
-                css_decl(css, ".wordmark__tail", "margin-left"),
-                expected_gap,
-            )
+        expect_token(
+            "PWA .wordmark__tail margin-left",
+            css_decl(pwa_css, ".wordmark__tail", "margin-left"),
+            expected_gap,
+        )
 
     if failures:
         print("Brand token check FAILED:", file=sys.stderr)
         for failure in failures:
             print(f"  - {failure}", file=sys.stderr)
         return 1
-    print("Brand tokens OK (Kotlin / PWA / site)")
+    print("Brand tokens OK (Kotlin / PWA)")
     return 0
 
 
