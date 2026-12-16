@@ -5,6 +5,10 @@ import okhttp3.OkHttpClient
 import java.util.concurrent.TimeUnit
 
 internal object AiHttp {
+    /** OpenRouter's optional app attribution headers (HTTP-Referer, X-Title): who is calling. */
+    const val OPENROUTER_REFERER = "https://github.com/vialaenzo/AvenCals"
+    const val OPENROUTER_TITLE = "AvenCals"
+
     /**
      * Fixed read timeout for builtin cloud endpoints (WP6 cold-start fix):
      * DeepInfra showed no first byte within 150 s on a cold start (warm:
