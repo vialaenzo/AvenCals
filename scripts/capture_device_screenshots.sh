@@ -665,7 +665,7 @@ if [ "${FULL_SET}" -eq 1 ]; then
   rm -f "${RELEASE_DIR}"/*.png "${README_DIR}"/*.png 2>/dev/null || true
 fi
 cp "${STAGE}"/*.png "${RELEASE_DIR}/"
-echo "==> ${RELEASE_DIR}/ (Codeberg attachments)"
+echo "==> ${RELEASE_DIR}/"
 while IFS='|' read -r key entry_appearance release_name readme_name; do
   [ -n "${readme_name}" ] || continue
   [ -f "${STAGE}/${release_name}" ] || continue
@@ -681,10 +681,9 @@ cat <<EOF
 Device screenshots complete (${CHECK_DIMS} captures, published at ${WIDTH}x$(( HEIGHT - STATUS_BAR_H )); status bar cropped).
 
 Artifacts:
-  ${RELEASE_DIR}/                 (gitignored; attach with --with-screenshots)
+  ${RELEASE_DIR}/                 (gitignored)
   ${README_DIR}/           (committed; README gallery)
   ${STAGE}        (raw capture)
 
-Commit docs/screenshots/ with the release, then:
-  ./scripts/publish_release.sh <version> [--with-screenshots]
+Commit docs/screenshots/ in the pull request that changes the UI.
 EOF
