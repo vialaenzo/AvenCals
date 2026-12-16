@@ -32,7 +32,6 @@ MARK_MASK_SVG = ASSETS / "chompass_icon_mark_mask.svg"
 MASTER_PREVIEW = ROOT / "scripts" / "chompass_icon_master.png"
 RES = ROOT / "android" / "app" / "src" / "main" / "res"
 PWA_ICONS = ROOT / "web" / "app" / "icons"
-METADATA_ICON = ROOT / "metadata" / "en-US" / "images" / "icon.png"
 
 # Rasterize the SVG well above the largest consumer size, then LANCZOS-down.
 RASTER_PX = 2048
@@ -443,7 +442,7 @@ def write_splash_marks(color_raster: Image.Image, noir_raster: Image.Image) -> N
 
 
 def write_pwa_icons(rounded_mask: Image.Image, color_raster: Image.Image) -> None:
-    """PWA and store-listing icons: the light mark on its cream tile."""
+    """PWA icons: the light mark on its cream tile."""
     PWA_ICONS.mkdir(parents=True, exist_ok=True)
     for name, px in (
         ("icon-192.png", 192),
@@ -455,10 +454,6 @@ def write_pwa_icons(rounded_mask: Image.Image, color_raster: Image.Image) -> Non
     compose_maskable(512, rounded_mask, color_raster).save(
         PWA_ICONS / "icon-maskable-512.png", optimize=True
     )
-
-    # F-Droid / store listing: cream brand squircle, transparent corners.
-    METADATA_ICON.parent.mkdir(parents=True, exist_ok=True)
-    compose_brand_icon(512, rounded_mask, color_raster).save(METADATA_ICON, optimize=True)
 
 
 def main() -> None:

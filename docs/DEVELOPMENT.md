@@ -2,7 +2,7 @@
 
 Requirements: JDK 17+, Android SDK 36.
 
-Distribution: single F-Droid / Codeberg build. The former **`play` flavor is disabled**. See [`DISTRIBUTION.md`](DISTRIBUTION.md).
+Distribution: a single build, published on GitHub releases. See [`DISTRIBUTION.md`](DISTRIBUTION.md).
 
 Contributor tiers and the day-to-day command table: [`CONTRIBUTING.md`](../CONTRIBUTING.md).
 
@@ -113,7 +113,7 @@ devenv tasks run device:maestro           # build + install + seed_full + all fl
 
 ### Release screenshots from the device
 
-Published PNGs (README, chompass.app gallery, Codeberg attachments) are real
+Published PNGs (README) are real
 frames from the debug app on a phone — not JVM previews. The capture works with
 WSL adb **or** the Windows `adb.exe` (auto-detected), so a USB phone is fine:
 
@@ -127,9 +127,7 @@ It builds/installs `app.chompass.debug`, seeds `seed_full`, pins the plum palett
 + dark/light (`screenshot_appearance`), forces the app locale to en-US for the
 shot, drives tabs via `chompass://go/<dest>` and sheets via uiautomator text
 selectors, crops the device status bar from every exported PNG, then restores
-locale/animation scales. A full run also refreshes the F-Droid listing images
-(`metadata/en-US/images/phoneScreenshots/`). See
-[`RELEASE.md`](RELEASE.md) § Release screenshots.
+locale/animation scales. See [`RELEASE.md`](RELEASE.md) § Release screenshots.
 
 ## App icon
 
@@ -143,7 +141,7 @@ Requires `resvg` on `PATH`, or `nix` so the script can run `nix shell nixpkgs#re
 
 - Density `mipmap-*` PNGs (legacy pre-masked fallbacks) and splash `ic_logo*` drawables
 - Adaptive launcher layers: `drawable-nodpi/ic_launcher_foreground.png`, `ic_launcher_monochrome.png`, per-theme `drawable/ic_launcher_background_*.xml`, and `mipmap-anydpi-v26/ic_launcher_*.xml` (system icon shape + Material You themed icons)
-- PWA and F-Droid store icons (still pre-shaped squircles)
+- PWA icons (still pre-shaped squircles)
 - Generated brand preview `scripts/chompass_icon_master.png` (do not edit)
 
 Edit the mark SVG (or regenerate it via `uv run --with fonttools --with brotli python scripts/assets/build_icon_mark.py`, which also redraws the README banner `docs/brand/banner.svg`) before running the command. See [ASSET_CREDITS.md](ASSET_CREDITS.md).

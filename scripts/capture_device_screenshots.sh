@@ -39,12 +39,6 @@ PACKAGE="${PACKAGE:-app.chompass.debug}"
 ACTIVITY="${PACKAGE}/app.chompass.MainActivity"
 RELEASE_DIR="${ROOT}/release-screenshots"
 README_DIR="${ROOT}/docs/screenshots"
-# F-Droid fastlane metadata: listing order, numbered files.
-STORE_DIR="${ROOT}/metadata/en-US/images/phoneScreenshots"
-STORE_ORDER=(
-  home.png add-food.png progress.png meal-components.png ai-analysis.png
-  coach.png recipes.png settings.png progress-plots.png
-)
 OUT_OVERRIDE=""
 SERIAL="${SERIAL:-}"
 DO_BUILD=1
@@ -671,7 +665,7 @@ if [ "${FULL_SET}" -eq 1 ]; then
   rm -f "${RELEASE_DIR}"/*.png "${README_DIR}"/*.png 2>/dev/null || true
 fi
 cp "${STAGE}"/*.png "${RELEASE_DIR}/"
-echo "==> ${RELEASE_DIR}/ (Codeberg attachments)"
+echo "==> ${RELEASE_DIR}/"
 while IFS='|' read -r key entry_appearance release_name readme_name; do
   [ -n "${readme_name}" ] || continue
   [ -f "${STAGE}/${release_name}" ] || continue
@@ -679,36 +673,17 @@ while IFS='|' read -r key entry_appearance release_name readme_name; do
   echo "    docs/screenshots/${readme_name}"
 done <<< "$(printf '%s\n' "${SCREEN_TABLE[@]}")"
 
-# Only a complete run rewrites the store listing: partial runs must not leave a
-# half-numbered fastlane directory.
-if [ "${FULL_SET}" -eq 1 ]; then
-  mkdir -p "${STORE_DIR}"
-  rm -f "${STORE_DIR}"/*.png
-  store_n=1
-  for store_name in "${STORE_ORDER[@]}"; do
-    [ -f "${README_DIR}/${store_name}" ] || continue
-    cp "${README_DIR}/${store_name}" "${STORE_DIR}/${store_n}.png"
-    echo "    metadata/en-US/images/phoneScreenshots/${store_n}.png"
-    store_n=$((store_n + 1))
-  done
-fi
-
 echo "==> Cropping the ${STATUS_BAR_H}px status bar from published images"
 sanitize_pngs "${RELEASE_DIR}" "${README_DIR}"
-if [ "${FULL_SET}" -eq 1 ]; then
-  sanitize_pngs "${STORE_DIR}"
-fi
 
 cat <<EOF
 
 Device screenshots complete (${CHECK_DIMS} captures, published at ${WIDTH}x$(( HEIGHT - STATUS_BAR_H )); status bar cropped).
 
 Artifacts:
-  ${RELEASE_DIR}/                 (gitignored; attach with --with-screenshots)
-  ${README_DIR}/           (committed; README + chompass.app gallery)
-  ${STORE_DIR}   (committed; F-Droid listing)
+  ${RELEASE_DIR}/                 (gitignored)
+  ${README_DIR}/           (committed; README gallery)
   ${STAGE}        (raw capture)
 
-Commit docs/screenshots/ with the release, then:
-  ./scripts/publish_release.sh <version> [--with-screenshots]
+Commit docs/screenshots/ in the pull request that changes the UI.
 EOF

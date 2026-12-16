@@ -1,213 +1,153 @@
 # AvenCals
 
-> **AvenCals is a personal fork of [Chompass](https://codeberg.org/fitguy/Chompass)** (itself based on Fud AI), under the same GPL-3.0-or-later license.
->
-> Differences from upstream Chompass 6.3.1:
-> - App name **AvenCals**, application id `app.avencals` (installs next to the official Chompass app).
-> - **The AI Coach (chat tab) is removed** from both the Android app and the PWA. Food logging AI (photo, voice, text), "What if?", and AI goal suggestions stay. Custom AI instructions moved to **Settings → AI**.
-> - The Android update check points at this fork's releases, not upstream's.
->
-> **Workflow:** `main` only moves by merging pull requests. Every change gets its own branch (`feat/…`, `fix/…`, `ci/…`) and a PR to `main`; `.github/workflows/ci.yml` runs the Android unit tests, a debug APK build (artifact) and the PWA tests on the PR. **Merging into `main` is the release:** `.github/workflows/release.yml` picks the next version automatically (`6.3.1.N`, versionCode `124NN`), builds the signed universal APK and publishes it as a GitHub release for Obtainium. After pulling a new upstream Chompass version, bump the base literals in `android/app/build.gradle.kts` (e.g. `6.3.2.1` / `12501`). The signing key lives outside the repo in `~/.config/avencals/signing/` and in the repo secrets — back it up, losing it means a reinstall.
->
-> Everything below is the upstream Chompass README, kept for reference.
-
----
-
 <div align="center">
 
-<img src="docs/brand/banner.svg" alt="Chompass — private calorie tracking" width="600" />
+<img src="docs/brand/banner.svg" alt="AvenCals — private calorie tracking" width="600" />
 
 **Private calorie tracking for Android and the browser**
 
-Bring your own AI key. On Android you can also run Gemma 4 on-device. No ads, no analytics, no account. Free software under GPL-3.0.
+A personal fork of [Chompass](https://codeberg.org/fitguy/Chompass) by fitguy, itself based on [Fud AI](https://github.com/apoorvdarshan/fud-ai). Bring your own AI key, or run Gemma 4 on the phone. No ads, no analytics, no account. Free software under GPL-3.0-or-later.
 
-[Website](https://chompass.app/) · [Download](https://chompass.app/download/) · [Web app](https://chompass.app/app/) · [Privacy](docs/PRIVACY.md)
-
-[![Latest release](https://img.shields.io/gitea/v/release/fitguy/Chompass?gitea_url=https://codeberg.org&style=flat-square&label=release&color=127059)](https://codeberg.org/fitguy/chompass/releases)
-[![F-Droid](https://img.shields.io/f-droid/v/app.chompass?style=flat-square&label=F-Droid&logo=F-Droid&logoColor=white&color=127059)](https://f-droid.org/packages/app.chompass/)
+[![Latest release](https://img.shields.io/github/v/release/vialaenzo/AvenCals?style=flat-square&label=release&color=127059)](https://github.com/vialaenzo/AvenCals/releases/latest)
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue?style=flat-square)](LICENSE)
 [![Privacy](https://img.shields.io/badge/Tracking-None-blue?style=flat-square)](docs/PRIVACY.md)
 
 </div>
 
-Log food with a photo, voice, barcode, or typed note. The [PWA](https://chompass.app/app/) and the Android app share the same diary and body-metrics JSON. There is no cloud sync between clients.
+Log food with a photo, voice, barcode, nutrition label or typed note. The Android app and the web app (PWA) share the same diary format and can sync through a WebDAV file that you host.
+
+## What AvenCals changes
+
+AvenCals follows Chompass 6.3.1 and adds or changes:
+
+- **Name and package**: application id `app.avencals`, so it installs next to Chompass. Updates come from this repository's GitHub releases.
+- **No AI Coach**: the chat tab is gone on Android and in the PWA. Food logging AI (photo, voice, text), "What if?" and AI goal suggestions stay. Custom AI instructions live in **Settings → AI**.
+- **Weekly review (« Bilan »)**: a fourth tab on Android and in the PWA. Each Monday it sums up the past week: weight and body composition, food against your goal, steps, workouts, sleep and resting heart rate, with the history of past weeks.
+- **Workouts as active burn**: watch workouts read through Health Connect (with pace and heart rate), and strength sessions imported from a self-hosted OpenGym server.
+- **Nutrition labels**: read a label with on-device OCR (Tesseract) or with your AI provider.
+- **Reminders and habits**: meal reminders, a Monday progress photo, a visible logging streak.
+- **French first**: the Android app and the PWA are fully translated into French.
+- **Redesigned interface** on Android, a typed quantity field for meals and favorites, and frequent automatic WebDAV sync.
+
+The full list of changes is in the [pull requests](https://github.com/vialaenzo/AvenCals/pulls?q=is%3Apr+is%3Amerged).
 
 ## Install
 
+### Android
+
+Download `AvenCals-<version>-universal.apk` from the [latest release](https://github.com/vialaenzo/AvenCals/releases/latest), or add `https://github.com/vialaenzo/AvenCals` to [Obtainium](https://github.com/ImranR98/Obtainium) to get updates automatically. The app also checks for new releases in **Settings → About**.
+
+AvenCals is not on F-Droid or Google Play.
+
 ### Web app (PWA)
 
-Open [chompass.app/app/](https://chompass.app/app/) in any modern browser (phone, tablet, or desktop). You can install it to the home screen or dock. Diary, progress, AI entry and Coach with your own key, and shared JSON export/import with the Android app.
-
-Works in Firefox, Safari, and other engines. **Chromium-based browsers** (Chrome, Edge, Brave, Cromite) generally have the smoothest install prompt, camera barcode, and Web Speech support.
-
-Step-by-step install: [Download → How to install](https://chompass.app/download/#how-to-install). Inside the PWA: **Settings → Install app**.
-
-### Android app
-
-Install from **F-Droid**, Obtainium, or Codeberg Releases.
-
-<div align="center">
-
-[![Web app](https://img.shields.io/badge/Web%20app-Open%20the%20PWA-127059?style=for-the-badge&logo=pwa&logoColor=white)](https://chompass.app/app/)&nbsp;&nbsp;[![Get it on F-Droid](https://img.shields.io/badge/Get%20it%20on%20F--Droid-1976D2?style=for-the-badge&logo=F-Droid&logoColor=white)](https://f-droid.org/packages/app.chompass/)&nbsp;&nbsp;[![Get it on Obtainium](https://img.shields.io/badge/Get%20it%20on%20Obtainium-1976D2?style=for-the-badge&logo=obtainium&logoColor=white)](https://apps.obtainium.imranr.dev/redirect.html?r=obtainium%3A%2F%2Fadd%2Fhttps%3A%2F%2Fcodeberg.org%2Ffitguy%2Fchompass)
-
-[![Codeberg Releases](https://img.shields.io/badge/Download-APK%20on%20Codeberg-127059?style=for-the-badge&logo=android&logoColor=white)](https://codeberg.org/fitguy/chompass/releases)&nbsp;&nbsp;[![Obtainium Beta](https://img.shields.io/badge/Obtainium-Beta-F57C00?style=for-the-badge&logo=obtainium&logoColor=white)](https://apps.obtainium.imranr.dev/redirect.html?r=obtainium%3A%2F%2Fapp%2F%7B%22id%22%3A%22app.chompass%22%2C%22url%22%3A%22https%3A%2F%2Fcodeberg.org%2Ffitguy%2Fchompass%22%2C%22author%22%3A%22fitguy%22%2C%22name%22%3A%22Chompass%20Beta%22%2C%22preferredApkIndex%22%3A0%2C%22additionalSettings%22%3A%22%7B%5C%22includePrereleases%5C%22%3Atrue%2C%5C%22fallbackToOlderReleases%5C%22%3Atrue%2C%5C%22filterReleaseTitlesByRegEx%5C%22%3A%5C%22-beta%5C%5C%5C%5C.%5C%22%2C%5C%22filterReleaseNotesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22verifyLatestTag%5C%22%3Afalse%2C%5C%22useLatestAssetDateAsReleaseDate%5C%22%3Afalse%2C%5C%22releaseTitleAsVersion%5C%22%3Afalse%2C%5C%22trackOnly%5C%22%3Afalse%2C%5C%22versionExtractionRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22matchGroupToUse%5C%22%3A%5C%22%5C%22%2C%5C%22versionDetection%5C%22%3Atrue%2C%5C%22releaseDateAsVersion%5C%22%3Afalse%2C%5C%22useVersionCodeAsOSVersion%5C%22%3Afalse%2C%5C%22apkFilterRegEx%5C%22%3A%5C%22%5EChompass-beta-%5C%22%2C%5C%22invertAPKFilter%5C%22%3Afalse%2C%5C%22autoApkFilterByArch%5C%22%3Atrue%2C%5C%22appName%5C%22%3A%5C%22Chompass%20Beta%5C%22%2C%5C%22shizukuPretendToBeGooglePlay%5C%22%3Afalse%2C%5C%22allowInsecure%5C%22%3Afalse%2C%5C%22exemptFromBackgroundUpdates%5C%22%3Afalse%2C%5C%22skipUpdateNotifications%5C%22%3Afalse%2C%5C%22about%5C%22%3A%5C%22%5C%22%7D%22%2C%22overrideSource%22%3Anull%7D)
-
-</div>
-
-- **F-Droid**: [app.chompass](https://f-droid.org/packages/app.chompass/). Install and auto-update from the F-Droid client.
-- **Obtainium**: tap the badge above, then confirm. Or paste `https://codeberg.org/fitguy/chompass` into **Add App**.
-- **Beta channel**: tap the orange **Obtainium Beta** badge for the prerelease track or enable prerelease in Obtainium.
-
-## Screenshots
-
-Material 3 dark theme (light theme also available). Full captures live in [`docs/screenshots/`](docs/screenshots/).
-
-<p align="center">
-  <img src="docs/screenshots/features/hero.png" width="620" alt="Chompass Home, Add Food and Progress on three phones" />
-</p>
-
-<details>
-<summary><b>Feature screenshots</b></summary>
-
-<p align="center"><img src="docs/screenshots/features/ai-analysis.png" width="280" alt="AI analysis streaming nutrition fields" /></p>
-
-<p align="center"><b>AI food logging</b>: photo, voice, text or barcode; fields stream in, you review before saving</p>
-
-<p align="center"><img src="docs/screenshots/features/meal-components.png" width="280" alt="Meal components editing" /></p>
-
-<p align="center"><b>Every ingredient, editable</b>: grams, servings and per-item detail</p>
-
-<p align="center"><img src="docs/screenshots/features/recipes.png" width="280" alt="Recipes and saved meals" /></p>
-
-<p align="center"><b>Recipes and saved meals</b>: log the whole plate in one tap</p>
-
-<p align="center"><img src="docs/screenshots/features/progress-plots.png" width="280" alt="Body measurement trend plots" /></p>
-
-<p align="center"><b>Trends for everything</b>: weight, body fat, measurements and scale metrics</p>
-
-<p align="center"><img src="docs/screenshots/features/coach.png" width="280" alt="AI Coach chat" /></p>
-
-<p align="center"><b>Coach</b>: chat that knows your day, on your own key</p>
-
-<p align="center"><img src="docs/screenshots/features/settings.png" width="280" alt="Settings hub" /></p>
-
-<p align="center"><b>Your keys, your data</b>: bring any AI provider, stored on device only</p>
-
-</details>
+`web/app/` is a static site with no build step. Serve it over HTTPS from any web server, open it in a modern browser and install it from **Settings → Install app**. Chromium-based browsers (Chrome, Edge, Brave) have the smoothest install prompt, camera barcode and voice input. See [`web/README.md`](web/README.md).
 
 ## Features
 
-On both the [PWA](https://chompass.app/app/) and the Android app unless noted:
+On both the Android app and the PWA unless noted.
 
 ### Logging
 
-- **Food logging**: photo (up to 10), voice, barcode, text, manual entry, meal components, recipes, saved meals, draft recovery. Android also accepts a share into the app.
-- **Barcode**: [Open Food Facts](https://world.openfoodfacts.org/) lookup; recent scans stay cached on-device, and optional offline barcode packs (USDA GTIN, Open Food Facts Germany) download in Settings. Reads EAN, QR, and Data Matrix. FOSS [zxing-cpp](https://github.com/zxing-cpp/zxing-cpp) on Android; browser scanner on the PWA.
+- **Food logging**: photo (up to 10), voice, barcode, nutrition label, text, manual entry, meal components, recipes, saved meals, draft recovery. Android also accepts a share into the app.
+- **Barcode**: [Open Food Facts](https://world.openfoodfacts.org/) lookup; recent scans stay cached on the device, and optional offline barcode packs (USDA GTIN, Open Food Facts Germany) download in Settings. FOSS [zxing-cpp](https://github.com/zxing-cpp/zxing-cpp) on Android; browser scanner in the PWA.
 - **Food search** (Android): live Open Food Facts search plus offline USDA and Swiss Food Composition indexes.
 
 ### AI
 
-- **AI**: your own cloud key (a free [Google AI Studio](https://aistudio.google.com/apikey) key is enough for casual use). Progress steps and a live field preview. Coach chat on both clients. You can turn all AI features off; barcode, search, and manual logging stay on.
-- **On-device AI** (Android): optional Gemma 4. See below.
+- **Your own cloud key**: Gemini, OpenAI, Claude, Grok, Mistral, OpenRouter, Ollama and other OpenAI-compatible providers. A free [Google AI Studio](https://aistudio.google.com/apikey) key is enough for casual use. You review every estimate before it is saved. You can turn all AI features off; barcode, search and manual logging stay on.
+- **On-device AI** (Android): optional Gemma 4, see below.
 
 ### Progress and trackers
 
-- **Progress**: weight, body fat, measurements, forecast. Keto and other diet modes. Water tracking.
-- **Optional trackers**: water, nicotine, caffeine, fasting timer, and daily notes.
-  
+- **Progress**: weight, body fat, measurements, forecast, adaptive goals. Keto and other diet modes.
+- **Optional trackers**: water, nicotine, caffeine, fasting timer and daily notes.
+
+### Languages
+
+- 18 languages on Android and in the PWA.
+
 ### Data, export and sync
 
-- **Export and sync**: diary export (JSON / Markdown / CSV), weight and body-metrics import/export, bulk JSON import, meal share links. Optional user-hosted **WebDAV** sync (your server; no Chompass backend).
+- **Export and sync**: diary export (JSON / Markdown / CSV), weight and body-metrics import and export, meal share links, a backup file in a folder you pick (Android), and optional **WebDAV** sync to your own server. There is no AvenCals server.
 
-### Languages and platforms
-
-- **Languages**: 18.
-  
 ### Android only
 
-- **Live calorie budget**: in Add Active mode the home ring grows the daily goal with the day's burn (Health Connect, a manual entry, or an estimate from your history).
-- **Health Connect**: steps, exercise, sleep, heart rate, hydration. Two-way with Gadgetbridge, openScale, and other Health Connect apps.
-- **Widgets and notifications**
-- **Size**: ~21.5 MiB universal APK. No ads, analytics, or workout library.
+- **Live calorie budget**: the home ring can grow the daily goal with the day's burn (Health Connect, a manual entry, or an estimate from your history).
+- **Health Connect**: weight and body composition, steps, workouts, sleep, heart rate, hydration, energy burn; meals and body metrics are written back.
+- **Widgets and notifications.**
 
 ## On-device AI
 
-On Android, open **Settings → AI & Speech** and choose **On-Device (Private)**. Food logging AI then runs on the phone. No API key, and nothing is sent to a cloud provider for text or photo analysis.
+On Android, open **Settings → AI & Speech** and choose **On-Device (Private)**. Food logging AI then runs on the phone: no API key, and nothing is sent to a cloud provider for text or photo analysis.
 
-- **Models**: [Gemma 4 Edge](https://developers.google.com/edge/litert-lm/android) (E2B ~2.4 GB or E4B ~3.4 GB), downloaded once from Hugging Face
-- **What stays local**: food text and photo analysis
-- **Requirements**: arm64, 6 GB+ RAM (hidden on unsupported devices)
-- **Accuracy**: on-device models are much smaller than cloud AI and often misread portions, brands, and photos. Cloud AI is the better default.
-- **Fallback**: enable **Fallback Provider** so a cloud model retries when on-device inference fails
-
-Coach chat still needs a cloud provider.
+- **Models**: [Gemma 4 Edge](https://developers.google.com/edge/litert-lm/android) (E2B ~2.4 GB or E4B ~3.4 GB), downloaded once from Hugging Face.
+- **Requirements**: arm64, 6 GB of RAM or more (the option is hidden on unsupported devices).
+- **Accuracy**: on-device models are much smaller than cloud models and often misread portions, brands and photos. Cloud AI is the better default.
+- **Fallback**: enable **Fallback Provider** so a cloud model retries when on-device inference fails.
 
 ## Health Connect
 
-Android. No vendor SDKs and no extra account. Apps that write to Health Connect can feed Chompass:
+Android. No vendor SDK and no extra account: any app that writes to Health Connect can feed AvenCals.
 
-| Companion                                                          | What it brings                                    | Notes                                                            |
-| ------------------------------------------------------------------ | ------------------------------------------------- | ---------------------------------------------------------------- |
-| [Gadgetbridge](https://gadgetbridge.org/)                          | Steps, exercise, weight from wearables            | FOSS; enable _Settings → External Integrations → Health Connect_ |
-| [openScale](https://f-droid.org/en/packages/com.health.openscale/) | Weight and body composition from Bluetooth scales | FOSS, on F-Droid                                                 |
-| Samsung Health, Fitbit, Withings, etc.                             | Weight, activity, energy burn                     | Via each app's Health Connect sync                               |
+| Companion | What it brings |
+| --------- | -------------- |
+| Zepp, Samsung Health, Fitbit, Withings… | Weight and body composition, steps, workouts, sleep, heart rate, energy burn, through each app's Health Connect sync |
+| [Gadgetbridge](https://gadgetbridge.org/) | Steps, workouts and weight from wearables (FOSS) |
+| [openScale](https://f-droid.org/en/packages/com.health.openscale/) | Weight and body composition from Bluetooth scales (FOSS) |
 
-| Direction | Data                                                                                         |
-| --------- | -------------------------------------------------------------------------------------------- |
-| **In**    | Weight and body fat, meals from other apps, steps and exercise, sleep, resting HR, hydration, energy burn |
-| **Out**   | Every meal, plus weight, body fat, and height                                                |
+Optional **background sync** (Settings → Health & Data, off by default) reads Health Connect every few hours while the app is closed.
 
-Optional **background sync** (Settings → Health & Data, off by default) reads Health Connect every few hours while the app is closed, on devices that support it.
-
-On Android 14 and later, Health Connect is a system module. Some de-Googled builds show it in Settings but apps cannot use it. Use file export/import or WebDAV in that case. Huawei Health Kit is not supported; pair the wearable with [Gadgetbridge](https://gadgetbridge.org/) instead or use a Health Sync. 
+Some de-Googled Android builds show Health Connect in Settings but apps cannot use it. Use file export/import or WebDAV in that case.
 
 ## How accurate is the AI?
 
-Accuracy depends on the model you pick. The app does not claim a single number. We benchmark against labeled datasets and publish the results.
+Accuracy depends on the model you pick. Chompass benchmarks it against labeled datasets:
 
-| Entry                              | Best result      | Within ±20% |
-| ---------------------------------- | ---------------- | ----------- |
-| Typed entry with a stated portion  | **5.7% WMAPE**   | 90%         |
-| Photo (best paid model we tested)  | **32.3% WMAPE**  | 50%         |
+| Entry | Best result | Within ±20% |
+| ----- | ----------- | ----------- |
+| Typed entry with a stated portion | **5.7% WMAPE** | 90% |
+| Photo (best paid model tested) | **32.3% WMAPE** | 50% |
 
 Full numbers: [`docs/ACCURACY.md`](docs/ACCURACY.md).
 
+## Moving from Chompass or Fud AI
 
-## Documentation
+AvenCals installs next to Chompass, so you can try it without losing anything.
 
-- [Settings guide](https://chompass.app/settings/): every setting on Android and the PWA
-- [`docs/ACCURACY.md`](docs/ACCURACY.md): what the AI numbers mean
-- [`docs/PRIVACY.md`](docs/PRIVACY.md): no ads, no analytics, local-first
-- [`docs/AI_POLICY.md`](docs/AI_POLICY.md): how AI is used, in development and in the app
-- [`docs/CALCULATION_METHODS.md`](docs/CALCULATION_METHODS.md): BMR, TDEE, goals, water
-- [`docs/README.md`](docs/README.md): full docs index
-
-## Migrate from Fud AI
-
-Chompass is based on [Fud AI](https://github.com/apoorvdarshan/fud-ai). Diary JSON from Fud AI imports here.
-
-| Path                  | Steps                                                                                                  |
-| --------------------- | ------------------------------------------------------------------------------------------------------ |
-| **File export**       | In Fud AI, export your food diary as JSON. In Chompass, open **Settings → Import Food Diary JSON**     |
-| **Health Connect**    | Enable Health Connect in both apps and grant read permissions (Android)                                |
-
-**Settings → Import Weight & Body Data** also accepts Chompass JSON/CSV, [openScale](https://f-droid.org/en/packages/com.health.openscale/) CSV, and common weight CSVs. Body-circumference sites have no Health Connect record type, so use file transfer for those.
+- **From Chompass**: export the food diary and body metrics, then import them in AvenCals. Do not point both apps at the same WebDAV file: AvenCals writes its own name into it and Chompass would refuse it.
+- **From Fud AI**: export the food diary as JSON in Fud AI, then open **Settings → Import Food Diary JSON**.
+- **Weight files**: **Settings → Import Weight & Body Data** accepts AvenCals and Chompass JSON/CSV, [openScale](https://f-droid.org/en/packages/com.health.openscale/) CSV and common weight CSVs.
 
 ## Privacy
 
-No ads, analytics, or tracking SDKs. Food logs, body metrics, and Coach chat stay on the device unless you export them, sync through Health Connect, or use WebDAV. Cloud AI requests go only to the provider you configure. API keys are encrypted at rest and are not sent to a Chompass server. **On-Device (Private)** keeps food analysis on the phone.
+No ads, analytics or tracking SDKs. Food logs and body metrics stay on the device unless you export them, sync them through Health Connect, or use WebDAV. Cloud AI requests go only to the provider you configure. API keys are encrypted at rest and never pass through an AvenCals server. **On-Device (Private)** keeps food analysis on the phone.
 
-Full policy: [PRIVACY.md](docs/PRIVACY.md). Docs index: [`docs/README.md`](docs/README.md). Building from source: [`CONTRIBUTING.md`](CONTRIBUTING.md).
+Full policy: [`docs/PRIVACY.md`](docs/PRIVACY.md).
+
+## Documentation
+
+- [`docs/README.md`](docs/README.md): docs index
+- [`docs/CALCULATION_METHODS.md`](docs/CALCULATION_METHODS.md): BMR, TDEE, goals, water
+- [`docs/ACCURACY.md`](docs/ACCURACY.md): what the AI numbers mean
+- [`docs/AI_POLICY.md`](docs/AI_POLICY.md): how AI is used, in development and in the app
+- [`docs/RELEASE.md`](docs/RELEASE.md): how a release is built
+- [`CONTRIBUTING.md`](CONTRIBUTING.md): building from source
+
+## Development
+
+`main` only moves by merging pull requests. Every change gets its own branch and a pull request; [`ci.yml`](.github/workflows/ci.yml) runs the Android unit tests, a debug APK build and the PWA tests on it. **Merging into `main` is the release**: [`release.yml`](.github/workflows/release.yml) picks the next version (`6.3.1.N`), builds the signed universal APK and publishes it as a GitHub release. Details in [`docs/RELEASE.md`](docs/RELEASE.md).
 
 ## Support
 
-Chompass is free, ad-free, and open source. If you'd like to say thanks, you can [buy fitguy a yogurt](https://ko-fi.com/fitguy) on Ko-fi.
+AvenCals exists because fitguy wrote Chompass. If you want to say thanks, you can [buy fitguy a yogurt](https://ko-fi.com/fitguy) on Ko-fi.
 
-## Attribution & license
+## Attribution and license
 
-Chompass is based on [Fud AI](https://github.com/apoorvdarshan/fud-ai).
+AvenCals is a modified version of Chompass, which is based on Fud AI.
 
-- Copyright (c) 2026 Apoorv Darshan (upstream portions, previously MIT) (see [NOTICE](docs/NOTICE.md))
-- Modifications Copyright (c) 2026 fitguy, [GPL-3.0-or-later](LICENSE)
+- Copyright (c) 2026 Apoorv Darshan: upstream Fud AI portions, previously MIT
+- Copyright (c) 2026 fitguy: Chompass, GPL-3.0-or-later
+- Copyright (c) 2026 vialaenzo: AvenCals modifications and additions, [GPL-3.0-or-later](LICENSE)
 
-See also [NOTICE](docs/NOTICE.md) and [ASSET_CREDITS.md](docs/ASSET_CREDITS.md). Credits with the full library list: https://chompass.app/credits/.
+See [NOTICE](docs/NOTICE.md) and [ASSET_CREDITS.md](docs/ASSET_CREDITS.md).
