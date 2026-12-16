@@ -3155,4 +3155,9 @@ macros rééquilibrées au nouveau total calorique</string>
     <string name="settings_notif_checkin_item_desc">Le lundi, dans le bilan avec la photo</string>
     <string name="settings_notif_checkin_time">Heure du bilan du lundi</string>
     <string name="settings_notif_checkin_background_hint">Activez Santé → Synchronisation en arrière-plan pour que le bilan voie la pesée de la balance avant que vous ouvriez AvenCals.</string>
+    <!-- AvenCals : part des pas du jour faite pendant les séances de la montre (affichage seul) -->
+    <string name="home_steps_in_run">dont %1$s en course</string>
+    <string name="home_steps_in_walk">dont %1$s en marche</string>
+    <string name="home_steps_in_hike">dont %1$s en randonnée</string>
+    <string name="home_steps_in_workouts">dont %1$s en séances</string>
 </resources>
