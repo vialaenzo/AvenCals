@@ -12,7 +12,7 @@ import androidx.compose.ui.unit.dp
 import kotlin.math.abs
 
 /**
- * Swipe between the bottom tabs (Home, Progress, Settings): a firm horizontal
+ * Swipe between the bottom tabs (Home, Progress, Review, Settings): a firm horizontal
  * swipe anywhere on the tab's content moves to the neighbouring tab, with the
  * tab slide the bar already uses. Swiping left (finger moving left) goes to the
  * next tab, right to the previous one.

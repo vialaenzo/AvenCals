@@ -39,6 +39,9 @@ import app.chompass.ui.theme.tabular
  * typed, so the ingredient's macros follow live. While focused the field keeps its own draft
  * (« 1, » or an emptied field are not reformatted under the cursor); once focus leaves, it shows
  * [quantityText] again, the value the host actually kept.
+ *
+ * A relative amount (« +50 », « -20 ») is only sent when the field is left or Done is pressed:
+ * hosts apply it to the current amount, so sending each keystroke would add 5, then 50.
  */
 @Composable
 internal fun InlineQuantityField(
@@ -67,8 +70,10 @@ internal fun InlineQuantityField(
         BasicTextField(
             value = draft,
             onValueChange = { next ->
+                // Selection-only changes (focus, cursor moves) are not edits.
+                val edited = next.text != draft.text
                 draft = next
-                onQuantityChange(next.text)
+                if (edited && !isRelativeAmount(next.text)) onQuantityChange(next.text)
             },
             enabled = enabled,
             singleLine = true,
@@ -90,6 +95,7 @@ internal fun InlineQuantityField(
                         // Select all on entry: typing replaces the amount instead of appending.
                         draft = draft.copy(selection = TextRange(0, draft.text.length))
                     } else if (focused) {
+                        if (isRelativeAmount(draft.text)) onQuantityChange(draft.text)
                         onEditingDone?.invoke()
                     }
                     focused = state.isFocused
@@ -97,3 +103,6 @@ internal fun InlineQuantityField(
         )
     }
 }
+
+/** « +50 » / « -20 »: an amount relative to the current one, applied once on commit. */
+internal fun isRelativeAmount(text: String): Boolean = text.trim().let { it.startsWith("+") || it.startsWith("-") }

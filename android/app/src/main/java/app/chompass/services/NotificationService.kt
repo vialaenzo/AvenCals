@@ -23,6 +23,9 @@ import androidx.core.content.ContextCompat
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import app.chompass.AppContainer
+import app.chompass.services.review.WeeklyReviewService
+import app.chompass.models.WeeklyReview
+import app.chompass.models.UnitFormat
 import app.chompass.ChompassApp
 import app.chompass.R
 import app.chompass.debug.DebugTrace
@@ -630,6 +633,8 @@ class NotificationService(private val context: Context) {
         const val DESTINATION_SETTINGS_AI = "settings/ai"
         /** ChompassRoutes.PROGRESS_PHOTOS_CAPTURE: the photos grid with the camera open. */
         const val DESTINATION_PROGRESS_PHOTO_CAPTURE = "progress/photos-capture"
+        /** ChompassRoutes.REVIEW: the « Bilan » tab (AvenCals), opened by the Monday notification. */
+        const val DESTINATION_REVIEW = "review"
 
         /**
          * Where a notification tap should land, by channel. Weight/body-fat/goal
@@ -926,6 +931,14 @@ class ReminderReceiver : BroadcastReceiver() {
                 } else {
                     emptyList()
                 }
+                // AvenCals « Bilan »: the week's review, computed after the Health Connect import above.
+                val checkInFigures = if (channel == NotificationService.CHANNEL_PROGRESS_PHOTO && container != null) {
+                    mondayFigures(mondayReviewNow(container))
+                } else {
+                    null
+                }
+                val checkInMetric = channel == NotificationService.CHANNEL_PROGRESS_PHOTO &&
+                    runCatching { container?.prefs?.useMetric?.first() ?: true }.getOrDefault(true)
 
                 var skipReason = "none"
                 val shouldPost = if (channel == NotificationService.CHANNEL_MEAL) {
@@ -944,8 +957,8 @@ class ReminderReceiver : BroadcastReceiver() {
                         }
                     }
                 } else if (channel == NotificationService.CHANNEL_PROGRESS_PHOTO) {
-                    // Weigh-in, body fat and photo all done today: nothing to ask.
-                    checkInMissing.isNotEmpty().also { post -> if (!post) skipReason = "checkInDone" }
+                    // Weigh-in, body fat and photo all done and no review to announce: nothing to post.
+                    mondayCheckInShouldPost(checkInMissing, checkInFigures).also { post -> if (!post) skipReason = "checkInDone" }
                 } else if (channel == NotificationService.CHANNEL_STREAK) {
                     val hasFoodToday = runCatching {
                         val c = (context.applicationContext as? ChompassApp)?.container
@@ -1003,7 +1016,7 @@ class ReminderReceiver : BroadcastReceiver() {
                 }
 
                 if (shouldPost && channel == NotificationService.CHANNEL_PROGRESS_PHOTO) {
-                    postMondayCheckIn(context, ctx, request, checkInMissing)
+                    postMondayCheckIn(context, ctx, request, checkInMissing, checkInFigures, checkInMetric)
                 } else if (shouldPost) {
                     val open = PendingIntent.getActivity(
                         context, request,
@@ -1180,7 +1193,14 @@ private const val CHECK_IN_IMPORT_TIMEOUT_MS = 8_000L
  * (Progress screen) when weight or body fat is missing and a « Photo » action (camera) when the
  * photo is. The tap follows [mondayCheckInDestination].
  */
-private fun postMondayCheckIn(context: Context, ctx: Context, request: Int, missing: List<CheckInItem>) {
+private fun postMondayCheckIn(
+    context: Context,
+    ctx: Context,
+    request: Int,
+    missing: List<CheckInItem>,
+    figures: MondayFigures?,
+    useMetric: Boolean,
+) {
     fun open(destination: String, code: Int) = PendingIntent.getActivity(
         context, code,
         ChompassLaunchIntents.openApp(context, destination = destination),
@@ -1195,13 +1215,16 @@ private fun postMondayCheckIn(context: Context, ctx: Context, request: Int, miss
             },
         )
     }
-    val text = ctx.getString(R.string.notif_checkin_text, items)
+    val missingText = if (missing.isEmpty()) null else ctx.getString(R.string.notif_checkin_text, items)
+    val figuresText = figures?.let { mondayFiguresText(ctx, it, useMetric) }
+    val text = listOfNotNull(figuresText, missingText).joinToString("\n")
+    val title = if (figures != null) R.string.notif_review_title else R.string.notif_checkin_title
     val builder = NotificationCompat.Builder(context, NotificationService.CHANNEL_PROGRESS_PHOTO)
         .setSmallIcon(R.drawable.ic_launcher_monochrome)
-        .setContentTitle(ctx.getString(R.string.notif_checkin_title))
+        .setContentTitle(ctx.getString(title))
         .setContentText(text)
         .setStyle(NotificationCompat.BigTextStyle().bigText(text))
-        .setContentIntent(open(mondayCheckInDestination(missing), request))
+        .setContentIntent(open(mondayCheckInDestination(missing, hasReview = figures != null), request))
         .setAutoCancel(true)
     if (CheckInItem.WEIGHT in missing || CheckInItem.BODY_FAT in missing) {
         builder.addAction(
@@ -1220,6 +1243,31 @@ private fun postMondayCheckIn(context: Context, ctx: Context, request: Int, miss
     DebugTrace.event("op=reminder phase=post channel=${NotificationService.CHANNEL_PROGRESS_PHOTO} request=$request missing=$missing")
     NotificationManagerCompat.from(context).notifySafely(request, builder.build())
 }
+
+/** « −0,6 kg · 2 120 kcal/j · 9 400 pas/j »: the parts that are known. */
+private fun mondayFiguresText(ctx: Context, f: MondayFigures, useMetric: Boolean): String = listOfNotNull(
+    f.weightDeltaKg?.let { kg ->
+        val v = if (useMetric) kg else UnitFormat.kgToLbs(kg)
+        val delta = UnitFormat.signedDelta(v, LocaleFormat.displayLocale()).replace("-", "\u2212")
+        ctx.getString(if (useMetric) R.string.notif_review_weight_kg else R.string.notif_review_weight_lbs, delta)
+    },
+    f.avgKcal?.let { ctx.getString(R.string.notif_review_kcal, LocaleFormat.integer(it)) },
+    f.stepsAvg?.let { ctx.getString(R.string.notif_review_steps, LocaleFormat.integer(it)) },
+).joinToString(ctx.getString(R.string.notif_checkin_separator))
+
+/**
+ * This Monday's review, refreshed first so it sees the weigh-in just imported. Bounded like the
+ * import: a slow refresh posts without figures rather than holding the broadcast.
+ */
+private suspend fun mondayReviewNow(container: AppContainer): WeeklyReview? {
+    val today = LocalDate.now()
+    val reviews = kotlinx.coroutines.withTimeoutOrNull(REVIEW_REFRESH_TIMEOUT_MS) {
+        runCatching { WeeklyReviewService.refresh(container) }.getOrNull()
+    } ?: runCatching { container.prefs.weeklyReviews.first() }.getOrDefault(emptyList())
+    return reviews.firstOrNull { it.monday == today.toString() }
+}
+
+private const val REVIEW_REFRESH_TIMEOUT_MS = 10_000L
 
 private fun NotificationManagerCompat.notifySafely(id: Int, notif: android.app.Notification) {
     // Swallow SecurityException if permission revoked.
