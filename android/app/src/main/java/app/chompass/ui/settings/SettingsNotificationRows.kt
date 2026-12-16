@@ -140,6 +140,13 @@ internal fun NotificationTypeRows(
             hour = ui.progressPhotoReminderMinutes / 60,
             minute = ui.progressPhotoReminderMinutes % 60,
         ) { onOpenSheet(SettingsSheet.PROGRESS_PHOTO_REMINDER_TIME) }
+        // AvenCals: without background reads a scale weigh-in is only imported when the app
+        // opens, so the check-in could ask for a weight the scale already sent.
+        if ((ui.weightReminderEnabled || ui.bodyFatReminderEnabled) && ui.healthConnectEnabled &&
+            !ui.healthBackgroundSyncEnabled
+        ) {
+            SettingFootnote(stringResource(R.string.settings_notif_checkin_background_hint))
+        }
     }
     SettingsDivider()
     // Always visible: when water tracking is off this is disabled with a link to

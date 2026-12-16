@@ -1125,6 +1125,10 @@ private fun rearmConfiguredBodyMetric(
  * store read failure counts as « not recorded yet », so the reminder still goes out.
  */
 private suspend fun mondayCheckInMissingNow(context: Context, container: AppContainer?): List<CheckInItem> {
+    // A scale weigh-in sits in Health Connect until AvenCals imports it, which it otherwise does
+    // only when opened: pull it in first when background reads are on, so a 7:30 weigh-in is not
+    // asked for again at 8:00. Bounded so a slow Health Connect never holds the broadcast.
+    if (container != null) importHealthReadsForCheckIn(container)
     val photoDone = runCatching { ProgressPhotoStore.hasPhotoOn(context, LocalDate.now()) }.getOrDefault(false)
     if (container == null) {
         return mondayCheckInMissing(false, false, false, false, photoWanted = true, photoDone = photoDone)
@@ -1148,6 +1152,28 @@ private suspend fun mondayCheckInMissingNow(context: Context, container: AppCont
         photoDone = photoDone,
     )
 }
+
+/**
+ * Same import as app start and [app.chompass.services.health.HealthSyncWorker], run only with
+ * the « synchro en arrière-plan » option on and its Health Connect permission granted (without
+ * it a background read is refused anyway). Failures are ignored: the check-in then relies on
+ * what AvenCals already has.
+ */
+private suspend fun importHealthReadsForCheckIn(container: AppContainer) {
+    val allowed = runCatching {
+        container.prefs.healthBackgroundSyncEnabled.first() &&
+            container.health.isAvailable() &&
+            container.health.isBackgroundReadAvailable() &&
+            container.health.hasBackgroundRead()
+    }.getOrDefault(false)
+    DebugTrace.event("op=reminder phase=checkInImport allowed=$allowed")
+    if (!allowed) return
+    runCatching {
+        kotlinx.coroutines.withTimeoutOrNull(CHECK_IN_IMPORT_TIMEOUT_MS) { container.syncHealthConnectReads() }
+    }
+}
+
+private const val CHECK_IN_IMPORT_TIMEOUT_MS = 8_000L
 
 /**
  * Posts « Bilan du lundi · Il manque : poids, masse grasse, photo » with a « Pesée » action

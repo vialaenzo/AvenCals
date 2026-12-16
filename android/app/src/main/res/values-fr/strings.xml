@@ -3152,4 +3152,5 @@ macros rééquilibrées au nouveau total calorique</string>
     <string name="notif_checkin_action_photo">Photo</string>
     <string name="settings_notif_checkin_item_desc">Le lundi, dans le bilan avec la photo</string>
     <string name="settings_notif_checkin_time">Heure du bilan du lundi</string>
+    <string name="settings_notif_checkin_background_hint">Activez Santé → Synchronisation en arrière-plan pour que le bilan voie la pesée de la balance avant que vous ouvriez AvenCals.</string>
 </resources>
