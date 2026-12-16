@@ -3165,9 +3165,102 @@ macros rééquilibrées au nouveau total calorique</string>
     <string name="review_line_pace_faster">plus vite que le rythme choisi</string>
     <string name="review_line_pace_slower">plus lentement que le rythme choisi</string>
     <string name="review_line_pace_on">au rythme choisi</string>
-    <string name="review_line_calories">%1$s kcal par jour en moyenne, %2$d jours sur %3$d dans l\'objectif</string>
-    <string name="review_line_protein">Protéines : %1$d g par jour, objectif atteint %2$d jours sur %3$d</string>
     <string name="review_line_steps">%1$s pas par jour</string>
     <string name="review_line_steps_delta">%1$s pas par jour (%2$s par rapport à la semaine d\'avant)</string>
     <string name="review_line_sleep">%1$s de sommeil par nuit en moyenne</string>
+    <!-- AvenCals « Bilan » tab -->
+    <string name="nav_review">Bilan</string>
+    <string name="review_week_range">Semaine du %1$s au %2$s</string>
+    <string name="review_empty_title">Pas encore de bilan</string>
+    <string name="review_empty_text">Chaque lundi, AvenCals fait le bilan de la semaine passée : votre pesée, ce que vous avez mangé, votre activité et votre sommeil. Le premier apparaît après une semaine de suivi.</string>
+    <string name="review_section_summary">En bref</string>
+    <string name="review_section_body">Corps</string>
+    <string name="review_section_food">Alimentation</string>
+    <string name="review_section_activity">Activité</string>
+    <string name="review_section_recovery">Récupération</string>
+    <string name="review_section_goals">Objectifs</string>
+    <string name="review_no_photo">Pas de photo de progrès ce lundi</string>
+    <string name="review_photo_this_monday">Ce lundi</string>
+    <string name="review_photo_weeks_before">%1$d sem. avant</string>
+    <string name="review_vs_last_monday">%1$s depuis lundi dernier</string>
+    <string name="review_in_four_weeks">%1$s en 4 semaines</string>
+    <string name="review_weighed_on">pesée du %1$s</string>
+    <string name="review_weight">Poids</string>
+    <string name="review_goal_weight">Poids visé</string>
+    <string name="review_chosen_pace">rythme choisi %1$s/sem.</string>
+    <string name="review_left_to_goal">encore %1$s</string>
+    <string name="review_body_fat">Masse grasse</string>
+    <string name="review_lean_mass">Masse maigre</string>
+    <string name="review_lean_measured">mesurée par la balance</string>
+    <string name="review_lean_derived">déduite du poids et de la masse grasse</string>
+    <string name="review_body_water">Eau corporelle</string>
+    <string name="review_bone_mass">Masse osseuse</string>
+    <string name="review_bmr">Métabolisme de base</string>
+    <string name="review_bmr_app">calculé par AvenCals</string>
+    <string name="review_bmr_scale">balance : %1$s kcal</string>
+    <string name="review_bmr_scale_only">selon la balance</string>
+    <string name="review_target">objectif %1$s</string>
+    <string name="review_calories">Calories</string>
+    <string name="review_per_day">%1$s/j</string>
+    <string name="review_days_logged">Jours suivis</string>
+    <string name="review_x_of_7">%1$d sur 7</string>
+    <string name="review_g_per_kg">%1$s g/kg</string>
+    <string name="review_protein">Protéines</string>
+    <string name="review_g_per_day">%1$d g/j</string>
+    <string name="review_carbs">Glucides</string>
+    <string name="review_fat">Lipides</string>
+    <string name="review_fiber">Fibres</string>
+    <string name="review_highest_day">Jour le plus haut</string>
+    <string name="review_lowest_day">Jour le plus bas</string>
+    <string name="review_real_change">réel %1$s</string>
+    <string name="review_theoretical_change">%1$s en théorie</string>
+    <string name="review_energy_balance">Bilan énergétique</string>
+    <string name="review_caffeine">Caféine</string>
+    <string name="review_nicotine">Nicotine</string>
+    <string name="review_total">%1$s au total</string>
+    <string name="review_vs_previous_week">%1$s par rapport à la semaine d\'avant</string>
+    <string name="review_steps">Pas</string>
+    <string name="review_active">Dépense active</string>
+    <string name="review_best_pace">(meilleure %1$s)</string>
+    <string name="review_run_pace">allure en course %1$s</string>
+    <string name="review_watch_workouts">Séances de la montre</string>
+    <string name="review_opengym">Séances OpenGym</string>
+    <string name="review_bedtime">coucher %1$s</string>
+    <string name="review_wake">lever %1$s</string>
+    <string name="review_sleep">Sommeil</string>
+    <string name="review_resting_hr">Pouls au repos</string>
+    <string name="review_goal_changed">avant %1$s</string>
+    <string name="review_goal_unchanged">inchangé cette semaine</string>
+    <string name="review_calorie_goal">Objectif calorique</string>
+    <string name="review_macro_goals">Objectifs de macros</string>
+    <string name="review_macros_value">P %1$d g · G %2$d g · L %3$d g</string>
+    <string name="review_streak">Série de suivi</string>
+    <plurals name="review_days_in_target">
+        <item quantity="one">%1$d jour sur %2$d dans l\'objectif</item>
+        <item quantity="other">%1$d jours sur %2$d dans l\'objectif</item>
+    </plurals>
+    <plurals name="review_days_untracked">
+        <item quantity="one">%1$d marqué non suivi</item>
+        <item quantity="other">%1$d marqués non suivis</item>
+    </plurals>
+    <plurals name="review_protein_target">
+        <item quantity="one">objectif %1$d g atteint %2$d jour</item>
+        <item quantity="other">objectif %1$d g atteint %2$d jours</item>
+    </plurals>
+    <plurals name="review_days_over_goal">
+        <item quantity="one">%1$d jour à %2$s ou plus</item>
+        <item quantity="other">%1$d jours à %2$s ou plus</item>
+    </plurals>
+    <plurals name="review_days">
+        <item quantity="one">%1$d jour</item>
+        <item quantity="other">%1$d jours</item>
+    </plurals>
+    <plurals name="review_line_calories">
+        <item quantity="one">%1$s kcal par jour en moyenne, %2$d jour sur %3$d dans l\'objectif</item>
+        <item quantity="other">%1$s kcal par jour en moyenne, %2$d jours sur %3$d dans l\'objectif</item>
+    </plurals>
+    <plurals name="review_line_protein">
+        <item quantity="one">Protéines : %1$d g par jour, objectif atteint %2$d jour sur %3$d</item>
+        <item quantity="other">Protéines : %1$d g par jour, objectif atteint %2$d jours sur %3$d</item>
+    </plurals>
 </resources>

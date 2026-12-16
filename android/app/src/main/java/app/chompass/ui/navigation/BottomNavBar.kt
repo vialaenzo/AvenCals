@@ -43,6 +43,8 @@ val BottomTabs = listOf(
         AvenIcons.AutoMirrored.Filled.ShowChart,
         R.string.nav_progress,
     ),
+    // AvenCals « Bilan »: the weekly review, between Progress and Settings.
+    BottomTab(ChompassRoutes.REVIEW, AvenIcons.Outlined.Event, AvenIcons.Filled.Event, R.string.nav_review),
     BottomTab(ChompassRoutes.SETTINGS, AvenIcons.Outlined.Settings, AvenIcons.Filled.Settings, R.string.nav_settings),
 )
 

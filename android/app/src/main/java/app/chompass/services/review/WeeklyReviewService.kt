@@ -179,10 +179,10 @@ class AndroidWeeklyReviewWriter(private val context: Context) : WeeklyReviewWrit
     }
 
     override fun caloriesLine(avgKcal: Int, daysInTarget: Int, daysLogged: Int): String =
-        context.getString(R.string.review_line_calories, LocaleFormat.integer(avgKcal), daysInTarget, daysLogged)
+        context.resources.getQuantityString(R.plurals.review_line_calories, daysInTarget, LocaleFormat.integer(avgKcal), daysInTarget, daysLogged)
 
     override fun proteinLine(avgG: Int, daysHit: Int, daysLogged: Int): String =
-        context.getString(R.string.review_line_protein, avgG, daysHit, daysLogged)
+        context.resources.getQuantityString(R.plurals.review_line_protein, daysHit, avgG, daysHit, daysLogged)
 
     override fun stepsLine(avgSteps: Int, deltaSteps: Int?): String {
         val steps = LocaleFormat.integer(avgSteps)
