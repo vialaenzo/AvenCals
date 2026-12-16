@@ -3084,7 +3084,6 @@
         <item>token</item>
         <item>weigh-in</item>
     </string-array>
-    <string name="settings_opengym_title">OpenGym</string>
     <string name="settings_opengym_blurb">Reads your finished workouts from your OpenGym server to estimate what they burned, and can send it your weigh-ins.</string>
     <string name="settings_opengym_url">Server address</string>
     <string name="settings_opengym_url_hint">https://opengym.example.org</string>
@@ -3166,7 +3165,6 @@
     <!-- AvenCals: « Bilan du lundi » (weigh-in, body fat and photo in one Monday notification) -->
     <string name="notif_checkin_title">Monday check-in</string>
     <string name="notif_checkin_text">Still missing: %1$s</string>
-    <string name="notif_checkin_separator" translatable="false">", "</string>
     <string name="notif_checkin_item_weight">weight</string>
     <string name="notif_checkin_item_body_fat">body fat</string>
     <string name="notif_checkin_item_photo">photo</string>
@@ -3188,7 +3186,6 @@
     <string name="review_line_steps">%1$s steps a day</string>
     <string name="review_line_steps_delta">%1$s steps a day (%2$s vs the week before)</string>
     <string name="review_line_sleep">%1$s of sleep a night on average</string>
-    <string name="review_duration_hm" translatable="false">%1$d h %2$02d</string>
     <!-- AvenCals « Bilan » tab -->
     <string name="nav_review">Review</string>
     <string name="review_empty_title">No review yet</string>
@@ -3232,7 +3229,6 @@
     <string name="review_macro_goals">Macro goals</string>
     <string name="review_macros_value">P %1$d g · C %2$d g · F %3$d g</string>
     <string name="review_streak">Logging streak</string>
-    <string name="review_kcal" translatable="false">%1$s kcal</string>
     <string name="review_status_open">Updated until %1$s</string>
     <string name="review_status_frozen">Frozen</string>
     <string name="review_monday">Monday %1$s</string>
@@ -3310,8 +3306,6 @@
     </plurals>
     <!-- AvenCals « Bilan »: Monday notification with the week's key figures -->
     <string name="notif_review_title">Your week in review</string>
-    <string name="notif_review_weight_kg" translatable="false">%1$s kg</string>
-    <string name="notif_review_weight_lbs" translatable="false">%1$s lbs</string>
     <string name="notif_review_kcal">%1$s kcal/day</string>
     <string name="notif_review_steps">%1$s steps/day</string>
 </resources>
