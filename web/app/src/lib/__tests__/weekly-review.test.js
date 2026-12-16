@@ -5,7 +5,8 @@ import assert from "node:assert/strict";
 import { loadParityFixture } from "../parity-fixtures.js";
 import { exportSyncDocument, parseSyncDocument, SYNC_IMPORT_VERSIONS } from "../chompass-core/sync-format.js";
 import { mergeSyncDocuments } from "../chompass-core/sync-merge.js";
-import { liveWeeklyReviewsFromSync } from "../weekly-review.js";
+import { liveWeeklyReviewsFromSync, reviewSections } from "../weekly-review.js";
+import { en } from "../i18n/catalogs/en.js";
 
 /** @param {string} monday @param {string} computedAt @param {number} weightKg */
 const row = (monday, computedAt, weightKg = 80) => ({
@@ -58,4 +59,42 @@ test("weekly reviews stamp 1.8, ride unchanged and merge per Monday", () => {
   const live = liveWeeklyReviewsFromSync(merged.weekly_reviews);
   assert.deepEqual(live.map((r) => r.monday), ["2026-12-14", "2026-11-30"]);
   assert.equal(live[0].review.body?.weightKg, 80);
+});
+
+/** English catalog with `{name}` interpolation, like i18n t(). */
+const fmt = {
+  /** @param {string} key @param {Record<string, any>} [vars] */
+  t: (key, vars = {}) => String(/** @type {any} */ (en)[key] ?? key).replace(/\{(\w+)\}/g, (_, k) => String(vars[k] ?? "")),
+  /** @param {number} v @param {number} [d] */
+  num: (v, d = 0) => v.toFixed(d),
+  /** @param {string} iso */
+  shortDay: (iso) => iso,
+  weightUnit: /** @type {"kg"} */ ("kg"),
+};
+
+test("review sections mirror Android: only lines with data, plurals, units", () => {
+  const doc = parseSyncDocument(loadParityFixture("sync-weekly-review-sample.json"));
+  const [full, sparse] = liveWeeklyReviewsFromSync(doc.weekly_reviews);
+  const sections = reviewSections(full.review, fmt);
+  assert.deepEqual(sections.map((s) => s.titleKey), [
+    "review.section_body", "review.section_food", "review.section_activity", "review.section_recovery", "review.section_goals",
+  ]);
+  const byLabel = Object.fromEntries(sections.flatMap((s) => s.rows).map((r) => [r.label, r]));
+  assert.equal(byLabel.Weight.value, "80.0 kg");
+  assert.equal(byLabel.Weight.detail, "\u22120.6 kg vs last Monday · \u22122.0 kg in 4 weeks");
+  assert.equal(byLabel["Basal metabolic rate"].detail, "AvenCals · scale: 1720 kcal");
+  assert.equal(byLabel.Calories.detail, "target 2000 kcal · 4 of 5 days within target");
+  assert.equal(byLabel["Days logged"].detail, "1 marked untracked");
+  assert.equal(byLabel["Energy balance"].value, "\u22121900 kcal");
+  assert.equal(byLabel.Sleep.value, "7 h 30");
+  assert.match(byLabel.Sleep.detail ?? "", /bed 00:00 · up 07:30/);
+  assert.equal(byLabel["Logging streak"].value, "12 days");
+  assert.equal(byLabel["Calorie goal"].detail, "was 2100 kcal\nLe poids baisse au rythme prévu.");
+
+  // The sparse review keeps only its weight and steps.
+  const thin = reviewSections(sparse.review, fmt);
+  assert.deepEqual(thin.map((s) => s.rows.map((r) => r.label)), [["Weight"], ["Steps"]]);
+
+  const lb = reviewSections(full.review, { ...fmt, weightUnit: "lb" });
+  assert.equal(lb[0].rows[0].value, "176.4 lb");
 });

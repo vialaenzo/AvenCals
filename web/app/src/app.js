@@ -5,6 +5,7 @@ import "./components/entry-form.js";
 import "./components/settings-view.js";
 import "./components/barcode-scanner.js";
 import "./components/progress-view.js";
+import "./components/review-view.js";
 import "./components/analyze-view.js";
 import "./components/onboarding-view.js";
 import "./components/measurements-view.js";
@@ -26,6 +27,7 @@ function applyNavLabels() {
   const labels = {
     home: t("nav.home"),
     progress: t("nav.progress"),
+    review: t("nav.review"),
     settings: t("nav.settings"),
   };
   navLinks().forEach((a) => {
@@ -58,6 +60,7 @@ const ROUTES = {
   analyze: () => "<analyze-view></analyze-view>",
   scan: () => "<barcode-scanner></barcode-scanner>",
   progress: () => "<progress-view></progress-view>",
+  review: () => "<review-view></review-view>",
   settings: () => "<settings-view></settings-view>",
   onboarding: () => "<onboarding-view></onboarding-view>",
   measurements: () => "<measurements-view></measurements-view>",
