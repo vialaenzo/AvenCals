@@ -3263,4 +3263,8 @@ macros rééquilibrées au nouveau total calorique</string>
         <item quantity="one">Protéines : %1$d g par jour, objectif atteint %2$d jour sur %3$d</item>
         <item quantity="other">Protéines : %1$d g par jour, objectif atteint %2$d jours sur %3$d</item>
     </plurals>
+    <!-- AvenCals « Bilan » : notification du lundi avec les chiffres de la semaine -->
+    <string name="notif_review_title">Votre bilan de la semaine</string>
+    <string name="notif_review_kcal">%1$s kcal/j</string>
+    <string name="notif_review_steps">%1$s pas/j</string>
 </resources>
