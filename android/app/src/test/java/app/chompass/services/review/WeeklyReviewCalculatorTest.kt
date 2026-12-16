@@ -91,6 +91,33 @@ class WeeklyReviewCalculatorTest {
     }
 
     @Test
+    fun tuesdayScaleWeighInBelongsToTheMonday() {
+        val tuesday = monday.plusDays(1)
+        val r = compute(
+            base().copy(
+                weights = listOf(
+                    WeightEntry(date = at(monday.minusDays(6), 16, 48), weightKg = 78.5),
+                    WeightEntry(date = at(monday.minusDays(5), 11, 48), weightKg = 76.0),
+                    WeightEntry(date = at(tuesday, 8, 57), weightKg = 78.1),
+                    WeightEntry(date = at(tuesday, 11, 2), weightKg = 78.3),
+                    // Thursday is too late for this Monday.
+                    WeightEntry(date = at(monday.plusDays(3), 8, 0), weightKg = 77.0),
+                ),
+                bodyFats = listOf(BodyFatEntry(date = at(tuesday, 8, 57), bodyFatFraction = 0.244)),
+                compositions = listOf(BodyCompositionEntry(date = at(tuesday, 8, 57), leanMassKg = 59.06)),
+            ),
+        )
+        // The first weigh-in from Monday to Wednesday, against the first of the Monday before (Tue 8).
+        assertEquals(78.1, r.body.weightKg)
+        assertEquals("2026-12-15", r.body.weightDate)
+        assertEquals(78.5, r.body.previousWeightKg)
+        assertEquals(24.4, r.body.bodyFatPct)
+        assertEquals(59.06, r.body.leanMassKg)
+        assertTrue(r.body.leanMassMeasured)
+        assertEquals(WeeklyReviewCalculator.VERSION, r.version)
+    }
+
+    @Test
     fun skippedMondayFallsBackToTheWeekAndNothingIsInvented() {
         val r = compute(base().copy(weights = listOf(WeightEntry(date = at(monday.minusDays(2)), weightKg = 79.9))))
         assertEquals(79.9, r.body.weightKg)
@@ -204,10 +231,13 @@ class WeeklyReviewCalculatorTest {
     fun onlyTheLatestMondayAndUnsettledOrMissingWeeksAreComputed() {
         val today = LocalDate.of(2026, 12, 16)
         assertEquals(monday, WeeklyReviewService.latestMonday(today))
-        val settled = WeeklyReview(monday = "2026-12-07", weekStart = "", weekEnd = "", computedAt = at(LocalDate.of(2026, 12, 8), 9).toString())
-        val unsettled = WeeklyReview(monday = "2026-12-14", weekStart = "", weekEnd = "", computedAt = at(monday, 9).toString())
+        val settled = WeeklyReview(monday = "2026-12-07", weekStart = "", weekEnd = "", computedAt = at(LocalDate.of(2026, 12, 10), 9).toString(), version = WeeklyReviewCalculator.VERSION)
+        // Computed on the Tuesday: the scale may still land until Wednesday night.
+        val unsettled = WeeklyReview(monday = "2026-12-14", weekStart = "", weekEnd = "", computedAt = at(monday.plusDays(1), 9).toString(), version = WeeklyReviewCalculator.VERSION)
         assertTrue(WeeklyReviewService.isSettled(settled, zone))
         assertFalse(WeeklyReviewService.isSettled(unsettled, zone))
+        // Older rules: recomputed once, however late it was computed.
+        assertFalse(WeeklyReviewService.isSettled(settled.copy(version = 1), zone))
         val mondays = WeeklyReviewService.mondaysToCompute(listOf(settled, unsettled), today, zone) { it == LocalDate.of(2026, 11, 23) }
         assertEquals(listOf(monday, LocalDate.of(2026, 11, 23)), mondays)
     }

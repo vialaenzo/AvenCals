@@ -7,7 +7,9 @@ import kotlinx.serialization.Serializable
  * review never moves when data changes later (and Health Connect only keeps ~30 days).
  *
  * It covers the week Monday–Sunday **before** [monday], plus that Monday's weigh-in and photo:
- * the user weighs once a week, on Monday, so the body figures compare Monday to Monday.
+ * the user weighs once a week, around Monday, so the body figures compare Monday to Monday. The
+ * scale often lands on the Tuesday: the weigh-in of a Monday is the first one from that Monday to
+ * the Wednesday after (else the latest of the week before), see [WeeklyReviewCalculator.mondayReading].
  * Every figure is nullable: what was not recorded (or what Zepp does not write) is hidden.
  * The same snapshot is synced (sync 1.8) and the PWA shows it as is, so the [summary] lines are
  * stored already localized in the app language.
@@ -21,6 +23,8 @@ data class WeeklyReview(
     val weekEnd: String,
     /** When it was computed (UTC instant); a review computed on its Monday or earlier is refreshed once more. */
     val computedAt: String,
+    /** Rules the review was computed with; an older one is recomputed while within the backfill. */
+    val version: Int = 1,
     /** Up to three ready-to-read lines (« −0,6 kg, un peu plus vite que le rythme visé »). */
     val summary: List<String> = emptyList(),
     val body: ReviewBody = ReviewBody(),

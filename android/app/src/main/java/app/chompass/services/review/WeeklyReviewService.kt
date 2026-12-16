@@ -25,9 +25,10 @@ import kotlin.math.abs
 /**
  * AvenCals « Bilan »: keeps the stored weekly reviews up to date.
  *
- * - The review of the latest Monday is recomputed on every [refresh] during that Monday (the
- *   weigh-in, the photo or the goal adjustment may come later in the day); the first refresh from
- *   the Tuesday on freezes it, so an old review never moves when data changes afterwards.
+ * - The review of the latest Monday is recomputed on every [refresh] from that Monday to the
+ *   Wednesday (the scale's weigh-in often lands on the Tuesday, the photo or the goal adjustment
+ *   later in the day); the first refresh from the Thursday on freezes it, so an old review never
+ *   moves when data changes afterwards. A review computed with older rules is recomputed once.
  * - Past Mondays without a review are backfilled, up to [BACKFILL_WEEKS], when the week has any
  *   logged food or weigh-in. Health Connect figures may be missing for old weeks: they stay hidden.
  */
@@ -39,11 +40,13 @@ object WeeklyReviewService {
     /** The Monday of [today]'s week (today when it is a Monday). */
     fun latestMonday(today: LocalDate): LocalDate = today.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
 
-    /** True once the review was computed from the Tuesday after its Monday on. */
+    /** True once the review was computed, with the current rules, from the Thursday after its Monday on. */
     fun isSettled(review: WeeklyReview, zone: ZoneId): Boolean {
+        if (review.version < WeeklyReviewCalculator.VERSION) return false
         val computed = runCatching { Instant.parse(review.computedAt) }.getOrNull() ?: return false
-        val tuesday = LocalDate.parse(review.monday).plusDays(1).atStartOfDay(zone).toInstant()
-        return !computed.isBefore(tuesday)
+        val thursday = LocalDate.parse(review.monday)
+            .plusDays(WeeklyReviewCalculator.WEIGH_IN_DAYS_AFTER + 1).atStartOfDay(zone).toInstant()
+        return !computed.isBefore(thursday)
     }
 
     /** Mondays to (re)compute: unsettled or missing ones, newest first. */
@@ -69,7 +72,8 @@ object WeeklyReviewService {
         val food = container.foodRepository.entries.first().filter { !it.planned }
         val foodDays = food.map { it.timestamp.atZone(zone).toLocalDate() }.toHashSet()
         val weightDays = weights.map { it.date.atZone(zone).toLocalDate() }.toHashSet()
-        fun hasData(m: LocalDate) = (1L..7L).any { m.minusDays(it) in foodDays } || m in weightDays
+        fun hasData(m: LocalDate) = (1L..7L).any { m.minusDays(it) in foodDays } ||
+            (0L..WeeklyReviewCalculator.WEIGH_IN_DAYS_AFTER).any { m.plusDays(it) in weightDays }
         val mondays = mondaysToCompute(stored, today, zone, ::hasData)
         if (mondays.isEmpty()) return@withLock stored
 
@@ -111,11 +115,11 @@ object WeeklyReviewService {
 
         val computed = mondays.map { monday ->
             val bmrScale = if (healthOn) {
+                // Same window as the weigh-in: Monday to Wednesday, else the week before.
+                fun start(d: LocalDate) = d.atStartOfDay(zone).toInstant()
                 runCatching {
-                    container.health.readLatestBmr(
-                        monday.minusDays(6).atStartOfDay(zone).toInstant(),
-                        monday.plusDays(1).atStartOfDay(zone).toInstant(),
-                    )
+                    container.health.readLatestBmr(start(monday), start(monday.plusDays(WeeklyReviewCalculator.WEIGH_IN_DAYS_AFTER + 1)))
+                        ?: container.health.readLatestBmr(start(monday.minusDays(6)), start(monday))
                 }.getOrNull()
             } else null
             val weekEnd = monday.minusDays(1)
@@ -130,7 +134,7 @@ object WeeklyReviewService {
                     bodyFats = bodyFats,
                     compositions = compositions,
                     bmrScaleKcal = bmrScale,
-                    photoDate = photos.filter { !it.isAfter(monday) && it.isAfter(monday.minusDays(7)) }.maxOrNull(),
+                    photoDate = WeeklyReviewCalculator.mondayDay(photos, monday),
                     food = food,
                     untrackedDays = untracked,
                     targetsFor = { d -> MacroPlanResolver.targetsForJournaled(journal, profile, d, today).targets },

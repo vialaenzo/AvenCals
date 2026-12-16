@@ -28,12 +28,14 @@ Versioned JSON Schemas for cross-app interchange. Fixtures in
 Optional `weekly_reviews[]`: the « Bilan » weekly reviews the Android phone computed,
 `{id: "review-YYYY-MM-DD", updated_at, deleted_at: null, monday, review}`. `review` is
 the snapshot exactly as the phone stores it (camelCase keys, `WeeklyReview`): the week
-Monday–Sunday before `monday` plus that Monday's weigh-in, with body, food, activity,
+Monday–Sunday before `monday` plus that Monday's weigh-in (the first one from
+the Monday to the Wednesday after, else the latest of the week before), with body, food, activity,
 recovery and goal figures and up to three summary lines already localized in the phone
 language. Keys equal to their default (null, 0, false, empty) may be absent. Computed
 snapshots, not user records: no revisions kind, never tombstoned; `updated_at` is the
 computation time, so the newest computation of a Monday wins the merge. A review is
-recomputed during its Monday and frozen from the Tuesday on. Android also takes back
+recomputed from its Monday to the Wednesday and frozen from the Thursday on; `version`
+(absent = 1) names the rules, and a review with older rules is recomputed once. Android also takes back
 the Mondays it lacks (reinstall: Health Connect keeps about 30 days); the PWA keeps
 every row, shows them on its « Bilan » tab and sends them back unchanged. The 1.8 stamp
 is emitted only when the array has rows (it supersedes 1.7).
