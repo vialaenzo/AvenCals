@@ -11,6 +11,7 @@ import androidx.health.connect.client.HealthConnectFeatures
 import androidx.health.connect.client.PermissionController
 import androidx.health.connect.client.permission.HealthPermission
 import androidx.health.connect.client.records.ActiveCaloriesBurnedRecord
+import androidx.health.connect.client.records.BasalMetabolicRateRecord
 import androidx.health.connect.client.records.BodyFatRecord
 import androidx.health.connect.client.records.BodyWaterMassRecord
 import androidx.health.connect.client.records.BoneMassRecord
@@ -66,6 +67,16 @@ class HealthConnectManager(private val context: Context) {
             restingHrRead = restingHrRead,
             hydrationRead = hydrationRead,
             hasEnergyRead = { hasEnergyRead() },
+        )
+    }
+
+    private val reviewReader by lazy {
+        WeeklyReviewHealthReader(
+            client = { client },
+            granted = { granted() },
+            sleepRead = sleepRead,
+            restingHrRead = restingHrRead,
+            bmrRead = bmrRead,
         )
     }
 
@@ -134,12 +145,14 @@ class HealthConnectManager(private val context: Context) {
     private val boneMassRead = HealthPermission.getReadPermission(BoneMassRecord::class)
     private val bodyWaterMassRead = HealthPermission.getReadPermission(BodyWaterMassRecord::class)
     private val leanBodyMassRead = HealthPermission.getReadPermission(LeanBodyMassRecord::class)
+    /** AvenCals « Bilan »: the scale's own basal metabolic rate, shown next to AvenCals' one. */
+    private val bmrRead = HealthPermission.getReadPermission(BasalMetabolicRateRecord::class)
 
     private val corePermissions: Set<String> = setOf(
         weightRead, weightWrite, nutritionRead, nutritionWrite,
         bodyFatRead, bodyFatWrite, activeEnergyRead, totalEnergyRead,
         stepsRead, exerciseRead, distanceRead, heartRateRead, heightWrite, sleepRead, restingHrRead, hydrationRead, hydrationWrite,
-        boneMassRead, bodyWaterMassRead, leanBodyMassRead
+        boneMassRead, bodyWaterMassRead, leanBodyMassRead, bmrRead
     )
 
     /**
@@ -393,6 +406,18 @@ class HealthConnectManager(private val context: Context) {
 
     suspend fun readDailyWellness(days: Int = 7): List<DailyWellness> = reader.readDailyWellness(days)
 
+    /** AvenCals « Bilan »: sleep minutes and resting heart rate per day of a range. */
+    suspend fun readRecoveryDays(from: java.time.LocalDate, toInclusive: java.time.LocalDate, zone: java.time.ZoneId) =
+        if (!isAvailable()) emptyList() else reviewReader.readRecoveryDays(from, toInclusive, zone)
+
+    /** AvenCals « Bilan »: each sleep session's bounds, for bed and wake times. */
+    suspend fun readSleepSpans(from: Instant, to: Instant) =
+        if (!isAvailable()) emptyList() else reviewReader.readSleepSpans(from, to)
+
+    /** AvenCals « Bilan »: newest basal metabolic rate the scale wrote in the window. */
+    suspend fun readLatestBmr(from: Instant, to: Instant): Int? =
+        if (!isAvailable()) null else reviewReader.readLatestBmr(from, to)
+
     suspend fun getChangesToken(
         recordTypes: Set<kotlin.reflect.KClass<out androidx.health.connect.client.records.Record>> =
             setOf(
@@ -441,7 +466,8 @@ class HealthConnectManager(private val context: Context) {
          *  declarations were missing, so the system never offered those toggles and
          *  the version stamp skipped the re-ask. v10 declares the reads and prompts.
          *  v11 = added Distance read (AvenCals: distance of watch workouts).
-         *  v12 = added Heart rate read (AvenCals: pace and heart rate of watch workouts). */
+         *  v12 = added Heart rate read (AvenCals: pace and heart rate of watch workouts) and
+         *  Basal metabolic rate read (AvenCals « Bilan »: the scale's own estimate). */
         const val CURRENT_TYPES_VERSION = 12
     }
 }

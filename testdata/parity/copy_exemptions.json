@@ -664,6 +664,18 @@
       ]
     },
     {
+      "key": "review_calories",
+      "locales": [
+        "fr"
+      ]
+    },
+    {
+      "key": "review_nicotine",
+      "locales": [
+        "fr"
+      ]
+    },
+    {
       "key": "section_source",
       "locales": [
         "fr"

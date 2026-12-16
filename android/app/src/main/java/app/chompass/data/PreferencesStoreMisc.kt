@@ -49,6 +49,13 @@ internal suspend fun PreferencesStore.healthActivityDaysCacheImpl(): List<app.ch
 internal suspend fun PreferencesStore.setHealthActivityDaysCacheImpl(days: List<app.chompass.models.HealthActivityDay>) =
     setListPref(Keys.HEALTH_ACTIVITY_DAYS_CACHE, app.chompass.models.HealthActivityDay.serializer(), days)
 
+// -- AvenCals « Bilan »: weekly review snapshots --------------------------
+internal val PreferencesStore.weeklyReviewsImpl: Flow<List<app.chompass.models.WeeklyReview>>
+    get() = dataStore.data.map { it.decodeList(Keys.WEEKLY_REVIEWS, app.chompass.models.WeeklyReview.serializer(), json) }
+
+internal suspend fun PreferencesStore.setWeeklyReviewsImpl(reviews: List<app.chompass.models.WeeklyReview>) =
+    setListPref(Keys.WEEKLY_REVIEWS, app.chompass.models.WeeklyReview.serializer(), reviews)
+
 // -- Debug resting-shade flag (home hero A/B) ---------------------------
 internal val PreferencesStore.debugShowRestingShadeImpl: Flow<Boolean>
     get() = dataStore.data.map { it[Keys.DEBUG_SHOW_RESTING_SHADE] ?: false }

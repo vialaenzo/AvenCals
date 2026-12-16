@@ -24,7 +24,11 @@ class HealthSyncWorker(
     override suspend fun doWork(): Result {
         val container = (applicationContext as? ChompassApp)?.container ?: return Result.failure()
         if (!container.prefs.healthBackgroundSyncEnabled.first()) return Result.success()
-        return runCatching { container.syncHealthConnectReads() }
+        return runCatching {
+            container.syncHealthConnectReads()
+            // AvenCals « Bilan »: keep the Monday review current without opening the app.
+            runCatching { app.chompass.services.review.WeeklyReviewService.refresh(container) }
+        }
             .fold(onSuccess = { Result.success() }, onFailure = { Result.retry() })
     }
 

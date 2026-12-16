@@ -8,6 +8,8 @@ object ChompassRoutes {
     /** The same grid, opening the camera on arrival (Monday photo reminder). */
     const val PROGRESS_PHOTOS_CAPTURE = "progress/photos-capture"
     const val PLAN_WEEK = "plan-week"
+    /** AvenCals « Bilan »: the weekly reviews, fourth bottom tab. */
+    const val REVIEW = "review"
     const val SETTINGS = "settings"
     const val SETTINGS_PERSONAL = "settings/personal"
     const val SETTINGS_GOALS = "settings/goals"
@@ -47,7 +49,7 @@ object ChompassRoutes {
     fun notificationsRoute(from: String) = "settings/notifications?from=$from"
     fun syncRoute(from: String) = "settings/sync?from=$from"
 
-    val bottomTabs = listOf(HOME, PROGRESS, SETTINGS)
+    val bottomTabs = listOf(HOME, PROGRESS, REVIEW, SETTINGS)
 
     /**
      * Destinations reachable via `chompass://go/<dest>` (notification taps, deep
@@ -63,6 +65,7 @@ object ChompassRoutes {
         PROGRESS,
         PROGRESS_PHOTOS,
         PROGRESS_PHOTOS_CAPTURE,
+        REVIEW,
         SETTINGS,
         SETTINGS_PERSONAL,
         SETTINGS_GOALS,

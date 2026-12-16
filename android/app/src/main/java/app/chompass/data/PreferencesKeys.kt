@@ -342,6 +342,8 @@ internal object Keys {
         val DEBUG_ACTIVITY_DAYS = stringPreferencesKey("debugActivityDays")
         /** AvenCals: last Health Connect activity days read in the foreground (sync 1.7 fallback). */
         val HEALTH_ACTIVITY_DAYS_CACHE = stringPreferencesKey("healthActivityDaysCache")
+        /** AvenCals « Bilan »: the weekly review snapshots, newest Monday first. */
+        val WEEKLY_REVIEWS = stringPreferencesKey("weeklyReviews")
         /** Debug-only: show the resting (basal) burn rim in the home hero arc (A/B comparison). */
         val DEBUG_SHOW_RESTING_SHADE = booleanPreferencesKey("debugShowRestingShade")
         /** Debug-only: replay a scripted food-analysis response (demo_ai intent extra; video capture). */
