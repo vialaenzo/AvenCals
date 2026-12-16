@@ -166,7 +166,7 @@ fun SyncSettingsScreen(
                         val content = container.syncRepository.exportDocumentJson()
                         shareExportedFile(
                             context = activityContext,
-                            fileName = "Chompass-sync.json",
+                            fileName = LocalBackupFile.FILE_NAME,
                             content = content,
                             mimeType = "application/json",
                             chooserTitle = activityContext.getString(R.string.export_sync_title),

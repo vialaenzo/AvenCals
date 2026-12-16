@@ -133,7 +133,7 @@ object BodyMetricsImporter {
         }
         val export = root["export"] as? JsonObject ?: return BodyMetricsImportResult.UnsupportedFormat
         val app = export["app"].asString().orEmpty().trim().lowercase()
-        if (app != "chompass" && app != "nofud" && app != "fud ai") return BodyMetricsImportResult.UnsupportedFormat
+        if (app != "avencals" && app != "chompass" && app != "nofud" && app != "fud ai") return BodyMetricsImportResult.UnsupportedFormat
         if (export["kind"].asString() != BodyMetricsExporter.KIND) return BodyMetricsImportResult.UnsupportedFormat
         if (export["format_version"].asString() !in BodyMetricsExporter.SUPPORTED_FORMAT_VERSIONS) {
             return BodyMetricsImportResult.UnsupportedFormat

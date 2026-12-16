@@ -148,8 +148,8 @@ object GroundedToolLoop {
                     .post(body.toString().toRequestBody(JSON_MEDIA))
                 if (!apiKey.isNullOrEmpty()) builder.addHeader("Authorization", "Bearer $apiKey")
                 if (provider == AIProvider.OPENROUTER) {
-                    builder.addHeader("HTTP-Referer", "https://codeberg.org/fitguy/chompass")
-                    builder.addHeader("X-Title", "Fud AI")
+                    builder.addHeader("HTTP-Referer", AiHttp.OPENROUTER_REFERER)
+                    builder.addHeader("X-Title", AiHttp.OPENROUTER_TITLE)
                 }
                 val raw = RetryPolicy.execute { client.newCall(builder.build()) }
                 val json = runCatching { JSONObject(raw) }.getOrNull() ?: throw AiError.InvalidResponse

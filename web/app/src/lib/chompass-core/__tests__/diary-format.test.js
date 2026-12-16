@@ -56,7 +56,7 @@ test("round-trips totals for parity diary fixture days", () => {
   const noted = reExported.days.find((d) => d.date === "2026-04-27");
   assert.equal(noted?.note, "First day back on plan; dinner portion was generous.");
 
-  assert.equal(reExported.export.app, "Chompass");
+  assert.equal(reExported.export.app, "AvenCals");
   assert.equal(reExported.export.format_version, DIARY_FORMAT_VERSION);
   assert.equal(reExported.days.length, doc.days.length);
 

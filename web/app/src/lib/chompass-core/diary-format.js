@@ -372,7 +372,7 @@ export function exportDiary({ entries, targets = {}, dateRange, notes = [], meal
 
   return {
     export: {
-      app: "Chompass",
+      app: "AvenCals",
       format_version: DIARY_FORMAT_VERSION,
       date_range: dateRange,
       ...(mealCatalog ? { meal_catalog: mealCatalog } : {}),
@@ -394,7 +394,7 @@ export function importDiary(doc, idGen = () => crypto.randomUUID()) {
   const exp = doc?.export;
   if (!exp || typeof exp.app !== "string") throw new UnsupportedFormatError("missing export.app");
   const app = exp.app.trim().toLowerCase();
-  if (app !== "chompass" && app !== "nofud" && app !== "fud ai") throw new UnsupportedFormatError(`unrecognized app "${exp.app}"`);
+  if (app !== "avencals" && app !== "chompass" && app !== "nofud" && app !== "fud ai") throw new UnsupportedFormatError(`unrecognized app "${exp.app}"`);
   if (!DIARY_IMPORT_VERSIONS.has(exp.format_version)) {
     throw new UnsupportedFormatError(`unsupported format_version "${exp.format_version}" (need 1.0 through 1.7)`);
   }

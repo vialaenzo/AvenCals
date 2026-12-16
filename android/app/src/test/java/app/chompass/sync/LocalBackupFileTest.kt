@@ -65,6 +65,18 @@ class LocalBackupFileTest {
     }
 
     @Test
+    fun replacesTheBackupWrittenUnderTheOldChompassName() = runBlocking {
+        File(root, LocalBackupFile.LEGACY_FILE_NAME).writeText("{\"version\":1}")
+
+        LocalBackupFile.write(context, treeUri(), "{\"version\":2}")
+
+        assertEquals("AvenCals-sync.json", LocalBackupFile.FILE_NAME)
+        assertEquals("{\"version\":2}", File(root, LocalBackupFile.FILE_NAME).readText())
+        assertFalse(File(root, LocalBackupFile.LEGACY_FILE_NAME).exists())
+        assertFalse(File(root, "${LocalBackupFile.FILE_NAME}.bak").exists())
+    }
+
+    @Test
     fun keepsThePreviousBackupWhenTheTempCopyCannotBeReadBack() = runBlocking {
         val previous = "{\"version\":1}"
         File(root, LocalBackupFile.FILE_NAME).writeText(previous)

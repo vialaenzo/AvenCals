@@ -67,7 +67,7 @@ class DiaryExportPhotosTest {
             photoRefsByEntryId = mapOf(e.id.toString() to listOf("photos/0123456789abcdef.jpg")),
         ) ?: error("expected export")
 
-        assertEquals("Fud-Food-Diary-2026-07-20_to_2026-07-20.json", result.first)
+        assertEquals("AvenCals-Food-Diary-2026-07-20_to_2026-07-20.json", result.first)
         val doc = JSONObject(result.second)
         assertEquals("1.7", doc.getJSONObject("export").getString("format_version"))
         val item = doc.getJSONArray("days").getJSONObject(0)
@@ -109,7 +109,7 @@ class DiaryExportPhotosTest {
             ),
         ) ?: error("expected zip")
 
-        assertEquals("Fud-Food-Diary-2026-07-20_to_2026-07-20.zip", name)
+        assertEquals("AvenCals-Food-Diary-2026-07-20_to_2026-07-20.zip", name)
         assertEquals(setOf("diary.json", refA, refB), zipEntryNames(out).toSet())
 
         val (json, photos) = DiaryArchiveReader.read(out.readBytes()) ?: error("expected archive")

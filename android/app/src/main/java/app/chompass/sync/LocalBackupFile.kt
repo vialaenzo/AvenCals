@@ -13,7 +13,9 @@ import kotlinx.coroutines.withContext
  * external folder-sync tool sees one stable document.
  */
 object LocalBackupFile {
-    const val FILE_NAME = "Chompass-sync.json"
+    const val FILE_NAME = "AvenCals-sync.json"
+    /** The name before AvenCals renamed its files; the next backup replaces it. */
+    const val LEGACY_FILE_NAME = "Chompass-sync.json"
     private const val TEMP_FILE_NAME = "$FILE_NAME.tmp"
     private const val BACKUP_FILE_NAME = "$FILE_NAME.bak"
     private const val MIME_JSON = "application/json"
@@ -54,6 +56,7 @@ object LocalBackupFile {
                 error("Backup verification failed")
             }
             val previous = findChild(resolver, treeUri, parentId, FILE_NAME)
+                ?: findChild(resolver, treeUri, parentId, LEGACY_FILE_NAME)
             val backup = previous?.let {
                 DocumentsContract.renameDocument(resolver, it, BACKUP_FILE_NAME)
                     ?: error("Could not prepare the previous backup")
