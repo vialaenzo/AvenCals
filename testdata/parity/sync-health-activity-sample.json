@@ -55,7 +55,9 @@
           "active_kcal": 182,
           "steps": 1850,
           "distance_m": 2512,
-          "source": "com.huami.watch.hmwatchmanager"
+          "source": "com.huami.watch.hmwatchmanager",
+          "avg_hr": 152,
+          "max_hr": 174
         }
       ]
     },

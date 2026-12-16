@@ -193,6 +193,8 @@ export const en = Object.freeze({
   "manual_active.watch_time_range": "{start} – {end} · {minutes} min",
   "manual_active.watch_steps_of_total": "{steps} of {total} steps",
   "manual_active.watch_steps": "{steps} steps",
+  "manual_active.watch_heart_rate": "{avg} bpm avg · {max} max",
+  "manual_active.watch_heart_rate_avg": "{avg} bpm avg",
   "manual_active.watch_type_running": "Run",
   "manual_active.watch_type_walking": "Walk",
   "manual_active.watch_type_cycling": "Ride",

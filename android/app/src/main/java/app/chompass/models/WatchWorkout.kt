@@ -28,8 +28,24 @@ data class WatchWorkout(
     val distanceMeters: Int? = null,
     /** Package of the app that wrote the session (Zepp, Garmin Connect…). */
     val source: String,
+    /** Average / max beats per minute over the session, null without the heart-rate read. */
+    val avgHeartRate: Int? = null,
+    val maxHeartRate: Int? = null,
 ) {
     val durationMinutes: Int get() = ((endMillis - startMillis) / 60_000L).toInt().coerceAtLeast(0)
+
+    /**
+     * Seconds per kilometre for an on-foot workout with a distance (run, walk, hike), else null:
+     * a pace means nothing for a ride, a swim or a strength session.
+     */
+    val paceSecondsPerKm: Int?
+        get() {
+            if (type != TYPE_RUNNING && type != TYPE_WALKING && type != TYPE_HIKING) return null
+            val meters = distanceMeters?.takeIf { it >= 100 } ?: return null
+            val seconds = (endMillis - startMillis) / 1000.0
+            if (seconds <= 0) return null
+            return (seconds * 1000.0 / meters).toInt()
+        }
 
     companion object {
         const val TYPE_RUNNING = "running"

@@ -76,6 +76,7 @@ private fun WatchWorkoutRow(workout: WatchWorkout, daySteps: Long, useMetric: Bo
     val details = buildList {
         add(stringResource(R.string.watch_workout_time_range, start, end, workout.durationMinutes))
         workout.distanceMeters?.let { add(UnitFormat.distance(it, useMetric)) }
+        workout.paceSecondsPerKm?.let { add(UnitFormat.pace(it, useMetric)) }
         workout.steps?.takeIf { it > 0 }?.let { steps ->
             add(
                 if (daySteps >= steps) {
@@ -84,6 +85,12 @@ private fun WatchWorkoutRow(workout: WatchWorkout, daySteps: Long, useMetric: Bo
                     stringResource(R.string.watch_workout_steps, numbers.format(steps))
                 },
             )
+        }
+        val avg = workout.avgHeartRate
+        val max = workout.maxHeartRate
+        when {
+            avg != null && max != null -> add(stringResource(R.string.watch_workout_heart_rate, avg, max))
+            avg != null -> add(stringResource(R.string.watch_workout_heart_rate_avg, avg))
         }
     }.joinToString(" · ")
     // Read-only: no click, no delete — the workout belongs to the watch app.
@@ -108,7 +115,7 @@ private fun WatchWorkoutRow(workout: WatchWorkout, daySteps: Long, useMetric: Bo
                 details,
                 style = AvenType.caption.tabular(),
                 color = AvenTheme.colors.onSurfaceVariant,
-                maxLines = 2,
+                maxLines = 3,
             )
         }
         workout.activeKcal?.let { kcal ->

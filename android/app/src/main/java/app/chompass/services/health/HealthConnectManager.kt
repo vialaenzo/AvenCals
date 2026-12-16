@@ -16,6 +16,7 @@ import androidx.health.connect.client.records.BodyWaterMassRecord
 import androidx.health.connect.client.records.BoneMassRecord
 import androidx.health.connect.client.records.DistanceRecord
 import androidx.health.connect.client.records.ExerciseSessionRecord
+import androidx.health.connect.client.records.HeartRateRecord
 import androidx.health.connect.client.records.HeightRecord
 import androidx.health.connect.client.records.HydrationRecord
 import androidx.health.connect.client.records.LeanBodyMassRecord
@@ -75,6 +76,7 @@ class HealthConnectManager(private val context: Context) {
             stepsRead = stepsRead,
             exerciseRead = exerciseRead,
             distanceRead = distanceRead,
+            heartRateRead = heartRateRead,
             hasEnergyRead = { hasEnergyRead() },
         )
     }
@@ -120,6 +122,8 @@ class HealthConnectManager(private val context: Context) {
     private val exerciseRead = HealthPermission.getReadPermission(ExerciseSessionRecord::class)
     /** AvenCals: distance of a watch workout, display only. */
     private val distanceRead = HealthPermission.getReadPermission(DistanceRecord::class)
+    /** AvenCals: average / max heart rate of a watch workout, display only. */
+    private val heartRateRead = HealthPermission.getReadPermission(HeartRateRecord::class)
     private val heightWrite = HealthPermission.getWritePermission(HeightRecord::class)
     private val sleepRead = HealthPermission.getReadPermission(SleepSessionRecord::class)
     private val restingHrRead = HealthPermission.getReadPermission(RestingHeartRateRecord::class)
@@ -134,7 +138,7 @@ class HealthConnectManager(private val context: Context) {
     private val corePermissions: Set<String> = setOf(
         weightRead, weightWrite, nutritionRead, nutritionWrite,
         bodyFatRead, bodyFatWrite, activeEnergyRead, totalEnergyRead,
-        stepsRead, exerciseRead, distanceRead, heightWrite, sleepRead, restingHrRead, hydrationRead, hydrationWrite,
+        stepsRead, exerciseRead, distanceRead, heartRateRead, heightWrite, sleepRead, restingHrRead, hydrationRead, hydrationWrite,
         boneMassRead, bodyWaterMassRead, leanBodyMassRead
     )
 
@@ -436,7 +440,8 @@ class HealthConnectManager(private val context: Context) {
          *  v9 = added BoneMass/BodyWaterMass/LeanBodyMass read calls. The manifest
          *  declarations were missing, so the system never offered those toggles and
          *  the version stamp skipped the re-ask. v10 declares the reads and prompts.
-         *  v11 = added Distance read (AvenCals: distance of watch workouts). */
-        const val CURRENT_TYPES_VERSION = 11
+         *  v11 = added Distance read (AvenCals: distance of watch workouts).
+         *  v12 = added Heart rate read (AvenCals: pace and heart rate of watch workouts). */
+        const val CURRENT_TYPES_VERSION = 12
     }
 }

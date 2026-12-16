@@ -1101,6 +1101,8 @@ class SyncDocumentTest {
             steps = 1850,
             distanceMeters = 2512,
             source = "com.huami.watch.hmwatchmanager",
+            avgHeartRate = 152,
+            maxHeartRate = 174,
         )
         val json = docWithHealthActivity(
             listOf(
@@ -1120,6 +1122,8 @@ class SyncDocumentTest {
         assertEquals(182, w["active_kcal"]!!.jsonPrimitive.content.toInt())
         assertEquals(1850L, w["steps"]!!.jsonPrimitive.content.toLong())
         assertEquals(2512, w["distance_m"]!!.jsonPrimitive.content.toInt())
+        assertEquals(152, w["avg_hr"]!!.jsonPrimitive.content.toInt())
+        assertEquals(174, w["max_hr"]!!.jsonPrimitive.content.toInt())
         assertTrue(w["title"] == null)
         // A day without workouts carries no key at all.
         assertTrue(rows.first { it["date"]!!.jsonPrimitive.content == "2026-12-15" }["workouts"] == null)

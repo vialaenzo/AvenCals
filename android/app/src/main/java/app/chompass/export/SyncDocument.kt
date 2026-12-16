@@ -1218,6 +1218,8 @@ object SyncDocument {
         w.activeKcal?.let { put("active_kcal", it) }
         w.steps?.let { put("steps", it) }
         w.distanceMeters?.let { put("distance_m", it) }
+        w.avgHeartRate?.let { put("avg_hr", it) }
+        w.maxHeartRate?.let { put("max_hr", it) }
         put("source", w.source)
     }
 

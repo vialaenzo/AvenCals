@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { loadParityFixture } from "../parity-fixtures.js";
 import { exportSyncDocument, parseSyncDocument, SYNC_IMPORT_VERSIONS } from "../chompass-core/sync-format.js";
 import { mergeSyncDocuments } from "../chompass-core/sync-merge.js";
-import { liveHealthActivityFromSync, measuredActiveByDay, measuredActivityForDay, watchWorkoutsFromRow } from "../health-activity.js";
+import { formatPace, liveHealthActivityFromSync, measuredActiveByDay, measuredActivityForDay, watchWorkoutPaceSecondsPerKm, watchWorkoutsFromRow } from "../health-activity.js";
 
 /** @param {string} date @param {number} active @param {string} readAt */
 const row = (date, active, readAt) => ({
@@ -94,8 +94,12 @@ test("watch workouts ride the day row and read back for display", () => {
       activeKcal: 182,
       steps: 1850,
       distanceM: 2512,
+      avgHr: 152,
+      maxHr: 174,
     },
   ]);
+  // 16 min for 2.512 km: 6:22 /km.
+  assert.equal(formatPace(watchWorkoutPaceSecondsPerKm(day.workouts[0])), "6:22 /km");
   // Display only: the day's totals are what the phone measured, workouts change nothing.
   assert.equal(day.activeKcal, 388);
   assert.equal(day.steps, 8120);

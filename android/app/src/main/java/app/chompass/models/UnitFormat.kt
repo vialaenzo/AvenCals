@@ -55,6 +55,13 @@ object UnitFormat {
         if (useMetric) String.format(locale, "%.1f km", meters / 1000.0)
         else String.format(locale, "%.1f mi", meters / 1609.344)
 
+    /** "5:21 /km" or "8:37 /mi" from seconds per kilometre — AvenCals watch workouts. */
+    fun pace(secondsPerKm: Int, useMetric: Boolean): String {
+        val seconds = if (useMetric) secondsPerKm else (secondsPerKm * 1.609344).toInt()
+        val unit = if (useMetric) "/km" else "/mi"
+        return "%d:%02d %s".format(Locale.ROOT, seconds / 60, seconds % 60, unit)
+    }
+
     /** "18.3%" from an already-scaled percentage value. */
     fun percent(value: Double, locale: Locale = Locale.getDefault()): String =
         String.format(locale, "%.1f%%", value)

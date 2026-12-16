@@ -3154,6 +3154,8 @@
     <string name="watch_workout_time_range">%1$s – %2$s · %3$d min</string>
     <string name="watch_workout_steps_of_total">%1$s of %2$s steps</string>
     <string name="watch_workout_steps">%1$s steps</string>
+    <string name="watch_workout_heart_rate">%1$d bpm avg · %2$d max</string>
+    <string name="watch_workout_heart_rate_avg">%1$d bpm avg</string>
     <string name="watch_workout_type_running">Run</string>
     <string name="watch_workout_type_walking">Walk</string>
     <string name="watch_workout_type_cycling">Ride</string>
