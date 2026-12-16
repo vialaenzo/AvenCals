@@ -222,7 +222,7 @@ class SyncRepository(
     }
 
     /**
-     * Writes the current document to Chompass-sync.json in the chosen folder,
+     * Writes the current document to AvenCals-sync.json in the chosen folder,
      * replacing the previous backup. Photos stay out: their bytes live in app
      * storage, so a file outside it must not advertise refs it does not carry.
      */

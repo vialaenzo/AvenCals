@@ -682,9 +682,9 @@
     <string name="about_report_issue">Сообщить о проблеме</string>
     <string name="about_request_feature">Предложить функцию</string>
     <string name="about_privacy">Политика конфиденциальности</string>
-    <string name="about_made_by">Chompass от fitguy</string>
+    <string name="about_made_by">AvenCals на основе Chompass от fitguy</string>
     <string name="about_with_care">На основе Fud AI от Apoorv Darshan</string>
-    <string name="about_share_message">Я слежу за питанием с помощью AvenCals, свободного форка Fud AI без рекламы. Сфотографируй блюдо, наговори его или введи текстом, и ИИ запишет калории. Открытый код, все данные остаются на твоём устройстве.\n\nИсходный код: https://codeberg.org/fitguy/chompass</string>
+    <string name="about_share_message">Я слежу за питанием с помощью AvenCals, свободного форка Fud AI без рекламы. Сфотографируй блюдо, наговори его или введи текстом, и ИИ запишет калории. Открытый код, все данные остаются на твоём устройстве.\n\nИсходный код: https://github.com/vialaenzo/AvenCals</string>
     <string name="about_share_chooser">Поделиться AvenCals</string>
 
     
@@ -1223,7 +1223,7 @@
     <string name="import_diary_malformed">Недопустимый JSON: %1$s</string>
     <string name="import_diary_success_count">Импортировано записей о еде: %1$d.</string>
     <string name="import_diary_title">Импорт дневника питания (JSON)</string>
-    <string name="import_diary_unsupported">Неподдерживаемый файл дневника: %1$s. Используй JSON версии 1.0 или 1.1 из Fud AI, NoFUD или Chompass.</string>
+    <string name="import_diary_unsupported">Неподдерживаемый файл дневника: %1$s. Используй JSON версии 1.0 или 1.1 из Fud AI, NoFUD или AvenCals.</string>
     <string name="macro_goal_of">из %1$d%2$s</string>
     <string name="macro_status_goal_reached">Цель достигнута</string>
     <string name="macro_status_left">%1$s%2$s осталось</string>
@@ -1457,7 +1457,7 @@
     <string name="grounding_badge_swiss">Проверено · Швейцарская база</string>
     <string name="grounding_source_swiss">Швейцарская</string>
     <string name="error_search_food_failed">Не удалось загрузить этот продукт. Попробуй ещё раз.</string>
-    <string name="about_donate">Купи мне йогурт</string>
+    <string name="about_donate">Купи fitguy йогурт</string>
     <string name="action_close">Закрыть</string>
     <string name="action_undo">Отменить</string>
     <string name="action_save_to_favorites">Сохранить в избранное</string>

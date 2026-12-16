@@ -581,7 +581,7 @@
     <string name="about_request_feature">请求功能</string>
     <string name="about_privacy">隐私政策</string>
     <string name="about_with_care">基于 Apoorv Darshan 的 Fud AI</string>
-    <string name="about_share_message">我用 AvenCals 记录餐食，这是 Fud AI 的无广告分支。拍张照、说出来或打出来，AI 就会记下热量。开源，数据留在你的设备上。\n\n来源：https://codeberg.org/fitguy/chompass</string>
+    <string name="about_share_message">我用 AvenCals 记录餐食，这是 Fud AI 的无广告分支。拍张照、说出来或打出来，AI 就会记下热量。开源，数据留在你的设备上。\n\n来源：https://github.com/vialaenzo/AvenCals</string>
     <string name="about_share_chooser">分享 AvenCals</string>
 
     <!-- Notifications -->
@@ -771,7 +771,7 @@
     <string name="about_app_version">应用版本</string>
     <string name="about_asset_credits">开源代码与资源</string>
     <string name="about_check_updates">检查更新</string>
-    <string name="about_donate">请我喝杯酸奶</string>
+    <string name="about_donate">请 fitguy 喝杯酸奶</string>
     <string name="about_update_action">更新</string>
     <string name="about_update_available">有可用更新</string>
     <string name="about_update_checking">正在检查更新…</string>
@@ -1147,13 +1147,13 @@
     <string name="import_body_metrics_success">已导入 %1$d 条体重、%2$d 条体脂和 %3$d 条测量记录。</string>
     <string name="import_body_metrics_success_composition">另导入了 %1$d 条体脂秤指标。</string>
     <string name="import_body_metrics_title">导入体重与身体数据</string>
-    <string name="import_body_metrics_unsupported">不支持的文件。支持：Chompass JSON/CSV、openScale CSV 或通用体重 CSV。</string>
+    <string name="import_body_metrics_unsupported">不支持的文件。支持：AvenCals JSON/CSV、openScale CSV 或通用体重 CSV。</string>
     <string name="import_diary_empty">此文件没有可导入的日记条目。</string>
     <string name="import_diary_failed">导入失败：%1$s</string>
     <string name="import_diary_malformed">JSON 无效：%1$s</string>
     <string name="import_diary_success_count">已导入 %1$d 条食物记录。</string>
     <string name="import_diary_title">导入饮食日记（JSON）</string>
-    <string name="import_diary_unsupported">不支持的日记文件：%1$s。请使用 Fud AI、NoFUD 或 Chompass 的 JSON 1.0 或 1.1 版。</string>
+    <string name="import_diary_unsupported">不支持的日记文件：%1$s。请使用 Fud AI、NoFUD 或 AvenCals 的 JSON 1.0 或 1.1 版。</string>
     <string name="import_note">以发送方的确切营养数据添加到你的记录。不包含照片。</string>
     <string name="import_sync_failed">同步导入失败：%1$s</string>
     <string name="import_sync_success">同步文档已导入。</string>
@@ -1912,7 +1912,7 @@
         <item quantity="one">添加共享餐食</item>
         <item quantity="other">添加 %1$d 份共享餐食</item>
     </plurals>
-    <string name="about_made_by">Chompass，作者 fitguy</string>
+    <string name="about_made_by">AvenCals，基于 fitguy 的 Chompass</string>
     <string name="settings_custom_url_placeholder">https://ni-de-endpoint.com/v1</string>
     <string name="speech_key_placeholder_deepgram">令牌 你的-deepgram-密钥</string>
     <string name="fasting">间歇性禁食</string>

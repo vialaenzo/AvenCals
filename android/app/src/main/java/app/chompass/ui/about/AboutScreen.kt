@@ -46,11 +46,13 @@ import app.chompass.ui.settings.SettingsSubScreen
 import app.chompass.ui.theme.AvenType
 import kotlinx.coroutines.launch
 
-private const val CODEBERG_REPO = "https://codeberg.org/fitguy/chompass"
+/** AvenCals' own repository: source, issues, privacy policy and credits. */
+private const val REPO = "https://github.com/vialaenzo/AvenCals"
+/** fitguy, author of Chompass, which AvenCals is based on. */
 private const val DONATE_URL = "https://ko-fi.com/fitguy"
 private const val UPSTREAM_REPO = "https://github.com/apoorvdarshan/fud-ai"
-private const val PRIVACY_URL = "https://codeberg.org/fitguy/chompass/src/branch/main/docs/PRIVACY.md"
-private const val ASSET_CREDITS_URL = "https://codeberg.org/fitguy/chompass/src/branch/main/docs/ASSET_CREDITS.md"
+private const val PRIVACY_URL = "$REPO/blob/main/docs/PRIVACY.md"
+private const val ASSET_CREDITS_URL = "$REPO/blob/main/docs/ASSET_CREDITS.md"
 
 private fun open(context: Context, url: String) =
     context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
@@ -143,14 +145,14 @@ fun SupportSettingsScreen(
     ) {
         Column(Modifier.fillMaxWidth()) {
             AboutRow(AvenIcons.Filled.BugReport, stringResource(R.string.about_report_issue)) {
-                open(ctx, "$CODEBERG_REPO/issues/new")
+                open(ctx, "$REPO/issues/new")
             }
             Hairline()
             AboutRow(AvenIcons.Filled.Lightbulb, stringResource(R.string.about_request_feature)) {
-                open(ctx, "$CODEBERG_REPO/issues/new")
+                open(ctx, "$REPO/issues/new")
             }
             Hairline()
-            AboutRow(AvenIcons.Filled.Code, stringResource(R.string.about_open_source)) { open(ctx, CODEBERG_REPO) }
+            AboutRow(AvenIcons.Filled.Code, stringResource(R.string.about_open_source)) { open(ctx, REPO) }
             Hairline()
             AboutRow(AvenIcons.Filled.History, stringResource(R.string.about_upstream)) { open(ctx, UPSTREAM_REPO) }
             Hairline()

@@ -1331,10 +1331,10 @@
     <string name="about_report_issue">Sorun Bildir</string>
     <string name="about_request_feature">Özellik İste</string>
     <string name="about_privacy">Gizlilik Politikası</string>
-    <string name="about_donate">Bana bir yoğurt ısmarla</string>
-    <string name="about_made_by">fitguy tarafından Chompass</string>
+    <string name="about_donate">fitguy\'a bir yoğurt ısmarla</string>
+    <string name="about_made_by">AvenCals, fitguy\'ın Chompass uygulamasına dayanır</string>
     <string name="about_with_care">Apoorv Darshan\'ın Fud AI\'ı temel alınmıştır</string>
-    <string name="about_share_message">Yemeklerimi AvenCals ile takip ediyorum; Fud AI\'ın reklamsız bir çatalı. Fotoğrafla, söyle veya yaz, AI kalorileri kaydetsin. Açık kaynak ve verilerin cihazında kalıyor.\n\nKaynak: https://codeberg.org/fitguy/chompass</string>
+    <string name="about_share_message">Yemeklerimi AvenCals ile takip ediyorum; Fud AI\'ın reklamsız bir çatalı. Fotoğrafla, söyle veya yaz, AI kalorileri kaydetsin. Açık kaynak ve verilerin cihazında kalıyor.\n\nKaynak: https://github.com/vialaenzo/AvenCals</string>
     <string name="about_share_chooser">AvenCals\'ı Paylaş</string>
 
     <!-- Notifications -->
@@ -1437,12 +1437,12 @@
     <string name="import_body_metrics_success">%1$d kilo, %2$d vücut yağı ve %3$d ölçüm kaydı içe aktarıldı.</string>
     <string name="import_body_metrics_success_composition">Ayrıca %1$d tartı ölçümü içe aktarıldı.</string>
     <string name="import_body_metrics_empty">Bu dosyada içe aktarılacak kilo veya vücut verisi yok.</string>
-    <string name="import_body_metrics_unsupported">Desteklenmeyen dosya. Desteklenenler: Chompass JSON/CSV, openScale CSV veya genel kilo CSV\'si.</string>
+    <string name="import_body_metrics_unsupported">Desteklenmeyen dosya. Desteklenenler: AvenCals JSON/CSV, openScale CSV veya genel kilo CSV\'si.</string>
     <string name="import_body_metrics_malformed">Dosya okunamadı: %1$s</string>
     <string name="import_diary_title">Yiyecek Günlüğü JSON\'u İçe Aktar</string>
     <string name="import_diary_success_count">%1$d yiyecek kaydı içe aktarıldı.</string>
     <string name="import_diary_empty">Bu dosyada içe aktarılacak günlük kaydı yok.</string>
-    <string name="import_diary_unsupported">Desteklenmeyen günlük dosyası: %1$s. Fud AI, NoFUD veya Chompass\'tan JSON biçimi 1.0 veya 1.1 kullanın.</string>
+    <string name="import_diary_unsupported">Desteklenmeyen günlük dosyası: %1$s. Fud AI, NoFUD veya AvenCals\'tan JSON biçimi 1.0 veya 1.1 kullanın.</string>
     <string name="import_diary_malformed">Geçersiz JSON: %1$s</string>
     <string name="import_diary_failed">İçe aktarma başarısız: %1$s</string>
     <string name="export_range">Aralık</string>

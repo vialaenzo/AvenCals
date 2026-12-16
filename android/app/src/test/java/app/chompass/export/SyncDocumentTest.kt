@@ -29,6 +29,18 @@ import java.util.UUID
 
 class SyncDocumentTest {
     @Test
+    fun readsAvenCalsAndTheOlderAppNames() {
+        val json = ParityFixtures.readText("sync-sample.json")
+        assertEquals("AvenCals", SyncDocument.APP_NAME)
+        for (app in listOf("AvenCals", "Chompass", "NoFUD", "Fud AI")) {
+            val renamed = json.replaceFirst(Regex("\"app\"\\s*:\\s*\"[^\"]*\""), "\"app\": \"$app\"")
+            assertTrue(app, SyncDocument.parse(renamed, ZoneOffset.UTC) is SyncDocument.ParseResult.Success)
+        }
+        val other = json.replaceFirst(Regex("\"app\"\\s*:\\s*\"[^\"]*\""), "\"app\": \"Other\"")
+        assertTrue(SyncDocument.parse(other, ZoneOffset.UTC) is SyncDocument.ParseResult.UnsupportedFormat)
+    }
+
+    @Test
     fun paritySampleParses() {
         val json = ParityFixtures.readText("sync-sample.json")
         val result = SyncDocument.parse(json, ZoneOffset.UTC)

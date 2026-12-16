@@ -154,6 +154,16 @@ test("exportSyncDocument round-trips food id", () => {
   assert.equal(live[0].constituents[0].caffeineMg, null);
 });
 
+test("AvenCals writes its own name and still reads Chompass, NoFUD and Fud AI documents", () => {
+  const out = exportSyncDocument({});
+  assert.equal(out.export.app, "AvenCals");
+  for (const app of ["AvenCals", "Chompass", "NoFUD", "Fud AI"]) {
+    const doc = { ...sample, export: { ...sample.export, app } };
+    assert.equal(parseSyncDocument(doc).export.kind, "sync", app);
+  }
+  assert.throws(() => parseSyncDocument({ ...sample, export: { ...sample.export, app: "Other" } }), UnsupportedSyncFormatError);
+});
+
 test("sync 1.4 accepted, newer rejected", () => {
   assert.equal(SYNC_FORMAT_VERSION, "1.3");
   for (const v of ["1.0", "1.1", "1.2", "1.3", "1.4"]) {

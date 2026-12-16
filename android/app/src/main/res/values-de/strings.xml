@@ -2249,7 +2249,7 @@ für dich ein</string>
 
     <string name="settings_local_backup_section">Lokale Sicherung</string>
 
-    <string name="settings_local_backup_blurb">Sichere eine Kopie deines Tagebuchs und deiner Körperdaten in einer Datei. AvenCals schreibt Chompass-sync.json in den gewählten Ordner und ersetzt sie bei jeder Sicherung. Fotos sind nicht enthalten. Zum Wiederherstellen die Datei über „Synchronisierungs-JSON importieren“ einlesen.</string>
+    <string name="settings_local_backup_blurb">Sichere eine Kopie deines Tagebuchs und deiner Körperdaten in einer Datei. AvenCals schreibt AvenCals-sync.json in den gewählten Ordner und ersetzt sie bei jeder Sicherung. Fotos sind nicht enthalten. Zum Wiederherstellen die Datei über „Synchronisierungs-JSON importieren“ einlesen.</string>
 
     <string name="settings_local_backup_enable">Lokale Sicherung aktivieren</string>
 
@@ -2448,13 +2448,13 @@ für dich ein</string>
 
     <string name="about_privacy">Datenschutzerklärung</string>
 
-    <string name="about_donate">Kauf mir einen Joghurt</string>
+    <string name="about_donate">Kauf fitguy einen Joghurt</string>
     <string name="about_brand_tagline">Jeder Bissen auf Kurs.</string>
-    <string name="about_made_by">Chompass von fitguy</string>
+    <string name="about_made_by">AvenCals, basierend auf Chompass von fitguy</string>
 
     <string name="about_with_care">Basierend auf Fud AI von Apoorv Darshan</string>
 
-    <string name="about_share_message">Ich protokolliere meine Mahlzeiten mit AvenCals – einem werbefreien Fork von Fud AI. Mach ein Foto, sprich es ein oder gib es ein, und die KI erfasst die Kalorien. Open Source, und deine Daten bleiben auf deinem Gerät.\n\nQuelle: https://codeberg.org/fitguy/chompass</string>
+    <string name="about_share_message">Ich protokolliere meine Mahlzeiten mit AvenCals – einem werbefreien Fork von Fud AI. Mach ein Foto, sprich es ein oder gib es ein, und die KI erfasst die Kalorien. Open Source, und deine Daten bleiben auf deinem Gerät.\n\nQuelle: https://github.com/vialaenzo/AvenCals</string>
 
     <string name="about_share_chooser">AvenCals teilen</string>
 
@@ -2650,7 +2650,7 @@ für dich ein</string>
 
     <string name="import_body_metrics_empty">Diese Datei enthält keine Einträge zu Gewicht oder Körperdaten, die importiert werden können.</string>
 
-    <string name="import_body_metrics_unsupported">Nicht unterstützte Datei. Unterstützt werden: Chompass JSON/CSV, openScale CSV oder eine generische Gewichts-CSV-Datei.</string>
+    <string name="import_body_metrics_unsupported">Nicht unterstützte Datei. Unterstützt werden: AvenCals JSON/CSV, openScale CSV oder eine generische Gewichts-CSV-Datei.</string>
 
     <string name="import_body_metrics_malformed">Datei konnte nicht gelesen werden: %1$s</string>
 
@@ -2660,7 +2660,7 @@ für dich ein</string>
 
     <string name="import_diary_empty">Diese Datei enthält keine Tagebucheinträge zum Importieren.</string>
 
-    <string name="import_diary_unsupported">Nicht unterstützte Tagebuchdatei: %1$s. Verwende das JSON-Format 1.0 oder 1.1 von Fud AI, NoFUD oder Chompass.</string>
+    <string name="import_diary_unsupported">Nicht unterstützte Tagebuchdatei: %1$s. Verwende das JSON-Format 1.0 oder 1.1 von Fud AI, NoFUD oder AvenCals.</string>
 
     <string name="import_diary_malformed">Ungültiges JSON: %1$s</string>
 

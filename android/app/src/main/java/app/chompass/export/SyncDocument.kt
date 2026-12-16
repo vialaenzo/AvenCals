@@ -67,7 +67,7 @@ import java.util.UUID
  * so the PWA shows the same « Bilan »; stamped only when rows are present.
  */
 object SyncDocument {
-    const val APP_NAME = "Chompass"
+    const val APP_NAME = "AvenCals"
     const val KIND = "sync"
     const val FORMAT_VERSION = "1.3"
 
@@ -224,7 +224,7 @@ object SyncDocument {
         }
         val export = root["export"]?.asObjectOrNull() ?: return ParseResult.UnsupportedFormat
         val app = export["app"]?.asString().orEmpty().trim().lowercase()
-        if (app != "chompass" && app != "nofud" && app != "fud ai") return ParseResult.UnsupportedFormat
+        if (app != "avencals" && app != "chompass" && app != "nofud" && app != "fud ai") return ParseResult.UnsupportedFormat
         if (export["kind"]?.asString() != KIND) return ParseResult.UnsupportedFormat
         val version = export["format_version"]?.asString()
         if (version == null || version !in SUPPORTED_IMPORT_VERSIONS) return ParseResult.UnsupportedFormat

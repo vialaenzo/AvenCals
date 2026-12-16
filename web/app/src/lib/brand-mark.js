@@ -57,16 +57,15 @@ export function brandMarkSvg(options = {}) {
 }
 
 /**
- * The bitten-"o" wordmark. The "o" keeps the fixed brand peach in both schemes
- * (never the accent) — the study's guardrail: plum there would over-explain it.
+ * The « avencals » wordmark: the type and peach-tinted tail of the original
+ * bitten-"o" wordmark, split after « aven ».
  *
  * @param {string} [className]
  * @returns {string}
  */
 export function brandWordmark(className = "") {
-  const g = BRAND_MARK_GEOMETRY;
   const classes = ["wordmark", className].filter(Boolean).join(" ");
-  return `<span class="${classes}" role="img" aria-label="Chompass"><span aria-hidden="true">ch<svg class="wordmark__o" viewBox="0 0 ${g.biteOBox} ${g.biteOBox}" focusable="false"><path d="${g.biteO}" stroke-width="${g.biteOStroke}" /></svg>mp<span class="wordmark__tail">ass</span></span></span>`;
+  return `<span class="${classes}" role="img" aria-label="AvenCals"><span aria-hidden="true">aven<span class="wordmark__tail">cals</span></span></span>`;
 }
 
 /**

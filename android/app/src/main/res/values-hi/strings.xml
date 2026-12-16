@@ -578,9 +578,9 @@
     <string name="about_report_issue">समस्या की रिपोर्ट करें</string>
     <string name="about_request_feature">फीचर का अनुरोध करें</string>
     <string name="about_privacy">गोपनीयता नीति</string>
-    <string name="about_made_by">fitguy द्वारा Chompass</string>
+    <string name="about_made_by">AvenCals, fitguy के Chompass पर आधारित</string>
     <string name="about_with_care">Apoorv Darshan के Fud AI पर आधारित</string>
-    <string name="about_share_message">मैं AvenCals से अपने भोजन ट्रैक कर रहा हूँ, जो Fud AI का विज्ञापन-मुक्त फ़ोर्क है। फ़ोटो खींचें, बोलें या टाइप करें, और AI कैलोरी लॉग कर देता है। ओपन सोर्स, और आपका डेटा आपके डिवाइस पर ही रहता है।\n\nस्रोत: https://codeberg.org/fitguy/chompass</string>
+    <string name="about_share_message">मैं AvenCals से अपने भोजन ट्रैक कर रहा हूँ, जो Fud AI का विज्ञापन-मुक्त फ़ोर्क है। फ़ोटो खींचें, बोलें या टाइप करें, और AI कैलोरी लॉग कर देता है। ओपन सोर्स, और आपका डेटा आपके डिवाइस पर ही रहता है।\n\nस्रोत: https://github.com/vialaenzo/AvenCals</string>
     <string name="about_share_chooser">AvenCals शेयर करें</string>
 
     <!-- Notifications -->
@@ -770,7 +770,7 @@
     <string name="about_app_version">ऐप संस्करण</string>
     <string name="about_asset_credits">ओपन सोर्स और संसाधन</string>
     <string name="about_check_updates">अपडेट जांचें</string>
-    <string name="about_donate">मुझे दही खिलाएं</string>
+    <string name="about_donate">fitguy को दही खिलाएं</string>
     <string name="about_update_action">अपडेट करें</string>
     <string name="about_update_available">अपडेट उपलब्ध है</string>
     <string name="about_update_checking">अपडेट जांचे जा रहे हैं…</string>
@@ -1146,13 +1146,13 @@
     <string name="import_body_metrics_success">%1$d वज़न, %2$d वसा और %3$d माप प्रविष्टियां आयात हुईं।</string>
     <string name="import_body_metrics_success_composition">%1$d स्केल-मेट्रिक प्रविष्टियां भी आयात हुईं।</string>
     <string name="import_body_metrics_title">वज़न और शरीर डेटा आयात करें</string>
-    <string name="import_body_metrics_unsupported">असमर्थित फ़ाइल। समर्थित: Chompass JSON/CSV, openScale CSV, या सामान्य वज़न CSV।</string>
+    <string name="import_body_metrics_unsupported">असमर्थित फ़ाइल। समर्थित: AvenCals JSON/CSV, openScale CSV, या सामान्य वज़न CSV।</string>
     <string name="import_diary_empty">इस फ़ाइल में आयात करने के लिए कोई डायरी प्रविष्टि नहीं है।</string>
     <string name="import_diary_failed">आयात विफल: %1$s</string>
     <string name="import_diary_malformed">अमान्य JSON: %1$s</string>
     <string name="import_diary_success_count">%1$d खाद्य प्रविष्टियां आयात हुईं।</string>
     <string name="import_diary_title">खाद्य डायरी आयात करें (JSON)</string>
-    <string name="import_diary_unsupported">असमर्थित डायरी फ़ाइल: %1$s। Fud AI, NoFUD या Chompass का JSON संस्करण 1.0 या 1.1 उपयोग करें।</string>
+    <string name="import_diary_unsupported">असमर्थित डायरी फ़ाइल: %1$s। Fud AI, NoFUD या AvenCals का JSON संस्करण 1.0 या 1.1 उपयोग करें।</string>
     <string name="import_note">प्रेषक के सटीक पोषक तत्वों के साथ आपके लॉग में जोड़ा जाता है। कोई फोटो शामिल नहीं।</string>
     <string name="import_sync_failed">सिंक आयात विफल: %1$s</string>
     <string name="import_sync_success">सिंक दस्तावेज़ आयात हुआ।</string>

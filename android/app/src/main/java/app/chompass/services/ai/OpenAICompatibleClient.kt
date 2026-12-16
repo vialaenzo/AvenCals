@@ -154,8 +154,8 @@ object OpenAICompatibleClient {
                 .post(body.toString().toRequestBody(jsonMedia))
             if (!apiKey.isNullOrEmpty()) builder.addHeader("Authorization", "Bearer $apiKey")
             if (provider == AIProvider.OPENROUTER) {
-                builder.addHeader("HTTP-Referer", "https://codeberg.org/fitguy/chompass")
-                builder.addHeader("X-Title", "Fud AI")
+                builder.addHeader("HTTP-Referer", AiHttp.OPENROUTER_REFERER)
+                builder.addHeader("X-Title", AiHttp.OPENROUTER_TITLE)
             }
 
             val bodyStr = RetryPolicy.execute { client.newCall(builder.build()) }
@@ -251,8 +251,8 @@ object OpenAICompatibleClient {
                 .post(body.toString().toRequestBody(jsonMedia))
             if (!apiKey.isNullOrEmpty()) builder.addHeader("Authorization", "Bearer $apiKey")
             if (provider == AIProvider.OPENROUTER) {
-                builder.addHeader("HTTP-Referer", "https://codeberg.org/fitguy/chompass")
-                builder.addHeader("X-Title", "Fud AI")
+                builder.addHeader("HTTP-Referer", AiHttp.OPENROUTER_REFERER)
+                builder.addHeader("X-Title", AiHttp.OPENROUTER_TITLE)
             }
 
             val assembled = StringBuilder()
@@ -394,8 +394,8 @@ object OpenAICompatibleClient {
             .post(body.toString().toRequestBody(jsonMedia))
         if (!apiKey.isNullOrEmpty()) builder.addHeader("Authorization", "Bearer $apiKey")
         if (provider == AIProvider.OPENROUTER) {
-            builder.addHeader("HTTP-Referer", "https://codeberg.org/fitguy/chompass")
-            builder.addHeader("X-Title", "Fud AI")
+            builder.addHeader("HTTP-Referer", AiHttp.OPENROUTER_REFERER)
+            builder.addHeader("X-Title", AiHttp.OPENROUTER_TITLE)
         }
 
         val response = OpenAIResponseParser.parse(RetryPolicy.execute { client.newCall(builder.build()) })

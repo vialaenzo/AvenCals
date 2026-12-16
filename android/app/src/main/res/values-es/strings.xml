@@ -583,10 +583,10 @@
     <string name="about_report_issue">Informar de un problema</string>
     <string name="about_request_feature">Solicitar una función</string>
     <string name="about_privacy">Política de privacidad</string>
-    <string name="about_donate">Cómprame un yogur</string>
-    <string name="about_made_by">Chompass por fitguy</string>
+    <string name="about_donate">Cómprale un yogur a fitguy</string>
+    <string name="about_made_by">AvenCals, basado en Chompass de fitguy</string>
     <string name="about_with_care">Basado en Fud AI de Apoorv Darshan</string>
-    <string name="about_share_message">Llevo el control de mis comidas con AvenCals, un fork sin anuncios de Fud AI. Haz una foto, dícela o escríbela, y la IA registra las calorías. Código abierto, y tus datos se quedan en tu dispositivo.\n\nFuente: https://codeberg.org/fitguy/chompass</string>
+    <string name="about_share_message">Llevo el control de mis comidas con AvenCals, un fork sin anuncios de Fud AI. Haz una foto, dícela o escríbela, y la IA registra las calorías. Código abierto, y tus datos se quedan en tu dispositivo.\n\nFuente: https://github.com/vialaenzo/AvenCals</string>
     <string name="about_share_chooser">Compartir AvenCals</string>
 
     <!-- Notifications -->
@@ -1201,7 +1201,7 @@
     <string name="import_diary_malformed">JSON no válido: %1$s</string>
     <string name="import_diary_success_count">Se importaron %1$d entradas de comida.</string>
     <string name="import_diary_title">Importar JSON del diario de comidas</string>
-    <string name="import_diary_unsupported">Archivo de diario no compatible: %1$s. Usa el formato JSON 1.0 o 1.1 de Fud AI, NoFUD o Chompass.</string>
+    <string name="import_diary_unsupported">Archivo de diario no compatible: %1$s. Usa el formato JSON 1.0 o 1.1 de Fud AI, NoFUD o AvenCals.</string>
     <string name="import_note">Añade a tu registro los nutrientes exactos del remitente. No se incluye ninguna foto.</string>
     <string name="import_sync_failed">La importación de sincronización falló: %1$s</string>
     <string name="import_sync_success">Documento de sincronización importado.</string>

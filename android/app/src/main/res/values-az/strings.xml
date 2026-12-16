@@ -570,7 +570,7 @@ bilirsən?</string>
     <string name="about_request_feature">Funksiya Tələb Et</string>
     <string name="about_privacy">Məxfilik Siyasəti</string>
     <string name="about_with_care">Apoorv Darshan tərəfindən hazırlanmış Fud AI əsasında</string>
-    <string name="about_share_message">Yeməklərimi AvenCals ilə izləyirəm. Şəkil çək, danış və ya yaz, süni zəka kaloriləri qeyd etsin. Pulsuz, açıq mənbəlidir və məlumatların cihazında qalır.\n\nMənbə: https://codeberg.org/fitguy/chompass</string>
+    <string name="about_share_message">Yeməklərimi AvenCals ilə izləyirəm. Şəkil çək, danış və ya yaz, süni zəka kaloriləri qeyd etsin. Pulsuz, açıq mənbəlidir və məlumatların cihazında qalır.\n\nMənbə: https://github.com/vialaenzo/AvenCals</string>
     <string name="about_share_chooser">AvenCals-ı Paylaş</string>
 
     <!-- Notifications -->
@@ -760,7 +760,7 @@ bilirsən?</string>
     <string name="about_app_version">Tətbiq versiyası</string>
     <string name="about_asset_credits">Açıq mənbə və resurslar</string>
     <string name="about_check_updates">Yeniləmələri yoxla</string>
-    <string name="about_donate">Mənə qatıq al</string>
+    <string name="about_donate">fitguy-a qatıq al</string>
     <string name="about_update_action">Yenilə</string>
     <string name="about_update_available">Yeniləmə mövcuddur</string>
     <string name="about_update_checking">Yeniləmələr yoxlanılır…</string>
@@ -1139,13 +1139,13 @@ bilirsən?</string>
     <string name="import_body_metrics_success">%1$d çəki, %2$d yağ və %3$d ölçü qeydi idxal edildi.</string>
     <string name="import_body_metrics_success_composition">Həmçinin %1$d tərəzi göstəricisi idxal edildi.</string>
     <string name="import_body_metrics_title">Çəki və bədən məlumatlarını idxal et</string>
-    <string name="import_body_metrics_unsupported">Dəstəklənməyən fayl. Dəstəklənənlər: Chompass JSON/CSV, openScale CSV və ya ümumi çəki CSV.</string>
+    <string name="import_body_metrics_unsupported">Dəstəklənməyən fayl. Dəstəklənənlər: AvenCals JSON/CSV, openScale CSV və ya ümumi çəki CSV.</string>
     <string name="import_diary_empty">Bu faylda idxal üçün gündəlik qeydi yoxdur.</string>
     <string name="import_diary_failed">İdxal alınmadı: %1$s</string>
     <string name="import_diary_malformed">Yanlış JSON: %1$s</string>
     <string name="import_diary_success_count">%1$d yemək qeydi idxal edildi.</string>
     <string name="import_diary_title">Yemək gündəliyini idxal et (JSON)</string>
-    <string name="import_diary_unsupported">Dəstəklənməyən gündəlik faylı: %1$s. Fud AI, NoFUD və ya Chompass-dan JSON 1.0 və ya 1.1 versiyasından istifadə et.</string>
+    <string name="import_diary_unsupported">Dəstəklənməyən gündəlik faylı: %1$s. Fud AI, NoFUD və ya AvenCals-dan JSON 1.0 və ya 1.1 versiyasından istifadə et.</string>
     <string name="import_note">Göndərənin dəqiq qida dəyərləri ilə jurnalına əlavə olunur. Şəkil daxil deyil.</string>
     <string name="import_sync_failed">Sinxronizasiya idxalı alınmadı: %1$s</string>
     <string name="import_sync_success">Sinxronizasiya sənədi idxal edildi.</string>
@@ -1913,7 +1913,7 @@ bilirsən?</string>
         <item quantity="one">Paylaşılmış yemək əlavə et</item>
         <item quantity="other">%1$d paylaşılmış yemək əlavə et</item>
     </plurals>
-    <string name="about_made_by">Chompass, fitguy tərəfindən</string>
+    <string name="about_made_by">AvenCals, fitguy-in Chompass tətbiqi əsasında</string>
     <string name="month_may">May</string>
     <string name="settings_custom_url_placeholder">https://sizin-endpoint.com/v1</string>
     <string name="settings_server_url">Server URL</string>
