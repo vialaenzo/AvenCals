@@ -118,6 +118,7 @@ class SyncRepository(
             caffeine = prefs.caffeineEntries.first(),
             manualActive = prefs.manualActiveEntries.first(),
             healthActivity = healthActivityForExport(),
+            weeklyReviews = prefs.weeklyReviews.first(),
             recipes = prefs.recipes.first(),
             goalJournal = prefs.goalJournal.first(),
             revisions = revisions.mapValues { (_, rev) ->
@@ -689,6 +690,13 @@ class SyncRepository(
             it.entry
         }
         prefs.setManualActiveEntries(liveManualActive)
+
+        // Weekly reviews (sync 1.8, AvenCals): computed on a phone; keep ours and take back the
+        // Mondays this phone no longer has (reinstall), the newest computation of a Monday winning.
+        val syncedReviews = SyncDocument.weeklyReviewsFrom(doc.raw)
+        if (syncedReviews.isNotEmpty()) {
+            prefs.setWeeklyReviews(SyncDocument.mergeWeeklyReviews(prefs.weeklyReviews.first(), syncedReviews))
+        }
 
         val liveRecipes = doc.recipes.mapNotNull {
             track(it.id, it.updatedAt, it.deletedAt, "recipe")

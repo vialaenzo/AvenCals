@@ -1101,6 +1101,8 @@ class SyncDocumentTest {
             steps = 1850,
             distanceMeters = 2512,
             source = "com.huami.watch.hmwatchmanager",
+            avgHeartRate = 152,
+            maxHeartRate = 174,
         )
         val json = docWithHealthActivity(
             listOf(
@@ -1120,9 +1122,75 @@ class SyncDocumentTest {
         assertEquals(182, w["active_kcal"]!!.jsonPrimitive.content.toInt())
         assertEquals(1850L, w["steps"]!!.jsonPrimitive.content.toLong())
         assertEquals(2512, w["distance_m"]!!.jsonPrimitive.content.toInt())
+        assertEquals(152, w["avg_hr"]!!.jsonPrimitive.content.toInt())
+        assertEquals(174, w["max_hr"]!!.jsonPrimitive.content.toInt())
         assertTrue(w["title"] == null)
         // A day without workouts carries no key at all.
         assertTrue(rows.first { it["date"]!!.jsonPrimitive.content == "2026-12-15" }["workouts"] == null)
         assertEquals(16, run.durationMinutes)
+    }
+
+    private fun weeklyReview(monday: String, computedAt: String, weight: Double? = 80.0) = app.chompass.models.WeeklyReview(
+        monday = monday,
+        weekStart = java.time.LocalDate.parse(monday).minusDays(7).toString(),
+        weekEnd = java.time.LocalDate.parse(monday).minusDays(1).toString(),
+        computedAt = computedAt,
+        summary = listOf("−0,6 kg depuis lundi dernier"),
+        body = app.chompass.models.ReviewBody(weightKg = weight, previousWeightKg = 80.6),
+    )
+
+    private fun docWithReviews(reviews: List<app.chompass.models.WeeklyReview>): String =
+        SyncDocument.buildJson(
+            foodEntries = emptyList(),
+            favorites = emptyList(),
+            weights = emptyList(),
+            bodyFats = emptyList(),
+            measurements = emptyList(),
+            water = emptyList(),
+            healthActivity = listOf(hcDay("2026-12-14", 512, "2026-12-15T08:00:00Z")),
+            weeklyReviews = reviews,
+            recipes = emptyList(),
+            zone = ZoneOffset.UTC,
+        )
+
+    @Test
+    fun weeklyReviewsRideAs18RowsAndComeBack() {
+        val review = weeklyReview("2026-12-14", "2026-12-14T08:05:00Z")
+        val json = docWithReviews(listOf(review))
+        assertTrue(json.contains("\"format_version\": \"${SyncDocument.FORMAT_VERSION_WEEKLY_REVIEWS}\""))
+        val raw = rawOf(json)
+        val row = raw[SyncDocument.WEEKLY_REVIEWS_KEY]!!.jsonArray.single().jsonObject
+        assertEquals("review-2026-12-14", row["id"]!!.jsonPrimitive.content)
+        assertEquals("2026-12-14T08:05:00Z", row["updated_at"]!!.jsonPrimitive.content)
+        assertEquals("2026-12-14", row["monday"]!!.jsonPrimitive.content)
+        assertEquals(listOf(review), SyncDocument.weeklyReviewsFrom(raw))
+        // Without reviews the doc keeps its 1.7 stamp.
+        assertTrue(docWithReviews(emptyList()).contains("\"format_version\": \"${SyncDocument.FORMAT_VERSION_HEALTH_ACTIVITY}\""))
+    }
+
+    @Test
+    fun weeklyReviewMergeKeepsOldMondaysAndTheNewestComputation() {
+        val remote = rawOf(docWithReviews(listOf(weeklyReview("2026-11-30", "2026-12-01T07:00:00Z"), weeklyReview("2026-12-14", "2026-12-14T08:00:00Z", 80.2))))
+        val local = rawOf(docWithReviews(listOf(weeklyReview("2026-12-14", "2026-12-15T07:00:00Z", 80.0))))
+        val merged = SyncDocument.mergeRawDocuments(local, remote)
+        assertEquals(SyncDocument.FORMAT_VERSION_WEEKLY_REVIEWS, merged["export"]!!.jsonObject["format_version"]!!.jsonPrimitive.content)
+        val reviews = SyncDocument.weeklyReviewsFrom(merged).associateBy { it.monday }
+        assertEquals(setOf("2026-11-30", "2026-12-14"), reviews.keys)
+        assertEquals(80.0, reviews.getValue("2026-12-14").body.weightKg)
+
+        val stored = listOf(weeklyReview("2026-12-14", "2026-12-14T08:00:00Z", 80.2))
+        val back = SyncDocument.mergeWeeklyReviews(stored, SyncDocument.weeklyReviewsFrom(merged))
+        assertEquals(listOf("2026-12-14", "2026-11-30"), back.map { it.monday })
+        assertEquals(80.0, back.first().body.weightKg)
+    }
+
+    @Test
+    fun weeklyReviewSampleFixtureParses() {
+        val json = ParityFixtures.readText("sync-weekly-review-sample.json")
+        val result = SyncDocument.parse(json, ZoneOffset.UTC)
+        assertTrue("expected Success but was $result", result is SyncDocument.ParseResult.Success)
+        val reviews = SyncDocument.weeklyReviewsFrom((result as SyncDocument.ParseResult.Success).parsed.raw)
+        assertEquals(2, reviews.size)
+        assertEquals(1720, reviews.first { it.monday == "2026-12-14" }.body.bmrScaleKcal)
     }
 }

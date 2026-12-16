@@ -32,4 +32,18 @@ class WatchWorkoutTypeTest {
         assertEquals("2,5 km", UnitFormat.distance(2512, useMetric = true, locale = Locale.FRANCE))
         assertEquals("1.6 mi", UnitFormat.distance(2512, useMetric = false, locale = Locale.US))
     }
+
+    @Test
+    fun paceOnlyForOnFootWorkoutsWithADistance() {
+        val run = WatchWorkout(
+            id = "r", date = "2026-12-14", startMillis = 0L, endMillis = 16 * 60_000L,
+            type = WatchWorkout.TYPE_RUNNING, distanceMeters = 2512, source = "z",
+        )
+        // 960 s over 2.512 km.
+        assertEquals(382, run.paceSecondsPerKm)
+        assertEquals("6:22 /km", UnitFormat.pace(382, useMetric = true))
+        assertEquals("10:14 /mi", UnitFormat.pace(382, useMetric = false))
+        assertEquals(null, run.copy(type = WatchWorkout.TYPE_CYCLING).paceSecondsPerKm)
+        assertEquals(null, run.copy(distanceMeters = null).paceSecondsPerKm)
+    }
 }

@@ -29,6 +29,7 @@ import app.chompass.models.CaffeineEntry
 import app.chompass.models.NicotineEntry
 import app.chompass.models.ManualActiveEntry
 import app.chompass.models.HealthActivityDay
+import app.chompass.models.WeeklyReview
 import app.chompass.models.WatchWorkout
 import app.chompass.models.OpenGymLink
 import app.chompass.models.normalizeKindId
@@ -62,6 +63,8 @@ import java.util.UUID
  * 1.7 (AvenCals) adds the Health Connect activity this phone measured per day
  * (`health_activity_days`: active / total kcal, steps), for devices without
  * Health Connect; stamped only when rows are present.
+ * 1.8 (AvenCals) adds the weekly reviews computed on the phone (`weekly_reviews`),
+ * so the PWA shows the same « Bilan »; stamped only when rows are present.
  */
 object SyncDocument {
     const val APP_NAME = "Chompass"
@@ -80,7 +83,13 @@ object SyncDocument {
 
     /** Stamped iff the doc carries Health Connect activity days (AvenCals). Supersedes 1.6–1.4. */
     const val FORMAT_VERSION_HEALTH_ACTIVITY = "1.7"
-    private val SUPPORTED_IMPORT_VERSIONS = setOf("1.0", "1.1", "1.2", "1.3", "1.4", "1.5", "1.6", "1.7")
+
+    /** Stamped iff the doc carries weekly reviews (AvenCals « Bilan »). Supersedes 1.7–1.4. */
+    const val FORMAT_VERSION_WEEKLY_REVIEWS = "1.8"
+    private val SUPPORTED_IMPORT_VERSIONS = setOf("1.0", "1.1", "1.2", "1.3", "1.4", "1.5", "1.6", "1.7", "1.8")
+
+    /** Sync array of the weekly review snapshots (1.8). */
+    const val WEEKLY_REVIEWS_KEY = "weekly_reviews"
 
     /** Sync array of the measured Health Connect activity days (1.7). */
     const val HEALTH_ACTIVITY_KEY = "health_activity_days"
@@ -262,6 +271,7 @@ object SyncDocument {
         caffeine: List<CaffeineEntry> = emptyList(),
         manualActive: List<ManualActiveEntry> = emptyList(),
         healthActivity: List<HealthActivityDay> = emptyList(),
+        weeklyReviews: List<WeeklyReview> = emptyList(),
         recipes: List<Recipe>,
         goalJournal: List<GoalJournalEntry> = emptyList(),
         revisions: Map<String, Revision> = emptyMap(),
@@ -276,6 +286,7 @@ object SyncDocument {
         val anyPhotos = foodEntries.any { it.photoFilenames.isNotEmpty() } ||
             favorites.any { it.photoFilenames.isNotEmpty() }
         val version = when {
+            weeklyReviews.isNotEmpty() -> FORMAT_VERSION_WEEKLY_REVIEWS
             healthActivity.isNotEmpty() -> FORMAT_VERSION_HEALTH_ACTIVITY
             manualActive.isNotEmpty() -> FORMAT_VERSION_MANUAL_ACTIVE
             compositions.isNotEmpty() -> FORMAT_VERSION_COMPOSITION
@@ -487,6 +498,14 @@ object SyncDocument {
                     for (d in healthActivity) add(healthActivityJson(d))
                 },
             )
+            // 1.8: the phone's weekly reviews. Computed snapshots, not user records: no
+            // revisions, no tombstones; the newest computation of a Monday wins the merge.
+            put(
+                WEEKLY_REVIEWS_KEY,
+                buildJsonArray {
+                    for (r in weeklyReviews) add(weeklyReviewJson(r))
+                },
+            )
             put(
                 "recipes",
                 buildJsonArray {
@@ -677,12 +696,14 @@ object SyncDocument {
         val mergedCompositions = mergeList("body_composition")
         val mergedManualActive = mergeList("manual_active_entries")
         val mergedHealthActivity = mergeList(HEALTH_ACTIVITY_KEY)
+        val mergedWeeklyReviews = mergeList(WEEKLY_REVIEWS_KEY)
         // Same rule as buildJson (#122): 1.4 iff the merged doc carries refs; 1.5
         // iff it carries scale-composition rows (which supersedes 1.4).
         val anyPhotos = (mergedFood + mergedFavorites).any { row ->
             (row as? JsonObject)?.get("photos")?.let { it is JsonArray && it.isNotEmpty() } == true
         }
         val mergedVersion = when {
+            mergedWeeklyReviews.isNotEmpty() -> FORMAT_VERSION_WEEKLY_REVIEWS
             mergedHealthActivity.isNotEmpty() -> FORMAT_VERSION_HEALTH_ACTIVITY
             mergedManualActive.isNotEmpty() -> FORMAT_VERSION_MANUAL_ACTIVE
             mergedCompositions.isNotEmpty() -> FORMAT_VERSION_COMPOSITION
@@ -713,6 +734,7 @@ object SyncDocument {
             put("body_composition", mergedCompositions)
             put("manual_active_entries", mergedManualActive)
             put(HEALTH_ACTIVITY_KEY, mergedHealthActivity)
+            put(WEEKLY_REVIEWS_KEY, mergedWeeklyReviews)
             put("weights", mergeWeights())
             put("profile", mergeSingle("profile"))
             put("prefs", mergeSingle("prefs"))
@@ -1187,6 +1209,36 @@ object SyncDocument {
         return ManualActiveWire(id, updatedAt, null, entry)
     }
 
+    /**
+     * One `weekly_reviews` row (1.8): `review` is the snapshot exactly as the phone stores it
+     * (camelCase keys, see `WeeklyReview`), so the PWA renders the same figures and lines.
+     */
+    fun weeklyReviewJson(r: WeeklyReview): JsonObject = buildJsonObject {
+        put("id", "review-${r.monday}")
+        put("updated_at", r.computedAt)
+        put("deleted_at", JsonNull)
+        put("monday", r.monday)
+        put("review", json.encodeToJsonElement(WeeklyReview.serializer(), r))
+    }
+
+    /** The live weekly reviews of a sync doc (1.8); rows that do not decode are skipped. */
+    fun weeklyReviewsFrom(root: JsonObject): List<WeeklyReview> =
+        (root[WEEKLY_REVIEWS_KEY] as? JsonArray).orEmpty().mapNotNull { row ->
+            val obj = row as? JsonObject ?: return@mapNotNull null
+            if (obj["deleted_at"].let { it != null && it !is JsonNull }) return@mapNotNull null
+            val review = obj["review"] ?: return@mapNotNull null
+            runCatching { json.decodeFromJsonElement(WeeklyReview.serializer(), review) }.getOrNull()
+        }
+
+    /**
+     * Stored reviews plus the synced ones, one per Monday: the newest computation wins, so a
+     * reinstalled phone gets back the reviews Health Connect can no longer rebuild.
+     */
+    fun mergeWeeklyReviews(local: List<WeeklyReview>, remote: List<WeeklyReview>): List<WeeklyReview> =
+        (local + remote).groupBy { it.monday }
+            .map { (_, same) -> same.maxBy { it.computedAt } }
+            .sortedByDescending { it.monday }
+
     /** One `health_activity_days` row (1.7). */
     fun healthActivityJson(d: HealthActivityDay): JsonObject = buildJsonObject {
         put("id", d.syncId)
@@ -1218,6 +1270,8 @@ object SyncDocument {
         w.activeKcal?.let { put("active_kcal", it) }
         w.steps?.let { put("steps", it) }
         w.distanceMeters?.let { put("distance_m", it) }
+        w.avgHeartRate?.let { put("avg_hr", it) }
+        w.maxHeartRate?.let { put("max_hr", it) }
         put("source", w.source)
     }
 

@@ -28,10 +28,31 @@ import { prefs } from "./db.js";
  *   activeKcal: number|null,
  *   steps: number|null,
  *   distanceM: number|null,
+ *   avgHr: number|null,
+ *   maxHr: number|null,
  * }} WatchWorkout
  */
 
 const WORKOUT_TYPES = new Set(["running", "walking", "cycling", "swimming", "hiking", "strength", "other"]);
+
+/**
+ * Seconds per kilometre for an on-foot workout with a distance (run, walk, hike), else null —
+ * mirrors Android WatchWorkout.paceSecondsPerKm.
+ * @param {WatchWorkout} w
+ * @returns {number|null}
+ */
+export function watchWorkoutPaceSecondsPerKm(w) {
+  if (!["running", "walking", "hiking"].includes(w.type)) return null;
+  if (!w.distanceM || w.distanceM < 100) return null;
+  const seconds = (Date.parse(w.end) - Date.parse(w.start)) / 1000;
+  if (!(seconds > 0)) return null;
+  return Math.floor((seconds * 1000) / w.distanceM);
+}
+
+/** "5:21 /km" from seconds per kilometre. @param {number} secondsPerKm */
+export function formatPace(secondsPerKm) {
+  return `${Math.floor(secondsPerKm / 60)}:${String(secondsPerKm % 60).padStart(2, "0")} /km`;
+}
 
 /**
  * A row's watch workouts (sync 1.7 `workouts`, AvenCals), well formed and oldest first.
@@ -54,6 +75,8 @@ export function watchWorkoutsFromRow(row) {
       activeKcal: count(w.active_kcal),
       steps: count(w.steps),
       distanceM: count(w.distance_m),
+      avgHr: count(w.avg_hr) || null,
+      maxHr: count(w.max_hr) || null,
     }))
     .sort((a, b) => Date.parse(a.start) - Date.parse(b.start));
 }

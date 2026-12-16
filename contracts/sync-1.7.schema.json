@@ -1132,6 +1132,16 @@
                   "source": {
                     "type": "string",
                     "description": "Package of the watch companion app that wrote the session"
+                  },
+                  "avg_hr": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "description": "Average heart rate over the session (bpm)"
+                  },
+                  "max_hr": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "description": "Highest heart rate over the session (bpm)"
                   }
                 }
               }

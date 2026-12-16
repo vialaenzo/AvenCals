@@ -1,5 +1,5 @@
 // @ts-check
-import { loadHealthActivityDays, measuredActiveByDay, measuredActivityForDay } from "../lib/health-activity.js";
+import { formatPace, loadHealthActivityDays, measuredActiveByDay, measuredActivityForDay, watchWorkoutPaceSecondsPerKm } from "../lib/health-activity.js";
 import { SYNC_APPLIED_EVENT } from "../lib/sync.js";
 import { foodEntries, profile as profileStore, water, dailyNotes, nicotine, caffeine, prefs, goalJournal, untrackedDays } from "../lib/db.js";
 import { dailyTargets, estimatedDailyActiveCalories } from "../lib/chompass-core/formulas.js";
@@ -344,6 +344,8 @@ function watchWorkoutsHtml(measured, unit) {
       const minutes = Math.max(0, Math.round((Date.parse(w.end) - Date.parse(w.start)) / 60000));
       const parts = [t("manual_active.watch_time_range", { start: clock(w.start), end: clock(w.end), minutes })];
       if (w.distanceM) parts.push(`${formatNumber(Math.round(w.distanceM / 100) / 10)} km`);
+      const pace = watchWorkoutPaceSecondsPerKm(w);
+      if (pace != null) parts.push(formatPace(pace));
       if (w.steps) {
         parts.push(
           daySteps != null && daySteps >= w.steps
@@ -351,6 +353,8 @@ function watchWorkoutsHtml(measured, unit) {
             : t("manual_active.watch_steps", { steps: formatNumber(w.steps) }),
         );
       }
+      if (w.avgHr && w.maxHr) parts.push(t("manual_active.watch_heart_rate", { avg: w.avgHr, max: w.maxHr }));
+      else if (w.avgHr) parts.push(t("manual_active.watch_heart_rate_avg", { avg: w.avgHr }));
       const name = w.title ?? t(`manual_active.watch_type_${w.type}`);
       return `
       <div class="manual-active-row manual-active-row--watch">

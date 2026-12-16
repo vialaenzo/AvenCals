@@ -5,6 +5,7 @@ import androidx.health.connect.client.aggregate.AggregateMetric
 import androidx.health.connect.client.records.ActiveCaloriesBurnedRecord
 import androidx.health.connect.client.records.DistanceRecord
 import androidx.health.connect.client.records.ExerciseSessionRecord
+import androidx.health.connect.client.records.HeartRateRecord
 import androidx.health.connect.client.records.StepsRecord
 import androidx.health.connect.client.records.metadata.DataOrigin
 import androidx.health.connect.client.request.AggregateRequest
@@ -30,6 +31,7 @@ internal class WatchWorkoutReader(
     private val stepsRead: String,
     private val exerciseRead: String,
     private val distanceRead: String,
+    private val heartRateRead: String,
     private val hasEnergyRead: suspend () -> Boolean,
 ) {
     /**
@@ -65,6 +67,7 @@ internal class WatchWorkoutReader(
         val withEnergy = hasEnergyRead()
         val withSteps = stepsRead in g
         val withDistance = distanceRead in g
+        val withHeartRate = heartRateRead in g
         return sessions
             .filter { it.endTime.isAfter(it.startTime) }
             .sortedBy { it.startTime }
@@ -73,6 +76,11 @@ internal class WatchWorkoutReader(
                     if (withEnergy) add(ActiveCaloriesBurnedRecord.ACTIVE_CALORIES_TOTAL)
                     if (withSteps) add(StepsRecord.COUNT_TOTAL)
                     if (withDistance) add(DistanceRecord.DISTANCE_TOTAL)
+                    // Heart rate is not a share of any total: the session's own samples.
+                    if (withHeartRate) {
+                        add(HeartRateRecord.BPM_AVG)
+                        add(HeartRateRecord.BPM_MAX)
+                    }
                 }
                 val totals = if (metrics.isEmpty()) {
                     null
@@ -105,6 +113,8 @@ internal class WatchWorkoutReader(
                     } else {
                         null
                     },
+                    avgHeartRate = if (withHeartRate) totals?.get(HeartRateRecord.BPM_AVG)?.toInt()?.takeIf { it > 0 } else null,
+                    maxHeartRate = if (withHeartRate) totals?.get(HeartRateRecord.BPM_MAX)?.toInt()?.takeIf { it > 0 } else null,
                     source = s.metadata.dataOrigin.packageName,
                 )
             }

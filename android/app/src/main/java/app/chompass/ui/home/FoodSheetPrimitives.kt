@@ -610,9 +610,10 @@ internal fun ServingQuantityCard(
     summaryPadding: PaddingValues = PaddingValues(horizontal = 18.dp, vertical = 12.dp),
     /**
      * AvenCals: the collapsed row's amount is a field typed into directly ([InlineQuantityField]);
-     * the rest of the row still opens the wheels (amount and unit). Ingredient cards turn it on.
+     * the rest of the row still opens the wheels (amount and unit). On everywhere: whole-meal
+     * amounts, favourites and ingredients.
      */
-    inlineQuantityInput: Boolean = false,
+    inlineQuantityInput: Boolean = true,
 ) {
     val pickerOptions = ServingUnitOption.pickerOptions(unitOptions)
     val selectedOption = ServingUnitOption.optionMatching(selectedUnitId, unitOptions)
