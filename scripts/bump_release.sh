@@ -13,11 +13,7 @@
 #   - android/app/build.gradle.kts        versionName / versionCode
 #   - docs/CHANGELOG.md                   [Unreleased] -> [NEW] - <date>, fresh Unreleased header
 #   - docs/fdroid/app.chompass.yml        CurrentVersion/Code + new Builds entry (HEAD commit)
-#   - metadata/app.chompass.yml           CurrentVersion/Code + new Builds entry
 #
-# Not written (add by hand before tagging):
-#   - metadata/en-US/changelogs/<versionCode>.txt   F-Droid store changelog
-#     checkupdates copies this; without it the version ships with no changelog
 #
 # The F-Droid build-hash pin (docs/fdroid/app.chompass.yml Builds commit) is
 # set to the current HEAD: run this script right before tagging the release
@@ -29,7 +25,6 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 GRADLE_FILE="$ROOT/android/app/build.gradle.kts"
 CHANGELOG="$ROOT/docs/CHANGELOG.md"
 FDROID_YML="$ROOT/docs/fdroid/app.chompass.yml"
-METADATA_YML="$ROOT/metadata/app.chompass.yml"
 
 if [[ $# -ne 2 ]]; then
   echo "Usage: $0 <versionName> <versionCode>" >&2
@@ -101,30 +96,6 @@ open(path, "w").write(s)
 PYEOF
 echo "  updated $FDROID_YML (build pinned to $HEAD_COMMIT)"
 
-# 4. metadata/app.chompass.yml (F-Droid metadata mirror)
-uv run python - "$METADATA_YML" "$NEW_NAME" "$NEW_CODE" "$HEAD_COMMIT" <<'PYEOF'
-import sys, re
-path, name, code, commit = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4]
-s = open(path).read()
-entry = (
-    f"  - versionName: {name}\n"
-    f"    versionCode: {code}\n"
-    f"    commit: {commit}\n"
-    "    subdir: android/app\n"
-    "    gradle:\n"
-    "      - yes\n"
-    "    scandelete:\n"
-    "      - web\n"
-    "    gradleprops:\n"
-    "      - releaseAbi=arm64-v8a\n"
-)
-s = s.replace("Builds:\n", "Builds:\n" + entry, 1)
-s = re.sub(r"^CurrentVersion: .*$", f"CurrentVersion: {name}", s, flags=re.M)
-s = re.sub(r"^CurrentVersionCode: .*$", f"CurrentVersionCode: {code}", s, flags=re.M)
-open(path, "w").write(s)
-PYEOF
-echo "  updated $METADATA_YML"
-
-# 5. Verify everything agrees
+# 4. Verify everything agrees
 "$ROOT/scripts/check_release_metadata.sh"
 echo "Release bump complete: $NEW_NAME ($NEW_CODE)"
