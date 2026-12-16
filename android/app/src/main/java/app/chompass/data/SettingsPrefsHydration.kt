@@ -202,7 +202,7 @@ internal fun Preferences.toSettingsHydration(json: Json): SettingsPrefsHydration
         mealReminderMinutes = MealReminderDefaults.MEALS.associateWith { meal ->
             this[mealReminderKey(meal)] ?: MealReminderDefaults.minutes(meal)
         },
-        progressPhotoReminderEnabled = this[Keys.PROGRESS_PHOTO_REMINDER_ENABLED] ?: false,
+        progressPhotoReminderEnabled = this[Keys.PROGRESS_PHOTO_REMINDER_ENABLED] ?: true,
         progressPhotoReminderMinutes = this[Keys.PROGRESS_PHOTO_REMINDER_MINUTES]
             ?: ProgressPhotoReminderDefaults.MINUTES,
         waterTrackingEnabled = this[Keys.WATER_TRACKING_ENABLED] ?: false,

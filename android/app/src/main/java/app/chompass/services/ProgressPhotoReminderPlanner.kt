@@ -10,18 +10,25 @@ import java.time.ZoneId
 import java.time.temporal.TemporalAdjusters
 
 /**
- * Weekly progress-photo reminder: every Monday at the chosen time, posted only
- * when no photo was taken that day yet; the tap opens the camera on the photos
- * screen. Re-derived from live prefs by every caller (app start, Settings,
- * boot, the fire itself), like [MealReminderPlanner].
+ * « Bilan du lundi » (AvenCals): every Monday at the progress-photo reminder's time, one
+ * notification for the weigh-in, body fat and photo, posted only with something still missing
+ * that day ([mondayCheckInMissing]). Armed while any of the three reminders is on. Re-derived
+ * from live prefs by every caller (app start, Settings, boot, the fire itself), like
+ * [MealReminderPlanner].
  */
 object ProgressPhotoReminderPlanner {
     val DAY: DayOfWeek = DayOfWeek.MONDAY
 
     suspend fun rearm(container: AppContainer) {
+        val bodyFatWanted = container.prefs.bodyFatReminderEnabled.first() &&
+            container.profileRepository.current()?.bodyFatPercentage != null
         val active = container.prefs.notificationsEnabled.first() &&
             container.notifications.canPostNotifications() &&
-            container.prefs.progressPhotoReminderEnabled.first()
+            mondayCheckInActive(
+                weightWanted = container.prefs.weightReminderEnabled.first(),
+                bodyFatWanted = bodyFatWanted,
+                photoWanted = container.prefs.progressPhotoReminderEnabled.first(),
+            )
         if (!active) {
             container.notifications.cancelProgressPhotoReminder()
             return

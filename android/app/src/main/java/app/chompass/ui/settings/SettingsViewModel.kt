@@ -159,7 +159,7 @@ data class SettingsUiState(
     val mealReminderMinutes: Map<MealType, Int> =
         MealReminderDefaults.MEALS.associateWith { MealReminderDefaults.minutes(it) },
     /** Monday progress-photo reminder (off by default) and its time, minutes of the day. */
-    val progressPhotoReminderEnabled: Boolean = false,
+    val progressPhotoReminderEnabled: Boolean = true,
     val progressPhotoReminderMinutes: Int = ProgressPhotoReminderDefaults.MINUTES,
     val waterTrackingEnabled: Boolean = false,
     val waterDailyGoalMl: Int = 2_000,
@@ -1923,24 +1923,10 @@ class SettingsViewModel(val container: AppContainer) : ViewModel() {
                     container.notifications.cancelOngoingSummary()
                 }
 
-                if (container.prefs.weightReminderEnabled.first()) {
-                    container.notifications.scheduleWeightReminder(
-                        container.prefs.weightReminderHour.first(),
-                        container.prefs.weightReminderMinute.first(),
-                    )
-                } else {
-                    container.notifications.cancelWeightReminder()
-                }
-
-                val profile = container.profileRepository.current()
-                if (container.prefs.bodyFatReminderEnabled.first() && profile?.bodyFatPercentage != null) {
-                    container.notifications.scheduleBodyFatReminder(
-                        container.prefs.bodyFatReminderHour.first(),
-                        container.prefs.bodyFatReminderMinute.first(),
-                    )
-                } else {
-                    container.notifications.cancelBodyFatReminder()
-                }
+                // AvenCals: weight and body fat ride the Monday check-in
+                // (ProgressPhotoReminderPlanner); clear any daily alarm left armed.
+                container.notifications.cancelWeightReminder()
+                container.notifications.cancelBodyFatReminder()
                 // Water uses the adaptive chain (interval from goal ÷ cup ÷ awake window,
                 // recomputed after every entry, issue #3). rearm cancels when off.
                 WaterReminderPlanner.rearm(container)

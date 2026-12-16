@@ -1,5 +1,6 @@
 package app.chompass.services
 
+import app.chompass.data.progressPhotoReminderEnabled
 import app.chompass.models.MealType
 import android.Manifest
 import android.app.AlarmManager
@@ -37,11 +38,11 @@ import kotlin.math.roundToInt
 
 /**
  * Schedules + fires the local reminders the app supports:
- *   - Weight log reminder: daily at 8:00am — gated by the master Notifications
- *     toggle so it tracks the system permission state and never fires silently
+ *   - « Bilan du lundi » (AvenCals): one Monday notification for the weigh-in,
+ *     body fat and progress photo, at the photo reminder's time, listing only
+ *     what is still missing that day ([MondayCheckIn]); it replaced the daily
+ *     weight and body-fat reminders. Gated by the master Notifications toggle
  *   - Streak reminder: skip when food is already logged today
- *   - Weight and body-fat reminders: skip when that reading already exists
- *     for the local day (issue #133)
  *   - Daily summary: evening energy-balance notification (measured burn vs
  *     eaten). Toggle + time live under Settings → Notifications. Off by default.
  *     Copy is computed at fire time ([DailySummaryPolicy]); static extras are
@@ -918,6 +919,14 @@ class ReminderReceiver : BroadcastReceiver() {
                 val meal = intent.getStringExtra(NotificationService.EXTRA_MEAL)
                     ?.let { id -> MealType.entries.firstOrNull { it.id == id } }
 
+                // « Bilan du lundi » (AvenCals): what is still missing today, read once
+                // so the gate and the notification text cannot disagree.
+                val checkInMissing = if (channel == NotificationService.CHANNEL_PROGRESS_PHOTO) {
+                    mondayCheckInMissingNow(context, container)
+                } else {
+                    emptyList()
+                }
+
                 var skipReason = "none"
                 val shouldPost = if (channel == NotificationService.CHANNEL_MEAL) {
                     if (meal == null) {
@@ -935,11 +944,8 @@ class ReminderReceiver : BroadcastReceiver() {
                         }
                     }
                 } else if (channel == NotificationService.CHANNEL_PROGRESS_PHOTO) {
-                    // Already took this week's photo today: nothing to ask.
-                    val takenToday = runCatching {
-                        ProgressPhotoStore.hasPhotoOn(context, LocalDate.now())
-                    }.getOrDefault(false)
-                    (!takenToday).also { post -> if (!post) skipReason = "photoTaken" }
+                    // Weigh-in, body fat and photo all done today: nothing to ask.
+                    checkInMissing.isNotEmpty().also { post -> if (!post) skipReason = "checkInDone" }
                 } else if (channel == NotificationService.CHANNEL_STREAK) {
                     val hasFoodToday = runCatching {
                         val c = (context.applicationContext as? ChompassApp)?.container
@@ -979,9 +985,9 @@ class ReminderReceiver : BroadcastReceiver() {
                         else -> false
                     }
                 } else if (isBodyMetricChannel) {
-                    shouldNotifyBodyMetric(hasBodyMetricToday).also { post ->
-                        if (!post) skipReason = "bodyMetricLogged"
-                    }
+                    // AvenCals: weight and body fat moved to the Monday check-in; an alarm
+                    // armed by an older version stays silent (and is cancelled below).
+                    false.also { skipReason = "weeklyCheckIn" }
                 } else {
                     true
                 }
@@ -996,7 +1002,9 @@ class ReminderReceiver : BroadcastReceiver() {
                     )
                 }
 
-                if (shouldPost) {
+                if (shouldPost && channel == NotificationService.CHANNEL_PROGRESS_PHOTO) {
+                    postMondayCheckIn(context, ctx, request, checkInMissing)
+                } else if (shouldPost) {
                     val open = PendingIntent.getActivity(
                         context, request,
                         ChompassLaunchIntents.openApp(context, destination = NotificationService.destinationForChannel(channel)),
@@ -1092,14 +1100,13 @@ private suspend fun hasBodyMetricEntryToday(container: AppContainer, channel: St
 }
 
 /**
- * Re-arm weight and body-fat reminders at the configured clock time (issue #133).
- * Returns false when this channel is not one of those two, or when the container
- * is missing, so the caller keeps the midnight fallback and the chain is not dropped.
- * A disabled reminder is cancelled here so the fire does not resurrect it.
+ * AvenCals: the daily weight and body-fat reminders moved to the Monday check-in. An alarm armed
+ * by an older version is cancelled when it fires, instead of re-armed. Returns false when this
+ * channel is not one of those two, so the caller keeps the midnight fallback for the others.
  */
-private suspend fun rearmConfiguredBodyMetric(
+private fun rearmConfiguredBodyMetric(
     context: Context,
-    container: AppContainer?,
+    @Suppress("UNUSED_PARAMETER") container: AppContainer?,
     channel: String,
 ): Boolean {
     if (channel != NotificationService.CHANNEL_WEIGHT_LOG &&
@@ -1107,34 +1114,85 @@ private suspend fun rearmConfiguredBodyMetric(
     ) {
         return false
     }
-    if (container == null) return false
     val notifications = NotificationService(context)
-    val masterOn = container.prefs.notificationsEnabled.first() &&
-        notifications.canPostNotifications()
-    if (channel == NotificationService.CHANNEL_WEIGHT_LOG) {
-        if (masterOn && container.prefs.weightReminderEnabled.first()) {
-            notifications.scheduleWeightReminder(
-                container.prefs.weightReminderHour.first(),
-                container.prefs.weightReminderMinute.first(),
-            )
-        } else {
-            notifications.cancelWeightReminder()
-        }
-    } else {
-        val profile = container.profileRepository.current()
-        if (masterOn &&
-            container.prefs.bodyFatReminderEnabled.first() &&
-            profile?.bodyFatPercentage != null
-        ) {
-            notifications.scheduleBodyFatReminder(
-                container.prefs.bodyFatReminderHour.first(),
-                container.prefs.bodyFatReminderMinute.first(),
-            )
-        } else {
-            notifications.cancelBodyFatReminder()
-        }
-    }
+    notifications.cancelWeightReminder()
+    notifications.cancelBodyFatReminder()
     return true
+}
+
+/**
+ * The Monday check-in items still missing today (AvenCals). Fails open like the other gates: a
+ * store read failure counts as « not recorded yet », so the reminder still goes out.
+ */
+private suspend fun mondayCheckInMissingNow(context: Context, container: AppContainer?): List<CheckInItem> {
+    val photoDone = runCatching { ProgressPhotoStore.hasPhotoOn(context, LocalDate.now()) }.getOrDefault(false)
+    if (container == null) {
+        return mondayCheckInMissing(false, false, false, false, photoWanted = true, photoDone = photoDone)
+    }
+    val weightWanted = runCatching { container.prefs.weightReminderEnabled.first() }.getOrDefault(true)
+    val bodyFatWanted = runCatching {
+        container.prefs.bodyFatReminderEnabled.first() &&
+            container.profileRepository.current()?.bodyFatPercentage != null
+    }.getOrDefault(false)
+    val photoWanted = runCatching { container.prefs.progressPhotoReminderEnabled.first() }.getOrDefault(true)
+    return mondayCheckInMissing(
+        weightWanted = weightWanted,
+        weightDone = weightWanted && runCatching {
+            hasBodyMetricEntryToday(container, NotificationService.CHANNEL_WEIGHT_LOG)
+        }.getOrDefault(false),
+        bodyFatWanted = bodyFatWanted,
+        bodyFatDone = bodyFatWanted && runCatching {
+            hasBodyMetricEntryToday(container, NotificationService.CHANNEL_BODY_FAT_LOG)
+        }.getOrDefault(false),
+        photoWanted = photoWanted,
+        photoDone = photoDone,
+    )
+}
+
+/**
+ * Posts « Bilan du lundi · Il manque : poids, masse grasse, photo » with a « Pesée » action
+ * (Progress screen) when weight or body fat is missing and a « Photo » action (camera) when the
+ * photo is. The tap follows [mondayCheckInDestination].
+ */
+private fun postMondayCheckIn(context: Context, ctx: Context, request: Int, missing: List<CheckInItem>) {
+    fun open(destination: String, code: Int) = PendingIntent.getActivity(
+        context, code,
+        ChompassLaunchIntents.openApp(context, destination = destination),
+        PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+    )
+    val items = missing.joinToString(ctx.getString(R.string.notif_checkin_separator)) {
+        ctx.getString(
+            when (it) {
+                CheckInItem.WEIGHT -> R.string.notif_checkin_item_weight
+                CheckInItem.BODY_FAT -> R.string.notif_checkin_item_body_fat
+                CheckInItem.PHOTO -> R.string.notif_checkin_item_photo
+            },
+        )
+    }
+    val text = ctx.getString(R.string.notif_checkin_text, items)
+    val builder = NotificationCompat.Builder(context, NotificationService.CHANNEL_PROGRESS_PHOTO)
+        .setSmallIcon(R.drawable.ic_launcher_monochrome)
+        .setContentTitle(ctx.getString(R.string.notif_checkin_title))
+        .setContentText(text)
+        .setStyle(NotificationCompat.BigTextStyle().bigText(text))
+        .setContentIntent(open(mondayCheckInDestination(missing), request))
+        .setAutoCancel(true)
+    if (CheckInItem.WEIGHT in missing || CheckInItem.BODY_FAT in missing) {
+        builder.addAction(
+            0,
+            ctx.getString(R.string.notif_checkin_action_weigh_in),
+            open(NotificationService.DESTINATION_PROGRESS, request + 100),
+        )
+    }
+    if (CheckInItem.PHOTO in missing) {
+        builder.addAction(
+            0,
+            ctx.getString(R.string.notif_checkin_action_photo),
+            open(NotificationService.DESTINATION_PROGRESS_PHOTO_CAPTURE, request + 200),
+        )
+    }
+    DebugTrace.event("op=reminder phase=post channel=${NotificationService.CHANNEL_PROGRESS_PHOTO} request=$request missing=$missing")
+    NotificationManagerCompat.from(context).notifySafely(request, builder.build())
 }
 
 private fun NotificationManagerCompat.notifySafely(id: Int, notif: android.app.Notification) {

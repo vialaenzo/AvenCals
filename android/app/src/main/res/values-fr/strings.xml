@@ -3142,4 +3142,14 @@ macros rééquilibrées au nouveau total calorique</string>
     <string name="watch_workout_type_hiking">Randonnée</string>
     <string name="watch_workout_type_strength">Renforcement</string>
     <string name="watch_workout_type_other">Séance</string>
+    <!-- AvenCals : « Bilan du lundi » (pesée, masse grasse et photo dans une notification le lundi) -->
+    <string name="notif_checkin_title">Bilan du lundi</string>
+    <string name="notif_checkin_text">Il manque : %1$s</string>
+    <string name="notif_checkin_item_weight">poids</string>
+    <string name="notif_checkin_item_body_fat">masse grasse</string>
+    <string name="notif_checkin_item_photo">photo</string>
+    <string name="notif_checkin_action_weigh_in">Pesée</string>
+    <string name="notif_checkin_action_photo">Photo</string>
+    <string name="settings_notif_checkin_item_desc">Le lundi, dans le bilan avec la photo</string>
+    <string name="settings_notif_checkin_time">Heure du bilan du lundi</string>
 </resources>

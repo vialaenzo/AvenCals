@@ -3161,4 +3161,15 @@
     <string name="watch_workout_type_hiking">Hike</string>
     <string name="watch_workout_type_strength">Strength training</string>
     <string name="watch_workout_type_other">Workout</string>
+    <!-- AvenCals: « Bilan du lundi » (weigh-in, body fat and photo in one Monday notification) -->
+    <string name="notif_checkin_title">Monday check-in</string>
+    <string name="notif_checkin_text">Still missing: %1$s</string>
+    <string name="notif_checkin_separator" translatable="false">", "</string>
+    <string name="notif_checkin_item_weight">weight</string>
+    <string name="notif_checkin_item_body_fat">body fat</string>
+    <string name="notif_checkin_item_photo">photo</string>
+    <string name="notif_checkin_action_weigh_in">Weigh-in</string>
+    <string name="notif_checkin_action_photo">Photo</string>
+    <string name="settings_notif_checkin_item_desc">Monday, in the check-in with the photo</string>
+    <string name="settings_notif_checkin_time">Monday check-in time</string>
 </resources>
