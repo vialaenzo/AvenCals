@@ -774,7 +774,7 @@
     <string name="about_update_available">업데이트 사용 가능</string>
     <string name="about_update_checking">업데이트 확인 중…</string>
     <string name="about_update_details_format">현재 %1$s → 최신 %2$s</string>
-    <string name="about_update_fdroid_note">업데이트는 F-Droid를 통해 제공돼요</string>
+    <string name="about_update_source_note">업데이트는 GitHub에 게시돼요</string>
     <string name="about_upstream">Fud AI 기반(원본 프로젝트)</string>
     <string name="about_version_format">버전 %1$s</string>
     <string name="action_advanced">고급</string>

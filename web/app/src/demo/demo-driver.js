@@ -257,8 +257,8 @@ try {
 }
 
 /**
- * Announce a camera scene to the site hero (see website/assets/js/hero.js).
- * Selectors resolve inside this iframe (same origin), so the site camera can
+ * Announce a camera scene to the page that embeds this demo in an iframe.
+ * Selectors resolve inside this iframe (same origin), so the parent camera can
  * compute the crop geometry itself. `key: null` means "pull back to rest".
  * @param {string | null} key
  * @param {string} [selector]

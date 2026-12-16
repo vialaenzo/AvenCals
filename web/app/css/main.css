@@ -7,7 +7,6 @@
   /* Brand mark on the plum ground: the study's Ripened *glow* variant. These
      are logo values, pinned by scripts/check_brand_tokens.py, not UI roles. */
   --brand-peach: #ffb994;
-  --wordmark-tail-keep: 93%;
   --mark-ring: url(#cp-mark-ripened-glow);
   --mark-needle-a: #fff6ec;
   --mark-needle-b: #ffc9a8;
@@ -45,7 +44,6 @@
 @media (prefers-color-scheme: light) {
   :root:not([data-theme="dark"]) {
     --brand-peach: #c44428;
-    --wordmark-tail-keep: 96.5%;
     /* Brand mark on cream: the study's Ripened light variant. */
     --mark-ring: url(#cp-mark-ripened-light);
     --mark-needle-a: #1c131a;
@@ -57,7 +55,6 @@
 
 :root[data-theme="light"] {
   --brand-peach: #c44428;
-  --wordmark-tail-keep: 96.5%;
   /* Brand mark on cream: the study's Ripened light variant. */
   --mark-ring: url(#cp-mark-ripened-light);
   --mark-needle-a: #1c131a;
@@ -6804,7 +6801,7 @@ body.camera-open {
 
 .wordmark__tail {
   margin-left: 0.045em; /* layout: wordmark kerning (brand) */
-  color: color-mix(in oklab, currentColor var(--wordmark-tail-keep, 96.5%), var(--brand-peach));
+  color: var(--brand-peach);
 }
 
 /* About: mark above wordmark, standing sway (no intro). */

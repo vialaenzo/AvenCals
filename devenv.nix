@@ -24,7 +24,6 @@
   packages = [
     pkgs.pngquant
     pkgs.android-tools
-    pkgs.hugo
     pkgs.nodejs
     pkgs.typescript
     pkgs.ktlint
@@ -48,9 +47,6 @@
   scripts.build-debug.exec = "cd android && ./gradlew :app:assembleDebug";
   scripts.install-debug.exec = "./scripts/install_debug.sh";
   scripts.build-release.exec = "cd android && ./gradlew :app:assembleRelease";
-  scripts.site-serve.exec = "hugo server -D -s website --baseURL http://localhost:1313/Chompass/ -d /tmp/chompass-hugo-public";
-  scripts.site-build.exec = "hugo --minify -s website";
-  scripts.site-deploy.exec = "./scripts/deploy_pages.sh";
   scripts.pwa-test.exec = "cd web && TZ=UTC node --test app/src/lib/chompass-core/__tests__/*.test.js app/src/lib/__tests__/*.test.js";
   scripts.pwa-typecheck.exec = "cd web && tsc --checkJs --noEmit -p tsconfig.json";
   scripts.pwa-serve.exec = "node web/serve.mjs";
@@ -73,11 +69,6 @@
     description = "Run Maestro device-pass flows on the phone (adb over Wi-Fi, WSL-native; connect once via scripts/adb_wifi.sh)";
   };
 
-  tasks."release:package" = {
-    exec = "./scripts/package_release.sh";
-    description = "Run pre-release checks (Android tests + parity), build release APKs, package, and write SHA256SUMS";
-  };
-
   tasks."lint:kotlin" = {
     exec = "cd android && ktlint --relative 'app/src/**/*.kt' '!app/src/main/java/com/health/openscale/**'";
     description = "ktlint over the Android sources (scope: android/.editorconfig)";
@@ -98,25 +89,6 @@
     description = "PR happy path: Android debug unit tests + release:check-parity";
   };
 
-  tasks."release:check-metadata" = {
-    exec = "./scripts/check_release_metadata.sh";
-    description = "Verify version consistency across build.gradle.kts, docs/CHANGELOG.md, website/hugo.toml, and docs/fdroid metadata";
-  };
-
-  tasks."release:publish" = {
-    exec = ''
-      set -euo pipefail
-      if [[ -z "''${RELEASE_VERSION:-}" ]]; then
-        echo "Usage: RELEASE_VERSION=1.14.10 devenv tasks run release:publish" >&2
-        echo "Optional flags via PUBLISH_FLAGS, e.g. PUBLISH_FLAGS='--skip-pages'" >&2
-        exit 1
-      fi
-      # shellcheck disable=SC2086
-      ./scripts/publish_release.sh "$RELEASE_VERSION" ''${PUBLISH_FLAGS:-}
-    '';
-    description = "Upload release APKs to Codeberg and redeploy Pages (RELEASE_VERSION=x.y.z)";
-  };
-
   tasks."release:screenshots" = {
     exec = "./scripts/export_release_screenshots.sh";
     description = "Capture real-device screenshots (release-screenshots/ + docs/screenshots/) and update JVM preview refs";
@@ -130,11 +102,6 @@
   tasks."device:screenshots" = {
     exec = "./scripts/capture_device_screenshots.sh";
     description = "Capture real-device screenshots only (no JVM preview refs)";
-  };
-
-  tasks."release:assets-list" = {
-    exec = "./scripts/manage_release_assets.sh list";
-    description = "List Codeberg release attachments and estimated total size";
   };
 
   tasks."triage:status" = {
@@ -193,20 +160,5 @@
   tasks."benchmark:food-accuracy-smoke" = {
     exec = "./scripts/check_food_accuracy_smoke.sh";
     description = "Deterministic food-accuracy smoke (stub eval + grounded metrics + retrieval golden)";
-  };
-
-  tasks."site:serve" = {
-    exec = "hugo server -D -s website --baseURL http://localhost:1313/Chompass/ -d /tmp/chompass-hugo-public";
-    description = "Preview the Codeberg Pages Hugo site locally (publishDir outside the repo so the static-app mount cannot trigger rebuild loops)";
-  };
-
-  tasks."site:build" = {
-    exec = "hugo --minify -s website";
-    description = "Build the static Codeberg Pages site into website/public";
-  };
-
-  tasks."site:deploy" = {
-    exec = "./scripts/deploy_pages.sh";
-    description = "Build site and force-push the orphan pages branch for Codeberg Pages webhook deploy";
   };
 }

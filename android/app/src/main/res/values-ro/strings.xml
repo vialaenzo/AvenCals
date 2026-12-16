@@ -750,7 +750,7 @@
     <string name="about_update_available">Actualizare disponibilă</string>
     <string name="about_update_checking">Se verifică actualizările…</string>
     <string name="about_update_details_format">Actuală %1$s → Ultima %2$s</string>
-    <string name="about_update_fdroid_note">Actualizările ajung prin F-Droid</string>
+    <string name="about_update_source_note">Actualizările sunt publicate pe GitHub</string>
     <string name="about_upstream">Bazat pe Fud AI (proiectul original)</string>
     <string name="about_version_format">Versiunea %1$s</string>
     <string name="action_advanced">Avansat</string>

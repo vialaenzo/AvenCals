@@ -90,8 +90,7 @@ if [[ "${SKIP_DEVICE}" -eq 0 ]]; then
 # preview references are NOT compressed — they are the pixel gate.
 echo "==> Compressing published PNGs"
 uv run --with pillow python "${ROOT}/scripts/compress_pngs.py" \
-  "${ROOT}/docs/screenshots" "${ROOT}/release-screenshots" \
-  "${ROOT}/metadata/en-US/images/phoneScreenshots"
+  "${ROOT}/docs/screenshots" "${ROOT}/release-screenshots"
 
 # ── size budget ────────────────────────────────────────────────────────────
 # A bad capture (mid-animation parallax frame, wrong screen state) once
@@ -101,7 +100,7 @@ uv run --with pillow python "${ROOT}/scripts/compress_pngs.py" \
 # would actually be committed, not the pre-quantize RGBA crops.
 budget_bytes=$((16 * 1024 * 1024))
 total_bytes=0
-for dir in "${ROOT}/docs/screenshots" "${ROOT}/metadata/en-US/images/phoneScreenshots"; do
+for dir in "${ROOT}/docs/screenshots"; do
   [ -d "${dir}" ] || continue
   bytes="$(du -bc "${dir}"/*.png 2>/dev/null | awk 'END{print $1 + 0}')"
   total_bytes=$((total_bytes + bytes))
@@ -109,7 +108,7 @@ done
 if [ "${total_bytes}" -gt "${budget_bytes}" ]; then
   echo "Size budget exceeded: committed PNGs total $((total_bytes / 1024)) KiB," \
     "budget $((budget_bytes / 1024)) KiB. Largest files:" >&2
-  for dir in "${ROOT}/docs/screenshots" "${ROOT}/metadata/en-US/images/phoneScreenshots"; do
+  for dir in "${ROOT}/docs/screenshots"; do
     [ -d "${dir}" ] || continue
     du -ab "${dir}"/*.png 2>/dev/null
   done | sort -rn | sed -n '1,5p' >&2
