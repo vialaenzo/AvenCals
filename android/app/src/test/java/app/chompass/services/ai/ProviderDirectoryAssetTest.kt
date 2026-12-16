@@ -13,7 +13,7 @@ import java.net.URI
 /**
  * Release-diff trust anchor for the bundled provider directory (Codeberg
  * #143): a regressed `scripts/generate_provider_directory.py` fails
- * `./gradlew test` inside `release:package`. Locates the committed asset by
+ * `./gradlew test` in CI. Locates the committed asset by
  * walking up from `user.dir`, like ParityFixtures — no new Gradle property.
  */
 class ProviderDirectoryAssetTest {

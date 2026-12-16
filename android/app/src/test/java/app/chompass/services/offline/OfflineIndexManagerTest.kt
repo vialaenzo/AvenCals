@@ -76,11 +76,23 @@ class OfflineIndexManagerTest {
     private fun sha256Hex(bytes: ByteArray): String =
         MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
 
-    private fun releasesJson(manifestUrl: String): String = """
-        [{"tag_name":"offline-index-20261103","assets":[
-            {"name":"usda-gtins-20261103.json","browser_download_url":"$manifestUrl"},
-            {"name":"usda-gtins-20261103.sqlite.gz","browser_download_url":"ignored"}]}]
-    """.trimIndent()
+    /** The two GitHub answers: the matching tags, then the newest tag's release. */
+    private fun enqueueRelease(manifestUrl: String) {
+        server.enqueue(
+            MockResponse().setResponseCode(200).setBody(
+                """[{"ref":"refs/tags/offline-index-20260901"},{"ref":"refs/tags/offline-index-20261103"}]""",
+            ),
+        )
+        server.enqueue(
+            MockResponse().setResponseCode(200).setBody(
+                """
+                {"tag_name":"offline-index-20261103","assets":[
+                    {"name":"usda-gtins-20261103.json","browser_download_url":"$manifestUrl"},
+                    {"name":"usda-gtins-20261103.sqlite.gz","browser_download_url":"ignored"}]}
+                """.trimIndent(),
+            ),
+        )
+    }
 
     private fun manifestJson(url: String, sha: String, bytes: Long): String = """
         {"id":"usda-gtins","version":"20261103","sha256":"$sha","bytes":$bytes,"url":"$url","rows":1}
@@ -90,7 +102,7 @@ class OfflineIndexManagerTest {
         appContext,
         prefs,
         client = OkHttpClient(),
-        releasesApiUrl = server.url("/").toString(),
+        repoApiUrl = server.url("/").toString(),
         diskFreeBytes = { diskFree },
     )
 
@@ -99,7 +111,7 @@ class OfflineIndexManagerTest {
         val gz = gzBytes()
         val sha = sha256Hex(gz)
         val base = server.url("/")
-        server.enqueue(MockResponse().setResponseCode(200).setBody(releasesJson("$base/usda-gtins-20261103.json")))
+        enqueueRelease("$base/usda-gtins-20261103.json")
         server.enqueue(
             MockResponse().setResponseCode(200)
                 .setBody(manifestJson("$base/usda-gtins-20261103.sqlite.gz", sha, gz.size.toLong())),
@@ -121,13 +133,17 @@ class OfflineIndexManagerTest {
         assertEquals("Canned Pinto Beans", product?.name)
         assertEquals("TestBrand", product?.brand)
         assertFalse(File(appContext.filesDir, "offline_index/usda-gtins.sqlite.gz").exists())
+
+        // GitHub: the matching tags, then the newest tag's release.
+        assertEquals("/git/matching-refs/tags/offline-index-", server.takeRequest().path)
+        assertEquals("/releases/tags/offline-index-20261103", server.takeRequest().path)
     }
 
     @Test
     fun download_tamperedAsset_failsAndWritesNothing() = runBlocking {
         val gz = gzBytes()
         val base = server.url("/")
-        server.enqueue(MockResponse().setResponseCode(200).setBody(releasesJson("$base/usda-gtins-20261103.json")))
+        enqueueRelease("$base/usda-gtins-20261103.json")
         server.enqueue(
             MockResponse().setResponseCode(200)
                 .setBody(manifestJson("$base/usda-gtins-20261103.sqlite.gz", "0".repeat(64), gz.size.toLong())),
@@ -150,7 +166,7 @@ class OfflineIndexManagerTest {
     fun download_insufficientDisk_failsBeforeAssetFetch() = runBlocking {
         val gz = gzBytes()
         val base = server.url("/")
-        server.enqueue(MockResponse().setResponseCode(200).setBody(releasesJson("$base/usda-gtins-20261103.json")))
+        enqueueRelease("$base/usda-gtins-20261103.json")
         server.enqueue(
             MockResponse().setResponseCode(200)
                 .setBody(manifestJson("$base/usda-gtins-20261103.sqlite.gz", sha256Hex(gz), gz.size.toLong())),
@@ -163,15 +179,15 @@ class OfflineIndexManagerTest {
         } catch (_: Exception) {
         }
         assertTrue(m.states.value["usda-gtins"] is OfflineIndexState.Failed)
-        // Release list + manifest fetched; the free-space gate stopped the asset fetch.
-        assertEquals(2, server.requestCount)
+        // Tags, release and manifest fetched; the free-space gate stopped the asset fetch.
+        assertEquals(3, server.requestCount)
     }
 
     @Test
     fun remove_dropsFileStateAndPref() = runBlocking {
         val gz = gzBytes()
         val base = server.url("/")
-        server.enqueue(MockResponse().setResponseCode(200).setBody(releasesJson("$base/usda-gtins-20261103.json")))
+        enqueueRelease("$base/usda-gtins-20261103.json")
         server.enqueue(
             MockResponse().setResponseCode(200)
                 .setBody(manifestJson("$base/usda-gtins-20261103.sqlite.gz", sha256Hex(gz), gz.size.toLong())),

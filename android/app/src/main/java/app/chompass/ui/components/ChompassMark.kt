@@ -38,7 +38,6 @@ import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.res.stringResource
@@ -370,22 +369,14 @@ fun ChompassMark(
     }
 }
 
-/**
- * The wordmark, with the bitten "o" drawn as a stroked path.
- *
- * The "o" keeps a fixed brand peach in both schemes rather than following the accent:
- * the study's guardrail is that plum there would over-explain the joke. Light ground
- * uses Peach700 (4.67:1 on cream) where the study's CSS uses Peach600 (3.24:1) — the
- * glyph is small and stroke-only, so the extra step keeps it legible at 13sp.
- */
-private const val WordmarkTailMixLight = 0.035f
-private const val WordmarkTailMixDark = 0.07f
+/** « cals » takes the fixed brand peach in both schemes (Peach700 on cream, 4.67:1;
+ *  Peach300 on dark), never the accent. */
 private const val WordmarkSplitGap = 0.045f
 
 
 /**
- * The « avencals » wordmark: the same type, tracking and peach-tinted tail as the
- * original bitten-"o" wordmark, split after « aven ». A zero-width non-joiner keeps
+ * The « avencals » wordmark: the same type and tracking as the
+ * original bitten-"o" wordmark, split after « aven », with « cals » in brand peach. A zero-width non-joiner keeps
  * TalkBack reading one word.
  */
 @Composable
@@ -395,8 +386,7 @@ fun ChompassWordmark(
     color: Color = MaterialTheme.colorScheme.onSurface,
 ) {
     val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
-    val biteColor = if (dark) BrandPalette.Peach300 else BrandPalette.Peach700
-    val tailColor = lerp(color, biteColor, if (dark) WordmarkTailMixDark else WordmarkTailMixLight)
+    val tailColor = if (dark) BrandPalette.Peach300 else BrandPalette.Peach700
     val gapId = "wordmark-split"
     val text = remember(tailColor) {
         buildAnnotatedString {

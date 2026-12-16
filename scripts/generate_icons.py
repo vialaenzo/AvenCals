@@ -28,16 +28,10 @@ ASSETS = ROOT / "scripts" / "assets"
 MARK_SVG = ASSETS / "chompass_icon_mark.svg"
 MARK_NOIR_SVG = ASSETS / "chompass_icon_mark_noir.svg"
 MARK_MASK_SVG = ASSETS / "chompass_icon_mark_mask.svg"
-# Tab tile: emitted by build_icon_mark.py (solid ink needle, cream tile) —
-# rasterize it instead of recomposing so SVG and raster stay pixel-consistent.
-FAVICON_SVG = ROOT / "website" / "static" / "img" / "favicon.svg"
 # Generated preview (brand tile) — not an editable source.
 MASTER_PREVIEW = ROOT / "scripts" / "chompass_icon_master.png"
 RES = ROOT / "android" / "app" / "src" / "main" / "res"
 PWA_ICONS = ROOT / "web" / "app" / "icons"
-WEBSITE_IMG = ROOT / "website" / "static" / "img"
-WEBSITE_STATIC = ROOT / "website" / "static"
-METADATA_ICON = ROOT / "metadata" / "en-US" / "images" / "icon.png"
 
 # Rasterize the SVG well above the largest consumer size, then LANCZOS-down.
 RASTER_PX = 2048
@@ -447,17 +441,8 @@ def write_splash_marks(color_raster: Image.Image, noir_raster: Image.Image) -> N
         )
 
 
-def write_pwa_icons(
-    rounded_mask: Image.Image,
-    color_raster: Image.Image,
-    noir_raster: Image.Image,
-    logo_mask: Image.Image,
-) -> None:
-    """PWA, store-listing, and website icons.
-
-    Tiles carry the light mark on cream; the bare site mark is the noir variant,
-    because every ground it sits on is plum.
-    """
+def write_pwa_icons(rounded_mask: Image.Image, color_raster: Image.Image) -> None:
+    """PWA icons: the light mark on its cream tile."""
     PWA_ICONS.mkdir(parents=True, exist_ok=True)
     for name, px in (
         ("icon-192.png", 192),
@@ -468,38 +453,6 @@ def write_pwa_icons(
 
     compose_maskable(512, rounded_mask, color_raster).save(
         PWA_ICONS / "icon-maskable-512.png", optimize=True
-    )
-
-    # F-Droid / store listing: cream brand squircle, transparent corners.
-    METADATA_ICON.parent.mkdir(parents=True, exist_ok=True)
-    compose_brand_icon(512, rounded_mask, color_raster).save(METADATA_ICON, optimize=True)
-
-    # Website header/OG art: transparent mark, no tile. Both grounds on the site are
-    # plum, so this is the noir (glow) mark with a transparent hub — the light mark
-    # only ever sits on cream.
-    WEBSITE_IMG.mkdir(parents=True, exist_ok=True)
-    compose_mark_image(LOGO_SIZE, noir_raster, 1.0).save(WEBSITE_IMG / "logo.png", optimize=True)
-
-    # Browser tab: rasterize favicon.svg (the tab tile's single source of truth)
-    # and apply the launcher squircle mask; the SVG's own rounded rect already
-    # matches SQUIRCLE_CORNER_RATIO. Root .ico: Google and several browsers
-    # fetch /favicon.ico regardless of <link> tags.
-    WEBSITE_IMG.mkdir(parents=True, exist_ok=True)
-    favicon_tile = rasterize_svg(FAVICON_SVG, RASTER_PX)
-    favicon_png = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
-    favicon_png.paste(
-        favicon_tile.resize((64, 64), Image.Resampling.LANCZOS),
-        mask=rounded_mask.resize((64, 64), Image.Resampling.LANCZOS),
-    )
-    favicon_png.save(WEBSITE_IMG / "favicon.png", optimize=True)
-    favicon_masked_48 = Image.new("RGBA", (48, 48), (0, 0, 0, 0))
-    favicon_masked_48.paste(
-        favicon_tile.resize((48, 48), Image.Resampling.LANCZOS),
-        mask=rounded_mask.resize((48, 48), Image.Resampling.LANCZOS),
-    )
-    favicon_masked_48.save(
-        WEBSITE_STATIC / "favicon.ico",
-        sizes=[(16, 16), (32, 32), (48, 48)],
     )
 
 
@@ -518,13 +471,13 @@ def main() -> None:
     write_adaptive_icons(color_raster, logo_mask)
     write_brand_dark_icons(noir_raster, rounded_mask, circle_mask)
     write_splash_marks(color_raster, noir_raster)
-    write_pwa_icons(rounded_mask, color_raster, noir_raster, logo_mask)
+    write_pwa_icons(rounded_mask, color_raster)
 
     print(
         f"Generated icons from {MARK_SVG.relative_to(ROOT)} "
         f"({RASTER_PX}px raster) for {len(THEMES)} themes across "
         f"{len(DENSITIES)} densities + adaptive anydpi-v26, splash marks, and "
-        f"PWA/website icons."
+        f"PWA icons."
     )
 
 

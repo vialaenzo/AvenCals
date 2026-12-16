@@ -776,7 +776,7 @@
     <string name="about_update_available">有可用更新</string>
     <string name="about_update_checking">正在检查更新…</string>
     <string name="about_update_details_format">当前 %1$s → 最新 %2$s</string>
-    <string name="about_update_fdroid_note">更新通过 F-Droid 提供</string>
+    <string name="about_update_source_note">更新发布在 GitHub 上</string>
     <string name="about_upstream">基于 Fud AI（上游项目）</string>
     <string name="about_version_format">版本 %1$s</string>
     <string name="action_advanced">高级</string>
