@@ -676,6 +676,18 @@
       ]
     },
     {
+      "key": "review_photos",
+      "locales": [
+        "fr"
+      ]
+    },
+    {
+      "key": "review_section_composition",
+      "locales": [
+        "fr"
+      ]
+    },
+    {
       "key": "section_source",
       "locales": [
         "fr"
