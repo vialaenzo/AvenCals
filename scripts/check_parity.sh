@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Cross-app parity gate: PWA tests + typecheck + JSON Schema validation of
 # committed fixtures. Android unit tests (including shared formula goldens) run
-# via package_release.sh / `./gradlew test`.
+# via `./gradlew test` (CI runs both on every pull request).
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"

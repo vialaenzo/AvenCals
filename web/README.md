@@ -7,7 +7,7 @@ UX (Home / Progress / Settings) while staying a no-bundler Web Components app.
 
 **Feature matrix:** [`docs/PARITY.md`](../docs/PARITY.md).  
 **Shared fixtures / schemas:** [`testdata/parity/`](../testdata/parity/), [`contracts/`](../contracts/).  
-**Gate:** `devenv tasks run release:check-parity` (also part of `release:package`).
+**Gate:** `devenv tasks run release:check-parity` (CI runs the same PWA tests and typecheck on every pull request).
 
 ## Stack
 
@@ -75,10 +75,10 @@ Canonical matrix: [`docs/PARITY.md`](../docs/PARITY.md). Summary below for quick
 notifications, widgets. Localization: core UI surfaces via `lib/i18n/` (15 locales;
 see [`docs/LOCALIZATION.md`](../docs/LOCALIZATION.md)).
 
-Landing URL: `fitguy.codeberg.page/Chompass/app/` (linked from site nav + Download).
+Hosting: any static HTTPS server; there is no public AvenCals instance.
 
-Service worker cache: `chompass-shell-v15` (bump it in `app/sw.js` on any shell
-asset change: the cache is cache-first, so an unchanged name serves the old CSS).
+Service worker cache: `CACHE_NAME` in `app/sw.js` (bump it on any shell asset
+change: the cache is cache-first, so an unchanged name serves the old CSS).
 
 ### Desktop layout
 
@@ -91,12 +91,9 @@ manifest `orientation` is `any` so desktop landscape works.
 
 ### Manual PWA audit checklist
 
-- Manifest: use `manifest.json` (not `.webmanifest`) so Codeberg
-  git-pages serves `application/json`: Go/`mime.TypeByExtension` does not
-  know `.webmanifest` (falls back to sniff → `text/plain` + `nosniff`).
-  After a rename, also change file bytes (e.g. add `"id"`) so git-pages does
-  not reuse the old blob’s stored Content-Type by hash. Fields: `id` /
-  `name` / `short_name` / `start_url`+`scope` under `/Chompass/app/`,
+- Manifest: use `manifest.json` (not `.webmanifest`): some static servers do
+  not know `.webmanifest` and serve it as `text/plain`. Fields: `id` /
+  `name` / `short_name` / relative `start_url`+`scope`,
   `display: standalone`, icons (any + maskable).
 - Theme color, viewport-fit, apple-touch meta tags.
 - Nav links have visible text; FABs have `aria-label`.

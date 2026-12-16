@@ -92,7 +92,7 @@ translations of registry keys must pass:
 uv run python scripts/check_android_strings.py --strict-compact
 ```
 
-The release checklist (`release:check-metadata`) runs the gate in strict mode.
+Run it in strict mode before merging string changes.
 Locale-fit screenshot references (de + ru variants of the compact screens —
 Home over-goal macros, Progress range chips, Saved Meals tabs, Settings hub,
 plus a ru Home at `fontScale = 1.3` with a long macro status line) live under

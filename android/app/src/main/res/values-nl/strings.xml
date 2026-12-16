@@ -745,7 +745,7 @@
     <string name="about_update_available">Update beschikbaar</string>
     <string name="about_update_checking">Updates controleren…</string>
     <string name="about_update_details_format">Huidig %1$s → Nieuwste %2$s</string>
-    <string name="about_update_fdroid_note">Updates worden geleverd via F-Droid</string>
+    <string name="about_update_source_note">Updates worden gepubliceerd op GitHub</string>
     <string name="about_upstream">Gebaseerd op Fud AI (bovenstrooms project)</string>
     <string name="about_version_format">Versie %1$s</string>
     <string name="action_advanced">Geavanceerd</string>

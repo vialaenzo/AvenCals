@@ -749,7 +749,7 @@
     <string name="about_update_available">Atualização disponível</string>
     <string name="about_update_checking">Verificando atualizações…</string>
     <string name="about_update_details_format">Atual %1$s → Mais recente %2$s</string>
-    <string name="about_update_fdroid_note">As atualizações chegam pelo F-Droid</string>
+    <string name="about_update_source_note">As atualizações são publicadas no GitHub</string>
     <string name="about_upstream">Baseado no Fud AI (projeto original)</string>
     <string name="about_version_format">Versão %1$s</string>
     <string name="action_advanced">Avançado</string>
