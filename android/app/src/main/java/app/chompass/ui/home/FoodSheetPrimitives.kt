@@ -608,6 +608,11 @@ internal fun ServingQuantityCard(
     focusAmountOnOpen: Boolean = false,
     /** Collapsed summary insets. Ingredient cards pass a tighter value; meal-level callers keep the default. */
     summaryPadding: PaddingValues = PaddingValues(horizontal = 18.dp, vertical = 12.dp),
+    /**
+     * AvenCals: the collapsed row's amount is a field typed into directly ([InlineQuantityField]);
+     * the rest of the row still opens the wheels (amount and unit). Ingredient cards turn it on.
+     */
+    inlineQuantityInput: Boolean = false,
 ) {
     val pickerOptions = ServingUnitOption.pickerOptions(unitOptions)
     val selectedOption = ServingUnitOption.optionMatching(selectedUnitId, unitOptions)
@@ -743,6 +748,23 @@ internal fun ServingQuantityCard(
                     color = MaterialTheme.colorScheme.primary,
                     strokeWidth = 2.dp,
                     modifier = Modifier.size(18.dp),
+                )
+                Spacer(Modifier.width(8.dp))
+            } else if (inlineQuantityInput && !expanded) {
+                InlineQuantityField(
+                    quantityText = quantityText,
+                    onQuantityChange = onQuantityChange,
+                    contentDescription = stringResource(R.string.sheet_quantity),
+                    enabled = enabled,
+                    onEditingDone = onQuantityEditingDone,
+                )
+                Spacer(Modifier.width(AvenSpace.s8))
+                Text(
+                    selectedUnitLabel,
+                    style = AvenType.body,
+                    color = AvenTheme.colors.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
                 Spacer(Modifier.width(8.dp))
             } else {

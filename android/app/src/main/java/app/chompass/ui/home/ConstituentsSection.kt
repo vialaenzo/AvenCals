@@ -192,6 +192,8 @@ private fun ConstituentRowCard(
                 onQuantityChange = { applyQuantity(it) },
                 showQuantityCalc = false,
                 summaryPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
+                // AvenCals: type the grams straight in the row, the wheel stays one tap away.
+                inlineQuantityInput = true,
                 selectedUnitId = unitId,
                 onSelectedUnitChange = { id ->
                     unitId = id
