@@ -109,48 +109,44 @@ internal fun NotificationTypeRows(
         onChange = vm::setOngoingSummaryEnabled
     )
     SettingsDivider()
+    // « Bilan du lundi » (AvenCals): weight, body fat and photo share one Monday
+    // notification at one time; each toggle says whether the check-in asks for it.
     ToggleRow(
         stringResource(R.string.settings_notif_weight_reminder),
         ui.weightReminderEnabled,
         icon = AvenIcons.Outlined.MonitorWeight,
+        description = stringResource(R.string.settings_notif_checkin_item_desc),
         onChange = vm::setWeightReminderEnabled
     )
-    if (ui.weightReminderEnabled) {
-        ReminderTimeRow(
-            titleRes = R.string.settings_notif_weight_reminder_time,
-            hour = ui.weightReminderHour,
-            minute = ui.weightReminderMinute,
-        ) { onOpenSheet(SettingsSheet.WEIGHT_REMINDER_TIME) }
-    }
     SettingsDivider()
     ToggleRow(
         stringResource(R.string.settings_notif_body_fat_reminder),
         ui.bodyFatReminderEnabled,
         icon = AvenIcons.Outlined.Percent,
+        description = stringResource(R.string.settings_notif_checkin_item_desc),
         onChange = vm::setBodyFatReminderEnabled
     )
-    if (ui.bodyFatReminderEnabled) {
-        ReminderTimeRow(
-            titleRes = R.string.settings_notif_weight_reminder_time,
-            hour = ui.bodyFatReminderHour,
-            minute = ui.bodyFatReminderMinute,
-        ) { onOpenSheet(SettingsSheet.BODY_FAT_REMINDER_TIME) }
-    }
     SettingsDivider()
-    // Monday progress photo: the tap opens the camera on the photos screen.
     ToggleRow(
         stringResource(R.string.settings_notif_progress_photo),
         ui.progressPhotoReminderEnabled,
         icon = AvenIcons.Outlined.PhotoCamera,
-        description = stringResource(R.string.settings_notif_progress_photo_desc),
+        description = stringResource(R.string.settings_notif_checkin_item_desc),
         onChange = vm::setProgressPhotoReminderEnabled
     )
-    if (ui.progressPhotoReminderEnabled) {
+    if (ui.weightReminderEnabled || ui.bodyFatReminderEnabled || ui.progressPhotoReminderEnabled) {
         ReminderTimeRow(
-            titleRes = R.string.settings_notif_progress_photo_time,
+            titleRes = R.string.settings_notif_checkin_time,
             hour = ui.progressPhotoReminderMinutes / 60,
             minute = ui.progressPhotoReminderMinutes % 60,
         ) { onOpenSheet(SettingsSheet.PROGRESS_PHOTO_REMINDER_TIME) }
+        // AvenCals: without background reads a scale weigh-in is only imported when the app
+        // opens, so the check-in could ask for a weight the scale already sent.
+        if ((ui.weightReminderEnabled || ui.bodyFatReminderEnabled) && ui.healthConnectEnabled &&
+            !ui.healthBackgroundSyncEnabled
+        ) {
+            SettingFootnote(stringResource(R.string.settings_notif_checkin_background_hint))
+        }
     }
     SettingsDivider()
     // Always visible: when water tracking is off this is disabled with a link to

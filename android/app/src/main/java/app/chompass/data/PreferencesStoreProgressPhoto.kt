@@ -12,7 +12,7 @@ object ProgressPhotoReminderDefaults {
 }
 
 val PreferencesStore.progressPhotoReminderEnabled: Flow<Boolean>
-    get() = boolPref(Keys.PROGRESS_PHOTO_REMINDER_ENABLED, false)
+    get() = boolPref(Keys.PROGRESS_PHOTO_REMINDER_ENABLED, true)
 
 suspend fun PreferencesStore.setProgressPhotoReminderEnabled(v: Boolean) =
     setBoolPref(Keys.PROGRESS_PHOTO_REMINDER_ENABLED, v)

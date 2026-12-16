@@ -18,6 +18,7 @@ import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.health.connect.client.PermissionController
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import app.chompass.services.ProgressPhotoReminderPlanner
 import app.chompass.services.health.HealthConnectManager
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.fillMaxSize
@@ -857,8 +858,9 @@ open class MainActivity : ComponentActivity() {
                 container.prefs.setWeightReminderMinute(m)
                 val armed = container.prefs.notificationsEnabled.first() &&
                     container.notifications.canPostNotifications()
-                if (armed) container.notifications.scheduleWeightReminder(h, m)
-                else container.notifications.cancelWeightReminder()
+                // AvenCals: the weigh-in rides the Monday check-in now.
+                container.notifications.cancelWeightReminder()
+                ProgressPhotoReminderPlanner.rearm(container)
                 DebugTrace.event("op=seed phase=weightReminder hour=$h minute=$m armed=$armed")
             }
             if (actions.clearTodayWeight) {

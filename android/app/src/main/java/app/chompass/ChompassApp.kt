@@ -196,23 +196,10 @@ class ChompassApp : Application() {
                 } else {
                     container.notifications.cancelDailySummary()
                 }
-                if (container.prefs.weightReminderEnabled.first()) {
-                    container.notifications.scheduleWeightReminder(
-                        container.prefs.weightReminderHour.first(),
-                        container.prefs.weightReminderMinute.first(),
-                    )
-                } else {
-                    container.notifications.cancelWeightReminder()
-                }
-                val profile = container.profileRepository.current()
-                if (container.prefs.bodyFatReminderEnabled.first() && profile?.bodyFatPercentage != null) {
-                    container.notifications.scheduleBodyFatReminder(
-                        container.prefs.bodyFatReminderHour.first(),
-                        container.prefs.bodyFatReminderMinute.first(),
-                    )
-                } else {
-                    container.notifications.cancelBodyFatReminder()
-                }
+                // AvenCals: weight and body fat ride the Monday check-in
+                // (ProgressPhotoReminderPlanner); clear any daily alarm left armed.
+                container.notifications.cancelWeightReminder()
+                container.notifications.cancelBodyFatReminder()
                 if (container.prefs.waterTrackingEnabled.first() && container.prefs.waterReminderEnabled.first()) {
                     WaterReminderPlanner.rearm(container)
                 } else {

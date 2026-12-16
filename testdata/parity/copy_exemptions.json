@@ -432,6 +432,18 @@
       ]
     },
     {
+      "key": "notif_checkin_action_photo",
+      "locales": [
+        "fr"
+      ]
+    },
+    {
+      "key": "notif_checkin_item_photo",
+      "locales": [
+        "fr"
+      ]
+    },
+    {
       "key": "nutrient_short_omega",
       "locales": [
         "az",
