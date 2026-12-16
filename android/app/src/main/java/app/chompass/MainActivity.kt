@@ -20,6 +20,7 @@ import androidx.health.connect.client.PermissionController
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import app.chompass.services.ProgressPhotoReminderPlanner
 import app.chompass.services.health.HealthConnectManager
+import app.chompass.services.review.WeeklyReviewService
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
@@ -316,6 +317,8 @@ open class MainActivity : ComponentActivity() {
             // Pull any new external weight / body-fat readings (e.g. a Withings scale)
             // from Health Connect into the app on every foreground (issue #91).
             container.syncHealthConnectReads()
+            // AvenCals « Bilan »: this Monday's review, backfill of past weeks (before the WebDAV sync).
+            runCatching { WeeklyReviewService.refresh(container) }
             // Opt-in WebDAV: on every open unless a sync finished under a minute ago (AvenCals);
             // edits and leaving the app schedule their own syncs. Manual Sync now always available.
             container.syncRepository.maybeAutoSyncWebDav()

@@ -3180,4 +3180,15 @@
     <string name="home_steps_in_walk">of which %1$s on a walk</string>
     <string name="home_steps_in_hike">of which %1$s on a hike</string>
     <string name="home_steps_in_workouts">of which %1$s in workouts</string>
+    <!-- AvenCals « Bilan »: the review's summary lines -->
+    <string name="review_line_weight">%1$s kg since last Monday</string>
+    <string name="review_line_pace_faster">faster than your chosen pace</string>
+    <string name="review_line_pace_slower">slower than your chosen pace</string>
+    <string name="review_line_pace_on">on your chosen pace</string>
+    <string name="review_line_calories">%1$s kcal a day on average, %2$d of %3$d days within target</string>
+    <string name="review_line_protein">Protein: %1$d g a day, target reached %2$d of %3$d days</string>
+    <string name="review_line_steps">%1$s steps a day</string>
+    <string name="review_line_steps_delta">%1$s steps a day (%2$s vs the week before)</string>
+    <string name="review_line_sleep">%1$s of sleep a night on average</string>
+    <string name="review_duration_hm" translatable="false">%1$d h %2$02d</string>
 </resources>

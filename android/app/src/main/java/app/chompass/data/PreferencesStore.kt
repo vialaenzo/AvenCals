@@ -687,6 +687,8 @@ class PreferencesStore(private val appContext: Context) : NutritionSyncStore {
     suspend fun debugActivityDay(date: LocalDate): DebugActivityDay? = debugActivityDayImpl(date)
     suspend fun healthActivityDaysCache(): List<app.chompass.models.HealthActivityDay> = healthActivityDaysCacheImpl()
     suspend fun setHealthActivityDaysCache(days: List<app.chompass.models.HealthActivityDay>) = setHealthActivityDaysCacheImpl(days)
+    val weeklyReviews: Flow<List<app.chompass.models.WeeklyReview>> get() = weeklyReviewsImpl
+    suspend fun setWeeklyReviews(reviews: List<app.chompass.models.WeeklyReview>) = setWeeklyReviewsImpl(reviews)
     val debugShowRestingShade: Flow<Boolean> get() = debugShowRestingShadeImpl
     suspend fun setDebugShowRestingShade(show: Boolean) = setDebugShowRestingShadeImpl(show)
     val debugDemoAnalysis: Flow<Boolean> get() = debugDemoAnalysisImpl

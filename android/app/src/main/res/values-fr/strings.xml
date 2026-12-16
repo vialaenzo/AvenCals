@@ -3160,4 +3160,14 @@ macros rééquilibrées au nouveau total calorique</string>
     <string name="home_steps_in_walk">dont %1$s en marche</string>
     <string name="home_steps_in_hike">dont %1$s en randonnée</string>
     <string name="home_steps_in_workouts">dont %1$s en séances</string>
+    <!-- AvenCals « Bilan » : phrases du résumé -->
+    <string name="review_line_weight">%1$s kg depuis lundi dernier</string>
+    <string name="review_line_pace_faster">plus vite que le rythme choisi</string>
+    <string name="review_line_pace_slower">plus lentement que le rythme choisi</string>
+    <string name="review_line_pace_on">au rythme choisi</string>
+    <string name="review_line_calories">%1$s kcal par jour en moyenne, %2$d jours sur %3$d dans l\'objectif</string>
+    <string name="review_line_protein">Protéines : %1$d g par jour, objectif atteint %2$d jours sur %3$d</string>
+    <string name="review_line_steps">%1$s pas par jour</string>
+    <string name="review_line_steps_delta">%1$s pas par jour (%2$s par rapport à la semaine d\'avant)</string>
+    <string name="review_line_sleep">%1$s de sommeil par nuit en moyenne</string>
 </resources>
