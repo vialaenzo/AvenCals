@@ -205,10 +205,9 @@ private fun UpdateRow(
             icon = AvenIcons.Filled.SystemUpdate,
             label = stringResource(R.string.about_update_available),
             subtitle = stringResource(R.string.about_update_details_format, state.current, state.latest),
-            // F-Droid delivers updates through its own client, so the note says
-            // where the update comes from; the row itself opens the Codeberg
-            // releases page, which also carries direct APK downloads.
-            note = stringResource(R.string.about_update_fdroid_note),
+            // The note says where updates come from; the row opens the GitHub
+            // releases page, which carries the APK (Obtainium tracks it too).
+            note = stringResource(R.string.about_update_source_note),
             showDot = true,
             onClick = {
                 ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(AndroidUpdateChecker.PLAY_STORE_WEB_URL)))

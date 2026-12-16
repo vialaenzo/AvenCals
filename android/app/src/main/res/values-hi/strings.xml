@@ -775,7 +775,7 @@
     <string name="about_update_available">अपडेट उपलब्ध है</string>
     <string name="about_update_checking">अपडेट जांचे जा रहे हैं…</string>
     <string name="about_update_details_format">वर्तमान %1$s → नवीनतम %2$s</string>
-    <string name="about_update_fdroid_note">अपडेट F-Droid के माध्यम से मिलते हैं</string>
+    <string name="about_update_source_note">अपडेट GitHub पर प्रकाशित होते हैं</string>
     <string name="about_upstream">Fud AI पर आधारित (मूल प्रोजेक्ट)</string>
     <string name="about_version_format">संस्करण %1$s</string>
     <string name="action_advanced">उन्नत</string>

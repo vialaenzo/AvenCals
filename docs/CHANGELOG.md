@@ -1,8 +1,6 @@
 # Changelog
 
-All notable changes to Chompass are documented here.
-
-Style: entries follow the release-text style guide (maintainer-local, not published; user-visible first, no internals). The version section is pasted verbatim onto the Codeberg release.
+This is the history of [Chompass](https://codeberg.org/fitguy/Chompass), which AvenCals is based on, kept as it was up to 6.3.1. AvenCals changes are described in its merged [pull requests](https://github.com/vialaenzo/AvenCals/pulls?q=is%3Apr+is%3Amerged) and [GitHub releases](https://github.com/vialaenzo/AvenCals/releases).
 
 ## [Unreleased]
 

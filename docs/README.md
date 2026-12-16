@@ -1,8 +1,8 @@
-# Chompass docs index
+# AvenCals docs index
 
-Landing page for `docs/`. Shipped-work record lives in
-[`docs/CHANGELOG.md`](CHANGELOG.md): **always check it before asking "did this
-ship?"**. Cross-app parity matrix: [`docs/PARITY.md`](PARITY.md); wire schemas in
+Landing page for `docs/`. AvenCals changes are recorded in its merged pull
+requests; [`CHANGELOG.md`](CHANGELOG.md) is the Chompass history up to 6.3.1,
+which AvenCals is based on. Cross-app parity matrix: [`docs/PARITY.md`](PARITY.md); wire schemas in
 [`contracts/`](../contracts/); golden fixtures in [`testdata/parity/`](../testdata/parity/).
 
 ## Doc status convention
@@ -29,11 +29,9 @@ status is missing or stale, fix it (release checklist).
 |-----|----------|
 | [`DEVELOPMENT.md`](DEVELOPMENT.md) | devenv/Nix setup, SDK, first-time build, device testing (adb over Wi-Fi, Maestro) |
 | [`AI_POLICY.md`](AI_POLICY.md) | AI use policy: maintainer-authored, human-reviewed commits; product AI is opt-in |
-| [`RELEASE.md`](RELEASE.md) | Tag/publish runbook, token split, quota policy |
-| [`DISTRIBUTION.md`](DISTRIBUTION.md) | Single F-Droid/Codeberg build; `play` flavor disabled |
-| [`FDROID_SUBMISSION.md`](FDROID_SUBMISSION.md) | F-Droid listing (`app.chompass`): keep [`fdroid/app.chompass.yml`](fdroid/app.chompass.yml) in sync |
-| [`fdroid/`](fdroid/) | F-Droid build metadata (`app.chompass.yml`), mirror of the live listing |
-| [`screenshots/`](screenshots/) | Published feature screenshots (real-device captures; README, dark only) |
+| [`RELEASE.md`](RELEASE.md) | How a merge becomes a GitHub release; signing key; PWA deploy |
+| [`DISTRIBUTION.md`](DISTRIBUTION.md) | Single build on GitHub releases; packages; update check |
+| [`screenshots/`](screenshots/) | Chompass feature screenshots (real-device captures, dark only); not yet recaptured for AvenCals |
 
 ## Design & current state (read the Status line first)
 
