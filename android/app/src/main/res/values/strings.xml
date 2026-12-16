@@ -3287,4 +3287,10 @@
         <item quantity="one">Protein: %1$d g a day, target reached %2$d of %3$d days</item>
         <item quantity="other">Protein: %1$d g a day, target reached %2$d of %3$d days</item>
     </plurals>
+    <!-- AvenCals « Bilan »: Monday notification with the week's key figures -->
+    <string name="notif_review_title">Your week in review</string>
+    <string name="notif_review_weight_kg" translatable="false">%1$s kg</string>
+    <string name="notif_review_weight_lbs" translatable="false">%1$s lbs</string>
+    <string name="notif_review_kcal">%1$s kcal/day</string>
+    <string name="notif_review_steps">%1$s steps/day</string>
 </resources>
