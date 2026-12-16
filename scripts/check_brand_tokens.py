@@ -273,47 +273,27 @@ def main() -> int:
     # --- wordmark tokens ---------------------------------------------------
     # The wordmark numbers are duplicated by hand across Kotlin, the PWA and
     # the site; these checks keep them identical.
-    light_mix = kotlin_float(wordmark_src, "WordmarkTailMixLight")
-    dark_mix = kotlin_float(wordmark_src, "WordmarkTailMixDark")
-    if light_mix is None:
-        failures.append("ChompassMark.WordmarkTailMixLight: missing")
-    if dark_mix is None:
-        failures.append("ChompassMark.WordmarkTailMixDark: missing")
-    if light_mix is not None and dark_mix is not None:
-        def keep(mix: float) -> str:
-            return f"{100 - mix * 100:g}%"
+    # « cals » is the fixed brand peach on both platforms: Kotlin Peach300 / Peach700
+    # (pinned above as --brand-peach), the PWA's .wordmark__tail reads that token.
+    if "BrandPalette.Peach300 else BrandPalette.Peach700" not in wordmark_src:
+        failures.append("ChompassWordmark: « cals » is not Peach300 (dark) / Peach700 (light)")
+    expect_token(
+        "PWA .wordmark__tail color",
+        css_decl(pwa_css, ".wordmark__tail", "color"),
+        "var(--brand-peach)",
+    )
 
-        expect_token(
-            "PWA --wordmark-tail-keep (dark)",
-            css_root_value(pwa_css, ":root", "wordmark-tail-keep"),
-            keep(dark_mix),
-        )
-        wordmark_light_blocks = css_blocks(pwa_css, ':root:not([data-theme="dark"])') + css_blocks(
-            pwa_css, ':root[data-theme="light"]'
-        )
-        for index, body in enumerate(wordmark_light_blocks, start=1):
+    gap = kotlin_float(wordmark_src, "WordmarkSplitGap")
+    if gap is None:
+        failures.append("ChompassMark.WordmarkSplitGap: missing")
+    elif gap:
+        expected_gap = f"{gap:g}em"
+        for label, css in (("PWA", pwa_css), ("site", site_css)):
             expect_token(
-                f"PWA light block {index} --wordmark-tail-keep",
-                css_value(body, "wordmark-tail-keep"),
-                keep(light_mix),
+                f"{label} .wordmark__tail margin-left",
+                css_decl(css, ".wordmark__tail", "margin-left"),
+                expected_gap,
             )
-        site_tail = css_decl(site_css, ".wordmark__tail", "color")
-        if site_tail is None:
-            failures.append("site .wordmark__tail color: not found")
-        elif keep(dark_mix) not in site_tail:
-            failures.append(f"site .wordmark__tail: {site_tail} != a {keep(dark_mix)} keep")
-
-        gap = kotlin_float(wordmark_src, "WordmarkSplitGap")
-        if gap is None:
-            failures.append("ChompassMark.WordmarkSplitGap: missing")
-        elif gap:
-            expected_gap = f"{gap:g}em"
-            for label, css in (("PWA", pwa_css), ("site", site_css)):
-                expect_token(
-                    f"{label} .wordmark__tail margin-left",
-                    css_decl(css, ".wordmark__tail", "margin-left"),
-                    expected_gap,
-                )
 
     if failures:
         print("Brand token check FAILED:", file=sys.stderr)
