@@ -532,6 +532,7 @@ export const profile = {
  * @property {"gramsOnly"|"heuristic"|"aiCall"} [servingUnitInferenceMode] How to fill non-gram units when AI omits them
  * @property {Array<{id: string, date: string, name: string, calories: number}>} [manualActiveEntries] Local-only active burn logs
  * @property {import('./health-activity.js').HealthActivityRow[]} [healthActivityDays] AvenCals: phone's Health Connect days from sync 1.7
+ * @property {import('./weekly-review.js').WeeklyReviewRow[]} [weeklyReviews] AvenCals: phone's weekly reviews from sync 1.8
  * @property {boolean} [showFasting] Optional local-only intermittent-fasting timer (off by default)
  * @property {number} [fastingGoalHours] Goal fast length in hours; 16 by default (16:8 protocol), 0 = no goal
  * @property {number} [fastingEatHours] Eating-window length in hours; 8 by default (16:8 protocol), 0 = not configured
