@@ -6833,6 +6833,12 @@ body.camera-open {
   font-variant-numeric: tabular-nums;
 }
 
+.brand-lockup__credit {
+  margin: 0;
+  font-size: var(--t-caption-size);
+  color: var(--on-surface-variant);
+}
+
 /* —— Reduced motion —— */
 @media (prefers-reduced-motion: reduce) {
   *,

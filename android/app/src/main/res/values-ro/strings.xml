@@ -553,9 +553,9 @@
     <string name="about_report_issue">Raportează o problemă</string>
     <string name="about_request_feature">Solicită o funcție</string>
     <string name="about_privacy">Politica de confidențialitate</string>
-    <string name="about_made_by">Chompass de fitguy</string>
+    <string name="about_made_by">AvenCals, bazat pe Chompass de fitguy</string>
     <string name="about_with_care">Bazat pe Fud AI de Apoorv Darshan</string>
-    <string name="about_share_message">Îmi urmăresc mesele cu AvenCals, un fork fără reclame al Fud AI. Fă o poză, spune-o sau tasteaz-o, iar AI înregistrează caloriile. Open source, iar datele rămân pe dispozitivul tău.\n\nSursă: https://codeberg.org/fitguy/chompass</string>
+    <string name="about_share_message">Îmi urmăresc mesele cu AvenCals, un fork fără reclame al Fud AI. Fă o poză, spune-o sau tasteaz-o, iar AI înregistrează caloriile. Open source, iar datele rămân pe dispozitivul tău.\n\nSursă: https://github.com/vialaenzo/AvenCals</string>
     <string name="about_share_chooser">Distribuie AvenCals</string>
 
     <!-- Notifications -->
@@ -745,7 +745,7 @@
     <string name="about_app_version">Versiunea aplicației</string>
     <string name="about_asset_credits">Cod deschis și resurse</string>
     <string name="about_check_updates">Verifică actualizări</string>
-    <string name="about_donate">Cumpără-mi un iaurt</string>
+    <string name="about_donate">Cumpără-i un iaurt lui fitguy</string>
     <string name="about_update_action">Actualizează</string>
     <string name="about_update_available">Actualizare disponibilă</string>
     <string name="about_update_checking">Se verifică actualizările…</string>
@@ -1146,7 +1146,7 @@
     <string name="import_diary_malformed">JSON nevalid: %1$s</string>
     <string name="import_diary_success_count">Importate %1$d înregistrări de mâncare.</string>
     <string name="import_diary_title">Importă jurnalul alimentar (JSON)</string>
-    <string name="import_diary_unsupported">Fișier de jurnal nesuportat: %1$s. Folosește JSON versiunea 1.0 sau 1.1 din Fud AI, NoFUD sau Chompass.</string>
+    <string name="import_diary_unsupported">Fișier de jurnal nesuportat: %1$s. Folosește JSON versiunea 1.0 sau 1.1 din Fud AI, NoFUD sau AvenCals.</string>
     <string name="import_note">Se adaugă la jurnalul tău cu nutrienții exacti ai expeditorului. Nicio fotografie inclusă.</string>
     <string name="import_sync_failed">Importul sincronizării a eșuat: %1$s</string>
     <string name="import_sync_success">Documentul de sincronizare a fost importat.</string>

@@ -579,7 +579,7 @@
     <string name="about_request_feature">기능 요청</string>
     <string name="about_privacy">개인정보 처리방침</string>
     <string name="about_with_care">Apoorv Darshan의 Fud AI 기반</string>
-    <string name="about_share_message">AvenCals로 식사를 기록하고 있어요. Fud AI의 광고 없는 포크예요. 사진을 찍거나 말하거나 입력하면 AI가 칼로리를 기록해 줘요. 오픈소스이고, 데이터는 기기에 남아요.\n\n출처: https://codeberg.org/fitguy/chompass</string>
+    <string name="about_share_message">AvenCals로 식사를 기록하고 있어요. Fud AI의 광고 없는 포크예요. 사진을 찍거나 말하거나 입력하면 AI가 칼로리를 기록해 줘요. 오픈소스이고, 데이터는 기기에 남아요.\n\n출처: https://github.com/vialaenzo/AvenCals</string>
     <string name="about_share_chooser">AvenCals 공유</string>
 
     <!-- Notifications -->
@@ -769,7 +769,7 @@
     <string name="about_app_version">앱 버전</string>
     <string name="about_asset_credits">오픈소스 및 에셋</string>
     <string name="about_check_updates">업데이트 확인</string>
-    <string name="about_donate">요구르트 한 개 사주기</string>
+    <string name="about_donate">fitguy에게 요구르트 사주기</string>
     <string name="about_update_action">업데이트</string>
     <string name="about_update_available">업데이트 사용 가능</string>
     <string name="about_update_checking">업데이트 확인 중…</string>
@@ -1145,13 +1145,13 @@
     <string name="import_body_metrics_success">체중 %1$d개, 체지방 %2$d개, 측정 %3$d개를 가져왔어요.</string>
     <string name="import_body_metrics_success_composition">체중계 지표 %1$d개도 가져왔어요.</string>
     <string name="import_body_metrics_title">체중 및 신체 데이터 가져오기</string>
-    <string name="import_body_metrics_unsupported">지원되지 않는 파일이에요. 지원: Chompass JSON/CSV, openScale CSV, 일반 체중 CSV.</string>
+    <string name="import_body_metrics_unsupported">지원되지 않는 파일이에요. 지원: AvenCals JSON/CSV, openScale CSV, 일반 체중 CSV.</string>
     <string name="import_diary_empty">이 파일에는 가져올 일기 기록이 없어요.</string>
     <string name="import_diary_failed">가져오기 실패: %1$s</string>
     <string name="import_diary_malformed">잘못된 JSON: %1$s</string>
     <string name="import_diary_success_count">음식 기록 %1$d개를 가져왔어요.</string>
     <string name="import_diary_title">음식 일기 가져오기(JSON)</string>
-    <string name="import_diary_unsupported">지원되지 않는 일기 파일: %1$s. Fud AI, NoFUD 또는 Chompass의 JSON 1.0 또는 1.1 버전을 사용하세요.</string>
+    <string name="import_diary_unsupported">지원되지 않는 일기 파일: %1$s. Fud AI, NoFUD 또는 AvenCals의 JSON 1.0 또는 1.1 버전을 사용하세요.</string>
     <string name="import_note">보낸 사람과 동일한 정확한 영양 데이터로 내 기록에 추가돼요. 사진은 포함되지 않아요.</string>
     <string name="import_sync_failed">동기화 가져오기 실패: %1$s</string>
     <string name="import_sync_success">동기화 문서를 가져왔어요.</string>
@@ -1912,7 +1912,7 @@
         <item quantity="one">공유 식사 추가</item>
         <item quantity="other">공유 식사 %1$d개 추가</item>
     </plurals>
-    <string name="about_made_by">Chompass, 제작 fitguy</string>
+    <string name="about_made_by">AvenCals, fitguy의 Chompass 기반</string>
     <string name="settings_custom_url_placeholder">https://dangsin-ui-endpoint.com/v1</string>
     <string name="speech_key_placeholder_deepgram">토큰 당신의-deepgram-키</string>
     <string name="fasting">단식</string>

@@ -548,9 +548,9 @@
     <string name="about_report_issue">Probleem melden</string>
     <string name="about_request_feature">Functie aanvragen</string>
     <string name="about_privacy">Privacybeleid</string>
-    <string name="about_made_by">Chompass door fitguy</string>
+    <string name="about_made_by">AvenCals, gebaseerd op Chompass door fitguy</string>
     <string name="about_with_care">Gebaseerd op Fud AI door Apoorv Darshan</string>
-    <string name="about_share_message">Ik houd mijn maaltijden bij met AvenCals, een advertentievrije fork van Fud AI. Maak een foto, spreek het in of typ het, en de AI logt de calorieën. Open source, en je gegevens blijven op je apparaat.\n\nBron: https://codeberg.org/fitguy/chompass</string>
+    <string name="about_share_message">Ik houd mijn maaltijden bij met AvenCals, een advertentievrije fork van Fud AI. Maak een foto, spreek het in of typ het, en de AI logt de calorieën. Open source, en je gegevens blijven op je apparaat.\n\nBron: https://github.com/vialaenzo/AvenCals</string>
     <string name="about_share_chooser">AvenCals delen</string>
 
     <!-- Notifications -->
@@ -740,7 +740,7 @@
     <string name="about_app_version">Appversie</string>
     <string name="about_asset_credits">Open source en assets</string>
     <string name="about_check_updates">Controleer op updates</string>
-    <string name="about_donate">Trakteer me op een yoghurt</string>
+    <string name="about_donate">Trakteer fitguy op een yoghurt</string>
     <string name="about_update_action">Bijwerken</string>
     <string name="about_update_available">Update beschikbaar</string>
     <string name="about_update_checking">Updates controleren…</string>
@@ -1118,13 +1118,13 @@
     <string name="import_body_metrics_success">%1$d gewichts-, %2$d vet- en %3$d meetitems geïmporteerd.</string>
     <string name="import_body_metrics_success_composition">Ook %1$d waalmetingen geïmporteerd.</string>
     <string name="import_body_metrics_title">Gewicht en lichaamsgegevens importeren</string>
-    <string name="import_body_metrics_unsupported">Niet-ondersteund bestand. Ondersteund: Chompass JSON/CSV, openScale CSV of een algemene gewichts-CSV.</string>
+    <string name="import_body_metrics_unsupported">Niet-ondersteund bestand. Ondersteund: AvenCals JSON/CSV, openScale CSV of een algemene gewichts-CSV.</string>
     <string name="import_diary_empty">Dit bestand bevat geen dagboekitems om te importeren.</string>
     <string name="import_diary_failed">Importeren mislukt: %1$s</string>
     <string name="import_diary_malformed">Ongeldige JSON: %1$s</string>
     <string name="import_diary_success_count">%1$d voedingsitems geïmporteerd.</string>
     <string name="import_diary_title">Voedingsdagboek importeren (JSON)</string>
-    <string name="import_diary_unsupported">Niet-ondersteund dagboekbestand: %1$s. Gebruik JSON-versie 1.0 of 1.1 van Fud AI, NoFUD of Chompass.</string>
+    <string name="import_diary_unsupported">Niet-ondersteund dagboekbestand: %1$s. Gebruik JSON-versie 1.0 of 1.1 van Fud AI, NoFUD of AvenCals.</string>
     <string name="import_note">Wordt aan je logboek toegevoegd met de exacte voedingswaarden van de afzender. Geen foto inbegrepen.</string>
     <string name="import_sync_failed">Sync-import mislukt: %1$s</string>
     <string name="import_sync_success">Sync-document geïmporteerd.</string>

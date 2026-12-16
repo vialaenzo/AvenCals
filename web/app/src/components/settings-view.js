@@ -2243,6 +2243,7 @@ export class SettingsView extends HTMLElement {
         ${brandWordmark()}
         <p class="brand-lockup__tagline">${t("settings.about.brand_tagline")}</p>
         <p class="brand-lockup__version">v${APP_VERSION}</p>
+        <p class="brand-lockup__credit">${escapeHtml(t("settings.about.made_by"))}</p>
       </div>
       <div class="card">
         <p style="margin:0 0 0.6rem;">${t("settings.about.intro")}</p>

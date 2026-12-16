@@ -1335,10 +1335,10 @@
     <string name="about_report_issue">Zgłoś problem</string>
     <string name="about_request_feature">Zaproponuj funkcję</string>
     <string name="about_privacy">Polityka prywatności</string>
-    <string name="about_donate">Kup mi jogurt</string>
-    <string name="about_made_by">Chompass autorstwa fitguy</string>
+    <string name="about_donate">Kup fitguy jogurt</string>
+    <string name="about_made_by">AvenCals, oparty na Chompass autorstwa fitguy</string>
     <string name="about_with_care">Na bazie Fud AI autorstwa Apoorv Darshan</string>
-    <string name="about_share_message">Śledzę posiłki w AvenCals, darmowym (bez reklam) forku Fud AI. Zrób zdjęcie, powiedz lub wpisz, a AI zapisze kalorie. Open source, a dane zostają na Twoim urządzeniu.\n\nŹródło: https://codeberg.org/fitguy/chompass</string>
+    <string name="about_share_message">Śledzę posiłki w AvenCals, darmowym (bez reklam) forku Fud AI. Zrób zdjęcie, powiedz lub wpisz, a AI zapisze kalorie. Open source, a dane zostają na Twoim urządzeniu.\n\nŹródło: https://github.com/vialaenzo/AvenCals</string>
     <string name="about_share_chooser">Udostępnij AvenCals</string>
 
     <!-- Notifications -->
@@ -1446,7 +1446,7 @@
     <string name="import_diary_title">Importuj dziennik jedzenia JSON</string>
     <string name="import_diary_success_count">Zaimportowano wpisów: %1$d.</string>
     <string name="import_diary_empty">Ten plik nie zawiera wpisów dziennika do importu.</string>
-    <string name="import_diary_unsupported">Nieobsługiwany plik dziennika: %1$s. Użyj formatu JSON 1.0 lub 1.1 z Fud AI, NoFUD lub Chompass.</string>
+    <string name="import_diary_unsupported">Nieobsługiwany plik dziennika: %1$s. Użyj formatu JSON 1.0 lub 1.1 z Fud AI, NoFUD lub AvenCals.</string>
     <string name="import_diary_malformed">Nieprawidłowy JSON: %1$s</string>
     <string name="import_diary_failed">Import nie powiódł się: %1$s</string>
     <string name="export_range">Zakres</string>

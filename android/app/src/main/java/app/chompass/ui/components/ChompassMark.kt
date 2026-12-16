@@ -382,12 +382,12 @@ private const val WordmarkTailMixLight = 0.035f
 private const val WordmarkTailMixDark = 0.07f
 private const val WordmarkSplitGap = 0.045f
 
-/** Compose's inline placeholder rides above the baseline, while the site's
- *  bitten-o SVG box sits on it, so the drawn "o" reads ~3 px high at 26 sp.
- *  Drop the path by this many wordmark units (1 unit = 0.01 em) to put its ink
- *  bottom on the baseline like the site. */
-private const val BittenOBaselineDrop = 5f
 
+/**
+ * The « avencals » wordmark: the same type, tracking and peach-tinted tail as the
+ * original bitten-"o" wordmark, split after « aven ». A zero-width non-joiner keeps
+ * TalkBack reading one word.
+ */
 @Composable
 fun ChompassWordmark(
     modifier: Modifier = Modifier,
@@ -397,26 +397,18 @@ fun ChompassWordmark(
     val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
     val biteColor = if (dark) BrandPalette.Peach300 else BrandPalette.Peach700
     val tailColor = lerp(color, biteColor, if (dark) WordmarkTailMixDark else WordmarkTailMixLight)
-    val biteId = "chompass-bite"
-    val gapId = "chompass-split"
+    val gapId = "wordmark-split"
     val text = remember(tailColor) {
         buildAnnotatedString {
-            append("ch")
-            appendInlineContent(biteId, "o")
-            append("mp")
-            // Compose rejects an empty alternateText; a ZWNJ is silent in TalkBack
-            // and keeps the spoken name "Chompass" (no word break at the seam).
+            append("aven")
             appendInlineContent(gapId, "\u200C")
-            withStyle(SpanStyle(color = tailColor)) { append("ass") }
+            withStyle(SpanStyle(color = tailColor)) { append("cals") }
         }
-    }
-    val bitePath = remember {
-        PathParser().parsePathString(ChompassMarkGeometry.BittenO).toPath()
     }
 
     Text(
         text = text,
-        modifier = modifier,
+        modifier = modifier.semantics { contentDescription = "AvenCals" },
         color = color,
         style = MaterialTheme.typography.headlineMedium.copy(
             fontWeight = FontWeight.SemiBold,
@@ -424,34 +416,7 @@ fun ChompassWordmark(
             letterSpacing = (-0.035).em,
         ),
         inlineContent = mapOf(
-            biteId to InlineTextContent(
-                // Square box like the study's 60-unit viewBox (CSS: .58em wide,
-                // baseline-anchored); a taller box left the glyph riding high.
-                placeholder = Placeholder(
-                    width = 0.60.em,
-                    height = 0.60.em,
-                    placeholderVerticalAlign = VerticalAlign.AboveBaseline,
-                ),
-            ) {
-                Canvas(Modifier.fillMaxSize()) {
-                    val unit = size.minDimension / ChompassMarkGeometry.BittenOBox
-                    scale(unit, unit, pivot = Offset.Zero) {
-                        translate(top = BittenOBaselineDrop) {
-                            drawPath(
-                                path = bitePath,
-                                color = biteColor,
-                                style = Stroke(
-                                    width = ChompassMarkGeometry.BittenOStroke,
-                                    cap = StrokeCap.Round,
-                                    join = StrokeJoin.Round,
-                                ),
-                            )
-                        }
-                    }
-                }
-            },
             gapId to InlineTextContent(
-                // Width only: an empty alt keeps the spoken name "Chompass".
                 placeholder = Placeholder(
                     width = WordmarkSplitGap.em,
                     height = 0.1.em,

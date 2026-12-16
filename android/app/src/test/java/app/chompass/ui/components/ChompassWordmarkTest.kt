@@ -32,6 +32,6 @@ class ChompassWordmarkTest {
                 ChompassWordmark(fontSize = 26.sp)
             }
         }
-        composeRule.onNodeWithText("chomp", substring = true).assertExists()
+        composeRule.onNodeWithText("aven", substring = true).assertExists()
     }
 }
