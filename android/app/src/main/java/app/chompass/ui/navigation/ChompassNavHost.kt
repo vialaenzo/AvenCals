@@ -56,6 +56,7 @@ import app.chompass.ui.home.PlanWeekScreen
 import app.chompass.ui.onboarding.OnboardingScreen
 import app.chompass.ui.progress.BodyMeasurementsScreen
 import app.chompass.ui.progress.ProgressScreen
+import app.chompass.ui.review.ReviewScreen
 import app.chompass.ui.settings.AiSettingsScreen
 import app.chompass.ui.settings.AppSettingsScreen
 import app.chompass.ui.settings.CalculationMethodsScreen
@@ -295,7 +296,7 @@ fun ChompassNavHost(
             Modifier
                 .fillMaxSize()
                 .bottomBarHazeSource(bottomBarHaze)
-                // Swipe between Home, Progress and Settings; only where the
+                // Swipe between Home, Progress, Review and Settings; only where the
                 // bar shows, so pushed screens and onboarding keep still.
                 .tabSwipe(enabled = showTabs, onSwipe = onTabSwipe)
         ) {
@@ -385,6 +386,12 @@ fun ChompassNavHost(
                 }
                 composable(ChompassRoutes.PROGRESS_PHOTOS_CAPTURE) {
                     ProgressPhotosScreen(container = container, autoCapture = true, onBack = { nav.popBackStack() })
+                }
+                composable(ChompassRoutes.REVIEW) {
+                    ReviewScreen(
+                        container = container,
+                        onOpenPhotos = { nav.navigate(ChompassRoutes.PROGRESS_PHOTOS) { launchSingleTop = true } },
+                    )
                 }
                 composable(ChompassRoutes.SETTINGS) { SettingsScreen(container = container, nav = nav) }
                 composable(ChompassRoutes.SETTINGS_PERSONAL) {
