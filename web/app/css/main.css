@@ -7,11 +7,7 @@
   /* Brand mark on the plum ground: the study's Ripened *glow* variant. These
      are logo values, pinned by scripts/check_brand_tokens.py, not UI roles. */
   --brand-peach: #ffb994;
-  --mark-ring: url(#cp-mark-ripened-glow);
-  --mark-needle-a: #fff6ec;
-  --mark-needle-b: #ffc9a8;
-  --mark-hub: var(--surface);
-  --mark-pin: #fff6ec;
+  --mark-paint: url(#cp-mark-ripened-glow);
   /* Radii, spaces, sizes, state opacities, glass and motion come from
      tokens.css (--radius-*, --space-*, --size-*, --opacity-*, --glass-*,
      --duration-*, --easing-*). Screen cards read --radius-card: radius-xl
@@ -45,22 +41,14 @@
   :root:not([data-theme="dark"]) {
     --brand-peach: #c44428;
     /* Brand mark on cream: the study's Ripened light variant. */
-    --mark-ring: url(#cp-mark-ripened-light);
-    --mark-needle-a: #1c131a;
-    --mark-needle-b: #4a3346;
-    --mark-hub: var(--surface);
-    --mark-pin: #1c131a;
+    --mark-paint: url(#cp-mark-ripened-light);
   }
 }
 
 :root[data-theme="light"] {
   --brand-peach: #c44428;
   /* Brand mark on cream: the study's Ripened light variant. */
-  --mark-ring: url(#cp-mark-ripened-light);
-  --mark-needle-a: #1c131a;
-  --mark-needle-b: #4a3346;
-  --mark-hub: var(--surface);
-  --mark-pin: #1c131a;
+  --mark-paint: url(#cp-mark-ripened-light);
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -6710,9 +6698,10 @@ body.camera-open {
 }
 
 /* —— Brand mark ————————————————————————————————————————————————
-   The study's mark, motion and wordmark (docs/brand/logo-system.html). The
-   palette lives in the theme tokens above: Ripened on cream, RipenedGlow on
-   plum, so `stroke`/`fill` follow the ground without a second markup path. */
+   « C qui devient A »: one stroke draws the C up into the A, the crossbar
+   closes it. The paint lives in the theme tokens above: Ripened on cream,
+   RipenedGlow on plum, so `stroke` follows the ground without a second
+   markup path. */
 .brand-mark {
   display: block;
   width: var(--mark-size, 120px);
@@ -6720,83 +6709,39 @@ body.camera-open {
   overflow: visible;
 }
 
-.brand-mark__ring {
+.brand-mark__stroke,
+.brand-mark__bar {
   fill: none;
-  stroke: var(--mark-ring);
-  stroke-width: 16;
+  stroke: var(--mark-paint);
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+.brand-mark__stroke { stroke-width: 24; }
+.brand-mark__bar { stroke-width: 18; }
 
-.brand-mark__needle-a { fill: var(--mark-needle-a); }
-.brand-mark__needle-b { fill: var(--mark-needle-b); }
-.brand-mark__hub { fill: var(--mark-hub); }
-.brand-mark__pin { fill: var(--mark-pin); }
-
-.brand-mark__dial,
-.brand-mark__sway,
-.brand-mark__needle { transform-box: view-box; }
-.brand-mark__dial { transform-origin: 142px 56px; }
-.brand-mark__sway,
-.brand-mark__needle { transform-origin: 100px 100px; }
-
-/* The study's 1.6 s intro, then the idle loop. */
+/* First run: the stroke draws, then the crossbar; then the idle float. */
 @keyframes cp-mark-draw { from { stroke-dashoffset: 1 } to { stroke-dashoffset: 0 } }
-@keyframes cp-mark-needle {
-  0% { transform: rotate(-1080deg) } 55% { transform: rotate(26deg) }
-  70% { transform: rotate(-11deg) } 82% { transform: rotate(5deg) }
-  92% { transform: rotate(-2deg) } 100% { transform: rotate(0deg) }
-}
-@keyframes cp-mark-chomp {
-  0% { transform: scale(1, 1) } 22% { transform: scale(.955, 1.042) }
-  50% { transform: scale(1.028, .976) } 74% { transform: scale(.993, 1.006) }
-  100% { transform: scale(1, 1) }
-}
-@keyframes cp-mark-ring-pulse {
-  0% { stroke-width: 16 } 30% { stroke-width: 18.4 }
-  62% { stroke-width: 15.2 } 100% { stroke-width: 16 }
-}
-@keyframes cp-mark-sway {
-  0%, 100% { transform: rotate(0deg) } 28% { transform: rotate(2.4deg) }
-  62% { transform: rotate(-2.1deg) }
-}
 @keyframes cp-mark-in { from { opacity: 0 } to { opacity: 1 } }
 @keyframes cp-mark-float {
   0%, 100% { transform: translateY(0) } 50% { transform: translateY(-4px) }
 }
 
-.brand-mark--intro .brand-mark__ring {
+.brand-mark--intro .brand-mark__stroke,
+.brand-mark--intro .brand-mark__bar {
   stroke-dasharray: 1;
   stroke-dashoffset: 1;
-  animation:
-    cp-mark-draw .9s cubic-bezier(.65, 0, .35, 1) .12s both,
-    cp-mark-ring-pulse .55s cubic-bezier(.34, 1.56, .64, 1) 1.08s both;
 }
-.brand-mark--intro .brand-mark__needle { animation: cp-mark-needle 1.45s cubic-bezier(.22, 1, .36, 1) .18s both; }
-.brand-mark--intro .brand-mark__dial { animation: cp-mark-chomp .55s cubic-bezier(.34, 1.56, .64, 1) 1.08s both; }
-.brand-mark--intro .brand-mark__sway { animation: cp-mark-sway 7s ease-in-out 2.1s infinite; }
+.brand-mark--intro .brand-mark__stroke { animation: cp-mark-draw .9s cubic-bezier(.65, 0, .35, 1) .12s both; }
+.brand-mark--intro .brand-mark__bar { animation: cp-mark-draw .28s cubic-bezier(.22, 1, .36, 1) .94s both; }
 .brand-mark--intro { animation: cp-mark-in .45s ease both, cp-mark-float 7s ease-in-out infinite; }
-.brand-mark--idle .brand-mark__sway { animation: cp-mark-sway 7s ease-in-out infinite; }
 .brand-mark--idle { animation: cp-mark-float 7s ease-in-out infinite; }
 
-/* Bitten-"o" wordmark: the "o" is a fixed brand peach in both schemes, never
-   the accent (the study's guardrail against over-explaining the joke). */
+/* « avencals » wordmark: « cals » is a fixed brand peach in both schemes,
+   never the accent. */
 .wordmark {
   letter-spacing: -0.035em;
   font-weight: 600;
   white-space: nowrap;
-}
-.wordmark__o {
-  width: 0.58em;
-  height: 0.58em;
-  display: inline-block;
-  vertical-align: -0.012em;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 8;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  color: var(--brand-peach);
 }
 
 .wordmark__tail {
@@ -6855,15 +6800,14 @@ body.camera-open {
     transition: none !important;
   }
 
-  /* The mark starts at rest: full ring, needle on the bite, no float/sway. */
+  /* The mark starts at rest: fully drawn, no float. */
   .brand-mark,
-  .brand-mark__dial,
-  .brand-mark__needle,
-  .brand-mark__sway,
-  .brand-mark__ring {
+  .brand-mark__stroke,
+  .brand-mark__bar {
     animation: none !important;
   }
-  .brand-mark__ring { stroke-dashoffset: 0 !important; }
+  .brand-mark__stroke,
+  .brand-mark__bar { stroke-dashoffset: 0 !important; }
 }
 
 /* —— Fixed bottom chrome (install banner, update toast) —— */

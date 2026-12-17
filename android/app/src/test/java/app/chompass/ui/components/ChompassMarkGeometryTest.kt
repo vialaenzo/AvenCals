@@ -3,14 +3,16 @@ package app.chompass.ui.components
 import android.app.Application
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.vector.PathParser
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import kotlin.math.abs
 
 /**
- * Guards the hard-coded mark geometry transcribed from `docs/brand/logo-system.html`.
+ * Guards the hard-coded mark geometry (« C qui devient A »).
  *
  * A malformed path constant is the only silent failure mode here: the Canvas would draw
  * nothing (or draw off-canvas) without any error, and the welcome intro would look like a
@@ -21,64 +23,40 @@ import org.robolectric.annotation.Config
 class ChompassMarkGeometryTest {
     private fun bounds(d: String): Rect = PathParser().parsePathString(d).toPath().getBounds()
 
+    /** Path bounds grown by half the stroke: what the round caps actually cover. */
+    private fun inked(d: String, width: Float): Rect = bounds(d).inflate(width / 2f)
+
     private fun Rect.isInsideBox() =
         left >= 0f && top >= 0f && right <= ChompassMarkGeometry.Box && bottom <= ChompassMarkGeometry.Box
 
     @Test
-    fun ring_isNonEmptyAndFitsTheMarkBox() {
-        val ring = bounds(ChompassMarkGeometry.Ring)
+    fun stroke_isLargeAndFitsTheMarkBox() {
+        val stroke = inked(ChompassMarkGeometry.Stroke, ChompassMarkGeometry.StrokeWidth)
 
-        assertTrue("ring is empty", ring.width > 0f && ring.height > 0f)
-        assertTrue("ring too small: $ring", ring.width > 100f && ring.height > 100f)
-        assertTrue("ring escapes the 200 box: $ring", ring.isInsideBox())
+        assertTrue("stroke too small: $stroke", stroke.width > 120f && stroke.height > 120f)
+        assertTrue("stroke escapes the 200 box: $stroke", stroke.isInsideBox())
     }
 
     @Test
-    fun needles_areNonEmptyAndInsideTheRing() {
-        val ring = bounds(ChompassMarkGeometry.Ring)
+    fun stroke_isCentredInTheBox() {
+        // Launcher tiles and the welcome disc centre the box, not the drawing: an
+        // off-centre mark would sit visibly askew in a round mask.
+        val stroke = inked(ChompassMarkGeometry.Stroke, ChompassMarkGeometry.StrokeWidth)
 
-        listOf(
-            "needleA" to ChompassMarkGeometry.NeedleA,
-            "needleB" to ChompassMarkGeometry.NeedleB,
-        ).forEach { (name, path) ->
-            val needle = bounds(path)
-            assertTrue("$name is empty", needle.width > 0f && needle.height > 0f)
-            assertTrue("$name escapes the 200 box: $needle", needle.isInsideBox())
-            assertTrue(
-                "$name reaches outside the ring: $needle vs $ring",
-                needle.left >= ring.left && needle.right <= ring.right &&
-                    needle.top >= ring.top && needle.bottom <= ring.bottom,
-            )
-        }
+        assertTrue("stroke off-centre: ${stroke.center}", abs(stroke.center.x - 100f) <= 4f && abs(stroke.center.y - 100f) <= 4f)
     }
 
     @Test
-    fun bittenO_isNonEmptyAndFitsItsWordmarkBox() {
-        // The wordmark glyph is drawn in a 60-unit box; a path that overflows it would
-        // collide with the neighbouring letters.
-        val bite = bounds(ChompassMarkGeometry.BittenO)
+    fun bar_isHorizontalAndInsideTheStroke() {
+        val stroke = bounds(ChompassMarkGeometry.Stroke)
+        val bar = bounds(ChompassMarkGeometry.Bar)
 
-        assertTrue("bitten o is empty", bite.width > 0f && bite.height > 0f)
+        assertTrue("bar is empty: $bar", bar.width > 0f)
+        assertEquals("bar is not horizontal: $bar", 0f, bar.height, 0.01f)
         assertTrue(
-            "bitten o escapes the 60 box: $bite",
-            bite.left >= 0f && bite.top >= 0f &&
-                bite.right <= ChompassMarkGeometry.BittenOBox &&
-                bite.bottom <= ChompassMarkGeometry.BittenOBox,
+            "bar reaches outside the stroke: $bar vs $stroke",
+            bar.left >= stroke.left && bar.right <= stroke.right &&
+                bar.top >= stroke.top && bar.bottom <= stroke.bottom,
         )
-    }
-
-    @Test
-    fun pivots_sitInsideTheRing() {
-        val ring = bounds(ChompassMarkGeometry.Ring)
-        listOf(
-            "needle pivot" to ChompassMarkGeometry.NeedlePivot,
-            "dial pivot" to ChompassMarkGeometry.DialPivot,
-        ).forEach { (name, pivot) ->
-            assertTrue(
-                "$name outside the ring: $pivot vs $ring",
-                pivot.x > ring.left && pivot.x < ring.right &&
-                    pivot.y > ring.top && pivot.y < ring.bottom,
-            )
-        }
     }
 }

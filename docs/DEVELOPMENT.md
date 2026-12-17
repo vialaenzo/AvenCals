@@ -131,7 +131,7 @@ locale/animation scales. See [`RELEASE.md`](RELEASE.md) § Release screenshots.
 
 ## App icon
 
-Chompass uses original launcher and splash artwork (distinct from Fud AI). The editable source is the SVG mark `scripts/assets/chompass_icon_mark.svg`. Regenerate themed variants with:
+The AvenCals mark (« C qui devient A ») is defined in `scripts/assets/build_icon_mark.py`, which writes the SVG marks in `scripts/assets/` (`chompass_icon_mark*.svg`). Regenerate the icons with:
 
 ```bash
 uv run --with pillow python scripts/generate_icons.py
@@ -144,7 +144,7 @@ Requires `resvg` on `PATH`, or `nix` so the script can run `nix shell nixpkgs#re
 - PWA icons (still pre-shaped squircles)
 - Generated brand preview `scripts/chompass_icon_master.png` (do not edit)
 
-Edit the mark SVG (or regenerate it via `uv run --with fonttools --with brotli python scripts/assets/build_icon_mark.py`, which also redraws the README banner `docs/brand/banner.svg`) before running the command. See [ASSET_CREDITS.md](ASSET_CREDITS.md).
+To change the mark, edit the geometry in `build_icon_mark.py` and run `uv run --with fonttools --with brotli python scripts/assets/build_icon_mark.py` (it also redraws the README banner `docs/brand/banner.svg` and the API 31+ splash animation) before the command above. The same path constants live in `ChompassMark.kt` (Android) and `web/app/src/lib/brand-mark.js` (PWA). See [ASSET_CREDITS.md](ASSET_CREDITS.md).
 
 ## On-device LLM
 
