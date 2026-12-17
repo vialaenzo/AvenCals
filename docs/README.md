@@ -39,7 +39,7 @@ status is missing or stale, fix it (release checklist).
 |-----|--------|
 | [`GROUNDED_ENTRY.md`](GROUNDED_ENTRY.md) | **WIP: not production**, UI off via feature flag |
 | [`ON_DEVICE_LLM.md`](ON_DEVICE_LLM.md) | Gemma on-device: production Tiers A/B behind a default-off Settings toggle |
-| [`brand/logo-system.html`](brand/logo-system.html) | **reference** for the peach/plum palette; its compass mark is the former Chompass logo, replaced by « C qui devient A » (see [`ASSET_CREDITS.md`](ASSET_CREDITS.md)) |
+| [`brand/logo-system.html`](brand/logo-system.html) | **reference** for the peach/plum palette; its compass mark is the former Chompass logo, replaced by « A en couverts » (see [`ASSET_CREDITS.md`](ASSET_CREDITS.md)) |
 
 ## Benchmarks
 

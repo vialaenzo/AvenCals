@@ -23,15 +23,27 @@
   <circle cx="-40" cy="-160" r="700" fill="url(#washFigDeep)"/>
   <circle cx="1160" cy="480" r="640" fill="url(#washFigLight)"/>
   <g transform="translate(820 -320) scale(3.6)" opacity="0.22">
-    <path d="M116.7 161A50 50 0 1 1 98.4 71.1L110 30L164 170" stroke="#8F4B78" stroke-width="24"
+    <path d="M110.6 69.7L51.2 172.6" stroke="#8F4B78" stroke-width="19"
         stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-    <path d="M92 124H146" stroke="#8F4B78" stroke-width="18"
+    <path d="M99.6 87.3L148.8 172.6" stroke="#8F4B78" stroke-width="19"
+        stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    <path d="M123.8 22.4L108 49.9Q100 63.6 110.6 69.7L134.4 28.5L110.6 69.7Q121.2 75.8 129.1 62.1L144.9 34.6" stroke="#8F4B78" stroke-width="9"
+        stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    <path d="M108.2 82.3L74.3 23.5C62.7 39.4 73 61.2 80.9 75L90.9 92.3Z" stroke="#8F4B78" stroke-width="5.5"
+        stroke-linecap="round" stroke-linejoin="round" fill="#8F4B78"/>
+    <path d="M69.3 141.3H130.7" stroke="#8F4B78" stroke-width="18"
         stroke-linecap="round" stroke-linejoin="round" fill="none"/>
   </g>
   <g transform="translate(790 20) scale(1.8)">
-    <path d="M116.7 161A50 50 0 1 1 98.4 71.1L110 30L164 170" stroke="url(#ripenedGlow)" stroke-width="24"
+    <path d="M110.6 69.7L51.2 172.6" stroke="url(#ripenedGlow)" stroke-width="19"
         stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-    <path d="M92 124H146" stroke="url(#ripenedGlow)" stroke-width="18"
+    <path d="M99.6 87.3L148.8 172.6" stroke="url(#ripenedGlow)" stroke-width="19"
+        stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    <path d="M123.8 22.4L108 49.9Q100 63.6 110.6 69.7L134.4 28.5L110.6 69.7Q121.2 75.8 129.1 62.1L144.9 34.6" stroke="url(#ripenedGlow)" stroke-width="9"
+        stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    <path d="M108.2 82.3L74.3 23.5C62.7 39.4 73 61.2 80.9 75L90.9 92.3Z" stroke="url(#ripenedGlow)" stroke-width="5.5"
+        stroke-linecap="round" stroke-linejoin="round" fill="url(#ripenedGlow)"/>
+    <path d="M69.3 141.3H130.7" stroke="url(#ripenedGlow)" stroke-width="18"
         stroke-linecap="round" stroke-linejoin="round" fill="none"/>
   </g>
     <g transform="translate(96 196) scale(0.028 -0.028)">

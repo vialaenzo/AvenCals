@@ -6698,10 +6698,11 @@ body.camera-open {
 }
 
 /* —— Brand mark ————————————————————————————————————————————————
-   « C qui devient A »: one stroke draws the C up into the A, the crossbar
-   closes it. The paint lives in the theme tokens above: Ripened on cream,
-   RipenedGlow on plum, so `stroke` follows the ground without a second
-   markup path. */
+   « A en couverts »: a fork and a knife cross and spread into the legs of an
+   A, the crossbar closes it. The paint lives in the theme tokens above:
+   Ripened on cream, RipenedGlow on plum, so `stroke` and the blade's `fill`
+   follow the ground without a second markup path. Stroke widths are set on
+   the paths (brand-mark.js). */
 .brand-mark {
   display: block;
   width: var(--mark-size, 120px);
@@ -6709,29 +6710,35 @@ body.camera-open {
   overflow: visible;
 }
 
-.brand-mark__stroke,
+.brand-mark__leg,
 .brand-mark__bar {
   fill: none;
   stroke: var(--mark-paint);
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.brand-mark__stroke { stroke-width: 24; }
-.brand-mark__bar { stroke-width: 18; }
+.brand-mark__blade { fill: var(--mark-paint); }
 
-/* First run: the stroke draws, then the crossbar; then the idle float. */
+/* First run: the fork and the knife draw (the blade fills as it draws), then
+   the crossbar; then the idle float. */
 @keyframes cp-mark-draw { from { stroke-dashoffset: 1 } to { stroke-dashoffset: 0 } }
+@keyframes cp-mark-fill { from { fill-opacity: 0 } to { fill-opacity: 1 } }
 @keyframes cp-mark-in { from { opacity: 0 } to { opacity: 1 } }
 @keyframes cp-mark-float {
   0%, 100% { transform: translateY(0) } 50% { transform: translateY(-4px) }
 }
 
-.brand-mark--intro .brand-mark__stroke,
+.brand-mark--intro .brand-mark__leg,
 .brand-mark--intro .brand-mark__bar {
   stroke-dasharray: 1;
   stroke-dashoffset: 1;
 }
-.brand-mark--intro .brand-mark__stroke { animation: cp-mark-draw .9s cubic-bezier(.65, 0, .35, 1) .12s both; }
+.brand-mark--intro .brand-mark__leg { animation: cp-mark-draw .9s cubic-bezier(.65, 0, .35, 1) .12s both; }
+.brand-mark--intro .brand-mark__blade {
+  animation:
+    cp-mark-draw .9s cubic-bezier(.65, 0, .35, 1) .12s both,
+    cp-mark-fill .9s cubic-bezier(.65, 0, .35, 1) .12s both;
+}
 .brand-mark--intro .brand-mark__bar { animation: cp-mark-draw .28s cubic-bezier(.22, 1, .36, 1) .94s both; }
 .brand-mark--intro { animation: cp-mark-in .45s ease both, cp-mark-float 7s ease-in-out infinite; }
 .brand-mark--idle { animation: cp-mark-float 7s ease-in-out infinite; }
@@ -6802,11 +6809,11 @@ body.camera-open {
 
   /* The mark starts at rest: fully drawn, no float. */
   .brand-mark,
-  .brand-mark__stroke,
+  .brand-mark__leg,
   .brand-mark__bar {
     animation: none !important;
   }
-  .brand-mark__stroke,
+  .brand-mark__leg,
   .brand-mark__bar { stroke-dashoffset: 0 !important; }
 }
 

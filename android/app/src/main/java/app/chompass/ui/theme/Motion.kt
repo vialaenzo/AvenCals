@@ -67,16 +67,16 @@ object AppMotion {
     const val TweenPulseMs = 800
 
     // --- Brand mark intro (welcome step) -----------------------------------
-    // The stroke draws the C up into the A, then the crossbar closes the A; at rest the
-    // whole mark floats.
+    // The fork and the knife draw from the top down into the legs of the A, then the
+    // crossbar closes the A; at rest the whole mark floats.
 
-    /** Settle time before the stroke starts drawing (ms). */
+    /** Settle time before the fork and the knife start drawing (ms). */
     const val MarkIntroDelayMs = 120
 
-    /** Stroke trim-in duration (ms). */
+    /** Fork and knife trim-in duration (ms). */
     const val MarkDrawMs = 900
 
-    /** Crossbar start offset (ms): it begins as the leg lands. */
+    /** Crossbar start offset (ms): it begins as the legs land. */
     const val MarkBarDelayMs = 940
 
     /** Crossbar trim-in duration (ms). */

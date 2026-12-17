@@ -30,6 +30,7 @@ import androidx.compose.ui.graphics.PathMeasure
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Fill
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
@@ -59,8 +60,8 @@ import app.chompass.ui.theme.ChompassTraitsDefaults
 import kotlinx.coroutines.launch
 
 /**
- * The AvenCals mark, « C qui devient A »: one stroke draws a C, rises to a point and comes
- * back down as the right leg of an A; a short crossbar closes the A.
+ * The AvenCals mark, « A en couverts »: a fork and a knife cross near the top and their
+ * handles spread into the legs of an A; a short crossbar closes the A.
  *
  * The SVG emitters (`scripts/assets/build_icon_mark.py`) carry the same path constants, so
  * the launcher icon and this Canvas are the same drawing at different sizes. The palette is
@@ -70,12 +71,24 @@ internal object ChompassMarkGeometry {
     /** Coordinate box of the mark. */
     const val Box = 200f
 
-    /** The C, the A's apex and its right leg, in one stroke. */
-    const val Stroke = "M116.7 161A50 50 0 1 1 98.4 71.1L110 30L164 170"
-    const val StrokeWidth = 24f
+    /** Fork handle: the A's left leg. */
+    const val ForkHandle = "M110.6 69.7L51.2 172.6"
 
-    /** The A's crossbar, from inside the C to the leg. */
-    const val Bar = "M92 124H146"
+    /** Knife handle: the A's right leg. */
+    const val KnifeHandle = "M99.6 87.3L148.8 172.6"
+    const val HandleWidth = 19f
+
+    /** The fork's three tines, one stroke (the middle tine is traced up and back). */
+    const val ForkHead =
+        "M123.8 22.4L108 49.9Q100 63.6 110.6 69.7L134.4 28.5L110.6 69.7Q121.2 75.8 129.1 62.1L144.9 34.6"
+    const val TineWidth = 9f
+
+    /** The knife blade, filled; its outline is stroked too, which rounds the tip. */
+    const val KnifeBlade = "M108.2 82.3L74.3 23.5C62.7 39.4 73 61.2 80.9 75L90.9 92.3Z"
+    const val BladeEdgeWidth = 5.5f
+
+    /** The A's crossbar, between the two handles. */
+    const val Bar = "M69.3 141.3H130.7"
     const val BarWidth = 18f
 
     /** The gradient runs corner to corner of the 200 box. */
@@ -87,11 +100,24 @@ internal object ChompassMarkGeometry {
 private class ChompassMarkPaths {
     private fun path(d: String): Path = PathParser().parsePathString(d).toPath()
 
-    val stroke: Path = path(ChompassMarkGeometry.Stroke)
+    private fun measure(path: Path): PathMeasure = PathMeasure().apply { setPath(path, false) }
+
+    val forkHandle: Path = path(ChompassMarkGeometry.ForkHandle)
+    val knifeHandle: Path = path(ChompassMarkGeometry.KnifeHandle)
+    val forkHead: Path = path(ChompassMarkGeometry.ForkHead)
+    val knifeBlade: Path = path(ChompassMarkGeometry.KnifeBlade)
     val bar: Path = path(ChompassMarkGeometry.Bar)
-    val strokeMeasure: PathMeasure = PathMeasure().apply { setPath(stroke, false) }
-    val barMeasure: PathMeasure = PathMeasure().apply { setPath(bar, false) }
+    val forkHandleMeasure: PathMeasure = measure(forkHandle)
+    val knifeHandleMeasure: PathMeasure = measure(knifeHandle)
+    val forkHeadMeasure: PathMeasure = measure(forkHead)
+    val knifeBladeMeasure: PathMeasure = measure(knifeBlade)
+    val barMeasure: PathMeasure = measure(bar)
 }
+
+private val HandleStroke = Stroke(ChompassMarkGeometry.HandleWidth, cap = StrokeCap.Round)
+private val TineStroke = Stroke(ChompassMarkGeometry.TineWidth, cap = StrokeCap.Round, join = StrokeJoin.Round)
+private val BladeEdgeStroke = Stroke(ChompassMarkGeometry.BladeEdgeWidth, join = StrokeJoin.Round)
+private val BarStroke = Stroke(ChompassMarkGeometry.BarWidth, cap = StrokeCap.Round)
 
 @Composable
 private fun rememberMarkPaths(): ChompassMarkPaths = remember { ChompassMarkPaths() }
@@ -130,7 +156,8 @@ private fun DrawScope.drawTrimmed(
 /**
  * Draws the brand mark, optionally playing the first-run intro.
  *
- * [playIntro] fades the mark in, draws the C up into the A (900 ms) and then the crossbar.
+ * [playIntro] fades the mark in, draws the fork and the knife (900 ms; the blade fills as
+ * it draws) and then the crossbar.
  * At rest the whole mark floats on a 7 s loop. Both stop dead while the device is in
  * battery saver or animations are removed.
  */
@@ -232,22 +259,16 @@ fun ChompassMark(
         val rise = floatFraction * size.minDimension * AppMotion.MarkFloatRise
         translate(top = -rise) {
             scale(unit, unit, pivot = Offset.Zero) {
-                drawTrimmed(
-                    paths.stroke,
-                    paths.strokeMeasure,
-                    strokeProgress.value,
-                    brush,
-                    alpha,
-                    Stroke(ChompassMarkGeometry.StrokeWidth, cap = StrokeCap.Round, join = StrokeJoin.Round),
-                )
-                drawTrimmed(
-                    paths.bar,
-                    paths.barMeasure,
-                    barProgress.value,
-                    brush,
-                    alpha,
-                    Stroke(ChompassMarkGeometry.BarWidth, cap = StrokeCap.Round),
-                )
+                val legs = strokeProgress.value
+                drawTrimmed(paths.forkHandle, paths.forkHandleMeasure, legs, brush, alpha, HandleStroke)
+                drawTrimmed(paths.knifeHandle, paths.knifeHandleMeasure, legs, brush, alpha, HandleStroke)
+                drawTrimmed(paths.forkHead, paths.forkHeadMeasure, legs, brush, alpha, TineStroke)
+                // The blade fills in step with its outline, so it never pops in at the end.
+                if (legs > 0f) {
+                    drawPath(paths.knifeBlade, brush = brush, alpha = alpha * legs.coerceAtMost(1f), style = Fill)
+                }
+                drawTrimmed(paths.knifeBlade, paths.knifeBladeMeasure, legs, brush, alpha, BladeEdgeStroke)
+                drawTrimmed(paths.bar, paths.barMeasure, barProgress.value, brush, alpha, BarStroke)
             }
         }
     }
