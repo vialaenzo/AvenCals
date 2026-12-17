@@ -1,30 +1,28 @@
 #!/usr/bin/env python3
 """Emit the brand mark SVGs and the README banner from one geometry table.
 
-The geometry is transcribed from docs/brand/logo-system.html (the design study,
-which is authoritative for the mark). Everything here uses the study's 200-unit
-coordinate box:
+The AvenCals mark is « C qui devient A »: one stroke draws a C, rises to a point and
+comes back down as the right leg of an A; a short crossbar closes the A. Everything
+uses a 200-unit coordinate box:
 
-* `RING` is a 72-radius compass ring centred on (100, 100) whose stroke is bitten
-  by two 34-radius scallops between 1 and 3 o'clock — the "chomp".
-* `NEEDLE_A` / `NEEDLE_B` are the two facets of a needle whose tip sits in the
-  bite and whose pivot is the dial centre (100, 100).
-* The hub is an opaque disc over the needle, matching the ground it sits on
-  (cream on cream, plum on plum) so the pivot reads as a hole; the pin in its
-  centre keeps the needle legible.
+* `STROKE` is the C (a 50-radius arc centred on (88, 120), open to the right) followed
+  by the A's apex (110, 30) and its right leg down to (164, 170).
+* `BAR` is the A's crossbar, from inside the C to the leg.
 
-The app wordmark (« aven » + « cals ») is text in Compose (`ChompassMark.kt`)
-and the PWA; only the README banner outlines it, below.
+Both are stroked with the Ripened gradient (RipenedGlow on dark grounds), the palette
+of docs/brand/logo-system.html. The app wordmark (« aven » + « cals ») is text in
+Compose (`ChompassMark.kt`) and the PWA; only the README banner outlines it, below.
 
-It also emits the API 31+ animated splash icon (`res/drawable-v31/splash_icon.xml`), whose
-ring trims on in 400 ms; pre-31 keeps the static PNG so an old device never shows an empty ring.
+It also emits the API 31+ animated splash icon (`res/drawable-v31/splash_icon.xml`): the
+stroke draws on in 400 ms, then the crossbar; pre-31 keeps the static PNG so an old device
+never shows an empty mark.
 
 Generators that consume these files:
 
 * scripts/generate_icons.py — launcher / adaptive / PWA / splash PNGs
 * README.md — docs/brand/banner.svg
 
-Run: uv run python scripts/assets/build_icon_mark.py
+Run: uv run --with fonttools --with brotli python scripts/assets/build_icon_mark.py
 """
 
 from __future__ import annotations
@@ -35,70 +33,36 @@ ASSETS = Path(__file__).resolve().parent
 ROOT = ASSETS.parents[1]
 RES = ROOT / "android" / "app" / "src" / "main" / "res"
 
-# Splash icon: an AnimatedVectorDrawable that draws the ring on API 31+. Pre-31 keeps the
-# static PNG (drawable/splash_icon.xml), so an old device can never show an empty ring.
-SPLASH_TRIM_MS = 400
-# cp-needleIntro from the study: -1080° → 26° → -11° → 5° → -2° → 0° over 1450 ms.
-SPLASH_NEEDLE_SEGMENTS = ((797, -1080.0, 26.0), (218, 26.0, -11.0), (174, -11.0, 5.0),
-                          (145, 5.0, -2.0), (116, -2.0, 0.0))
-# cp-chomp from the study: the dial flinches about the bite at 1080 ms (start, duration, scaleX, scaleY)
-SPLASH_CHOMP_KEYFRAMES = (
-    (1080, 121, 0.955, 1.042),
-    (1201, 154, 1.028, 0.976),
-    (1355, 132, 0.993, 1.006),
-    (1487, 143, 1.0, 1.0),
-)
+# Splash icon: an AnimatedVectorDrawable that draws the mark on API 31+. Pre-31 keeps the
+# static PNG (drawable/splash_icon.xml), so an old device can never show an empty mark.
+SPLASH_STROKE_MS = 400
+SPLASH_BAR_MS = 160
 
-# --- geometry (200-unit box; see docs/brand/logo-system.html) ---------------
-RING = "M171.7 106.3A72 72 0 1 1 118.6 30.5A34 34 0 0 0 159 58.7A34 34 0 0 0 171.7 106.3Z"
-NEEDLE_A = "M151.6 63.9L104.3 106.1L83.6 111.5Z"
-NEEDLE_B = "M151.6 63.9L83.6 111.5L95.7 93.9Z"
+# --- geometry (200-unit box) -------------------------------------------------
+STROKE = "M116.7 161A50 50 0 1 1 98.4 71.1L110 30L164 170"
+BAR = "M92 124H146"
+STROKE_WIDTH = 24
+BAR_WIDTH = 18
 
-RING_STROKE = 16
-NEEDLE_PIVOT = (100, 100)
-HUB_R = 7
-PIN_R = 2.5
-
-# Ring gradient runs corner to corner of the 200 box (study axis).
-RING_AXIS = (20, 10, 180, 190)
+# The gradient runs corner to corner of the 200 box.
+MARK_AXIS = (20, 10, 180, 190)
 
 # --- palette (BrandPalette.kt mirrors these; keep them in sync) -------------
-INK = "#1C131A"
-NEEDLE_B_LIGHT = "#4A3346"
 CREAM = "#FFF6EC"
 PLUM = "#170E16"
 PEACH_300 = "#FFB994"  # BrandPalette.Peach300: « cals » on plum
-NEEDLE_A_NOIR = "#FFF6EC"
-NEEDLE_B_NOIR = "#FFC9A8"
 
 RIPENED = ((0.0, "#FFD9C2"), (0.32, "#FF9A6C"), (0.68, "#E0685E"), (1.0, "#8C2E4A"))
 RIPENED_GLOW = ((0.0, "#FFE8D6"), (0.38, "#FFA07A"), (0.70, "#D9555C"), (1.0, "#5E1F45"))
 
 
-# Gradient ring without needle or hub (the brand ring on its own).
-RING_TONE = "#E0685E"
-RING_SVG = ASSETS / "chompass_icon_mark_ring.svg"
 BANNER_SVG = ROOT / "docs" / "brand" / "banner.svg"
 WORDMARK_FONT = ASSETS / "fonts" / "manrope-600.woff2"
-
-
-def _ring_only_svg(stroke: str, gradient: bool = False) -> str:
-    """Ring without needle/hub. `gradient` strokes with the Ripened gradient."""
-    defs = "  <defs>\n" + _gradient("ripened", RIPENED) + "  </defs>\n" if gradient else ""
-    stroke_ref = "url(#ripened)" if gradient else stroke
-    return (
-        '<?xml version="1.0" encoding="UTF-8"?>\n'
-        "<!-- Generated by scripts/assets/build_icon_mark.py from docs/brand/logo-system.html. -->\n"
-        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" fill="none">\n'
-        f"{defs}"
-        f'  <path d="{RING}" stroke="{stroke_ref}" stroke-width="{RING_STROKE}"\n'
-        '      stroke-linecap="round" stroke-linejoin="round" fill="none"/>\n'
-        "</svg>\n"
-    )
+GENERATED = "<!-- Generated by scripts/assets/build_icon_mark.py. -->\n"
 
 
 def _gradient(grad_id: str, stops: tuple[tuple[float, str], ...]) -> str:
-    x1, y1, x2, y2 = RING_AXIS
+    x1, y1, x2, y2 = MARK_AXIS
     body = "".join(
         f'      <stop offset="{offset:g}" stop-color="{color}"/>\n' for offset, color in stops
     )
@@ -110,33 +74,24 @@ def _gradient(grad_id: str, stops: tuple[tuple[float, str], ...]) -> str:
     )
 
 
-def _mark_svg(
-    *,
-    grad_id: str,
-    stops: tuple[tuple[float, str], ...],
-    needle_a: str,
-    needle_b: str,
-    hub: str,
-    pin: str,
-    ring_stroke: str,
-    opaque_ring: bool = False,
-) -> str:
-    """One 200-unit mark. `opaque_ring` skips the gradient (alpha silhouette)."""
-    ring = (
-        f'  <path d="{RING}" stroke="{ring_stroke}" stroke-width="{RING_STROKE}"\n'
-        '      stroke-linecap="round" stroke-linejoin="round" fill="none"/>\n'
+def _mark_paths(paint: str, indent: str = "  ") -> str:
+    """The stroke and the crossbar, both painted with `paint`."""
+    return "".join(
+        f'{indent}<path d="{d}" stroke="{paint}" stroke-width="{width}"\n'
+        f'{indent}    stroke-linecap="round" stroke-linejoin="round" fill="none"/>\n'
+        for d, width in ((STROKE, STROKE_WIDTH), (BAR, BAR_WIDTH))
     )
-    defs = "" if opaque_ring else "  <defs>\n" + _gradient(grad_id, stops) + "  </defs>\n"
+
+
+def _mark_svg(*, grad_id: str, stops: tuple[tuple[float, str], ...], solid: str | None = None) -> str:
+    """One 200-unit mark. `solid` paints it flat (the alpha silhouette)."""
+    defs = "" if solid else "  <defs>\n" + _gradient(grad_id, stops) + "  </defs>\n"
     return (
         '<?xml version="1.0" encoding="UTF-8"?>\n'
-        "<!-- Generated by scripts/assets/build_icon_mark.py from docs/brand/logo-system.html. -->\n"
-        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" fill="none">\n'
+        + GENERATED
+        + '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" fill="none">\n'
         f"{defs}"
-        f"{ring}"
-        f'  <path d="{NEEDLE_A}" fill="{needle_a}"/>\n'
-        f'  <path d="{NEEDLE_B}" fill="{needle_b}"/>\n'
-        f'  <circle cx="{NEEDLE_PIVOT[0]}" cy="{NEEDLE_PIVOT[1]}" r="{HUB_R:g}" fill="{hub}"/>\n'
-        f'  <circle cx="{NEEDLE_PIVOT[0]}" cy="{NEEDLE_PIVOT[1]}" r="{PIN_R:g}" fill="{pin}"/>\n'
+        f"{_mark_paths(solid or f'url(#{grad_id})')}"
         "</svg>\n"
     )
 
@@ -201,7 +156,7 @@ def _wordmark_paths() -> str:
 
 
 def readme_banner_svg() -> str:
-    """OG-card-style README hero on plum: glow mark close-up right, ghost ring
+    """OG-card-style README hero on plum: glow mark close-up right, ghost mark
     bleeding off the top-right, outlined wordmark + palette chips left.
 
     Everything is baked to paths (no <text>, no scripts, no external refs) so
@@ -222,9 +177,9 @@ def readme_banner_svg() -> str:
     )
     return (
         '<?xml version="1.0" encoding="UTF-8"?>\n'
-        "<!-- Generated by scripts/assets/build_icon_mark.py from docs/brand/logo-system.html. -->\n"
-        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 400" role="img">\n'
-        "  <title>AvenCals — every bite, on course</title>\n"
+        + GENERATED
+        + '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 400" role="img">\n'
+        "  <title>AvenCals</title>\n"
         "  <defs>\n"
         + wash("washFigDeep", "#8F4B78", 0.35)
         + wash("washFigLight", "#D6A2BE", 0.16)
@@ -234,32 +189,19 @@ def readme_banner_svg() -> str:
         '  <circle cx="-40" cy="-160" r="700" fill="url(#washFigDeep)"/>\n'
         '  <circle cx="1160" cy="480" r="640" fill="url(#washFigLight)"/>\n'
         '  <g transform="translate(820 -320) scale(3.6)" opacity="0.22">\n'
-        f'    <path d="{RING}" stroke="#8F4B78" stroke-width="{RING_STROKE}" fill="none"\n'
-        '          stroke-linecap="round" stroke-linejoin="round"/>\n'
-        "  </g>\n"
+        + _mark_paths("#8F4B78", "    ")
+        + "  </g>\n"
         '  <g transform="translate(790 20) scale(1.8)">\n'
-        f'    <path d="{RING}" stroke="url(#ripenedGlow)" stroke-width="{RING_STROKE}"\n'
-        '          stroke-linecap="round" stroke-linejoin="round" fill="none"/>\n'
-        f'    <path d="{NEEDLE_A}" fill="{NEEDLE_A_NOIR}"/>\n'
-        f'    <path d="{NEEDLE_B}" fill="{NEEDLE_B_NOIR}"/>\n'
-        f'    <circle cx="{NEEDLE_PIVOT[0]}" cy="{NEEDLE_PIVOT[1]}" r="{HUB_R:g}" fill="{PLUM}"/>\n'
-        f'    <circle cx="{NEEDLE_PIVOT[0]}" cy="{NEEDLE_PIVOT[1]}" r="{PIN_R:g}" fill="{NEEDLE_A_NOIR}"/>\n'
-        "  </g>\n"
+        + _mark_paths("url(#ripenedGlow)", "    ")
+        + "  </g>\n"
         f"{_wordmark_paths()}"
         f"{chips}"
         "</svg>\n"
     )
 
 
-def _splash_vector(
-    *,
-    stops: tuple[tuple[float, str], ...],
-    needle_a: str,
-    needle_b: str,
-    hub: str,
-    pin: str,
-) -> str:
-    """Splash mark as a vector drawable, with the ring trimmable for the intro animation.
+def _splash_vector(stops: tuple[tuple[float, str], ...]) -> str:
+    """Splash mark as a vector drawable, both paths trimmable for the intro animation.
 
     The two nested groups reproduce the PNG's framing exactly: 0.5 for the 25% inset the
     SplashScreen clip circle needs, 0.88 for the mark box inside it.
@@ -268,10 +210,36 @@ def _splash_vector(
         f'\n                            <item android:offset="{offset:g}" android:color="{color}"/>'
         for offset, color in stops
     )
+    x1, y1, x2, y2 = MARK_AXIS
+
+    def path(name: str, d: str, width: int) -> str:
+        return (
+            "            <path\n"
+            f'                android:name="{name}"\n'
+            f'                android:pathData="{d}"\n'
+            f'                android:strokeWidth="{width}"\n'
+            '                android:strokeLineCap="round"\n'
+            '                android:strokeLineJoin="round"\n'
+            '                android:trimPathStart="0"\n'
+            '                android:trimPathEnd="0"\n'
+            '                android:fillColor="@android:color/transparent">\n'
+            '                <aapt:attr name="android:strokeColor">\n'
+            "                    <gradient\n"
+            '                        android:type="linear"\n'
+            f'                        android:startX="{x1}"\n'
+            f'                        android:startY="{y1}"\n'
+            f'                        android:endX="{x2}"\n'
+            f'                        android:endY="{y2}">'
+            f"{items}\n"
+            "                    </gradient>\n"
+            "                </aapt:attr>\n"
+            "            </path>\n"
+        )
+
     return (
         '<?xml version="1.0" encoding="utf-8"?>\n'
-        "<!-- Generated by scripts/assets/build_icon_mark.py from docs/brand/logo-system.html. -->\n"
-        '<vector xmlns:android="http://schemas.android.com/apk/res/android"\n'
+        + GENERATED
+        + '<vector xmlns:android="http://schemas.android.com/apk/res/android"\n'
         '    xmlns:aapt="http://schemas.android.com/aapt"\n'
         '    android:width="288dp"\n'
         '    android:height="288dp"\n'
@@ -279,35 +247,9 @@ def _splash_vector(
         '    android:viewportHeight="200">\n'
         '    <group android:scaleX="0.5" android:scaleY="0.5" android:pivotX="100" android:pivotY="100">\n'
         '        <group android:scaleX="0.88" android:scaleY="0.88" android:pivotX="100" android:pivotY="100">\n'
-        '            <group android:name="dial" android:pivotX="142" android:pivotY="56">\n'
-        '            <path\n'
-        '                android:name="ring"\n'
-        f'                android:pathData="{RING}"\n'
-        '                android:strokeWidth="16"\n'
-        '                android:strokeLineCap="round"\n'
-        '                android:strokeLineJoin="round"\n'
-        '                android:trimPathStart="0"\n'
-        '                android:trimPathEnd="0"\n'
-        '                android:fillColor="@android:color/transparent">\n'
-        '                <aapt:attr name="android:strokeColor">\n'
-        '                    <gradient\n'
-        '                        android:type="linear"\n'
-        '                        android:startX="20"\n'
-        '                        android:startY="10"\n'
-        '                        android:endX="180"\n'
-        '                        android:endY="190">'
-        f"{items}\n"
-        '                    </gradient>\n'
-        '                </aapt:attr>\n'
-        '            </path>\n'
-        '            </group>\n'
-        '            <group android:name="needle" android:pivotX="100" android:pivotY="100">\n'
-        f'                <path android:pathData="{NEEDLE_A}" android:fillColor="{needle_a}"/>\n'
-        f'                <path android:pathData="{NEEDLE_B}" android:fillColor="{needle_b}"/>\n'
-        f'                <path android:pathData="M100,93a7,7 0 1,1 0,14a7,7 0 1,1 0,-14" android:fillColor="{hub}"/>\n'
-        f'                <path android:pathData="M100,97.5a2.5,2.5 0 1,1 0,5a2.5,2.5 0 1,1 0,-5" android:fillColor="{pin}"/>\n'
-        '            </group>\n'
-        "        </group>\n"
+        + path("stroke", STROKE, STROKE_WIDTH)
+        + path("bar", BAR, BAR_WIDTH)
+        + "        </group>\n"
         "    </group>\n"
         "</vector>\n"
     )
@@ -316,175 +258,75 @@ def _splash_vector(
 def _splash_animated_vector() -> str:
     return (
         '<?xml version="1.0" encoding="utf-8"?>\n'
-        "<!-- Generated by scripts/assets/build_icon_mark.py. -->\n"
-        '<animated-vector xmlns:android="http://schemas.android.com/apk/res/android"\n'
+        + GENERATED
+        + '<animated-vector xmlns:android="http://schemas.android.com/apk/res/android"\n'
         '    android:drawable="@drawable/splash_icon_avd">\n'
-        '    <target android:name="ring" android:animation="@animator/splash_ring_trim" />\n'
-        '    <target android:name="needle" android:animation="@animator/splash_needle_spin" />\n'
-        '    <target android:name="dial" android:animation="@animator/splash_dial_chomp" />\n'
+        '    <target android:name="stroke" android:animation="@animator/splash_stroke_trim" />\n'
+        '    <target android:name="bar" android:animation="@animator/splash_bar_trim" />\n'
         "</animated-vector>\n"
     )
 
 
-def _splash_trim_animator() -> str:
+def _trim_animator(duration: int, interpolator: str, start_offset: int = 0) -> str:
+    offset = f'\n    android:startOffset="{start_offset}"' if start_offset else ""
     return (
         '<?xml version="1.0" encoding="utf-8"?>\n'
-        '<objectAnimator xmlns:android="http://schemas.android.com/apk/res/android"\n'
+        + GENERATED
+        + '<objectAnimator xmlns:android="http://schemas.android.com/apk/res/android"\n'
         '    android:propertyName="trimPathEnd"\n'
         '    android:valueFrom="0"\n'
         '    android:valueTo="1"\n'
-        f'    android:duration="{SPLASH_TRIM_MS}"\n'
-        '    android:interpolator="@interpolator/mark_draw" />\n'
+        f'    android:duration="{duration}"{offset}\n'
+        f'    android:interpolator="@interpolator/{interpolator}" />\n'
     )
 
 
-def _splash_needle_spin() -> str:
-    """Piecewise spin: one objectAnimator per study keyframe interval, chained sequentially."""
-    steps = "".join(
-        f'    <objectAnimator\n'
-        f'        android:propertyName="rotation"\n'
-        f'        android:valueFrom="{start:g}"\n'
-        f'        android:valueTo="{end:g}"\n'
-        f'        android:duration="{duration}"\n'
-        f'        android:interpolator="@interpolator/mark_easing"'
-        + ('\n        android:startOffset="180"' if index == 0 else "")
-        + " />\n"
-        for index, (duration, start, end) in enumerate(SPLASH_NEEDLE_SEGMENTS)
-    )
-    return (
-        '<?xml version="1.0" encoding="utf-8"?>\n'
-        "<set xmlns:android=\"http://schemas.android.com/apk/res/android\"\n"
-        '    android:ordering="sequentially">\n'
-        f"{steps}"
-        "</set>\n"
-    )
-
-
-def _splash_dial_chomp() -> str:
-    """The dial's squash-and-stretch, absolute offsets so it runs across the needle spin."""
-    start_x, start_y = 1.0, 1.0
-    steps = ""
-    for offset, duration, end_x, end_y in SPLASH_CHOMP_KEYFRAMES:
-        for prop, start, end in (("scaleX", start_x, end_x), ("scaleY", start_y, end_y)):
-            steps += (
-                f'    <objectAnimator\n'
-                f'        android:propertyName="{prop}"\n'
-                f'        android:valueFrom="{start:g}"\n'
-                f'        android:valueTo="{end:g}"\n'
-                f'        android:duration="{duration}"\n'
-                f'        android:startOffset="{offset}"\n'
-                f'        android:interpolator="@interpolator/mark_chomp" />\n'
-            )
-        start_x, start_y = end_x, end_y
-    return (
-        '<?xml version="1.0" encoding="utf-8"?>\n'
-        "<set xmlns:android=\"http://schemas.android.com/apk/res/android\"\n"
-        '    android:ordering="together">\n'
-        f"{steps}"
-        "</set>\n"
-    )
-
-
-def _splash_interpolator() -> str:
-    # MarkDrawEasing: cubic-bezier(0.65, 0, 0.35, 1) from AppMotion.
+def _interpolator(x1: float, y1: float, x2: float, y2: float) -> str:
     return (
         '<?xml version="1.0" encoding="utf-8"?>\n'
         '<pathInterpolator xmlns:android="http://schemas.android.com/apk/res/android"\n'
-        '    android:controlX1="0.65"\n'
-        '    android:controlX2="0.35"\n'
-        '    android:controlY1="0"\n'
-        '    android:controlY2="1" />\n'
+        f'    android:controlX1="{x1:g}"\n'
+        f'    android:controlX2="{x2:g}"\n'
+        f'    android:controlY1="{y1:g}"\n'
+        f'    android:controlY2="{y2:g}" />\n'
     )
 
 
 def write_splash_avd() -> None:
-    """Emit the API 31+ animated splash icon (light + night) and its animator."""
-    variants = {
-        "drawable-v31": _splash_vector(
-            stops=RIPENED, needle_a=INK, needle_b=NEEDLE_B_LIGHT, hub=CREAM, pin=INK
-        ),
-        "drawable-night-v31": _splash_vector(
-            stops=RIPENED_GLOW,
-            needle_a=NEEDLE_A_NOIR,
-            needle_b=NEEDLE_B_NOIR,
-            hub=PLUM,
-            pin=NEEDLE_A_NOIR,
-        ),
-    }
-    for folder, vector in variants.items():
+    """Emit the API 31+ animated splash icon (light + night) and its animators."""
+    variants = {"drawable-v31": RIPENED, "drawable-night-v31": RIPENED_GLOW}
+    for folder, stops in variants.items():
         out = RES / folder
         out.mkdir(parents=True, exist_ok=True)
-        (out / "splash_icon_avd.xml").write_text(vector, encoding="utf-8")
+        (out / "splash_icon_avd.xml").write_text(_splash_vector(stops), encoding="utf-8")
         (out / "splash_icon.xml").write_text(_splash_animated_vector(), encoding="utf-8")
         print(f"Wrote {folder}/splash_icon{{,_avd}}.xml")
 
     (RES / "animator").mkdir(parents=True, exist_ok=True)
-    (RES / "animator" / "splash_ring_trim.xml").write_text(_splash_trim_animator(), encoding="utf-8")
-    (RES / "animator" / "splash_needle_spin.xml").write_text(_splash_needle_spin(), encoding="utf-8")
-    (RES / "animator" / "splash_dial_chomp.xml").write_text(_splash_dial_chomp(), encoding="utf-8")
-    # MarkChompEasing: cubic-bezier(0.34, 1.56, 0.64, 1) from AppMotion.
-    (RES / "interpolator" / "mark_chomp.xml").write_text(
-        '<?xml version="1.0" encoding="utf-8"?>\n'
-        '<pathInterpolator xmlns:android="http://schemas.android.com/apk/res/android"\n'
-        '    android:controlX1="0.34"\n'
-        '    android:controlX2="0.64"\n'
-        '    android:controlY1="1.56"\n'
-        '    android:controlY2="1" />\n',
-        encoding="utf-8",
+    (RES / "animator" / "splash_stroke_trim.xml").write_text(
+        _trim_animator(SPLASH_STROKE_MS, "mark_draw"), encoding="utf-8"
     )
-    # MarkEasing: cubic-bezier(0.22, 1, 0.36, 1) from AppMotion.
-    (RES / "interpolator" / "mark_easing.xml").write_text(
-        '<?xml version="1.0" encoding="utf-8"?>\n'
-        '<pathInterpolator xmlns:android="http://schemas.android.com/apk/res/android"\n'
-        '    android:controlX1="0.22"\n'
-        '    android:controlX2="0.36"\n'
-        '    android:controlY1="1"\n'
-        '    android:controlY2="1" />\n',
-        encoding="utf-8",
+    (RES / "animator" / "splash_bar_trim.xml").write_text(
+        _trim_animator(SPLASH_BAR_MS, "mark_easing", start_offset=SPLASH_STROKE_MS), encoding="utf-8"
     )
     (RES / "interpolator").mkdir(parents=True, exist_ok=True)
-    (RES / "interpolator" / "mark_draw.xml").write_text(_splash_interpolator(), encoding="utf-8")
-    print("Wrote animator/splash_{ring_trim,needle_spin,dial_chomp}.xml "
-          "+ interpolator/{mark_draw,mark_easing,mark_chomp}.xml")
+    # MarkDrawEasing: cubic-bezier(0.65, 0, 0.35, 1) from AppMotion.
+    (RES / "interpolator" / "mark_draw.xml").write_text(_interpolator(0.65, 0, 0.35, 1), encoding="utf-8")
+    # MarkEasing: cubic-bezier(0.22, 1, 0.36, 1) from AppMotion.
+    (RES / "interpolator" / "mark_easing.xml").write_text(_interpolator(0.22, 1, 0.36, 1), encoding="utf-8")
+    print("Wrote animator/splash_{stroke,bar}_trim.xml + interpolator/{mark_draw,mark_easing}.xml")
 
 
 def main() -> None:
     outputs = {
-        "chompass_icon_mark.svg": _mark_svg(
-            grad_id="ripened",
-            stops=RIPENED,
-            needle_a=INK,
-            needle_b=NEEDLE_B_LIGHT,
-            hub=CREAM,
-            pin=INK,
-            ring_stroke="url(#ripened)",
-        ),
-        "chompass_icon_mark_noir.svg": _mark_svg(
-            grad_id="ripenedGlow",
-            stops=RIPENED_GLOW,
-            needle_a=NEEDLE_A_NOIR,
-            needle_b=NEEDLE_B_NOIR,
-            hub=PLUM,
-            pin=NEEDLE_A_NOIR,
-            ring_stroke="url(#ripenedGlow)",
-        ),
-        "chompass_icon_mark_mask.svg": _mark_svg(
-            grad_id="mask",
-            stops=RIPENED,
-            needle_a="#FFFFFF",
-            needle_b="#FFFFFF",
-            hub="#FFFFFF",
-            pin="#FFFFFF",
-            ring_stroke="#FFFFFF",
-            opaque_ring=True,
-        ),
+        "chompass_icon_mark.svg": _mark_svg(grad_id="ripened", stops=RIPENED),
+        "chompass_icon_mark_noir.svg": _mark_svg(grad_id="ripenedGlow", stops=RIPENED_GLOW),
+        "chompass_icon_mark_mask.svg": _mark_svg(grad_id="mask", stops=RIPENED, solid="#FFFFFF"),
     }
     for name, svg in outputs.items():
         (ASSETS / name).write_text(svg, encoding="utf-8")
         print(f"Wrote {name}")
 
-    RING_SVG.write_text(_ring_only_svg(stroke=RING_TONE, gradient=True), encoding="utf-8")
-    print(f"Wrote {RING_SVG.relative_to(ROOT)}")
     BANNER_SVG.parent.mkdir(parents=True, exist_ok=True)
     BANNER_SVG.write_text(readme_banner_svg(), encoding="utf-8")
     print(f"Wrote {BANNER_SVG.relative_to(ROOT)}")

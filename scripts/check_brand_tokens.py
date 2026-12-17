@@ -231,15 +231,14 @@ def main() -> int:
                 css_value(body, "brand-peach"),
                 palette["Peach700"],
             )
-            expect(f"PWA light block {index} --mark-needle-a", css_value(body, "mark-needle-a"), palette["Ink"])
-            expect_token(f"PWA light block {index} --mark-hub", css_value(body, "mark-hub"), "var(--surface)")
-            expect(f"PWA light block {index} --mark-pin", css_value(body, "mark-pin"), palette["Ink"])
+            expect_token(
+                f"PWA light block {index} --mark-paint",
+                css_value(body, "mark-paint"),
+                "url(#cp-mark-ripened-light)",
+            )
 
     # --- PWA mark gradients + palette (root = plum ground) -----------------
-    expect("PWA --mark-needle-a (dark)", css_root_value(pwa_css, ":root", "mark-needle-a"), palette["Cream"])
-    expect("PWA --mark-needle-b (dark)", css_root_value(pwa_css, ":root", "mark-needle-b"), "FFC9A8")
-    expect("PWA --mark-pin (dark)", css_root_value(pwa_css, ":root", "mark-pin"), palette["Cream"])
-    expect_token("PWA --mark-hub (dark)", css_root_value(pwa_css, ":root", "mark-hub"), "var(--surface)")
+    expect_token("PWA --mark-paint (dark)", css_root_value(pwa_css, ":root", "mark-paint"), "url(#cp-mark-ripened-glow)")
     if ripened:
         expect_gradient = gradient_stops(pwa_index, "cp-mark-ripened-light")
         if expect_gradient is None:

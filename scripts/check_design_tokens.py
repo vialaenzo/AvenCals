@@ -151,7 +151,6 @@ KOTLIN_FONT_SIZE_BASELINE = {
 
 # Android files allowed to keep color literals, with their count at step 1.
 KOTLIN_LITERAL_BASELINE = {
-    "app/chompass/ui/components/ChompassMark.kt": 2,  # brand mark
     "app/chompass/widget/WidgetTheme.kt": 2,  # snapshot accent hex -> Color (R20)
     "com/health/openscale/core/data/Enums.kt": 4,  # vendored openScale code
 }

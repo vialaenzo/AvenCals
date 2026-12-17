@@ -1,35 +1,29 @@
 // @ts-check
 /**
- * The Chompass mark, transcribed once for the PWA.
+ * The AvenCals mark, « C qui devient A »: one stroke draws a C, rises to a point
+ * and comes back down as the right leg of an A; a short crossbar closes the A.
  *
- * Geometry, draw order and motion come from `docs/brand/logo-system.html` (the
- * study) and match the Android Canvas (`ui/components/ChompassMark.kt`) and the
- * generated launcher/SVG assets (`scripts/assets/build_icon_mark.py`). Colours
- * stay in CSS: `--mark-ring`, `--mark-needle-a`, `--mark-needle-b`, `--mark-hub`
- * and `--mark-pin` are the light mark on cream and the glow variant on plum, so
- * the same markup works on both grounds.
+ * Geometry matches the Android Canvas (`ui/components/ChompassMark.kt`) and the
+ * generated launcher/SVG assets (`scripts/assets/build_icon_mark.py`). The paint
+ * stays in CSS: `--mark-paint` is the Ripened gradient on cream and its glow
+ * variant on plum, so the same markup works on both grounds.
  */
 
-/** Ring + needle + wordmark geometry in the study's 200-unit box. */
+/** Stroke + crossbar geometry in a 200-unit box. */
 export const BRAND_MARK_GEOMETRY = Object.freeze({
   box: 200,
-  ring: "M171.7 106.3A72 72 0 1 1 118.6 30.5A34 34 0 0 0 159 58.7A34 34 0 0 0 171.7 106.3Z",
-  needleA: "M151.6 63.9L104.3 106.1L83.6 111.5Z",
-  needleB: "M151.6 63.9L83.6 111.5L95.7 93.9Z",
-  hubRadius: 7,
-  pinRadius: 2.5,
-  /** Lowercase "o" counter: 60-unit box, 8-unit stroke. */
-  biteO: "M54.15 23.53A25 25 0 1 1 40.57 7.34A9 9 0 0 0 41.49 20.36A9 9 0 0 0 54.15 23.53Z",
-  biteOBox: 60,
-  biteOStroke: 8,
+  stroke: "M116.7 161A50 50 0 1 1 98.4 71.1L110 30L164 170",
+  strokeWidth: 24,
+  bar: "M92 124H146",
+  barWidth: 18,
 });
 
 /**
  * Mark SVG.
  *
- * `intro` plays the study's 1.6 s first-run sequence (ring draw, three needle
- * turns, chomp) before the idle sway; `idle` keeps the needle swaying and the
- * mark floating. Both stop under `prefers-reduced-motion` (see main.css).
+ * `intro` plays the first-run sequence (the stroke draws the C up into the A,
+ * then the crossbar) before the idle float; `idle` keeps the mark floating.
+ * Both stop under `prefers-reduced-motion` (see main.css).
  *
  * @param {{ intro?: boolean, idle?: boolean, label?: string, className?: string }} [options]
  * @returns {string}
@@ -42,17 +36,8 @@ export function brandMarkSvg(options = {}) {
     .join(" ");
   const a11y = label ? `role="img" aria-label="${escapeAttr(label)}"` : 'aria-hidden="true" focusable="false"';
   return `<svg class="${classes}" viewBox="0 0 ${g.box} ${g.box}" ${a11y}>
-    <g class="brand-mark__dial">
-      <path class="brand-mark__ring" pathLength="1" d="${g.ring}" />
-    </g>
-    <g class="brand-mark__sway">
-      <g class="brand-mark__needle">
-        <path class="brand-mark__needle-a" d="${g.needleA}" />
-        <path class="brand-mark__needle-b" d="${g.needleB}" />
-        <circle class="brand-mark__hub" cx="100" cy="100" r="${g.hubRadius}" />
-        <circle class="brand-mark__pin" cx="100" cy="100" r="${g.pinRadius}" />
-      </g>
-    </g>
+    <path class="brand-mark__stroke" pathLength="1" d="${g.stroke}" />
+    <path class="brand-mark__bar" pathLength="1" d="${g.bar}" />
   </svg>`;
 }
 

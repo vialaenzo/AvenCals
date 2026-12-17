@@ -67,42 +67,26 @@ object AppMotion {
     const val TweenPulseMs = 800
 
     // --- Brand mark intro (welcome step) -----------------------------------
-    // Timeline transcribed from docs/brand/logo-system.html §"mark motion":
-    // the ring draws, the needle spins three turns and settles into the bite,
-    // the dial flinches, then the needle sways ±2.4° forever.
+    // The stroke draws the C up into the A, then the crossbar closes the A; at rest the
+    // whole mark floats.
 
-    /** Settle time before the ring starts drawing (ms). */
+    /** Settle time before the stroke starts drawing (ms). */
     const val MarkIntroDelayMs = 120
 
-    /** Ring trim-in duration (ms). */
+    /** Stroke trim-in duration (ms). */
     const val MarkDrawMs = 900
 
-    /** Needle spin start offset (ms). */
-    const val MarkNeedleDelayMs = 180
+    /** Crossbar start offset (ms): it begins as the leg lands. */
+    const val MarkBarDelayMs = 940
 
-    /** Needle spin duration (ms): −1080° → overshoot → settle. */
-    const val MarkNeedleMs = 1450
+    /** Crossbar trim-in duration (ms). */
+    const val MarkBarMs = 280
 
-    /** Chomp start offset (ms) — lands after the needle passes the bite. */
-    const val MarkChompDelayMs = 1080
-
-    /** Chomp squash-and-stretch duration (ms). */
-    const val MarkChompMs = 550
-
-    /** Delay before the idle sway starts on a first-run mark (ms). */
-    const val MarkSwayStartMs = 2100
-
-    /** Idle sway loop length (ms). */
-    const val MarkSwayMs = 7000
-
-    /** General mark ease-out (emphasised decelerate, `easing-exit`). */
+    /** Crossbar ease-out (emphasised decelerate, `easing-exit`). */
     val MarkEasing: Easing = AvenMotion.easingExit
 
-    /** Ring draw ease: steady in and out, so the trim never snaps. */
+    /** Stroke draw ease: steady in and out, so the trim never snaps. */
     val MarkDrawEasing = CubicBezierEasing(0.65f, 0f, 0.35f, 1f)
-
-    /** Chomp + ring-pulse ease: the study's overshoot curve (`easing-bounce`), what makes the bite feel fleshy. */
-    val MarkChompEasing: Easing = AvenMotion.easingBounce
 
     /** Fade the mark in when it enters (study `cp-markIn`, .45 s ease). */
     const val MarkInMs = 450

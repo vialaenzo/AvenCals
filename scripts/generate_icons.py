@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Generate Chompass launcher, PWA, splash, and site icons from the mark SVGs.
+"""Generate AvenCals launcher, PWA and splash icons from the mark SVGs.
 
 The mark SVGs are emitted by scripts/assets/build_icon_mark.py; edit geometry
-there (or in docs/brand/logo-system.html), never here.
+there, never here.
 
 Two icon languages come out of this script:
 
@@ -334,13 +334,28 @@ def write_adaptive_icon_xml(path: Path, background_name: str, foreground_name: s
     )
 
 
+def inset_mask(logo_mask: Image.Image, box_ratio: float) -> Image.Image:
+    """The silhouette shrunk to `box_ratio` and centred, so it clears the tile edge."""
+    size = logo_mask.width
+    content = round(size * box_ratio)
+    out = Image.new("L", (size, size), 0)
+    offset = (size - content) // 2
+    out.paste(logo_mask.resize((content, content), Image.Resampling.LANCZOS), (offset, offset))
+    return out
+
+
 def write_density_icons(
     color_raster: Image.Image,
     logo_mask: Image.Image,
     rounded_mask: Image.Image,
     circle_mask: Image.Image,
 ) -> None:
-    """Legacy pre-masked density PNGs (API < 26 / launcher shortcuts)."""
+    """Legacy pre-masked density PNGs (API < 26 / launcher shortcuts).
+
+    Themed tiles carry the white silhouette at the brand tile's box: the A's leg
+    reaches toward the corner, so a full-bleed mark would be cut by a round mask.
+    """
+    logo_mask = inset_mask(logo_mask, BRAND_BOX_RATIO)
     for theme in THEMES:
         base = "ic_launcher" + theme.suffix
         for folder, px in DENSITIES.items():
