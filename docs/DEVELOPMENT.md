@@ -131,7 +131,7 @@ locale/animation scales. See [`RELEASE.md`](RELEASE.md) § Release screenshots.
 
 ## App icon
 
-The AvenCals mark (« C qui devient A ») is defined in `scripts/assets/build_icon_mark.py`, which writes the SVG marks in `scripts/assets/` (`chompass_icon_mark*.svg`). Regenerate the icons with:
+The AvenCals mark (« A en couverts ») is defined in `scripts/assets/build_icon_mark.py`, which writes the SVG marks in `scripts/assets/` (`chompass_icon_mark*.svg`). Regenerate the icons with:
 
 ```bash
 uv run --with pillow python scripts/generate_icons.py

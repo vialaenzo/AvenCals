@@ -9,9 +9,9 @@
     <group android:scaleX="0.5" android:scaleY="0.5" android:pivotX="100" android:pivotY="100">
         <group android:scaleX="0.88" android:scaleY="0.88" android:pivotX="100" android:pivotY="100">
             <path
-                android:name="stroke"
-                android:pathData="M116.7 161A50 50 0 1 1 98.4 71.1L110 30L164 170"
-                android:strokeWidth="24"
+                android:name="forkHandle"
+                android:pathData="M110.6 69.7L51.2 172.6"
+                android:strokeWidth="19"
                 android:strokeLineCap="round"
                 android:strokeLineJoin="round"
                 android:trimPathStart="0"
@@ -32,8 +32,90 @@
                 </aapt:attr>
             </path>
             <path
+                android:name="knifeHandle"
+                android:pathData="M99.6 87.3L148.8 172.6"
+                android:strokeWidth="19"
+                android:strokeLineCap="round"
+                android:strokeLineJoin="round"
+                android:trimPathStart="0"
+                android:trimPathEnd="0"
+                android:fillColor="@android:color/transparent">
+                <aapt:attr name="android:strokeColor">
+                    <gradient
+                        android:type="linear"
+                        android:startX="20"
+                        android:startY="10"
+                        android:endX="180"
+                        android:endY="190">
+                            <item android:offset="0" android:color="#FFE8D6"/>
+                            <item android:offset="0.38" android:color="#FFA07A"/>
+                            <item android:offset="0.7" android:color="#D9555C"/>
+                            <item android:offset="1" android:color="#5E1F45"/>
+                    </gradient>
+                </aapt:attr>
+            </path>
+            <path
+                android:name="forkHead"
+                android:pathData="M123.8 22.4L108 49.9Q100 63.6 110.6 69.7L134.4 28.5L110.6 69.7Q121.2 75.8 129.1 62.1L144.9 34.6"
+                android:strokeWidth="9"
+                android:strokeLineCap="round"
+                android:strokeLineJoin="round"
+                android:trimPathStart="0"
+                android:trimPathEnd="0"
+                android:fillColor="@android:color/transparent">
+                <aapt:attr name="android:strokeColor">
+                    <gradient
+                        android:type="linear"
+                        android:startX="20"
+                        android:startY="10"
+                        android:endX="180"
+                        android:endY="190">
+                            <item android:offset="0" android:color="#FFE8D6"/>
+                            <item android:offset="0.38" android:color="#FFA07A"/>
+                            <item android:offset="0.7" android:color="#D9555C"/>
+                            <item android:offset="1" android:color="#5E1F45"/>
+                    </gradient>
+                </aapt:attr>
+            </path>
+            <path
+                android:name="knifeBlade"
+                android:pathData="M108.2 82.3L74.3 23.5C62.7 39.4 73 61.2 80.9 75L90.9 92.3Z"
+                android:strokeWidth="5.5"
+                android:strokeLineCap="round"
+                android:strokeLineJoin="round"
+                android:trimPathStart="0"
+                android:trimPathEnd="0"
+                android:fillAlpha="0">
+                <aapt:attr name="android:fillColor">
+                    <gradient
+                        android:type="linear"
+                        android:startX="20"
+                        android:startY="10"
+                        android:endX="180"
+                        android:endY="190">
+                            <item android:offset="0" android:color="#FFE8D6"/>
+                            <item android:offset="0.38" android:color="#FFA07A"/>
+                            <item android:offset="0.7" android:color="#D9555C"/>
+                            <item android:offset="1" android:color="#5E1F45"/>
+                    </gradient>
+                </aapt:attr>
+                <aapt:attr name="android:strokeColor">
+                    <gradient
+                        android:type="linear"
+                        android:startX="20"
+                        android:startY="10"
+                        android:endX="180"
+                        android:endY="190">
+                            <item android:offset="0" android:color="#FFE8D6"/>
+                            <item android:offset="0.38" android:color="#FFA07A"/>
+                            <item android:offset="0.7" android:color="#D9555C"/>
+                            <item android:offset="1" android:color="#5E1F45"/>
+                    </gradient>
+                </aapt:attr>
+            </path>
+            <path
                 android:name="bar"
-                android:pathData="M92 124H146"
+                android:pathData="M69.3 141.3H130.7"
                 android:strokeWidth="18"
                 android:strokeLineCap="round"
                 android:strokeLineJoin="round"

@@ -24,14 +24,14 @@ The optional packs in Settings → Food & Entry → Offline product data are sep
 
 ## App icon
 
-The AvenCals mark, « C qui devient A », is original artwork for AvenCals: one stroke draws a C, rises to a point and comes back down as the right leg of an A, and a short crossbar closes the A. It replaced the Chompass mark (a bitten compass ring by fitguy). The palette (Ripened on cream, RipenedGlow on plum) comes from the design study [`brand/logo-system.html`](brand/logo-system.html), which still documents the former compass mark.
+The AvenCals mark, « A en couverts », is original artwork for AvenCals: a fork and a knife cross near the top and their handles spread into the legs of an A, and a short crossbar closes the A. It replaced « C qui devient A », which had replaced the Chompass mark (a bitten compass ring by fitguy). The palette (Ripened on cream, RipenedGlow on plum) comes from the design study [`brand/logo-system.html`](brand/logo-system.html), which still documents the former compass mark.
 
 `scripts/assets/build_icon_mark.py` holds the geometry and emits the three mark SVGs (light, noir, mask) plus the README banner `docs/brand/banner.svg` (its wordmark is outlined from `scripts/assets/fonts/manrope-600.woff2`, Manrope under the SIL Open Font License 1.1); `scripts/generate_icons.py` then emits the launcher density set, adaptive layers, splash marks, and the PWA icons (via `resvg`). The script also writes a generated brand preview (`scripts/chompass_icon_master.png`); edit the geometry, not the PNG. The default brand is a cream `#FFF6EC` tile carrying the mark in the Ripened gradient `#FFD9C2 → #FF9A6C → #E0685E → #8C2E4A`. Plum (the default accent) and Peach share that icon, so changing the default accent needs no asset regeneration. Themed accent tiles carry the white silhouette at the same size as the brand tile.
 
-On API 31+ the splash icon is an `AnimatedVectorDrawable`: the stroke draws the C up into the A in
-400 ms, then the crossbar in 160 ms. Pre-31 keeps the static PNG, so an old device can never show an
-empty mark. The animation is decorative only: it is never a gate on the first frame, so a fast
-launch may dismiss the splash mid-draw.
+On API 31+ the splash icon is an `AnimatedVectorDrawable`: the fork and the knife draw in 400 ms
+(the blade fills as it draws), then the crossbar in 160 ms. Pre-31 keeps the static PNG, so an old
+device can never show an empty mark. The animation is decorative only: it is never a gate on the
+first frame, so a fast launch may dismiss the splash mid-draw.
 
 The noir (glow) variant is the dark-ground asset: app dark scheme and night splash. Tiles come as a
 pair on Android: the launcher light tiles (brand, themed accents, PWA) carry the light mark on cream,

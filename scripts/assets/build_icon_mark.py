@@ -1,20 +1,21 @@
 #!/usr/bin/env python3
 """Emit the brand mark SVGs and the README banner from one geometry table.
 
-The AvenCals mark is « C qui devient A »: one stroke draws a C, rises to a point and
-comes back down as the right leg of an A; a short crossbar closes the A. Everything
-uses a 200-unit coordinate box:
+The AvenCals mark is « A en couverts »: a fork and a knife cross near the top and their
+handles spread into the legs of an A; a short crossbar closes the A. Everything uses a
+200-unit coordinate box, and `PARTS` lists the paths in drawing order:
 
-* `STROKE` is the C (a 50-radius arc centred on (88, 120), open to the right) followed
-  by the A's apex (110, 30) and its right leg down to (164, 170).
-* `BAR` is the A's crossbar, from inside the C to the leg.
+* `forkHandle` / `knifeHandle`: the A's left and right legs (the handles).
+* `forkHead`: the fork's three tines, one stroke (the middle tine is traced up and back).
+* `knifeBlade`: the blade, filled; its outline is stroked too, which rounds the tip.
+* `bar`: the A's crossbar, between the two handles.
 
-Both are stroked with the Ripened gradient (RipenedGlow on dark grounds), the palette
+All are painted with the Ripened gradient (RipenedGlow on dark grounds), the palette
 of docs/brand/logo-system.html. The app wordmark (« aven » + « cals ») is text in
 Compose (`ChompassMark.kt`) and the PWA; only the README banner outlines it, below.
 
 It also emits the API 31+ animated splash icon (`res/drawable-v31/splash_icon.xml`): the
-stroke draws on in 400 ms, then the crossbar; pre-31 keeps the static PNG so an old device
+fork and the knife draw on in 400 ms (the blade fills as it draws), then the crossbar; pre-31 keeps the static PNG so an old device
 never shows an empty mark.
 
 Generators that consume these files:
@@ -27,6 +28,7 @@ Run: uv run --with fonttools --with brotli python scripts/assets/build_icon_mark
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 from pathlib import Path
 
 ASSETS = Path(__file__).resolve().parent
@@ -39,10 +41,26 @@ SPLASH_STROKE_MS = 400
 SPLASH_BAR_MS = 160
 
 # --- geometry (200-unit box) -------------------------------------------------
-STROKE = "M116.7 161A50 50 0 1 1 98.4 71.1L110 30L164 170"
-BAR = "M92 124H146"
-STROKE_WIDTH = 24
-BAR_WIDTH = 18
+
+
+@dataclass(frozen=True)
+class Part:
+    """One path of the mark. `fill` paints the inside too (the knife blade)."""
+
+    name: str
+    d: str
+    width: float
+    fill: bool = False
+
+
+# Same constants in ChompassMark.kt (Android) and web/app/src/lib/brand-mark.js (PWA).
+PARTS = (
+    Part("forkHandle", "M110.6 69.7L51.2 172.6", 19),
+    Part("knifeHandle", "M99.6 87.3L148.8 172.6", 19),
+    Part("forkHead", "M123.8 22.4L108 49.9Q100 63.6 110.6 69.7L134.4 28.5L110.6 69.7Q121.2 75.8 129.1 62.1L144.9 34.6", 9),
+    Part("knifeBlade", "M108.2 82.3L74.3 23.5C62.7 39.4 73 61.2 80.9 75L90.9 92.3Z", 5.5, fill=True),
+    Part("bar", "M69.3 141.3H130.7", 18),
+)
 
 # The gradient runs corner to corner of the 200 box.
 MARK_AXIS = (20, 10, 180, 190)
@@ -75,11 +93,11 @@ def _gradient(grad_id: str, stops: tuple[tuple[float, str], ...]) -> str:
 
 
 def _mark_paths(paint: str, indent: str = "  ") -> str:
-    """The stroke and the crossbar, both painted with `paint`."""
+    """Every part of the mark, painted with `paint`."""
     return "".join(
-        f'{indent}<path d="{d}" stroke="{paint}" stroke-width="{width}"\n'
-        f'{indent}    stroke-linecap="round" stroke-linejoin="round" fill="none"/>\n'
-        for d, width in ((STROKE, STROKE_WIDTH), (BAR, BAR_WIDTH))
+        f'{indent}<path d="{part.d}" stroke="{paint}" stroke-width="{part.width:g}"\n'
+        f'{indent}    stroke-linecap="round" stroke-linejoin="round" fill="{paint if part.fill else "none"}"/>\n'
+        for part in PARTS
     )
 
 
@@ -201,7 +219,7 @@ def readme_banner_svg() -> str:
 
 
 def _splash_vector(stops: tuple[tuple[float, str], ...]) -> str:
-    """Splash mark as a vector drawable, both paths trimmable for the intro animation.
+    """Splash mark as a vector drawable, every stroke trimmable for the intro animation.
 
     The two nested groups reproduce the PNG's framing exactly: 0.5 for the 25% inset the
     SplashScreen clip circle needs, 0.88 for the mark box inside it.
@@ -212,18 +230,9 @@ def _splash_vector(stops: tuple[tuple[float, str], ...]) -> str:
     )
     x1, y1, x2, y2 = MARK_AXIS
 
-    def path(name: str, d: str, width: int) -> str:
+    def gradient(attr: str) -> str:
         return (
-            "            <path\n"
-            f'                android:name="{name}"\n'
-            f'                android:pathData="{d}"\n'
-            f'                android:strokeWidth="{width}"\n'
-            '                android:strokeLineCap="round"\n'
-            '                android:strokeLineJoin="round"\n'
-            '                android:trimPathStart="0"\n'
-            '                android:trimPathEnd="0"\n'
-            '                android:fillColor="@android:color/transparent">\n'
-            '                <aapt:attr name="android:strokeColor">\n'
+            f'                <aapt:attr name="android:{attr}">\n'
             "                    <gradient\n"
             '                        android:type="linear"\n'
             f'                        android:startX="{x1}"\n'
@@ -233,6 +242,24 @@ def _splash_vector(stops: tuple[tuple[float, str], ...]) -> str:
             f"{items}\n"
             "                    </gradient>\n"
             "                </aapt:attr>\n"
+        )
+
+    def path(part: Part) -> str:
+        # A filled part starts transparent and fades in as its outline draws.
+        fill = '                android:fillAlpha="0">\n' + gradient("fillColor") if part.fill else (
+            '                android:fillColor="@android:color/transparent">\n'
+        )
+        return (
+            "            <path\n"
+            f'                android:name="{part.name}"\n'
+            f'                android:pathData="{part.d}"\n'
+            f'                android:strokeWidth="{part.width:g}"\n'
+            '                android:strokeLineCap="round"\n'
+            '                android:strokeLineJoin="round"\n'
+            '                android:trimPathStart="0"\n'
+            '                android:trimPathEnd="0"\n'
+            f"{fill}"
+            f"{gradient('strokeColor')}"
             "            </path>\n"
         )
 
@@ -247,8 +274,7 @@ def _splash_vector(stops: tuple[tuple[float, str], ...]) -> str:
         '    android:viewportHeight="200">\n'
         '    <group android:scaleX="0.5" android:scaleY="0.5" android:pivotX="100" android:pivotY="100">\n'
         '        <group android:scaleX="0.88" android:scaleY="0.88" android:pivotX="100" android:pivotY="100">\n'
-        + path("stroke", STROKE, STROKE_WIDTH)
-        + path("bar", BAR, BAR_WIDTH)
+        + "".join(path(part) for part in PARTS)
         + "        </group>\n"
         "    </group>\n"
         "</vector>\n"
@@ -256,14 +282,41 @@ def _splash_vector(stops: tuple[tuple[float, str], ...]) -> str:
 
 
 def _splash_animated_vector() -> str:
+    def animation(part: Part) -> str:
+        if part.name == "bar":
+            return "splash_bar_trim"
+        return "splash_fill_draw" if part.fill else "splash_stroke_trim"
+
     return (
         '<?xml version="1.0" encoding="utf-8"?>\n'
         + GENERATED
         + '<animated-vector xmlns:android="http://schemas.android.com/apk/res/android"\n'
         '    android:drawable="@drawable/splash_icon_avd">\n'
-        '    <target android:name="stroke" android:animation="@animator/splash_stroke_trim" />\n'
-        '    <target android:name="bar" android:animation="@animator/splash_bar_trim" />\n'
-        "</animated-vector>\n"
+        + "".join(
+            f'    <target android:name="{part.name}" android:animation="@animator/{animation(part)}" />\n'
+            for part in PARTS
+        )
+        + "</animated-vector>\n"
+    )
+
+
+def _fill_draw_animator(duration: int, interpolator: str) -> str:
+    """A filled part (the blade): its outline draws while its inside fades in."""
+    body = "".join(
+        "    <objectAnimator\n"
+        f'        android:propertyName="{prop}"\n'
+        '        android:valueFrom="0"\n'
+        '        android:valueTo="1"\n'
+        f'        android:duration="{duration}"\n'
+        f'        android:interpolator="@interpolator/{interpolator}" />\n'
+        for prop in ("trimPathEnd", "fillAlpha")
+    )
+    return (
+        '<?xml version="1.0" encoding="utf-8"?>\n'
+        + GENERATED
+        + '<set xmlns:android="http://schemas.android.com/apk/res/android">\n'
+        + body
+        + "</set>\n"
     )
 
 
@@ -306,6 +359,9 @@ def write_splash_avd() -> None:
     (RES / "animator" / "splash_stroke_trim.xml").write_text(
         _trim_animator(SPLASH_STROKE_MS, "mark_draw"), encoding="utf-8"
     )
+    (RES / "animator" / "splash_fill_draw.xml").write_text(
+        _fill_draw_animator(SPLASH_STROKE_MS, "mark_draw"), encoding="utf-8"
+    )
     (RES / "animator" / "splash_bar_trim.xml").write_text(
         _trim_animator(SPLASH_BAR_MS, "mark_easing", start_offset=SPLASH_STROKE_MS), encoding="utf-8"
     )
@@ -314,7 +370,7 @@ def write_splash_avd() -> None:
     (RES / "interpolator" / "mark_draw.xml").write_text(_interpolator(0.65, 0, 0.35, 1), encoding="utf-8")
     # MarkEasing: cubic-bezier(0.22, 1, 0.36, 1) from AppMotion.
     (RES / "interpolator" / "mark_easing.xml").write_text(_interpolator(0.22, 1, 0.36, 1), encoding="utf-8")
-    print("Wrote animator/splash_{stroke,bar}_trim.xml + interpolator/{mark_draw,mark_easing}.xml")
+    print("Wrote animator/splash_{stroke_trim,fill_draw,bar_trim}.xml + interpolator/{mark_draw,mark_easing}.xml")
 
 
 def main() -> None:
