@@ -1072,6 +1072,12 @@
       ]
     },
     {
+      "key": "watch_workout_fact_distance",
+      "locales": [
+        "fr"
+      ]
+    },
+    {
       "key": "water",
       "locales": [
         "nl"

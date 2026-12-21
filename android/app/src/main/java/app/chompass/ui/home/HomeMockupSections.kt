@@ -11,9 +11,11 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import app.chompass.ui.theme.AvenMiniShape
 import app.chompass.ui.components.AvenMiniBadge
@@ -27,6 +29,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
@@ -39,6 +44,7 @@ import app.chompass.models.LocaleFormat
 import app.chompass.ui.components.AvenTrackerBar
 import app.chompass.ui.icons.AvenIcons
 import app.chompass.ui.theme.AvenCardShape
+import app.chompass.ui.theme.AvenRadius
 import app.chompass.ui.theme.AvenSize
 import app.chompass.ui.theme.AvenSpace
 import app.chompass.ui.theme.AvenTheme
@@ -158,6 +164,14 @@ internal class HomeTrackerEntry(
     val color: Color,
     /** Trailing quick add (mockup `.a-plus`), see [TrackerQuickAddButton]; null for none. */
     val action: (@Composable () -> Unit)? = null,
+    /** Opens the tracker's detail (steps): the bubble and the row become one button. */
+    val onClick: (() -> Unit)? = null,
+    val onClickLabel: String? = null,
+    /**
+     * Rows nested under the tracker (mockup `.trk-kids`: the watch workouts under steps),
+     * hung on a tree line that starts under the bubble. Null for none.
+     */
+    val children: (@Composable () -> Unit)? = null,
     val content: @Composable () -> Unit,
 )
 
@@ -181,16 +195,41 @@ internal fun HomeTrackersGroup(
         ) {
             entries.forEachIndexed { index, entry ->
                 if (index > 0) HomeHairline()
+                val children = entry.children
+                val onClick = entry.onClick
                 Row(
                     Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = AvenSpace.s16, vertical = AvenSpace.s12),
+                        .then(
+                            if (onClick != null) {
+                                Modifier.clickable(
+                                    onClickLabel = entry.onClickLabel,
+                                    role = Role.Button,
+                                    onClick = onClick,
+                                )
+                            } else {
+                                Modifier
+                            },
+                        )
+                        .padding(
+                            start = AvenSpace.s16,
+                            end = AvenSpace.s16,
+                            top = AvenSpace.s12,
+                            bottom = if (children != null) TrackerChildrenGap else AvenSpace.s12,
+                        ),
                     horizontalArrangement = Arrangement.spacedBy(AvenSpace.s12),
                     verticalAlignment = Alignment.Top,
                 ) {
                     TrackerBubble(entry.icon, entry.color)
                     Box(Modifier.weight(1f)) { entry.content() }
                     entry.action?.invoke()
+                }
+                if (children != null) {
+                    Box(
+                        Modifier
+                            .fillMaxWidth()
+                            .padding(start = AvenSpace.s16, end = AvenSpace.s16, bottom = TrackerChildrenGap),
+                    ) { children() }
                 }
             }
         }
@@ -220,59 +259,176 @@ internal fun HomeGroupHeader(title: String, modifier: Modifier = Modifier) {
 
 /**
  * Steps as a « Suivis » row: the label, steps / goal on the right and the bar in
- * `primary` (the mockup's steps tone).
+ * `primary` (the mockup's steps tone). [showChevron] when the row opens the day's
+ * steps detail ([StepsDetailSheet]); the watch workouts hang under it as
+ * [StepsWorkoutChildren].
  */
 @Composable
 internal fun StepsTrackerRow(
     steps: Long,
     goal: Int,
     modifier: Modifier = Modifier,
-    /** AvenCals: the day's watch workouts, for « dont 2 283 en course » (a share, never added). */
-    workouts: List<WatchWorkout> = emptyList(),
+    showChevron: Boolean = false,
 ) {
     val colors = AvenTheme.colors
     val progress = if (goal > 0) (steps.toFloat() / goal).coerceIn(0f, 1f) else 0f
-    val share = workoutStepsShare(workouts, steps)
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(TrackerRowGap)) {
-        TrackerRowHeader(
-            label = stringResource(R.string.home_steps_label),
-            value = LocaleFormat.integer(steps),
-            goal = if (goal > 0) LocaleFormat.integer(goal) else null,
-        )
-        if (goal > 0) AvenTrackerBar(progress = progress, color = colors.primary)
-        if (share != null) {
-            Text(
-                stringResource(workoutStepsLabel(share.type), LocaleFormat.integer(share.steps)),
-                style = AvenType.caption.tabular(),
-                color = colors.onSurfaceVariant,
-                maxLines = 1,
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            TrackerRowHeader(
+                label = stringResource(R.string.home_steps_label),
+                value = LocaleFormat.integer(steps),
+                goal = if (goal > 0) LocaleFormat.integer(goal) else null,
+                modifier = Modifier.weight(1f),
             )
+            if (showChevron) TrackerChevron()
+        }
+        if (goal > 0) AvenTrackerBar(progress = progress, color = colors.primary)
+    }
+}
+
+/** Chevron of a row that opens a detail (mockup `chevron_right` 18, muted). */
+@Composable
+private fun TrackerChevron() {
+    Icon(
+        AvenIcons.AutoMirrored.Filled.KeyboardArrowRight,
+        contentDescription = null,
+        tint = AvenTheme.colors.onSurfaceVariant,
+        modifier = Modifier
+            .padding(start = AvenSpace.s2)
+            .size(18.dp),
+    )
+}
+
+/**
+ * The day's steps split between the watch workouts and the rest of the day (AvenCals). Both
+ * come from the same deduplicated Health Connect counts: a workout's steps are a share of the
+ * day, never added to it.
+ */
+internal data class StepsBreakdown(
+    val daySteps: Long,
+    /** The watch workouts that counted steps, oldest first: a ride or a swim is left out. */
+    val workouts: List<WatchWorkout>,
+    /** Steps taken during [workouts], capped at the day total. */
+    val workoutSteps: Long,
+    val restSteps: Long,
+) {
+    /** [steps] as a share of the day, 0–100; null without a day total. */
+    fun percentOfDay(steps: Long): Int? =
+        if (daySteps > 0) (steps * 100.0 / daySteps).roundToInt().coerceIn(0, 100) else null
+}
+
+internal fun stepsBreakdown(workouts: List<WatchWorkout>, daySteps: Long): StepsBreakdown {
+    val day = daySteps.coerceAtLeast(0L)
+    val counted = workouts.filter { (it.steps ?: 0L) > 0L }.sortedBy { it.startMillis }
+    val inWorkouts = counted.sumOf { it.steps ?: 0L }.coerceAtMost(day)
+    return StepsBreakdown(day, counted, inWorkouts, day - inWorkouts)
+}
+
+/**
+ * The watch workouts nested under « Pas » (mockup `.trk-kids`): one 44 row per workout with
+ * the least to read (type icon, name, duration, its steps), hung on a tree line that starts
+ * under the tracker's bubble. A tap opens the workout's detail.
+ */
+@Composable
+internal fun StepsWorkoutChildren(
+    workouts: List<WatchWorkout>,
+    onOpen: (WatchWorkout) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val colors = AvenTheme.colors
+    val line = colors.outlineVariant
+    Column(modifier.fillMaxWidth().padding(start = TreeTrunkInset)) {
+        workouts.forEachIndexed { index, workout ->
+            val last = index == workouts.lastIndex
+            val name = workoutName(workout)
+            val steps = LocaleFormat.integer(workout.steps ?: 0L)
+            val minutes = stringResource(R.string.watch_workout_minutes, workout.durationMinutes)
+            val unit = stringResource(R.string.steps_unit)
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .drawBehind {
+                        val stroke = TreeStroke.toPx()
+                        val x = stroke / 2
+                        val mid = size.height / 2
+                        // Trunk down to this row's branch, on to the next row unless it is the last.
+                        drawLine(
+                            line,
+                            Offset(x, if (index == 0) -TreeTrunkRise.toPx() else 0f),
+                            Offset(x, if (last) mid else size.height),
+                            stroke,
+                            StrokeCap.Round,
+                        )
+                        drawLine(line, Offset(x, mid), Offset(TreeBranch.toPx(), mid), stroke, StrokeCap.Round)
+                        if (index > 0) {
+                            val hair = AvenSize.hairline.toPx()
+                            drawLine(line, Offset(TreeChildInset.toPx(), 0f), Offset(size.width, 0f), hair)
+                        }
+                    }
+                    .clip(RoundedCornerShape(AvenRadius.sm))
+                    .clickable(
+                        onClickLabel = stringResource(R.string.cd_watch_workout_open),
+                        role = Role.Button,
+                        onClick = { onOpen(workout) },
+                    )
+                    .heightIn(min = TreeRowHeight)
+                    .padding(start = TreeChildInset)
+                    .semantics(mergeDescendants = true) {},
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(AvenSpace.s8),
+            ) {
+                Icon(
+                    workoutTypeIcon(workout.type),
+                    contentDescription = null,
+                    tint = colors.primary,
+                    modifier = Modifier.size(18.dp),
+                )
+                Row(
+                    Modifier.weight(1f),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(AvenSpace.s8),
+                ) {
+                    Text(
+                        name,
+                        style = AvenType.body,
+                        color = colors.onSurface,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f, fill = false),
+                    )
+                    Text(
+                        minutes,
+                        style = AvenType.caption.tabular(),
+                        color = colors.onSurfaceVariant,
+                        maxLines = 1,
+                    )
+                }
+                Row(verticalAlignment = Alignment.Bottom) {
+                    Text(steps, style = AvenType.numSm.tabular(), color = colors.onSurface, maxLines = 1)
+                    Text(
+                        " $unit",
+                        style = AvenType.caption,
+                        color = colors.onSurfaceVariant,
+                        maxLines = 1,
+                    )
+                }
+                TrackerChevron()
+            }
         }
     }
 }
 
-/** Steps of the day's watch workouts, with their type when they share one (null = mixed). */
-internal data class WorkoutStepsShare(val steps: Long, val type: String?)
+/** Under a tracker's header, above and below its nested rows (mockup `.trk-kids` margins, 6). */
+private val TrackerChildrenGap = 6.dp
 
-/**
- * The part of [daySteps] taken during watch workouts, or null when there is none to show.
- * Capped at the day total: both come from the same deduplicated Health Connect counts.
- */
-internal fun workoutStepsShare(workouts: List<WatchWorkout>, daySteps: Long): WorkoutStepsShare? {
-    val counted = workouts.filter { (it.steps ?: 0L) > 0L }
-    if (counted.isEmpty() || daySteps <= 0L) return null
-    val steps = counted.sumOf { it.steps ?: 0L }.coerceAtMost(daySteps)
-    val type = counted.map { it.type }.distinct().singleOrNull()
-    return WorkoutStepsShare(steps, type)
-}
-
-@StringRes
-private fun workoutStepsLabel(type: String?): Int = when (type) {
-    WatchWorkout.TYPE_RUNNING -> R.string.home_steps_in_run
-    WatchWorkout.TYPE_WALKING -> R.string.home_steps_in_walk
-    WatchWorkout.TYPE_HIKING -> R.string.home_steps_in_hike
-    else -> R.string.home_steps_in_workouts
-}
+// Tree line of [StepsWorkoutChildren] (mockup `.trk-kids`): a 2 trunk under the centre of the
+// 36 bubble, a 13 branch to each row, the row's content 19 in from the trunk.
+private val TreeTrunkInset = 17.dp
+private val TreeStroke = 2.dp
+private val TreeTrunkRise = 2.dp
+private val TreeBranch = 13.dp
+private val TreeChildInset = 19.dp
+private val TreeRowHeight = 44.dp
 
 /** Gap between a « Suivis » row's lines (mockup `A.trackRow` column, 6). */
 internal val TrackerRowGap = 6.dp

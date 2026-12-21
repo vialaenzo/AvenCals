@@ -64,10 +64,12 @@ import kotlinx.coroutines.delay
 /**
  * « Dépense active » sheet (design v3 mockup `activeSheet()`): pinned
  * « Annuler » · title toolbar, then the optional name, the kcal
- * wheel, the tonal « Ajouter au budget » button, the day's total and the day's
- * entries. Adding keeps the sheet open (the name is cleared, the list
+ * wheel, the tonal « Ajouter au budget » button, the day's total and what it
+ * adds up: « Ajouté par vous » (the day's entries) and « Mesuré par la
+ * montre » (the measured burn: watch workouts, then the rest of the day).
+ * Adding keeps the sheet open (the name is cleared, the list
  * updates); deleting asks first, then shows a 3 s in-sheet note with
- * « Défaire » ([onUndoDelete]).
+ * « Défaire » ([onUndoDelete]). A tap on a watch workout opens its detail.
  *
  * With [initial] the sheet edits that entry (Android-only): same chrome, the
  * button saves and closes, no total or list.
@@ -84,9 +86,9 @@ fun ManualActiveSheet(
     onUndoDelete: ((ManualActiveEntry) -> Unit)? = null,
     /** Opens an OpenGym workout's detail sheet (rows with [ManualActiveEntry.openGym]). */
     onOpenOpenGym: ((ManualActiveEntry) -> Unit)? = null,
-    /** AvenCals: the day's workouts started on a watch, shown read-only under the list. */
+    /** AvenCals: the day's workouts started on a watch, read-only rows of the measured burn. */
     watchWorkouts: List<WatchWorkout> = emptyList(),
-    /** The day's measured active kcal and steps the watch workouts are a share of. */
+    /** The day's measured active kcal (counted in the total) and steps the watch workouts are a share of. */
     dayMeasuredActiveKcal: Int = 0,
     daySteps: Long = 0L,
     useMetric: Boolean = true,
@@ -106,6 +108,7 @@ fun ManualActiveSheet(
     var deleted by remember { mutableStateOf<ManualActiveEntry?>(null) }
     var showDeleted by remember { mutableStateOf(false) }
     var deletedNonce by remember { mutableIntStateOf(0) }
+    var openWorkout by remember { mutableStateOf<WatchWorkout?>(null) }
     LaunchedEffect(deletedNonce) {
         if (showDeleted) {
             delay(DELETED_NOTE_MS)
@@ -170,39 +173,52 @@ fun ManualActiveSheet(
                 iconSize = 18.dp,
             )
             if (!editing && onDelete != null) {
-                DayTotalRow(todayEntries.sumOf { it.calories })
+                // The total is the « N actif » figure under the gauge: what the user added plus
+                // what was measured. Watch workouts are inside the measured burn, counted once.
+                val burn = remember(todayEntries, dayMeasuredActiveKcal, watchWorkouts) {
+                    activeBurnBreakdown(todayEntries, dayMeasuredActiveKcal, watchWorkouts)
+                }
+                val grouped = burn.measuredKcal > 0 || watchWorkouts.isNotEmpty()
+                DayTotalRow(burn)
                 if (todayEntries.isNotEmpty()) {
-                    AvenListCard {
-                        todayEntries.forEach { entry ->
-                            if (entry.openGym != null && onOpenOpenGym != null) {
-                                // Mockup `act-del` on a workout: no question, the
-                                // Home card comes back; the note still offers « Défaire ».
-                                OpenGymActiveRow(
-                                    entry = entry,
-                                    onOpen = { onOpenOpenGym(entry) },
-                                    onDelete = {
-                                        onDelete(entry)
-                                        deleted = entry
-                                        showDeleted = true
-                                        deletedNonce++
-                                    },
-                                )
-                            } else {
-                                ManualActiveHistoryRow(
-                                    entry = entry,
-                                    onEdit = onEdit?.let { { it(entry) } },
-                                    onDelete = { pendingDelete = entry },
-                                )
+                    Column(verticalArrangement = Arrangement.spacedBy(AvenSpace.s8)) {
+                        // Named only next to the measured group; alone, the list is the total above.
+                        if (grouped) {
+                            BurnGroupHeader(
+                                stringResource(R.string.manual_active_group_added),
+                                burn.addedKcal.takeIf { burn.measuredKcal > 0 },
+                            )
+                        }
+                        AvenListCard {
+                            todayEntries.forEach { entry ->
+                                if (entry.openGym != null && onOpenOpenGym != null) {
+                                    // Mockup `act-del` on a workout: no question, the
+                                    // Home card comes back; the note still offers « Défaire ».
+                                    OpenGymActiveRow(
+                                        entry = entry,
+                                        onOpen = { onOpenOpenGym(entry) },
+                                        onDelete = {
+                                            onDelete(entry)
+                                            deleted = entry
+                                            showDeleted = true
+                                            deletedNonce++
+                                        },
+                                    )
+                                } else {
+                                    ManualActiveHistoryRow(
+                                        entry = entry,
+                                        onEdit = onEdit?.let { { it(entry) } },
+                                        onDelete = { pendingDelete = entry },
+                                    )
+                                }
                             }
                         }
                     }
                 }
-                // AvenCals: display only, nothing here feeds the total above or the gauge.
-                WatchWorkoutsSection(
+                MeasuredBurnSection(
                     workouts = watchWorkouts,
-                    dayActiveKcal = dayMeasuredActiveKcal,
-                    daySteps = daySteps,
-                    useMetric = useMetric,
+                    burn = burn,
+                    onOpenWorkout = { openWorkout = it },
                 )
             }
             AnimatedVisibility(visible = showDeleted, enter = fadeIn(), exit = fadeOut()) {
@@ -220,6 +236,16 @@ fun ManualActiveSheet(
                 }
             }
         }
+    }
+
+    openWorkout?.let { workout ->
+        WatchWorkoutDialog(
+            workout = workout,
+            daySteps = daySteps,
+            dayMeasuredActiveKcal = dayMeasuredActiveKcal,
+            useMetric = useMetric,
+            onDismiss = { openWorkout = null },
+        )
     }
 
     pendingDelete?.let { entry ->
@@ -245,26 +271,47 @@ private const val MAX_KCAL = 1500
 private const val KCAL_STEP = 10
 private const val DELETED_NOTE_MS = 3_000L
 
-/** « Total du jour » (`title-section`) and the day's kcal (`num-md`, `energy-active`), 0 included. */
+/**
+ * « Total du jour » (`title-section`) and the day's kcal (`num-md`, `energy-active`), 0 included:
+ * added + measured. With both parts, a caption spells the sum out (« 285 ajoutés par vous +
+ * 366 mesurés par la montre »).
+ */
 @Composable
-private fun DayTotalRow(kcal: Int) {
-    Row(
+private fun DayTotalRow(burn: ActiveBurnBreakdown) {
+    val unit = LocalEnergyUnit.current
+    Column(
         Modifier
             .fillMaxWidth()
             .padding(start = AvenSpace.s4, end = AvenSpace.s4, top = AvenSpace.s4)
             .semantics(mergeDescendants = true) {},
-        verticalAlignment = Alignment.CenterVertically,
+        verticalArrangement = Arrangement.spacedBy(AvenSpace.s2),
     ) {
-        Text(
-            stringResource(R.string.manual_active_day_total),
-            style = AvenType.titleSection,
-            modifier = Modifier.weight(1f),
-        )
-        Text(
-            "${EnergyFormat.quantity(kcal, LocalEnergyUnit.current)} ${energyUnitLabel()}",
-            style = AvenType.numMd.tabular(),
-            color = AvenTheme.colors.energyActive,
-        )
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                stringResource(R.string.manual_active_day_total),
+                style = AvenType.titleSection,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f),
+            )
+            Text(
+                "${EnergyFormat.quantity(burn.totalKcal, unit)} ${energyUnitLabel()}",
+                style = AvenType.numMd.tabular(),
+                color = AvenTheme.colors.energyActive,
+                maxLines = 1,
+            )
+        }
+        if (burn.addedKcal > 0 && burn.measuredKcal > 0) {
+            Text(
+                stringResource(
+                    R.string.manual_active_day_total_split,
+                    EnergyFormat.quantity(burn.addedKcal, unit).toString(),
+                    EnergyFormat.quantity(burn.measuredKcal, unit).toString(),
+                ),
+                style = AvenType.caption.tabular(),
+                color = AvenTheme.colors.onSurfaceVariant,
+            )
+        }
     }
 }
 
