@@ -56,6 +56,20 @@ export function liveWeeklyReviewsFromSync(rows) {
 }
 
 /**
+ * The step goal of the newest weekly review that has one, or null. The PWA has no step goal
+ * of its own: the phone's goal reaches it inside the reviews (sync 1.8).
+ * @param {WeeklyReviewRow[]|null|undefined} rows newest Monday first
+ * @returns {number|null}
+ */
+export function latestStepGoal(rows) {
+  for (const row of rows ?? []) {
+    const goal = Number(row?.review?.activity?.stepGoal);
+    if (Number.isFinite(goal) && goal > 0) return Math.round(goal);
+  }
+  return null;
+}
+
+/**
  * The stored rows (as synced), newest Monday first.
  * @returns {Promise<WeeklyReviewRow[]>}
  */

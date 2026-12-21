@@ -11,12 +11,14 @@ import { t } from "../i18n/index.js";
  *   ariaLabel?: string,
  *   size?: "auto" | "tall",
  *   cancel?: boolean,
+ *   cancelLabel?: string,
  * }} SheetOptions
  *
  * A titled sheet opens on the common header (E7, mockup `.a-stb`, Android
  * SheetReviewToolbar): Cancel as a text button on the left, the title centred,
  * an empty end column keeping it centred. `cancel: false` drops the button for
- * a body that already ends on its own Cancel (voice capture).
+ * a body that already ends on its own Cancel (voice capture); `cancelLabel`
+ * renames it (« Fermer » on a read-only sheet).
  *
  * `size`: "auto" (default) follows the content up to 92 % of the screen;
  * "tall" is the large sheet (92 %, a stable height while results come and go: the recipe editor). Sheets
@@ -151,7 +153,7 @@ export function openSheet(opts) {
       const cancel = document.createElement("button");
       cancel.type = "button";
       cancel.className = "btn btn--text sheet__cancel";
-      cancel.textContent = t("action.cancel");
+      cancel.textContent = opts.cancelLabel ?? t("action.cancel");
       cancel.addEventListener("click", () => dismiss());
       start.appendChild(cancel);
     }
