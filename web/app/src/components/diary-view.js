@@ -1,5 +1,7 @@
 // @ts-check
-import { formatPace, loadHealthActivityDays, measuredActiveByDay, measuredActivityForDay, watchWorkoutPaceSecondsPerKm } from "../lib/health-activity.js";
+import { activeBurnBreakdown, loadHealthActivityDays, measuredActiveByDay, measuredActivityForDay } from "../lib/health-activity.js";
+import { bindStepsTrackRow, bindWatchWorkoutRows, burnGroupHeaderHtml, dayTotalHtml, measuredBurnHtml, stepsTrackRowHtml } from "./watch-workout-views.js";
+import { latestStepGoal } from "../lib/weekly-review.js";
 import { SYNC_APPLIED_EVENT } from "../lib/sync.js";
 import { foodEntries, profile as profileStore, water, dailyNotes, nicotine, caffeine, prefs, goalJournal, untrackedDays } from "../lib/db.js";
 import { dailyTargets, estimatedDailyActiveCalories } from "../lib/chompass-core/formulas.js";
@@ -326,52 +328,6 @@ function servingEchoText(entry) {
   )}`;
 }
 
-/**
- * « Séances de la montre » under the « Dépense active » list (AvenCals, mirrors Android
- * WatchWorkoutsSection): read-only rows, then a note that the figures are already inside the
- * measured burn and the steps — nothing is added.
- * @param {ReturnType<typeof measuredActivityForDay>} measured
- * @param {"kcal"|"kj"} unit
- */
-function watchWorkoutsHtml(measured, unit) {
-  const workouts = measured?.workouts ?? [];
-  if (!workouts.length) return "";
-  /** @param {string} iso */
-  const clock = (iso) => new Date(iso).toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" });
-  const daySteps = measured?.steps ?? null;
-  const rows = workouts
-    .map((w) => {
-      const minutes = Math.max(0, Math.round((Date.parse(w.end) - Date.parse(w.start)) / 60000));
-      const parts = [t("manual_active.watch_time_range", { start: clock(w.start), end: clock(w.end), minutes })];
-      if (w.distanceM) parts.push(`${formatNumber(Math.round(w.distanceM / 100) / 10)} km`);
-      const pace = watchWorkoutPaceSecondsPerKm(w);
-      if (pace != null) parts.push(formatPace(pace));
-      if (w.steps) {
-        parts.push(
-          daySteps != null && daySteps >= w.steps
-            ? t("manual_active.watch_steps_of_total", { steps: formatNumber(w.steps), total: formatNumber(daySteps) })
-            : t("manual_active.watch_steps", { steps: formatNumber(w.steps) }),
-        );
-      }
-      if (w.avgHr && w.maxHr) parts.push(t("manual_active.watch_heart_rate", { avg: w.avgHr, max: w.maxHr }));
-      else if (w.avgHr) parts.push(t("manual_active.watch_heart_rate_avg", { avg: w.avgHr }));
-      const name = w.title ?? t(`manual_active.watch_type_${w.type}`);
-      return `
-      <div class="manual-active-row manual-active-row--watch">
-        <div class="manual-active-row__edit">
-          <span class="manual-active-row__icon" aria-hidden="true">${directionsRun}</span>
-          <span class="manual-active-row__name">${escapeHtml(name)}<span class="manual-active-row__meta">${escapeHtml(parts.join(" · "))}</span></span>
-          ${w.activeKcal != null ? `<span class="manual-active-row__kcal">${formatEnergy(w.activeKcal, unit)}</span>` : ""}
-        </div>
-      </div>`;
-    })
-    .join("");
-  return `
-    <h3 class="manual-active-watch__title">${escapeHtml(t("manual_active.watch_title"))}</h3>
-    <div class="manual-active-list">${rows}</div>
-    <p class="add-food-hint">${escapeHtml(t("manual_active.watch_note", { kcal: formatEnergy(measured?.activeKcal ?? 0, unit) }))}</p>`;
-}
-
 /** Android BurnShadeCaption: "380/560 active" (live/typical), else "560 active". The over-typical suffix is Android-only. */
 function burnCaptionText(zoneActive, burn) {
   if (!burn) return t("diary.burn_active", { amount: zoneActive });
@@ -687,6 +643,8 @@ export class DiaryView extends HTMLElement {
     this._undoEntry = null;
     /** @type {ReturnType<typeof openSheet> | null} */
     this._sheet = null;
+    /** @type {{ measured: ReturnType<typeof measuredActivityForDay>, goal: number|null, unit: "kcal"|"kj" } | null} The viewed day's steps, for the « Pas » row. */
+    this._steps = null;
     /** @type {string|null} */
     this._renderedDay = null;
     /** @type {(() => void)|null} */
@@ -840,6 +798,13 @@ export class DiaryView extends HTMLElement {
     const waterGoal = appPrefs.waterGoalMl ?? 2000;
     const waterPct = waterGoal > 0 ? Math.min(100, (waterMl / waterGoal) * 100) : 0;
     const showWater = appPrefs.showWater === true;
+    // AvenCals: « Pas » leads « Suivis » on a day the phone sent steps for (sync 1.7), with
+    // the watch workouts nested under it. The goal is the phone's (newest weekly review).
+    const measuredDay = measuredActivityForDay(Array.isArray(appPrefs.healthActivityDays) ? appPrefs.healthActivityDays : [], this.date);
+    const stepGoal = latestStepGoal(appPrefs.weeklyReviews);
+    const stepsRow = stepsTrackRowHtml(measuredDay, stepGoal);
+    // What bindInteractions needs to open the « Pas » sheet and a workout's detail.
+    this._steps = { measured: measuredDay, goal: stepGoal, unit: energyUnit };
     const nicotineCount = nicotineLogs.reduce((s, n) => s + (n.count ?? 1), 0);
     const nicotineLimit = appPrefs.nicotineDailyLimit ?? 0;
     const nicotinePct = nicotineLimit > 0 ? Math.min(100, (nicotineCount / nicotineLimit) * 100) : 0;
@@ -1004,7 +969,8 @@ export class DiaryView extends HTMLElement {
         </div>
       </div>
 
-      ${showWater || showNicotine || showCaffeine || showFasting ? `<section class="home-group" aria-labelledby="home-trackers-title"><h2 class="home-group__title" id="home-trackers-title">${t("diary.trackers_title")}</h2><div class="track-list">` : ""}
+      ${stepsRow || showWater || showNicotine || showCaffeine || showFasting ? `<section class="home-group" aria-labelledby="home-trackers-title"><h2 class="home-group__title" id="home-trackers-title">${t("diary.trackers_title")}</h2><div class="track-list">` : ""}
+      ${stepsRow}
       ${
         showWater
           ? trackRow("water", waterDrop, `<div class="water-row">
@@ -1076,7 +1042,7 @@ export class DiaryView extends HTMLElement {
       }
 
       ${showFasting ? trackRow("fasting", timerIcon, fastingCard(appPrefs)) : ""}
-      ${showWater || showNicotine || showCaffeine || showFasting ? `</div></section>` : ""}
+      ${stepsRow || showWater || showNicotine || showCaffeine || showFasting ? `</div></section>` : ""}
 
       ${progressiveChip ? `<div class="progressive-meal-bar">${progressiveChip}</div>` : ""}
 
@@ -1162,6 +1128,7 @@ export class DiaryView extends HTMLElement {
       el.addEventListener("click", () => this.addWater(Number(el.getAttribute("data-water"))));
     });
     this.querySelector("[data-day-type]")?.addEventListener("click", () => this.openDayTypeSheet());
+    if (this._steps) bindStepsTrackRow(this, this._steps.measured, this._steps.goal, this._steps.unit);
     // AvenCals: the active burn caption opens the day's activity list.
     this.querySelectorAll("[data-open-active]").forEach((el) =>
       el.addEventListener("click", () => this.openManualActiveSheet()),
@@ -1777,8 +1744,6 @@ export class DiaryView extends HTMLElement {
       value: energyQuantity(100, unit),
       unit: energyUnitLabel(unit),
     });
-    const total = today.reduce((sum, e) => sum + e.calories, 0);
-    const dayLabel = new Date(`${this.date}T00:00:00`).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
     const rows = today
       .map(
         (e) => `
@@ -1792,9 +1757,12 @@ export class DiaryView extends HTMLElement {
       </div>`
       )
       .join("");
-    // AvenCals: the phone's watch workouts for this day (sync 1.7), display only.
+    // AvenCals: the day's total is the « N active » figure under the gauge — what was added
+    // here plus what the phone measured (sync 1.7). Watch workouts are a share of the
+    // measured burn, listed under it and counted once.
     const measured = measuredActivityForDay(await loadHealthActivityDays(), this.date);
-    const watchHtml = watchWorkoutsHtml(measured, unit);
+    const burn = activeBurnBreakdown(today, measured);
+    const grouped = burn.measuredKcal > 0 || (measured?.workouts.length ?? 0) > 0;
     const sheet = openSheet({
       title: t("manual_active.title_short"),
       body: `
@@ -1809,12 +1777,21 @@ export class DiaryView extends HTMLElement {
           <button type="submit" class="btn btn--tonal btn--block">${addIcon}${escapeHtml(t("manual_active.save"))}</button>
         </form>
         ${
-          today.length
-            ? `<div class="manual-active-total"><span class="manual-active-total__day">${escapeHtml(dayLabel)}</span><span class="manual-active-total__kcal">${formatEnergy(total, unit)}</span></div>
-               <div class="manual-active-list">${rows}</div>`
+          today.length || grouped
+            ? `<div class="manual-active-day">
+               ${dayTotalHtml(burn, unit)}
+               ${
+                 today.length
+                   ? `<div class="manual-active-day__group">
+                 ${grouped ? burnGroupHeaderHtml(t("manual_active.group_added"), burn.measuredKcal > 0 ? burn.addedKcal : null, unit) : ""}
+                 <div class="manual-active-list">${rows}</div>
+               </div>`
+                   : ""
+               }
+               ${measuredBurnHtml(measured, burn, unit)}
+             </div>`
             : `<p class="add-food-hint">${escapeHtml(t("manual_active.history_empty"))}</p>`
         }
-        ${watchHtml}
       `,
     });
     const list = /** @type {HTMLElement|null} */ (sheet.body.querySelector("[data-wheel]"));
@@ -1831,6 +1808,7 @@ export class DiaryView extends HTMLElement {
       sheet.close();
       this.render();
     });
+    bindWatchWorkoutRows(sheet.body, measured, unit);
     const note = sheet.body.querySelector(".manual-active-deleted");
     if (note) setTimeout(() => note.remove(), 3000);
     sheet.body.querySelectorAll("[data-del]").forEach((btn) => {

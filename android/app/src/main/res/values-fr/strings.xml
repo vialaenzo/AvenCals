@@ -3174,11 +3174,27 @@ macros rééquilibrées au nouveau total calorique</string>
     <string name="settings_notif_checkin_item_desc">Le lundi, dans le bilan avec la photo</string>
     <string name="settings_notif_checkin_time">Heure du bilan du lundi</string>
     <string name="settings_notif_checkin_background_hint">Activez Santé → Synchronisation en arrière-plan pour que le bilan voie la pesée de la balance avant que vous ouvriez AvenCals.</string>
-    <!-- AvenCals : part des pas du jour faite pendant les séances de la montre (affichage seul) -->
-    <string name="home_steps_in_run">dont %1$s en course</string>
-    <string name="home_steps_in_walk">dont %1$s en marche</string>
-    <string name="home_steps_in_hike">dont %1$s en randonnée</string>
-    <string name="home_steps_in_workouts">dont %1$s en séances</string>
+    <!-- AvenCals : séances de la montre sous « Pas » et fiche « Pas » (une part des pas du jour, jamais ajoutée) -->
+    <string name="steps_unit">pas</string>
+    <string name="cd_steps_open_detail">Voir le détail des pas du jour</string>
+    <string name="steps_detail_of_goal">/ %1$s pas</string>
+    <string name="steps_detail_percent">%1$d %%</string>
+    <string name="steps_detail_percent_of_day">%1$d %% du jour</string>
+    <string name="cd_steps_detail_split">%1$s pas en séance, %2$s le reste de la journée</string>
+    <string name="steps_detail_in_workouts">En séance</string>
+    <string name="steps_detail_rest_detail">Pas hors séance</string>
+    <string name="steps_detail_workouts_summary">%1$s pas · %2$d min</string>
+    <string name="steps_detail_no_workout">Aucune séance lancée depuis la montre ce jour.</string>
+    <string name="steps_detail_note">Les séances viennent de la montre, par Health Connect. Leurs pas font déjà partie du total du jour : rien n\'est compté deux fois.</string>
+    <string name="steps_detail_goal_reached">Objectif atteint.</string>
+    <plurals name="steps_detail_to_goal">
+        <item quantity="one">Encore %1$s pas pour atteindre l\'objectif.</item>
+        <item quantity="other">Encore %1$s pas pour atteindre l\'objectif.</item>
+    </plurals>
+    <plurals name="steps_detail_goal_passed">
+        <item quantity="one">Objectif atteint, dépassé de %1$s pas.</item>
+        <item quantity="other">Objectif atteint, dépassé de %1$s pas.</item>
+    </plurals>
     <!-- AvenCals « Bilan » : phrases du résumé -->
     <string name="review_line_weight">%1$s kg depuis lundi dernier</string>
     <string name="review_line_pace_faster">plus vite que le rythme choisi</string>

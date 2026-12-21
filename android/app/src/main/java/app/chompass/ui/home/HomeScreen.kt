@@ -262,6 +262,10 @@ fun HomeScreen(
     // OpenGym workout whose « Séance » sheet is open (from the Home card or the
     // « Dépense active » row).
     var openGymDetailId by rememberSaveable { mutableStateOf<String?>(null) }
+    // « Pas » sheet (from the steps row of « Suivis ») and the watch workout whose detail
+    // is open (from a row nested under « Pas », or from that sheet).
+    var showStepsDetail by rememberSaveable { mutableStateOf(false) }
+    var openWatchWorkoutId by rememberSaveable { mutableStateOf<String?>(null) }
     var showGroundedEntry by rememberSaveable { mutableStateOf(false) }
     var editingEntry by remember { mutableStateOf<FoodEntry?>(null) }
     /** #159: only a saved-food tap focuses the amount when its edit sheet opens. */
@@ -1043,14 +1047,35 @@ fun HomeScreen(
                         }
                     }
                     val trackerColors = AvenTheme.colors
+                    val stepsDetailLabel = stringResource(R.string.cd_steps_open_detail)
+                    // Watch workouts that counted steps hang under « Pas » (a share of it, never added).
+                    val stepWorkouts = remember(ui.activitySnapshot.workouts, ui.activitySnapshot.steps) {
+                        stepsBreakdown(ui.activitySnapshot.workouts, ui.activitySnapshot.steps).workouts
+                    }
                     val trackerEntries = buildList {
                         if (ui.homeDisplay.showSteps) {
                             add(
-                                HomeTrackerEntry("steps", HomeTrackerIcons.Steps, trackerColors.primary) {
+                                HomeTrackerEntry(
+                                    "steps",
+                                    HomeTrackerIcons.Steps,
+                                    trackerColors.primary,
+                                    onClick = { showStepsDetail = true },
+                                    onClickLabel = stepsDetailLabel,
+                                    children = if (stepWorkouts.isEmpty()) {
+                                        null
+                                    } else {
+                                        {
+                                            StepsWorkoutChildren(
+                                                workouts = stepWorkouts,
+                                                onOpen = { openWatchWorkoutId = it.id },
+                                            )
+                                        }
+                                    },
+                                ) {
                                     StepsTrackerRow(
                                         steps = ui.activitySnapshot.steps,
                                         goal = ui.homeDisplay.stepGoal,
-                                        workouts = ui.activitySnapshot.workouts,
+                                        showChevron = true,
                                     )
                                 },
                             )
@@ -2040,6 +2065,34 @@ fun HomeScreen(
             snackbarHostState = snackbarHostState,
             onDismiss = { openGymDetailId = null },
         )
+    }
+
+    if (showStepsDetail) {
+        StepsDetailSheet(
+            steps = ui.activitySnapshot.steps,
+            goal = ui.homeDisplay.stepGoal,
+            workouts = ui.activitySnapshot.workouts,
+            useMetric = ui.weightMetric,
+            onOpenWorkout = { openWatchWorkoutId = it.id },
+            onDismiss = { showStepsDetail = false },
+        )
+    }
+
+    openWatchWorkoutId?.let { workoutId ->
+        // Another day, or a new reading without it: nothing to show, the id is dropped.
+        val workout = ui.activitySnapshot.workouts.firstOrNull { it.id == workoutId }
+        LaunchedEffect(workoutId, workout == null) {
+            if (workout == null) openWatchWorkoutId = null
+        }
+        if (workout != null) {
+            WatchWorkoutDialog(
+                workout = workout,
+                daySteps = ui.activitySnapshot.steps,
+                dayMeasuredActiveKcal = ui.activitySnapshot.activeCalories,
+                useMetric = ui.weightMetric,
+                onDismiss = { openWatchWorkoutId = null },
+            )
+        }
     }
 
     if (showText) {

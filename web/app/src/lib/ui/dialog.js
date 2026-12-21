@@ -329,7 +329,8 @@ export function setWheelValue(list, value) {
 
 /**
  * Centered glass informational dialog with a single dismiss action.
- * @param {{ title: string, message?: string, bodyHtml?: string, doneLabel?: string }} opts
+ * `leadHtml` goes above the title (a bubble, an overline: the watch workout detail).
+ * @param {{ title: string, message?: string, bodyHtml?: string, doneLabel?: string, leadHtml?: string }} opts
  * @returns {Promise<void>}
  */
 export function openInfo(opts) {
@@ -338,6 +339,7 @@ export function openInfo(opts) {
       opts.bodyHtml ?? `<p class="dialog__message">${escapeHtml(opts.message ?? "")}</p>`;
     mountDialog({
       title: opts.title,
+      leadHtml: opts.leadHtml,
       bodyHtml,
       actions: [
         {
