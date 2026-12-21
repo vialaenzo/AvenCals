@@ -1061,14 +1061,84 @@ main.view {
   text-overflow: ellipsis;
 }
 
-/* AvenCals: watch workouts under the active burn list (read-only rows). */
-.manual-active-watch__title {
-  margin: var(--space-16) var(--space-4) var(--space-8);
-  font: var(--t-title-section);
+/* AvenCals: the day total and the two groups it adds up (mockup `activeSheet()`). One
+   wrapper keeps their rhythm (16 between blocks, 8 under a group header) and their
+   height: a list card clips its corners, and a clipping grid item of the scrolling
+   sheet body would otherwise be squeezed to nothing once the sheet is full. */
+.manual-active-day {
+  display: grid;
+  gap: var(--space-16);
 }
 
+.manual-active-day__total {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.manual-active-day__group {
+  display: grid;
+  gap: var(--space-8);
+}
+
+.manual-active-day .manual-active-total {
+  margin: 0;
+}
+
+/* « 285 ajoutés par vous + 366 mesurés par la montre ». */
+.manual-active-total__split {
+  margin: 0;
+  padding: 0 var(--space-4);
+  font: var(--t-caption);
+  font-variant-numeric: tabular-nums;
+  color: var(--on-surface-variant);
+}
+
+.manual-active-group {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-8);
+  padding: 0 var(--space-4);
+  color: var(--on-surface-variant);
+}
+
+.manual-active-group__label {
+  font: var(--t-overline);
+  letter-spacing: var(--t-overline-tracking);
+  text-transform: uppercase;
+}
+
+.manual-active-group__kcal {
+  font: var(--t-caption);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* « Mesuré par la montre »: a watch workout is a button to its detail, the rest of
+   the day a plain row; neither has the bin of an added burn. */
 .manual-active-row--watch .manual-active-row__edit {
+  padding-inline-end: var(--space-16);
+}
+
+.manual-active-row--watch div.manual-active-row__edit {
   cursor: default;
+}
+
+.manual-active-row__chevron {
+  display: grid;
+  flex: none;
+  width: 1.25rem;
+  color: var(--on-surface-variant);
+}
+
+.manual-active-row__chevron svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.manual-active-day .manual-active-note {
+  margin: 0;
+  padding: 0 var(--space-4);
 }
 
 .manual-active-row--watch .manual-active-row__name {
@@ -5235,6 +5305,111 @@ body.dialog-open {
   align-items: center;
   gap: var(--space-8);
   flex-wrap: wrap-reverse;
+}
+
+/* A watch workout's detail (mockup `watchDlg()`): the bubble beside the overline and
+   the name, two columns of facts, then the note. The lead draws the name; the
+   template's own title stays as the dialog's accessible name, out of sight. */
+.workout-dialog__lead {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: var(--space-12);
+  align-items: center;
+}
+
+.workout-dialog__lead .dialog__bubble {
+  margin-bottom: 0;
+  background: color-mix(in srgb, var(--primary) 18%, transparent);
+  color: var(--primary);
+}
+
+.workout-dialog__heading {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.workout-dialog__overline {
+  font: var(--t-overline);
+  letter-spacing: var(--t-overline-tracking);
+  text-transform: uppercase;
+  color: var(--on-surface-variant);
+}
+
+.workout-dialog__name {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  font: var(--t-title-sheet);
+  letter-spacing: var(--t-title-sheet-tracking);
+  color: var(--on-surface);
+}
+
+.workout-dialog__lead + .dialog__title {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.workout-dialog__body {
+  display: grid;
+  gap: var(--space-16);
+}
+
+.workout-facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-8);
+}
+
+.workout-fact {
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+  padding: var(--space-8) var(--space-12);
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--on-surface) 6%, transparent);
+}
+
+.workout-fact--wide {
+  grid-column: 1 / -1;
+}
+
+.workout-fact__label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  font: var(--t-caption);
+  color: var(--on-surface-variant);
+}
+
+.workout-fact__label svg {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+}
+
+.workout-fact__value {
+  font: var(--t-num-sm);
+  font-variant-numeric: tabular-nums;
+  color: var(--on-surface);
+}
+
+.workout-fact__suffix {
+  font: var(--t-caption);
+  color: var(--on-surface-variant);
+}
+
+.workout-dialog__note {
+  margin: 0;
+  font: var(--t-caption);
+  color: var(--on-surface-variant);
 }
 
 .add-food-hint {

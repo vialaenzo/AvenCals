@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { loadParityFixture } from "../parity-fixtures.js";
 import { exportSyncDocument, parseSyncDocument, SYNC_IMPORT_VERSIONS } from "../chompass-core/sync-format.js";
 import { mergeSyncDocuments } from "../chompass-core/sync-merge.js";
-import { formatPace, liveHealthActivityFromSync, measuredActiveByDay, measuredActivityForDay, watchWorkoutPaceSecondsPerKm, watchWorkoutsFromRow } from "../health-activity.js";
+import { activeBurnBreakdown, formatPace, liveHealthActivityFromSync, measuredActiveByDay, measuredActivityForDay, watchWorkoutMinutes, watchWorkoutPaceSecondsPerKm, watchWorkoutsFromRow } from "../health-activity.js";
 
 /** @param {string} date @param {number} active @param {string} readAt */
 const row = (date, active, readAt) => ({
@@ -123,4 +123,33 @@ test("watch workouts: unknown types fall back, malformed items are dropped", () 
     ["b", "other", null, null],
   ]);
   assert.deepEqual(watchWorkoutsFromRow({}), []);
+});
+
+test("the day total is what was added plus what was measured, workouts counted once", () => {
+  const doc = parseSyncDocument(loadParityFixture("sync-health-activity-sample.json"));
+  const measured = measuredActivityForDay(liveHealthActivityFromSync(doc.health_activity_days), "2026-12-14");
+  // 388 measured, of which a 182 kcal run; 215 added by hand (an OpenGym workout).
+  const burn = activeBurnBreakdown([{ calories: 215 }], measured);
+  assert.deepEqual(burn, { addedKcal: 215, measuredKcal: 388, restKcal: 206, totalKcal: 603 });
+  assert.equal(watchWorkoutMinutes(measured.workouts[0]), 16);
+});
+
+test("the day total without a reading, without workouts, and with workouts past the day", () => {
+  // No phone reading: only the added burns.
+  assert.deepEqual(activeBurnBreakdown([{ calories: 120 }, { calories: 80 }], null), {
+    addedKcal: 200,
+    measuredKcal: 0,
+    restKcal: 0,
+    totalKcal: 200,
+  });
+  // No workout: the whole measured burn is the rest of the day.
+  assert.equal(activeBurnBreakdown([], { activeKcal: 310, workouts: [] }).restKcal, 310);
+  // Slices that add up past the day total leave no rest and never raise the total.
+  const w = (kcal) => ({ id: `w${kcal}`, start: "2026-12-14T07:00:00Z", end: "2026-12-14T07:20:00Z", type: "running", title: null, activeKcal: kcal, steps: null, distanceM: null, avgHr: null, maxHr: null });
+  assert.deepEqual(activeBurnBreakdown([], { activeKcal: 200, workouts: [w(180), w(45), w(null)] }), {
+    addedKcal: 0,
+    measuredKcal: 200,
+    restKcal: 0,
+    totalKcal: 200,
+  });
 });

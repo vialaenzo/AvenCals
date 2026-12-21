@@ -207,6 +207,8 @@ export function openSheet(opts) {
   const onKey = (ev) => {
     if (ev.key === "Escape") {
       if (sheetStack[sheetStack.length - 1] !== stackToken) return; // top sheet only
+      // A dialog opened over the sheet (a watch workout's detail) answers Escape first.
+      if (document.body.classList.contains("dialog-open")) return;
       ev.preventDefault();
       dismiss();
     }

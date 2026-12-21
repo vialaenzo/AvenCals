@@ -54,6 +54,30 @@ export function formatPace(secondsPerKm) {
   return `${Math.floor(secondsPerKm / 60)}:${String(secondsPerKm % 60).padStart(2, "0")} /km`;
 }
 
+/** Whole minutes of a watch workout. @param {WatchWorkout} w */
+export function watchWorkoutMinutes(w) {
+  return Math.max(0, Math.round((Date.parse(w.end) - Date.parse(w.start)) / 60000));
+}
+
+/**
+ * What « Dépense active » adds up for a day (mirrors Android activeBurnBreakdown): the burns
+ * the user added plus the burn the phone measured. The watch workouts are a share of the
+ * measured burn, so the total counts them once: added + measured, never + workouts.
+ * @param {{ calories: number }[]} entries the day's manual entries
+ * @param {{ activeKcal: number, workouts: WatchWorkout[] }|null} measured the phone's reading
+ * @returns {{ addedKcal: number, measuredKcal: number, restKcal: number, totalKcal: number }}
+ */
+export function activeBurnBreakdown(entries, measured) {
+  const addedKcal = (entries ?? []).reduce((sum, e) => sum + Math.max(0, Math.round(Number(e.calories) || 0)), 0);
+  const measuredKcal = Math.max(0, Math.round(Number(measured?.activeKcal) || 0));
+  // Capped: workouts that overlap, or a rounding of each slice, must not eat past the day total.
+  const inWorkouts = Math.min(
+    measuredKcal,
+    (measured?.workouts ?? []).reduce((sum, w) => sum + Math.max(0, w.activeKcal ?? 0), 0),
+  );
+  return { addedKcal, measuredKcal, restKcal: measuredKcal - inWorkouts, totalKcal: addedKcal + measuredKcal };
+}
+
 /**
  * A row's watch workouts (sync 1.7 `workouts`, AvenCals), well formed and oldest first.
  * Display only: their kcal and steps are a share of the day's totals, never added.
