@@ -1,6 +1,7 @@
 // @ts-check
 import { activeBurnBreakdown, loadHealthActivityDays, measuredActiveByDay, measuredActivityForDay } from "../lib/health-activity.js";
-import { bindWatchWorkoutRows, burnGroupHeaderHtml, dayTotalHtml, measuredBurnHtml } from "./watch-workout-views.js";
+import { bindStepsTrackRow, bindWatchWorkoutRows, burnGroupHeaderHtml, dayTotalHtml, measuredBurnHtml, stepsTrackRowHtml } from "./watch-workout-views.js";
+import { latestStepGoal } from "../lib/weekly-review.js";
 import { SYNC_APPLIED_EVENT } from "../lib/sync.js";
 import { foodEntries, profile as profileStore, water, dailyNotes, nicotine, caffeine, prefs, goalJournal, untrackedDays } from "../lib/db.js";
 import { dailyTargets, estimatedDailyActiveCalories } from "../lib/chompass-core/formulas.js";
@@ -642,6 +643,8 @@ export class DiaryView extends HTMLElement {
     this._undoEntry = null;
     /** @type {ReturnType<typeof openSheet> | null} */
     this._sheet = null;
+    /** @type {{ measured: ReturnType<typeof measuredActivityForDay>, goal: number|null, unit: "kcal"|"kj" } | null} The viewed day's steps, for the « Pas » row. */
+    this._steps = null;
     /** @type {string|null} */
     this._renderedDay = null;
     /** @type {(() => void)|null} */
@@ -795,6 +798,13 @@ export class DiaryView extends HTMLElement {
     const waterGoal = appPrefs.waterGoalMl ?? 2000;
     const waterPct = waterGoal > 0 ? Math.min(100, (waterMl / waterGoal) * 100) : 0;
     const showWater = appPrefs.showWater === true;
+    // AvenCals: « Pas » leads « Suivis » on a day the phone sent steps for (sync 1.7), with
+    // the watch workouts nested under it. The goal is the phone's (newest weekly review).
+    const measuredDay = measuredActivityForDay(Array.isArray(appPrefs.healthActivityDays) ? appPrefs.healthActivityDays : [], this.date);
+    const stepGoal = latestStepGoal(appPrefs.weeklyReviews);
+    const stepsRow = stepsTrackRowHtml(measuredDay, stepGoal);
+    // What bindInteractions needs to open the « Pas » sheet and a workout's detail.
+    this._steps = { measured: measuredDay, goal: stepGoal, unit: energyUnit };
     const nicotineCount = nicotineLogs.reduce((s, n) => s + (n.count ?? 1), 0);
     const nicotineLimit = appPrefs.nicotineDailyLimit ?? 0;
     const nicotinePct = nicotineLimit > 0 ? Math.min(100, (nicotineCount / nicotineLimit) * 100) : 0;
@@ -959,7 +969,8 @@ export class DiaryView extends HTMLElement {
         </div>
       </div>
 
-      ${showWater || showNicotine || showCaffeine || showFasting ? `<section class="home-group" aria-labelledby="home-trackers-title"><h2 class="home-group__title" id="home-trackers-title">${t("diary.trackers_title")}</h2><div class="track-list">` : ""}
+      ${stepsRow || showWater || showNicotine || showCaffeine || showFasting ? `<section class="home-group" aria-labelledby="home-trackers-title"><h2 class="home-group__title" id="home-trackers-title">${t("diary.trackers_title")}</h2><div class="track-list">` : ""}
+      ${stepsRow}
       ${
         showWater
           ? trackRow("water", waterDrop, `<div class="water-row">
@@ -1031,7 +1042,7 @@ export class DiaryView extends HTMLElement {
       }
 
       ${showFasting ? trackRow("fasting", timerIcon, fastingCard(appPrefs)) : ""}
-      ${showWater || showNicotine || showCaffeine || showFasting ? `</div></section>` : ""}
+      ${stepsRow || showWater || showNicotine || showCaffeine || showFasting ? `</div></section>` : ""}
 
       ${progressiveChip ? `<div class="progressive-meal-bar">${progressiveChip}</div>` : ""}
 
@@ -1117,6 +1128,7 @@ export class DiaryView extends HTMLElement {
       el.addEventListener("click", () => this.addWater(Number(el.getAttribute("data-water"))));
     });
     this.querySelector("[data-day-type]")?.addEventListener("click", () => this.openDayTypeSheet());
+    if (this._steps) bindStepsTrackRow(this, this._steps.measured, this._steps.goal, this._steps.unit);
     // AvenCals: the active burn caption opens the day's activity list.
     this.querySelectorAll("[data-open-active]").forEach((el) =>
       el.addEventListener("click", () => this.openManualActiveSheet()),

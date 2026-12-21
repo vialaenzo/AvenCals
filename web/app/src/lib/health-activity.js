@@ -79,6 +79,32 @@ export function activeBurnBreakdown(entries, measured) {
 }
 
 /**
+ * The day's steps split between the watch workouts and the rest of the day (mirrors Android
+ * stepsBreakdown). Both come from the same deduplicated counts: a workout's steps are a
+ * share of the day, never added to it. Workouts without steps (a ride, a swim) are left out.
+ * @param {WatchWorkout[]} workouts oldest first
+ * @param {number|null|undefined} daySteps
+ * @returns {{ daySteps: number, workouts: WatchWorkout[], workoutSteps: number, restSteps: number }}
+ */
+export function stepsBreakdown(workouts, daySteps) {
+  const day = Math.max(0, Math.round(Number(daySteps) || 0));
+  const counted = (workouts ?? []).filter((w) => (w.steps ?? 0) > 0);
+  // Capped at the day total, like the kcal slices of activeBurnBreakdown.
+  const workoutSteps = Math.min(day, counted.reduce((sum, w) => sum + (w.steps ?? 0), 0));
+  return { daySteps: day, workouts: counted, workoutSteps, restSteps: day - workoutSteps };
+}
+
+/**
+ * `steps` as a share of the day in percent, 0–100; null without a day total.
+ * @param {number} steps
+ * @param {number} daySteps
+ * @returns {number|null}
+ */
+export function percentOfDay(steps, daySteps) {
+  return daySteps > 0 ? Math.min(100, Math.max(0, Math.round((steps * 100) / daySteps))) : null;
+}
+
+/**
  * A row's watch workouts (sync 1.7 `workouts`, AvenCals), well formed and oldest first.
  * Display only: their kcal and steps are a share of the day's totals, never added.
  * @param {any} row

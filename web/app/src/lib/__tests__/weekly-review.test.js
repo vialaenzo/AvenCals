@@ -10,6 +10,7 @@ import {
   deltaTone,
   goalProgress,
   goalRows,
+  latestStepGoal,
   liveWeeklyReviewsFromSync,
   mondayCurve,
   paceDiff,
@@ -134,4 +135,13 @@ test("the Bilan page's data: day bars, Monday curve, recovery and goal rows", ()
   assert.equal(lb.weight(80), "176.4 lb");
   assert.equal(reviewUnits(fmt).weightDelta(-0.6), "\u22120.6 kg");
   assert.equal(reviewUnits(fmt).pace(380), "6:20 /km");
+});
+
+test("the step goal of « Pas » is the newest weekly review's that has one", () => {
+  const row = (monday, stepGoal) => ({ id: `review-${monday}`, updated_at: `${monday}T08:00:00Z`, monday, review: { monday, weekStart: monday, weekEnd: monday, computedAt: `${monday}T08:00:00Z`, activity: stepGoal == null ? {} : { stepGoal } } });
+  // Newest Monday first, as stored.
+  assert.equal(latestStepGoal([row("2026-12-14", null), row("2026-12-07", 8000), row("2026-11-30", 10000)]), 8000);
+  assert.equal(latestStepGoal([row("2026-12-14", 0), row("2026-12-07", "abc")]), null);
+  assert.equal(latestStepGoal([]), null);
+  assert.equal(latestStepGoal(undefined), null);
 });
