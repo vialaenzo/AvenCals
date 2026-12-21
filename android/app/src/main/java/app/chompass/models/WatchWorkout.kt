@@ -75,5 +75,21 @@ data class WatchWorkout(
             "com.withings.wiscale2", // Withings
             "com.google.android.apps.fitness.wear", // Wear OS (Fit on watch)
         )
+
+        private val SOURCE_NAMES: Map<String, String> = mapOf(
+            "com.huami.watch.hmwatchmanager" to "Zepp",
+            "com.sec.android.app.shealth" to "Samsung Health",
+            "com.garmin.android.apps.connectmobile" to "Garmin Connect",
+            "com.fitbit.FitbitMobile" to "Fitbit",
+            "fi.polar.polarflow" to "Polar Flow",
+            "com.stt.android.suunto" to "Suunto",
+            "com.coros.coros" to "COROS",
+            "com.huawei.health" to "Huawei Health",
+            "com.withings.wiscale2" to "Withings",
+            "com.google.android.apps.fitness.wear" to "Google Fit",
+        )
+
+        /** The companion app's name for the workout's detail (« Source : Zepp »), null when unknown. */
+        fun sourceName(packageName: String): String? = SOURCE_NAMES[packageName]
     }
 }

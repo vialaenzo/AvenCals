@@ -3149,10 +3149,29 @@
     </plurals>
     <!-- AvenCals: watch workouts under « Active burn » (display only) -->
     <string name="watch_workouts_title">Watch workouts</string>
-    <string name="watch_workouts_note">Already inside your measured burn (%1$s) and your steps: nothing is added.</string>
+    <string name="watch_workouts_in_total_note">Watch workouts are part of the measured burn: they count in the total, once.</string>
+    <string name="manual_active_day_total_split">%1$s added by you + %2$s measured by your watch</string>
+    <string name="manual_active_group_added">Added by you</string>
+    <string name="manual_active_group_measured">Measured by your watch</string>
+    <string name="watch_rest_of_day">Rest of the day</string>
+    <string name="watch_rest_of_day_detail">Outside workouts</string>
+    <string name="watch_whole_day">Whole day</string>
+    <string name="watch_whole_day_detail">Steps and movement</string>
+    <string name="cd_watch_workout_open">View the workout</string>
+    <string name="watch_workout_overline">Watch workout</string>
+    <string name="watch_workout_fact_time">Time</string>
+    <string name="watch_workout_fact_duration">Duration</string>
+    <string name="watch_workout_fact_distance">Distance</string>
+    <string name="watch_workout_fact_pace">Pace</string>
+    <string name="watch_workout_fact_burn">Burn</string>
+    <string name="watch_workout_fact_heart_rate">Heart rate</string>
+    <string name="watch_workout_clock_range">%1$s – %2$s</string>
+    <string name="watch_workout_minutes">%1$d min</string>
+    <string name="watch_workout_of_day_total">of %1$s</string>
+    <string name="watch_workout_source">Source: %1$s, through Health Connect.</string>
+    <string name="watch_workout_counted_note">Already inside the day\'s steps and its measured burn (%1$s): nothing is added on top.</string>
+    <string name="watch_workout_counted_steps_note">Already inside the day\'s steps: nothing is added on top.</string>
     <string name="watch_workout_time_range">%1$s – %2$s · %3$d min</string>
-    <string name="watch_workout_steps_of_total">%1$s of %2$s steps</string>
-    <string name="watch_workout_steps">%1$s steps</string>
     <string name="watch_workout_heart_rate">%1$d bpm avg · %2$d max</string>
     <string name="watch_workout_heart_rate_avg">%1$d bpm avg</string>
     <string name="watch_workout_type_running">Run</string>

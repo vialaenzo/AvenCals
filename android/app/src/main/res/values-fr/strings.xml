@@ -3131,10 +3131,29 @@ macros rééquilibrées au nouveau total calorique</string>
     </plurals>
     <!-- AvenCals : séances de la montre sous « Dépense active » (affichage seul) -->
     <string name="watch_workouts_title">Séances de la montre</string>
-    <string name="watch_workouts_note">Déjà comptées dans votre dépense mesurée (%1$s) et vos pas : rien n\'est ajouté.</string>
+    <string name="watch_workouts_in_total_note">Les séances de la montre font partie de la dépense mesurée : elles comptent dans le total, une seule fois.</string>
+    <string name="manual_active_day_total_split">%1$s ajoutés par vous + %2$s mesurés par la montre</string>
+    <string name="manual_active_group_added">Ajouté par vous</string>
+    <string name="manual_active_group_measured">Mesuré par la montre</string>
+    <string name="watch_rest_of_day">Reste de la journée</string>
+    <string name="watch_rest_of_day_detail">Hors séance</string>
+    <string name="watch_whole_day">Toute la journée</string>
+    <string name="watch_whole_day_detail">Pas et mouvements</string>
+    <string name="cd_watch_workout_open">Voir la séance</string>
+    <string name="watch_workout_overline">Séance de la montre</string>
+    <string name="watch_workout_fact_time">Horaire</string>
+    <string name="watch_workout_fact_duration">Durée</string>
+    <string name="watch_workout_fact_distance">Distance</string>
+    <string name="watch_workout_fact_pace">Allure</string>
+    <string name="watch_workout_fact_burn">Dépense</string>
+    <string name="watch_workout_fact_heart_rate">Fréquence cardiaque</string>
+    <string name="watch_workout_clock_range">%1$s – %2$s</string>
+    <string name="watch_workout_minutes">%1$d min</string>
+    <string name="watch_workout_of_day_total">sur %1$s</string>
+    <string name="watch_workout_source">Source : %1$s, par Health Connect.</string>
+    <string name="watch_workout_counted_note">Déjà comptée dans les pas du jour et dans la dépense mesurée (%1$s) : rien n\'est ajouté en plus.</string>
+    <string name="watch_workout_counted_steps_note">Déjà comptée dans les pas du jour : rien n\'est ajouté en plus.</string>
     <string name="watch_workout_time_range">%1$s – %2$s · %3$d min</string>
-    <string name="watch_workout_steps_of_total">%1$s pas sur %2$s</string>
-    <string name="watch_workout_steps">%1$s pas</string>
     <string name="watch_workout_heart_rate">%1$d bpm moy. · %2$d max</string>
     <string name="watch_workout_heart_rate_avg">%1$d bpm moy.</string>
     <string name="watch_workout_type_running">Course</string>
