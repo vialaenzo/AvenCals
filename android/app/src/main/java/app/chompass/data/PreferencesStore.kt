@@ -11,6 +11,7 @@ import app.chompass.models.DailyFoodTotals
 import app.chompass.models.DailyNote
 import app.chompass.models.FoodEntry
 import app.chompass.models.HeuristicServingUnitSettings
+import app.chompass.models.ActivityTrackerContent
 import app.chompass.models.HomeDisplayPreferences
 import app.chompass.models.FastingSession
 import app.chompass.models.ManualActiveEntry
@@ -500,6 +501,8 @@ class PreferencesStore(private val appContext: Context) : NutritionSyncStore {
     suspend fun setHomeNutrientCardCount(v: Int) = setHomeNutrientCardCountImpl(v)
     val homeShowSteps: Flow<Boolean> get() = homeShowStepsImpl
     suspend fun setHomeShowSteps(v: Boolean) = setHomeShowStepsImpl(v)
+    suspend fun setHomeShowActivities(v: Boolean) = setHomeShowActivitiesImpl(v)
+    suspend fun setHomeActivitiesContent(v: ActivityTrackerContent) = setHomeActivitiesContentImpl(v)
     val homeSlimFullNames: Flow<Boolean> get() = fullNutrientNamesImpl
     suspend fun setHomeFullNutrientNames(v: Boolean) = setHomeFullNutrientNamesImpl(v)
     val homeShowActiveCalories: Flow<Boolean> get() = homeShowActiveCaloriesImpl

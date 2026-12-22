@@ -10,6 +10,7 @@ import app.chompass.models.HomeCalorieDisplayMode
 import app.chompass.models.HomeCalorieHeroLayout
 import app.chompass.models.HomeMacroCardLayout
 import app.chompass.models.HomeFoodLogLayout
+import app.chompass.models.ActivityTrackerContent
 import app.chompass.models.HomeDisplayPreferences
 import app.chompass.models.HomeTopNutrient
 import app.chompass.models.OptionalNutrientGoals
@@ -325,6 +326,11 @@ internal suspend fun PreferencesStore.setHomeNutrientCardCountImpl(v: Int) {
 internal val PreferencesStore.homeShowStepsImpl: Flow<Boolean> get() = dataStore.data.map { it[Keys.HOME_SHOW_STEPS] ?: false }
 internal suspend fun PreferencesStore.setHomeShowStepsImpl(v: Boolean) { dataStore.edit { it[Keys.HOME_SHOW_STEPS] = v } }
 
+internal suspend fun PreferencesStore.setHomeShowActivitiesImpl(v: Boolean) { dataStore.edit { it[Keys.HOME_SHOW_ACTIVITIES] = v } }
+internal suspend fun PreferencesStore.setHomeActivitiesContentImpl(v: ActivityTrackerContent) {
+        dataStore.edit { it[Keys.HOME_ACTIVITIES_HIDDEN] = v.toStorage() }
+    }
+
 internal val PreferencesStore.fullNutrientNamesImpl: Flow<Boolean> get() = dataStore.data.map { it[Keys.HOME_SLIM_FULL_NAMES] ?: false }
 internal suspend fun PreferencesStore.setHomeFullNutrientNamesImpl(v: Boolean) { dataStore.edit { it[Keys.HOME_SLIM_FULL_NAMES] = v } }
 
@@ -404,6 +410,8 @@ internal val PreferencesStore.homeDisplayPreferencesImpl: Flow<HomeDisplayPrefer
             nutrientCardCount = nutrients.size,
             homeTopNutrients = nutrients,
             showSteps = prefs[Keys.HOME_SHOW_STEPS] ?: false,
+            showActivities = prefs[Keys.HOME_SHOW_ACTIVITIES] ?: true,
+            activitiesContent = ActivityTrackerContent.fromStorage(prefs[Keys.HOME_ACTIVITIES_HIDDEN]),
             showActiveCalories = prefs[Keys.HOME_SHOW_ACTIVE_CALORIES] ?: false,
             stepGoal = prefs[Keys.HOME_STEP_GOAL] ?: HomeDisplayPreferences.DEFAULT_STEP_GOAL,
             calorieDisplayMode = HomeCalorieDisplayMode.fromStorage(prefs[Keys.HOME_CALORIE_DISPLAY_MODE]),

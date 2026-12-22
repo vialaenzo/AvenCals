@@ -131,12 +131,13 @@ enum class FoodLogSortOrder(val storageValue: String, val displayName: String, v
 }
 
 /**
- * Whether the home hero needs a Health Connect activity snapshot (steps or
- * active calories shown). Pure decision extracted from [HomeViewModel] so the
- * refresh path is unit-testable (Codeberg #22 race family).
+ * Whether the home needs a Health Connect activity snapshot (steps or active
+ * calories shown, or the « Activités physiques » tracker, which lists the watch
+ * workouts and the rest of the day's measured burn). Pure decision extracted
+ * from [HomeViewModel] so the refresh path is unit-testable (Codeberg #22 race family).
  */
 internal fun needsActivitySnapshotFor(display: HomeDisplayPreferences): Boolean =
-    display.showSteps || display.showActiveCalories
+    display.showSteps || display.showActiveCalories || display.showActivities
 
 /**
  * Queued entry with the attempt record for its upcoming run (queue "Run with…"):

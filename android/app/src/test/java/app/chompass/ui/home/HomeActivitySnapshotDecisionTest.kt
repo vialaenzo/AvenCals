@@ -17,11 +17,14 @@ class HomeActivitySnapshotDecisionTest {
     private val base = HomeDisplayPreferences()
 
     @Test
-    fun needsActivitySnapshot_whenStepsOrActiveShown() {
-        assertFalse(needsActivitySnapshotFor(base))
-        assertTrue(needsActivitySnapshotFor(base.copy(showSteps = true)))
-        assertTrue(needsActivitySnapshotFor(base.copy(showActiveCalories = true)))
-        assertTrue(needsActivitySnapshotFor(base.copy(showSteps = true, showActiveCalories = true)))
+    fun needsActivitySnapshot_whenStepsActiveOrActivitiesShown() {
+        // « Activités physiques » is on by default and lists the watch workouts: the snapshot is read.
+        assertTrue(needsActivitySnapshotFor(base))
+        val hidden = base.copy(showActivities = false)
+        assertFalse(needsActivitySnapshotFor(hidden))
+        assertTrue(needsActivitySnapshotFor(hidden.copy(showSteps = true)))
+        assertTrue(needsActivitySnapshotFor(hidden.copy(showActiveCalories = true)))
+        assertTrue(needsActivitySnapshotFor(hidden.copy(showSteps = true, showActiveCalories = true)))
     }
 
     @Test

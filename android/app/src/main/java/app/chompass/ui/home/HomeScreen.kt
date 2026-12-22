@@ -262,10 +262,39 @@ fun HomeScreen(
     // OpenGym workout whose « Séance » sheet is open (from the Home card or the
     // « Dépense active » row).
     var openGymDetailId by rememberSaveable { mutableStateOf<String?>(null) }
-    // « Pas » sheet (from the steps row of « Suivis ») and the watch workout whose detail
-    // is open (from a row nested under « Pas », or from that sheet).
-    var showStepsDetail by rememberSaveable { mutableStateOf(false) }
+    // « Activités physiques » sheet (from its row of « Suivis ») and the watch workout whose
+    // detail is open (from a row nested under the tracker, or from that sheet).
+    var showActivitiesDetail by rememberSaveable { mutableStateOf(false) }
     var openWatchWorkoutId by rememberSaveable { mutableStateOf<String?>(null) }
+    // What the tracker lists for the viewed day, by the families chosen in Settings.
+    val activitiesOfDay = remember(
+        ui.homeDisplay.activitiesContent,
+        ui.manualActiveTodayEntries,
+        ui.activitySnapshot.workouts,
+        ui.activitySnapshot.activeCalories,
+    ) {
+        dayActivities(
+            content = ui.homeDisplay.activitiesContent,
+            entries = ui.manualActiveTodayEntries,
+            workouts = ui.activitySnapshot.workouts,
+            measuredActiveKcal = ui.activitySnapshot.activeCalories,
+        )
+    }
+    // A watch workout opens its detail over what is on screen; an OpenGym workout and a
+    // hand-logged burn open their own sheet in place of the tracker's.
+    val openDayActivity: (DayActivity) -> Unit = { activity ->
+        when (activity) {
+            is DayActivity.Watch -> openWatchWorkoutId = activity.workout.id
+            is DayActivity.OpenGym -> {
+                showActivitiesDetail = false
+                openGymDetailId = activity.link.workoutId
+            }
+            is DayActivity.Manual -> {
+                showActivitiesDetail = false
+                showManualActive = true
+            }
+        }
+    }
     var showGroundedEntry by rememberSaveable { mutableStateOf(false) }
     var editingEntry by remember { mutableStateOf<FoodEntry?>(null) }
     /** #159: only a saved-food tap focuses the amount when its edit sheet opens. */
@@ -1047,36 +1076,40 @@ fun HomeScreen(
                         }
                     }
                     val trackerColors = AvenTheme.colors
-                    val stepsDetailLabel = stringResource(R.string.cd_steps_open_detail)
-                    // Watch workouts that counted steps hang under « Pas » (a share of it, never added).
-                    val stepWorkouts = remember(ui.activitySnapshot.workouts, ui.activitySnapshot.steps) {
-                        stepsBreakdown(ui.activitySnapshot.workouts, ui.activitySnapshot.steps).workouts
-                    }
+                    // « Activités physiques »: the day's activities hang under the tracker, each
+                    // opening what it has. Display only, the figures are those of « Dépense active ».
+                    val activitiesDetailLabel = stringResource(R.string.cd_activities_open_detail)
+                    val activityChildren = activityTrackerChildren(
+                        activities = activitiesOfDay,
+                        onOpen = openDayActivity,
+                        onOpenActiveBurn = { showManualActive = true },
+                    )
                     val trackerEntries = buildList {
                         if (ui.homeDisplay.showSteps) {
                             add(
-                                HomeTrackerEntry(
-                                    "steps",
-                                    HomeTrackerIcons.Steps,
-                                    trackerColors.primary,
-                                    onClick = { showStepsDetail = true },
-                                    onClickLabel = stepsDetailLabel,
-                                    children = if (stepWorkouts.isEmpty()) {
-                                        null
-                                    } else {
-                                        {
-                                            StepsWorkoutChildren(
-                                                workouts = stepWorkouts,
-                                                onOpen = { openWatchWorkoutId = it.id },
-                                            )
-                                        }
-                                    },
-                                ) {
+                                HomeTrackerEntry("steps", HomeTrackerIcons.Steps, trackerColors.primary) {
                                     StepsTrackerRow(
                                         steps = ui.activitySnapshot.steps,
                                         goal = ui.homeDisplay.stepGoal,
-                                        showChevron = true,
                                     )
+                                },
+                            )
+                        }
+                        if (ui.homeDisplay.showActivities) {
+                            add(
+                                HomeTrackerEntry(
+                                    "activities",
+                                    HomeTrackerIcons.Activities,
+                                    trackerColors.energyActive,
+                                    onClick = { showActivitiesDetail = true },
+                                    onClickLabel = activitiesDetailLabel,
+                                    children = if (activityChildren.isEmpty()) {
+                                        null
+                                    } else {
+                                        { TrackerChildRows(activityChildren, tint = trackerColors.energyActive) }
+                                    },
+                                ) {
+                                    ActivitiesTrackerRow(activitiesOfDay)
                                 },
                             )
                         }
@@ -2067,14 +2100,17 @@ fun HomeScreen(
         )
     }
 
-    if (showStepsDetail) {
-        StepsDetailSheet(
-            steps = ui.activitySnapshot.steps,
-            goal = ui.homeDisplay.stepGoal,
-            workouts = ui.activitySnapshot.workouts,
+    if (showActivitiesDetail) {
+        ActivitiesSheet(
+            activities = activitiesOfDay,
+            daySteps = ui.activitySnapshot.steps,
             useMetric = ui.weightMetric,
-            onOpenWorkout = { openWatchWorkoutId = it.id },
-            onDismiss = { showStepsDetail = false },
+            onOpen = openDayActivity,
+            onOpenActiveBurn = {
+                showActivitiesDetail = false
+                showManualActive = true
+            },
+            onDismiss = { showActivitiesDetail = false },
         )
     }
 

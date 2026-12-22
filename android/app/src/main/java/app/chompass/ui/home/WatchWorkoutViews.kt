@@ -143,7 +143,7 @@ internal fun BurnGroupHeader(label: String, kcal: Int?) {
 }
 
 @Composable
-private fun energyText(kcal: Int): String =
+internal fun energyText(kcal: Int): String =
     "${EnergyFormat.quantity(kcal, LocalEnergyUnit.current)} ${energyUnitLabel()}"
 
 @Composable
@@ -383,7 +383,7 @@ internal fun WatchWorkoutDetail(
     }
 }
 
-private class WorkoutFact(
+internal class WorkoutFact(
     val icon: ImageVector,
     val label: String,
     val value: String,
@@ -393,7 +393,7 @@ private class WorkoutFact(
 
 /** One cell of [WatchWorkoutDialog] (mockup `.wd-cell`): icon and label, then the value. */
 @Composable
-private fun WorkoutFactCell(fact: WorkoutFact, modifier: Modifier = Modifier) {
+internal fun WorkoutFactCell(fact: WorkoutFact, modifier: Modifier = Modifier) {
     val colors = AvenTheme.colors
     Column(
         modifier

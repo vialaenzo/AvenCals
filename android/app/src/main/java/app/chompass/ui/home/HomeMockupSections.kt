@@ -164,12 +164,13 @@ internal class HomeTrackerEntry(
     val color: Color,
     /** Trailing quick add (mockup `.a-plus`), see [TrackerQuickAddButton]; null for none. */
     val action: (@Composable () -> Unit)? = null,
-    /** Opens the tracker's detail (steps): the bubble and the row become one button. */
+    /** Opens the tracker's detail (« Activités physiques »): the bubble and the row become one button. */
     val onClick: (() -> Unit)? = null,
     val onClickLabel: String? = null,
     /**
-     * Rows nested under the tracker (mockup `.trk-kids`: the watch workouts under steps),
-     * hung on a tree line that starts under the bubble. Null for none.
+     * Rows nested under the tracker (mockup `.trk-kids`: the day's activities under
+     * « Activités physiques », see [TrackerChildRows]), hung on a tree line that starts
+     * under the bubble. Null for none.
      */
     val children: (@Composable () -> Unit)? = null,
     val content: @Composable () -> Unit,
@@ -259,36 +260,29 @@ internal fun HomeGroupHeader(title: String, modifier: Modifier = Modifier) {
 
 /**
  * Steps as a « Suivis » row: the label, steps / goal on the right and the bar in
- * `primary` (the mockup's steps tone). [showChevron] when the row opens the day's
- * steps detail ([StepsDetailSheet]); the watch workouts hang under it as
- * [StepsWorkoutChildren].
+ * `primary` (the mockup's steps tone).
  */
 @Composable
 internal fun StepsTrackerRow(
     steps: Long,
     goal: Int,
     modifier: Modifier = Modifier,
-    showChevron: Boolean = false,
 ) {
     val colors = AvenTheme.colors
     val progress = if (goal > 0) (steps.toFloat() / goal).coerceIn(0f, 1f) else 0f
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(TrackerRowGap)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            TrackerRowHeader(
-                label = stringResource(R.string.home_steps_label),
-                value = LocaleFormat.integer(steps),
-                goal = if (goal > 0) LocaleFormat.integer(goal) else null,
-                modifier = Modifier.weight(1f),
-            )
-            if (showChevron) TrackerChevron()
-        }
+        TrackerRowHeader(
+            label = stringResource(R.string.home_steps_label),
+            value = LocaleFormat.integer(steps),
+            goal = if (goal > 0) LocaleFormat.integer(goal) else null,
+        )
         if (goal > 0) AvenTrackerBar(progress = progress, color = colors.primary)
     }
 }
 
 /** Chevron of a row that opens a detail (mockup `chevron_right` 18, muted). */
 @Composable
-private fun TrackerChevron() {
+internal fun TrackerChevron() {
     Icon(
         AvenIcons.AutoMirrored.Filled.KeyboardArrowRight,
         contentDescription = null,
@@ -324,26 +318,36 @@ internal fun stepsBreakdown(workouts: List<WatchWorkout>, daySteps: Long): Steps
     return StepsBreakdown(day, counted, inWorkouts, day - inWorkouts)
 }
 
+/** One row nested under a tracker (mockup `.trk-kid`): the least to read, and where a tap leads. */
+@Immutable
+internal class TrackerChild(
+    val icon: ImageVector,
+    val name: String,
+    /** Muted text after the name (a duration, a time); null for none. */
+    val meta: String?,
+    /** The figure on the right and its unit (« 214 » « kcal »); null when unknown. */
+    val value: String?,
+    val unit: String?,
+    val onClickLabel: String,
+    val onClick: () -> Unit,
+)
+
 /**
- * The watch workouts nested under « Pas » (mockup `.trk-kids`): one 44 row per workout with
- * the least to read (type icon, name, duration, its steps), hung on a tree line that starts
- * under the tracker's bubble. A tap opens the workout's detail.
+ * The rows nested under a tracker (mockup `.trk-kids`: the day's activities under
+ * « Activités physiques »): one 44 row per child (icon in [tint], name, meta, its figure,
+ * a chevron), hung on a tree line that starts under the tracker's bubble.
  */
 @Composable
-internal fun StepsWorkoutChildren(
-    workouts: List<WatchWorkout>,
-    onOpen: (WatchWorkout) -> Unit,
+internal fun TrackerChildRows(
+    children: List<TrackerChild>,
+    tint: Color,
     modifier: Modifier = Modifier,
 ) {
     val colors = AvenTheme.colors
     val line = colors.outlineVariant
     Column(modifier.fillMaxWidth().padding(start = TreeTrunkInset)) {
-        workouts.forEachIndexed { index, workout ->
-            val last = index == workouts.lastIndex
-            val name = workoutName(workout)
-            val steps = LocaleFormat.integer(workout.steps ?: 0L)
-            val minutes = stringResource(R.string.watch_workout_minutes, workout.durationMinutes)
-            val unit = stringResource(R.string.steps_unit)
+        children.forEachIndexed { index, child ->
+            val last = index == children.lastIndex
             Row(
                 Modifier
                     .fillMaxWidth()
@@ -367,9 +371,9 @@ internal fun StepsWorkoutChildren(
                     }
                     .clip(RoundedCornerShape(AvenRadius.sm))
                     .clickable(
-                        onClickLabel = stringResource(R.string.cd_watch_workout_open),
+                        onClickLabel = child.onClickLabel,
                         role = Role.Button,
-                        onClick = { onOpen(workout) },
+                        onClick = child.onClick,
                     )
                     .heightIn(min = TreeRowHeight)
                     .padding(start = TreeChildInset)
@@ -377,40 +381,41 @@ internal fun StepsWorkoutChildren(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(AvenSpace.s8),
             ) {
-                Icon(
-                    workoutTypeIcon(workout.type),
-                    contentDescription = null,
-                    tint = colors.primary,
-                    modifier = Modifier.size(18.dp),
-                )
+                Icon(child.icon, contentDescription = null, tint = tint, modifier = Modifier.size(18.dp))
                 Row(
                     Modifier.weight(1f),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(AvenSpace.s8),
                 ) {
                     Text(
-                        name,
+                        child.name,
                         style = AvenType.body,
                         color = colors.onSurface,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f, fill = false),
                     )
-                    Text(
-                        minutes,
-                        style = AvenType.caption.tabular(),
-                        color = colors.onSurfaceVariant,
-                        maxLines = 1,
-                    )
+                    if (child.meta != null) {
+                        Text(
+                            child.meta,
+                            style = AvenType.caption.tabular(),
+                            color = colors.onSurfaceVariant,
+                            maxLines = 1,
+                        )
+                    }
                 }
-                Row(verticalAlignment = Alignment.Bottom) {
-                    Text(steps, style = AvenType.numSm.tabular(), color = colors.onSurface, maxLines = 1)
-                    Text(
-                        " $unit",
-                        style = AvenType.caption,
-                        color = colors.onSurfaceVariant,
-                        maxLines = 1,
-                    )
+                if (child.value != null) {
+                    Row(verticalAlignment = Alignment.Bottom) {
+                        Text(child.value, style = AvenType.numSm.tabular(), color = colors.onSurface, maxLines = 1)
+                        if (child.unit != null) {
+                            Text(
+                                " ${child.unit}",
+                                style = AvenType.caption,
+                                color = colors.onSurfaceVariant,
+                                maxLines = 1,
+                            )
+                        }
+                    }
                 }
                 TrackerChevron()
             }
@@ -421,7 +426,7 @@ internal fun StepsWorkoutChildren(
 /** Under a tracker's header, above and below its nested rows (mockup `.trk-kids` margins, 6). */
 private val TrackerChildrenGap = 6.dp
 
-// Tree line of [StepsWorkoutChildren] (mockup `.trk-kids`): a 2 trunk under the centre of the
+// Tree line of [TrackerChildRows] (mockup `.trk-kids`): a 2 trunk under the centre of the
 // 36 bubble, a 13 branch to each row, the row's content 19 in from the trunk.
 private val TreeTrunkInset = 17.dp
 private val TreeStroke = 2.dp
@@ -554,6 +559,7 @@ internal fun Modifier.homeCard(fill: Color): Modifier = this
 /** Icons of the « Suivis » rows, outlines as in the mockup. */
 internal object HomeTrackerIcons {
     val Steps: ImageVector get() = AvenIcons.AutoMirrored.Outlined.DirectionsWalk
+    val Activities: ImageVector get() = AvenIcons.Outlined.Sprint
     val Fasting: ImageVector get() = AvenIcons.Outlined.Timer
     val Water: ImageVector get() = AvenIcons.Outlined.WaterDrop
     val Nicotine: ImageVector get() = AvenIcons.Outlined.SmokingRooms

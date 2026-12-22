@@ -243,6 +243,9 @@ internal object Keys {
         val HOME_TOP_NUTRIENTS = stringPreferencesKey("homeTopNutrients")
         val HOME_NUTRIENT_CARD_COUNT = intPreferencesKey("homeNutrientCardCount")
         val HOME_SHOW_STEPS = booleanPreferencesKey("homeShowSteps")
+        /** AvenCals « Activités physiques » tracker: shown (default true) and the families left out. */
+        val HOME_SHOW_ACTIVITIES = booleanPreferencesKey("homeShowActivities")
+        val HOME_ACTIVITIES_HIDDEN = stringPreferencesKey("homeActivitiesHidden")
         val HOME_SLIM_FULL_NAMES = booleanPreferencesKey("homeSlimFullNames")
         val HOME_SHOW_ACTIVE_CALORIES = booleanPreferencesKey("homeShowActiveCalories")
         val HOME_STEP_GOAL = intPreferencesKey("homeStepGoal")
