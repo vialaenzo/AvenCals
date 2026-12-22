@@ -51,6 +51,7 @@ import {
   resolveGoalsAiClient,
 } from "../lib/ai/calculate-goals.js";
 import { openConfirm } from "../lib/ui/dialog.js";
+import { activitiesContentSummary, openActivitiesContentSheet } from "./watch-workout-views.js";
 import { subpageBar, bindSubpageBack } from "../lib/ui/subpage.js";
 import { downloadJson, downloadText } from "../lib/download.js";
 import {
@@ -1515,6 +1516,14 @@ export class SettingsView extends HTMLElement {
     this.innerHTML = `
       ${subpageBar(t("settings.app.home"), { backHref: SETTINGS_PARENT.home })}
       <form class="entry-form card" id="home-form">
+        <div class="field field--switch field--split">
+          <button type="button" class="field-split__open" data-activities-content aria-label="${escapeAttr(t("activities.choose_content"))}">
+            <span class="field-split__label">${escapeHtml(t("activities.title"))}</span>
+            <span class="field-split__summary" data-activities-summary>${escapeHtml(activitiesContentSummary(p.activitiesHidden))}</span>
+          </button>
+          <span class="field-split__divider" aria-hidden="true"></span>
+          <input type="checkbox" class="switch" role="switch" id="showActivities" name="showActivities" value="true" aria-label="${escapeAttr(t("activities.show"))}" ${p.showActivities !== false ? "checked" : ""} />
+        </div>
         <div class="field field--switch">
           <label for="showWater">${t("settings.home.water_tracking")}</label>
           <input type="checkbox" class="switch" role="switch" id="showWater" name="showWater" value="true" ${p.showWater === true ? "checked" : ""} />
@@ -1637,6 +1646,19 @@ export class SettingsView extends HTMLElement {
         <p style="color:var(--on-surface-variant);font-size:var(--t-caption-size);margin:0;">${t("settings.home.android_note")}</p>
         <button type="submit" class="btn btn--primary">${t("action.save")}</button>
       </form>`;
+    // AvenCals: the text of the « Activités physiques » row opens the choice of what the
+    // tracker lists; a change there is saved at once (the sheet has no Save), while the
+    // row's own switch is saved with the form like its neighbours.
+    this.querySelector("[data-activities-content]")?.addEventListener("click", () => {
+      const summary = this.querySelector("[data-activities-summary]");
+      openActivitiesContentSheet(summary?.getAttribute("data-hidden")?.split(",").filter(Boolean) ?? p.activitiesHidden, async (hidden) => {
+        await prefs.save({ activitiesHidden: hidden });
+        if (summary) {
+          summary.setAttribute("data-hidden", hidden.join(","));
+          summary.textContent = activitiesContentSummary(hidden);
+        }
+      });
+    });
     this.querySelector("#home-form")?.addEventListener("submit", async (ev) => {
       ev.preventDefault();
       const fd = new FormData(/** @type {HTMLFormElement} */ (ev.target));
@@ -1644,6 +1666,7 @@ export class SettingsView extends HTMLElement {
       const shownTubes = normalizeHomeTopNutrients(tubeRaw);
       const chipRaw = fd.getAll("foodLogMacroChips").map(String);
       await prefs.save({
+        showActivities: fd.get("showActivities") === "true",
         showWater: fd.get("showWater") === "true",
         waterGoalMl: Number(fd.get("waterGoalMl") || 2000),
         showNicotine: fd.get("showNicotine") === "true",

@@ -10,7 +10,7 @@ import { energyQuantity, energyUnitLabel, formatEnergy } from "../lib/energy-for
 import { escapeHtml, escapeAttr } from "../lib/ui/html.js";
 import { openInfo } from "../lib/ui/dialog.js";
 import { openSheet } from "../lib/ui/sheet.js";
-import { formatPace, stepsBreakdown, watchWorkoutMinutes, watchWorkoutPaceSecondsPerKm } from "../lib/health-activity.js";
+import { ACTIVITY_KINDS, formatPace, stepsBreakdown, watchWorkoutMinutes, watchWorkoutPaceSecondsPerKm } from "../lib/health-activity.js";
 import {
   chevronRight,
   directionsBike,
@@ -437,4 +437,61 @@ export function bindActivitiesTrackRow(root, day, ctx) {
   if (!row) return;
   row.querySelector("[data-open-activities]")?.addEventListener("click", () => openActivitiesSheet(day, ctx));
   bindActivityRows(row, ctx);
+}
+
+/** Name and description keys of each family the tracker can list, in [ACTIVITY_KINDS] order. */
+const ACTIVITY_KIND_TEXT = {
+  watch: ["manual_active.watch_title", "activities.kind_watch_desc", "activities.source_watch"],
+  opengym: ["activities.kind_opengym", "activities.kind_opengym_desc", "activities.source_opengym"],
+  manual: ["activities.kind_manual", "activities.kind_manual_desc", "activities.short_manual"],
+  rest: ["manual_active.rest_of_day", "activities.kind_rest_desc", "manual_active.rest_of_day"],
+};
+
+/**
+ * What the tracker lists, in a few words, under its name in Settings: « Tout le contenu est
+ * affiché », the families still shown (« Montre, OpenGym »), or « Aucun contenu choisi ».
+ * @param {string[]|null|undefined} hidden
+ */
+export function activitiesContentSummary(hidden) {
+  const hide = new Set(hidden ?? []);
+  const shown = ACTIVITY_KINDS.filter((k) => !hide.has(k));
+  if (shown.length === ACTIVITY_KINDS.length) return t("activities.content_all");
+  if (!shown.length) return t("activities.content_none");
+  return shown.map((k) => t(ACTIVITY_KIND_TEXT[/** @type {keyof typeof ACTIVITY_KIND_TEXT} */ (k)][2])).join(", ");
+}
+
+/**
+ * The choice of what « Activités physiques » lists (mockup `actsContentSheet()`): one switch
+ * per family, all on by default. Each change calls `onChange` with the families left out.
+ * @param {string[]|null|undefined} hidden
+ * @param {(hidden: string[]) => void} onChange
+ */
+export function openActivitiesContentSheet(hidden, onChange) {
+  const hide = new Set(hidden ?? []);
+  const rows = ACTIVITY_KINDS.map((k) => {
+    const [name, desc] = ACTIVITY_KIND_TEXT[/** @type {keyof typeof ACTIVITY_KIND_TEXT} */ (k)];
+    return `
+      <label class="activities-content__row">
+        <span class="activities-content__text"><span>${escapeHtml(t(name))}</span><span class="manual-active-row__meta">${escapeHtml(t(desc))}</span></span>
+        <input type="checkbox" class="switch" role="switch" data-activity-kind="${k}" ${hide.has(k) ? "" : "checked"} />
+      </label>`;
+  }).join("");
+  const sheet = openSheet({
+    title: t("activities.title"),
+    cancelLabel: t("action.close"),
+    body: `<div class="manual-active-day">
+      <p class="activities-content__intro">${escapeHtml(t("activities.content_intro"))}</p>
+      <div class="manual-active-list">${rows}</div>
+      <p class="add-food-hint manual-active-note">${escapeHtml(t("activities.content_note"))}</p>
+    </div>`,
+  });
+  sheet.body.querySelectorAll("[data-activity-kind]").forEach((input) => {
+    input.addEventListener("change", () => {
+      const next = [...sheet.body.querySelectorAll("[data-activity-kind]")]
+        .filter((el) => el instanceof HTMLInputElement && !el.checked)
+        .map((el) => el.getAttribute("data-activity-kind") ?? "");
+      onChange(next);
+    });
+  });
+  return sheet;
 }

@@ -266,6 +266,8 @@ Les pages de Réglages et l'onboarding lisent les rôles réels pour leurs ligne
 
 **Réglages, « Activités physiques »** (`ActivitiesTrackerSettings.kt`, maquette `.set-split` et `actsContentSheet()`) : dans Affichage de l'accueil › Activité, le suivi tient sur une ligne en deux zones (`SplitToggleRow`) séparées par un filet vertical. Le texte (nom du suivi en `body`, résumé du contenu en `caption` : « Tout le contenu est affiché », les familles encore affichées, ou « Aucun contenu choisi ») ouvre `ActivitiesContentSheet` ; l'interrupteur affiche ou retire le suivi, tout de suite. La fiche (« Fermer » · « Activités physiques ») porte un interrupteur par famille (séances de la montre, séances OpenGym, dépenses saisies, reste de la journée), tous activés par défaut ; chaque changement s'applique aussitôt. Chaque zone est un contrôle à part pour les lecteurs d'écran.
 
+**Réglages, « Activités physiques » (PWA)** (`settings-view.js`, `watch-workout-views.js`) : dans Écran d'accueil, la même ligne en deux zones (`.field--split` : `.field-split__open` pour le texte et le résumé, un filet, puis l'interrupteur). Le texte ouvre `openActivitiesContentSheet` (un interrupteur par famille) ; chaque changement y est enregistré tout de suite et met à jour le résumé. L'interrupteur de la ligne, lui, est enregistré avec le formulaire, comme ses voisins de cet écran.
+
 **Design v3 Android, Onboarding** (maquette `onboarding()`) :
 
 - **Fond** : l'onboarding ne peint plus de fond opaque ; le fond ambiant de l'app (dessiné par le `NavHost` derrière chaque route) se voit dessous, comme sur la maquette. Les transitions de route sont déjà en fondu enchaîné.
