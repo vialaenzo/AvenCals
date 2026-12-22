@@ -60,6 +60,7 @@ import app.chompass.ui.components.contentMaxWidth
 import app.chompass.ui.home.FoodLogMacroChipPickerDialog
 import app.chompass.ui.home.HomeLookPreview
 import app.chompass.ui.home.HomeTopNutrientPickerDialog
+import app.chompass.ui.theme.AvenTheme
 import app.chompass.ui.theme.AvenType
 import app.chompass.ui.theme.CapsuleShape
 import androidx.compose.ui.text.style.TextOverflow
@@ -78,6 +79,7 @@ fun HomeDisplaySettingsScreen(
     var showCalorieLayoutPicker by remember { mutableStateOf(false) }
     var showNutrientCardLayoutPicker by remember { mutableStateOf(false) }
     var showFoodLogLayoutPicker by remember { mutableStateOf(false) }
+    var showActivitiesContent by remember { mutableStateOf(false) }
 
     Scaffold(
         containerColor = Color.Transparent,
@@ -147,6 +149,18 @@ fun HomeDisplaySettingsScreen(
                         SettingNote(stringResource(R.string.home_display_step_goal_hint))
                     }
                     HorizontalDivider(color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f))
+                    // AvenCals: the text opens the choice of what the tracker lists, the switch
+                    // shows or removes the tracker.
+                    SplitToggleRow(
+                        label = stringResource(R.string.activities_title),
+                        summary = activitiesContentSummary(display.activitiesContent),
+                        checked = display.showActivities,
+                        onOpenLabel = stringResource(R.string.cd_activities_choose_content),
+                        switchLabel = stringResource(R.string.cd_activities_show),
+                        onOpen = { showActivitiesContent = true },
+                        onChange = vm::setHomeShowActivities,
+                    )
+                    HorizontalDivider(color = AvenTheme.colors.onSurface.copy(alpha = 0.08f))
                     if (display.calorieDisplayMode == HomeCalorieDisplayMode.STATIC) {
                         ToggleRow(
                             label = stringResource(R.string.home_display_show_active_calories),
@@ -208,6 +222,13 @@ fun HomeDisplaySettingsScreen(
         }
     }
 
+    if (showActivitiesContent) {
+        ActivitiesContentSheet(
+            content = display.activitiesContent,
+            onChange = vm::setHomeActivitiesContent,
+            onDismiss = { showActivitiesContent = false },
+        )
+    }
     if (showNutrientPicker) {
         HomeTopNutrientPickerDialog(
             selected = display.homeTopNutrients,

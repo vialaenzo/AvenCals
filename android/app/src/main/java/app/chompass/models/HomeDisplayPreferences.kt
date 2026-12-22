@@ -134,10 +134,55 @@ enum class FoodLogMacroChip(val storageKey: String) {
     }
 }
 
+/**
+ * What the « Activités physiques » tracker of « Suivis » lists (AvenCals): the watch
+ * workouts, the added OpenGym workouts, the hand-logged burns and the rest of the day's
+ * measured burn. Everything is shown by default; each family can be left out in
+ * Settings. Display only: « Dépense active » and its total never depend on it.
+ */
+data class ActivityTrackerContent(
+    val watchWorkouts: Boolean = true,
+    val openGymWorkouts: Boolean = true,
+    val manualBurns: Boolean = true,
+    val restOfDay: Boolean = true,
+) {
+    val showsEverything: Boolean get() = watchWorkouts && openGymWorkouts && manualBurns && restOfDay
+    val showsNothing: Boolean get() = !watchWorkouts && !openGymWorkouts && !manualBurns && !restOfDay
+
+    /** The families left out, comma-separated: an empty value (or none stored) shows everything. */
+    fun toStorage(): String = buildList {
+        if (!watchWorkouts) add(KEY_WATCH)
+        if (!openGymWorkouts) add(KEY_OPENGYM)
+        if (!manualBurns) add(KEY_MANUAL)
+        if (!restOfDay) add(KEY_REST)
+    }.joinToString(",")
+
+    companion object {
+        private const val KEY_WATCH = "watch"
+        private const val KEY_OPENGYM = "opengym"
+        private const val KEY_MANUAL = "manual"
+        private const val KEY_REST = "rest"
+
+        /** Stored as what is hidden, so a family added later is shown without a migration. */
+        fun fromStorage(raw: String?): ActivityTrackerContent {
+            val hidden = raw.orEmpty().split(',').map { it.trim() }.toSet()
+            return ActivityTrackerContent(
+                watchWorkouts = KEY_WATCH !in hidden,
+                openGymWorkouts = KEY_OPENGYM !in hidden,
+                manualBurns = KEY_MANUAL !in hidden,
+                restOfDay = KEY_REST !in hidden,
+            )
+        }
+    }
+}
+
 data class HomeDisplayPreferences(
     val nutrientCardCount: Int = DEFAULT_NUTRIENT_CARD_COUNT,
     val homeTopNutrients: List<HomeTopNutrient> = HomeTopNutrient.DefaultSelection,
     val showSteps: Boolean = false,
+    /** AvenCals: the « Activités physiques » tracker, on by default, and what it lists. */
+    val showActivities: Boolean = true,
+    val activitiesContent: ActivityTrackerContent = ActivityTrackerContent(),
     val showActiveCalories: Boolean = false,
     val stepGoal: Int = DEFAULT_STEP_GOAL,
     val calorieDisplayMode: HomeCalorieDisplayMode = HomeCalorieDisplayMode.Default,

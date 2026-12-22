@@ -3192,27 +3192,37 @@
     <string name="settings_notif_checkin_item_desc">Monday, in the check-in with the photo</string>
     <string name="settings_notif_checkin_time">Monday check-in time</string>
     <string name="settings_notif_checkin_background_hint">Turn on Health → Background sync so the check-in sees a scale weigh-in before you open AvenCals.</string>
-    <!-- AvenCals: watch workouts under Steps and the Steps sheet (a share of the day's steps, never added) -->
+    <!-- AvenCals: the Physical activities tracker of Trackers (watch workouts, OpenGym workouts, logged burns, rest of the day) -->
     <string name="steps_unit">steps</string>
-    <string name="cd_steps_open_detail">View the day\'s steps in detail</string>
-    <string name="steps_detail_of_goal">/ %1$s steps</string>
-    <string name="steps_detail_percent">%1$d%%</string>
-    <string name="steps_detail_percent_of_day">%1$d%% of the day</string>
-    <string name="cd_steps_detail_split">%1$s steps in workouts, %2$s the rest of the day</string>
-    <string name="steps_detail_in_workouts">In workouts</string>
-    <string name="steps_detail_rest_detail">Steps outside workouts</string>
-    <string name="steps_detail_workouts_summary">%1$s steps · %2$d min</string>
-    <string name="steps_detail_no_workout">No workout started from the watch that day.</string>
-    <string name="steps_detail_note">Workouts come from the watch, through Health Connect. Their steps are already part of the day\'s total: nothing is counted twice.</string>
-    <string name="steps_detail_goal_reached">Goal reached.</string>
-    <plurals name="steps_detail_to_goal">
-        <item quantity="one">%1$s more step to reach the goal.</item>
-        <item quantity="other">%1$s more steps to reach the goal.</item>
+    <string name="activities_title">Physical activities</string>
+    <string name="cd_activities_open_detail">View the day\'s activities in detail</string>
+    <string name="cd_activity_open">View the activity</string>
+    <string name="activities_none_today">None that day</string>
+    <plurals name="activities_that_day">
+        <item quantity="one">activity that day</item>
+        <item quantity="other">activities that day</item>
     </plurals>
-    <plurals name="steps_detail_goal_passed">
-        <item quantity="one">Goal reached, %1$s step over.</item>
-        <item quantity="other">Goal reached, %1$s steps over.</item>
-    </plurals>
+    <string name="activities_fact_workout_steps">Steps in workouts</string>
+    <string name="activities_source_watch">Watch</string>
+    <string name="activities_source_manual">Logged by hand</string>
+    <string name="activities_logged_at">Logged at %1$s</string>
+    <string name="activities_empty_title">No activity that day</string>
+    <string name="activities_empty_hint">What the tracker shows is chosen in Settings › Display › Home display.</string>
+    <string name="activities_note">This list changes no calculation: these kcal are already in Active burn. Its content is chosen in Settings › Display › Home display.</string>
+    <string name="activities_open_active_burn">View active burn</string>
+    <string name="home_display_activities_all">All content is shown</string>
+    <string name="home_display_activities_none">No content chosen</string>
+    <string name="activities_short_manual">Logged burns</string>
+    <string name="cd_activities_choose_content">Physical activities: choose the content</string>
+    <string name="cd_activities_show">Show Physical activities on Home</string>
+    <string name="activities_content_intro">What the tracker shows on Home.</string>
+    <string name="activities_kind_watch_desc">Runs, walks, rides… started from the watch</string>
+    <string name="activities_kind_opengym">OpenGym workouts</string>
+    <string name="activities_kind_opengym_desc">The workouts added to the budget</string>
+    <string name="activities_kind_manual">Logged burns</string>
+    <string name="activities_kind_manual_desc">Added by hand in Active burn</string>
+    <string name="activities_kind_rest_desc">The burn the watch measured outside workouts</string>
+    <string name="activities_content_note">Everything is shown by default. Active burn and its total do not change, whatever you choose.</string>
     <!-- AvenCals « Bilan »: the review's summary lines -->
     <string name="review_line_weight">%1$s kg since last Monday</string>
     <string name="review_line_pace_faster">faster than your chosen pace</string>

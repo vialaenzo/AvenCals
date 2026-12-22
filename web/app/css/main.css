@@ -249,6 +249,51 @@ button, input, select, textarea {
   grid-column: 1 / -1;
 }
 
+/* AvenCals: a switch row in two zones (mockup `.set-split`). The text opens a choice,
+   the switch stays the row's own setting; a hairline tells the two apart. */
+.field--switch.field--split {
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  column-gap: 0;
+}
+
+.field--switch.field--split > .field-split__open {
+  grid-column: 1;
+  display: grid;
+  align-content: center;
+  gap: var(--space-2);
+  min-height: var(--size-touch-web);
+  padding: var(--space-4) var(--space-12) var(--space-4) 0;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.field-split__label {
+  font: var(--t-body);
+  color: var(--on-surface);
+}
+
+.field-split__summary {
+  font: var(--t-caption);
+  color: var(--on-surface-variant);
+}
+
+.field--switch.field--split > .field-split__divider {
+  grid-column: 2;
+  align-self: stretch;
+  width: 1px;
+  margin: var(--space-4) var(--space-12) var(--space-4) 0;
+  background: var(--outline-variant);
+}
+
+.field--switch.field--split > .switch {
+  grid-column: 3;
+}
+
 .switch {
   appearance: none;
   -webkit-appearance: none;
@@ -1671,11 +1716,17 @@ main.view {
 .track-row--nicotine { --track-color: var(--nicotine); }
 .track-row--caffeine { --track-color: var(--caffeine); }
 .track-row--steps { --track-color: var(--primary); }
+.track-row--activities { --track-color: var(--energy-active); }
 
-/* AvenCals, « Pas » (mockup `stepsRow()`): the bubble and the row are one button to
-   the day's steps sheet; the watch workouts hang under it on a tree line. */
-.track-row--steps {
+/* AvenCals, « Activités physiques » (mockup `activitiesRow()`): the bubble and the row
+   are one button to the tracker's sheet; the day's activities hang under it on a tree
+   line. « Pas » is a plain row with the same label / figure line. */
+.track-row--tree {
   display: block;
+}
+
+.track-row--activities .track-row__open {
+  align-items: center;
 }
 
 .track-row__open {
@@ -1717,7 +1768,8 @@ main.view {
 
 .steps-row__count,
 .track-kid__steps,
-.steps-share__count {
+.activity-row__kcal,
+.activities-card__count {
   font: var(--t-caption);
   color: var(--on-surface-variant);
   white-space: nowrap;
@@ -1725,7 +1777,7 @@ main.view {
 
 .steps-row__count strong,
 .track-kid__steps strong,
-.steps-share__count strong {
+.activity-row__kcal strong {
   font: var(--t-num-sm);
   font-variant-numeric: tabular-nums;
   color: var(--on-surface);
@@ -1743,10 +1795,6 @@ main.view {
 .track-kid__icon svg {
   width: 1.125rem;
   height: 1.125rem;
-}
-
-.steps-row__bar {
-  display: block;
 }
 
 /* The trunk starts under the centre of the 36 bubble and stops at the last branch. */
@@ -1804,7 +1852,7 @@ main.view {
 .track-kid__icon {
   display: grid;
   flex: none;
-  color: var(--primary);
+  color: var(--track-color, var(--primary));
 }
 
 .track-kid__name {
@@ -1823,9 +1871,10 @@ main.view {
   white-space: nowrap;
 }
 
-/* « Pas » sheet (mockup `stepsSheet()`): the day against the goal, a bar split between
-   the workouts, the rest of the day and what is left, then the workouts in detail. */
-.steps-card {
+/* « Activités physiques » sheet (mockup `activitiesSheet()`): the day at a glance (how
+   many activities, then two columns of figures), each activity in detail, the rest of
+   the day, and the way to « Dépense active ». */
+.activities-card {
   display: grid;
   gap: var(--space-8);
   padding: var(--space-12) var(--space-16);
@@ -1834,123 +1883,61 @@ main.view {
   background: var(--surface-container);
 }
 
-.steps-card__top {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--space-8);
-}
-
-.steps-card__count {
-  font: var(--t-caption);
-  font-variant-numeric: tabular-nums;
-  color: var(--on-surface-variant);
-}
-
-.steps-card__count strong {
+.activities-card__count strong {
   font: var(--t-num-lg);
+  font-variant-numeric: tabular-nums;
   color: var(--on-surface);
 }
 
-.steps-card__pct {
-  font: var(--t-label);
-  font-variant-numeric: tabular-nums;
-  color: var(--primary);
-  white-space: nowrap;
-}
-
-.steps-split {
-  display: flex;
-  gap: var(--space-2);
-  height: 0.625rem;
-  border-radius: var(--radius-full);
-  overflow: hidden;
-}
-
-.steps-split > span {
-  flex: 0 0 0;
-  min-width: 3px;
-  background: var(--primary);
-}
-
-.steps-split > .steps-split__rest,
-.steps-key__item--rest i {
-  background: color-mix(in srgb, var(--primary) 45%, transparent);
-}
-
-.steps-split > .steps-split__todo {
-  background: color-mix(in srgb, var(--on-surface) 10%, transparent);
-}
-
-.steps-key {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-4) var(--space-12);
+.activities-card--empty {
+  justify-items: center;
+  padding: var(--space-24);
   font: var(--t-caption);
   color: var(--on-surface-variant);
+  text-align: center;
+  --track-color: var(--energy-active);
 }
 
-.steps-key__item {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-4);
-}
-
-.steps-key__item i {
-  width: 0.625rem;
-  height: 0.625rem;
-  border-radius: var(--radius-xs);
-  background: var(--primary);
-}
-
-.steps-key__item b {
-  font-weight: inherit;
-  font-variant-numeric: tabular-nums;
+.activities-card--empty strong {
+  font: var(--t-body);
   color: var(--on-surface);
 }
 
-.steps-card__goal {
+.activity-row { --track-color: var(--energy-active); }
+.activity-row--rest { --track-color: var(--on-surface-variant); }
+
+.activities-sheet__link {
+  justify-self: start;
+}
+
+/* The choice of what « Activités physiques » lists: one switch per family. */
+.activities-content__intro {
   margin: 0;
-  font: var(--t-caption);
-  font-variant-numeric: tabular-nums;
-  color: var(--on-surface-variant);
-}
-
-.steps-sheet__head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--space-8);
   padding: 0 var(--space-4);
-}
-
-.steps-sheet__title {
-  margin: 0;
-  font: var(--t-title-section);
-  color: var(--on-surface);
-}
-
-.steps-sheet__sum {
-  font: var(--t-caption);
-  font-variant-numeric: tabular-nums;
+  font: var(--t-body);
   color: var(--on-surface-variant);
-  white-space: nowrap;
 }
 
-.steps-workout { --track-color: var(--primary); }
-.steps-workout--rest { --track-color: var(--on-surface-variant); }
+.activities-content__row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  min-height: var(--size-row-suggestion);
+  padding: var(--space-12) var(--space-16);
+  cursor: pointer;
+}
 
-.steps-share {
+.activities-content__row + .activities-content__row {
+  border-top: 1px solid var(--outline-variant);
+}
+
+.activities-content__text {
   display: grid;
-  justify-items: end;
+  flex: 1;
   gap: var(--space-2);
-}
-
-.steps-share__pct {
-  font: var(--t-caption);
-  font-variant-numeric: tabular-nums;
-  color: var(--on-surface-variant);
-  white-space: nowrap;
+  min-width: 0;
+  font: var(--t-body);
+  color: var(--on-surface);
 }
 
 /* The day note is a card in both states (mockup `.a-card.low`). */

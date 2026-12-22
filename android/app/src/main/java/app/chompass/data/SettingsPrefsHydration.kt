@@ -8,6 +8,7 @@ import app.chompass.models.HomeCalorieDisplayMode
 import app.chompass.models.HomeCalorieHeroLayout
 import app.chompass.models.HomeMacroCardLayout
 import app.chompass.models.HomeFoodLogLayout
+import app.chompass.models.ActivityTrackerContent
 import app.chompass.models.HomeDisplayPreferences
 import app.chompass.models.HomeTopNutrient
 import app.chompass.models.MealSchedule
@@ -321,6 +322,8 @@ internal fun Preferences.toSettingsHydration(json: Json): SettingsPrefsHydration
             nutrientCardCount = nutrients.size,
             homeTopNutrients = nutrients,
             showSteps = this[Keys.HOME_SHOW_STEPS] ?: false,
+            showActivities = this[Keys.HOME_SHOW_ACTIVITIES] ?: true,
+            activitiesContent = ActivityTrackerContent.fromStorage(this[Keys.HOME_ACTIVITIES_HIDDEN]),
             showActiveCalories = this[Keys.HOME_SHOW_ACTIVE_CALORIES] ?: false,
             stepGoal = this[Keys.HOME_STEP_GOAL] ?: HomeDisplayPreferences.DEFAULT_STEP_GOAL,
             calorieDisplayMode = HomeCalorieDisplayMode.fromStorage(this[Keys.HOME_CALORIE_DISPLAY_MODE]),
