@@ -94,14 +94,80 @@ export function stepsBreakdown(workouts, daySteps) {
   return { daySteps: day, workouts: counted, workoutSteps, restSteps: day - workoutSteps };
 }
 
+/** Families the « Activités physiques » tracker can leave out (prefs `activitiesHidden`). */
+export const ACTIVITY_KINDS = ["watch", "opengym", "manual", "rest"];
+
 /**
- * `steps` as a share of the day in percent, 0–100; null without a day total.
- * @param {number} steps
- * @param {number} daySteps
- * @returns {number|null}
+ * @typedef {{ id: string, date: string, name: string, calories: number, createdAtMillis?: number|null, opengym?: any }} ActivityEntry
+ * @typedef {{
+ *   kind: "watch"|"opengym"|"manual",
+ *   id: string,
+ *   timeMillis: number|null,
+ *   minutes: number|null,
+ *   kcal: number|null,
+ *   workout?: WatchWorkout,
+ *   entry?: ActivityEntry,
+ *   startMillis?: number,
+ *   endMillis?: number,
+ *   sets?: number,
+ * }} DayActivity
  */
-export function percentOfDay(steps, daySteps) {
-  return daySteps > 0 ? Math.min(100, Math.max(0, Math.round((steps * 100) / daySteps))) : null;
+
+/**
+ * What the « Activités physiques » tracker lists for a day (mirrors Android dayActivities):
+ * the watch workouts, the added OpenGym workouts and the hand-logged burns in the day's
+ * order, then the rest of the day's measured burn. Each family in `hidden` is left out.
+ * Display only: the figures are those of « Dépense active ».
+ * @param {string[]|null|undefined} hidden families left out, from [ACTIVITY_KINDS]
+ * @param {ActivityEntry[]} entries the day's manual entries (OpenGym ones carry `opengym`)
+ * @param {{ activeKcal: number, workouts: WatchWorkout[] }|null} measured the phone's reading
+ * @returns {{ items: DayActivity[], restKcal: number, totalMinutes: number, listedKcal: number, distanceM: number, workouts: WatchWorkout[] }}
+ */
+export function dayActivities(hidden, entries, measured) {
+  const hide = new Set(hidden ?? []);
+  /** @type {DayActivity[]} */
+  const items = [];
+  if (!hide.has("watch")) {
+    for (const w of measured?.workouts ?? []) {
+      items.push({ kind: "watch", id: w.id, timeMillis: Date.parse(w.start), minutes: watchWorkoutMinutes(w), kcal: w.activeKcal, workout: w });
+    }
+  }
+  for (const entry of entries ?? []) {
+    const start = Date.parse(String(entry.opengym?.started_at ?? ""));
+    const end = Date.parse(String(entry.opengym?.ended_at ?? ""));
+    const kcal = Math.max(0, Math.round(Number(entry.calories) || 0));
+    if (entry.opengym && !Number.isNaN(start) && !Number.isNaN(end)) {
+      if (hide.has("opengym")) continue;
+      const sets = Number(entry.opengym.sets);
+      items.push({
+        kind: "opengym",
+        id: entry.id,
+        timeMillis: start,
+        minutes: Math.max(0, Math.floor((end - start) / 60000)),
+        kcal,
+        entry,
+        startMillis: start,
+        endMillis: end,
+        sets: Number.isFinite(sets) && sets > 0 ? Math.round(sets) : 0,
+      });
+    } else if (!hide.has("manual")) {
+      const logged = Number(entry.createdAtMillis);
+      items.push({ kind: "manual", id: entry.id, timeMillis: Number.isFinite(logged) && logged > 0 ? logged : null, minutes: null, kcal, entry });
+    }
+  }
+  // The day's order; a burn without a logging time goes last (the sort is stable).
+  items.sort((a, b) => (a.timeMillis ?? Infinity) - (b.timeMillis ?? Infinity));
+  // The rest is what was measured outside ALL the watch workouts, listed or not.
+  const restKcal = hide.has("rest") ? 0 : activeBurnBreakdown(entries ?? [], measured).restKcal;
+  const workouts = items.flatMap((it) => (it.workout ? [it.workout] : []));
+  return {
+    items,
+    restKcal,
+    totalMinutes: items.reduce((sum, it) => sum + (it.minutes ?? 0), 0),
+    listedKcal: items.reduce((sum, it) => sum + (it.kcal ?? 0), 0) + restKcal,
+    distanceM: workouts.reduce((sum, w) => sum + (w.distanceM ?? 0), 0),
+    workouts,
+  };
 }
 
 /**

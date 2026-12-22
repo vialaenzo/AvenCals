@@ -495,6 +495,8 @@ export const profile = {
  * @property {"cm"|"in"} [heightUnit]
  * @property {"kcal"|"kj"} [energyUnit] Display-only energy unit (Codeberg #100); storage stays kcal, never synced
  * @property {boolean} [showWater]
+ * @property {boolean} [showActivities] AvenCals: the « Activités physiques » tracker of « Suivis », on by default; local to this device
+ * @property {string[]} [activitiesHidden] Families that tracker leaves out ("watch", "opengym", "manual", "rest"); empty shows everything
  * @property {boolean} [showNicotine]
  * @property {number} [nicotineDailyLimit]
  * @property {boolean} [showCaffeine]
@@ -565,6 +567,8 @@ export const DEFAULT_PREFS = /** @type {AppPrefs} */ ({
   heightUnit: "cm",
   energyUnit: "kcal",
   showWater: ANDROID_PREF_DEFAULTS.showWater,
+  showActivities: true,
+  activitiesHidden: [],
   showNicotine: ANDROID_PREF_DEFAULTS.showNicotine,
   nicotineDailyLimit: ANDROID_PREF_DEFAULTS.nicotineDailyLimit,
   showCaffeine: ANDROID_PREF_DEFAULTS.showCaffeine,
