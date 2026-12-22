@@ -249,6 +249,51 @@ button, input, select, textarea {
   grid-column: 1 / -1;
 }
 
+/* AvenCals: a switch row in two zones (mockup `.set-split`). The text opens a choice,
+   the switch stays the row's own setting; a hairline tells the two apart. */
+.field--switch.field--split {
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  column-gap: 0;
+}
+
+.field--switch.field--split > .field-split__open {
+  grid-column: 1;
+  display: grid;
+  align-content: center;
+  gap: var(--space-2);
+  min-height: var(--size-touch-web);
+  padding: var(--space-4) var(--space-12) var(--space-4) 0;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.field-split__label {
+  font: var(--t-body);
+  color: var(--on-surface);
+}
+
+.field-split__summary {
+  font: var(--t-caption);
+  color: var(--on-surface-variant);
+}
+
+.field--switch.field--split > .field-split__divider {
+  grid-column: 2;
+  align-self: stretch;
+  width: 1px;
+  margin: var(--space-4) var(--space-12) var(--space-4) 0;
+  background: var(--outline-variant);
+}
+
+.field--switch.field--split > .switch {
+  grid-column: 3;
+}
+
 .switch {
   appearance: none;
   -webkit-appearance: none;
@@ -1863,6 +1908,36 @@ main.view {
 
 .activities-sheet__link {
   justify-self: start;
+}
+
+/* The choice of what « Activités physiques » lists: one switch per family. */
+.activities-content__intro {
+  margin: 0;
+  padding: 0 var(--space-4);
+  font: var(--t-body);
+  color: var(--on-surface-variant);
+}
+
+.activities-content__row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  min-height: var(--size-row-suggestion);
+  padding: var(--space-12) var(--space-16);
+  cursor: pointer;
+}
+
+.activities-content__row + .activities-content__row {
+  border-top: 1px solid var(--outline-variant);
+}
+
+.activities-content__text {
+  display: grid;
+  flex: 1;
+  gap: var(--space-2);
+  min-width: 0;
+  font: var(--t-body);
+  color: var(--on-surface);
 }
 
 /* The day note is a card in both states (mockup `.a-card.low`). */
