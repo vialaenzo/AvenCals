@@ -1,6 +1,7 @@
 package app.chompass.ui.settings
 
 import app.chompass.data.setLabelReaderMode
+import app.chompass.models.ActivityTrackerContent
 import app.chompass.models.LabelReaderMode
 import app.chompass.data.setProgressPhotoReminderMinutes
 import app.chompass.data.setProgressPhotoReminderEnabled
@@ -912,6 +913,14 @@ class SettingsViewModel(val container: AppContainer) : ViewModel() {
 
     fun setHomeShowSteps(enabled: Boolean) = launchPref {
         container.prefs.setHomeShowSteps(enabled)
+    }
+
+    fun setHomeShowActivities(enabled: Boolean) = launchPref {
+        container.prefs.setHomeShowActivities(enabled)
+    }
+
+    fun setHomeActivitiesContent(content: ActivityTrackerContent) = launchPref {
+        container.prefs.setHomeActivitiesContent(content)
     }
 
     fun setHomeFullNutrientNames(enabled: Boolean) = launchPref {

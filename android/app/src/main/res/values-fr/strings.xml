@@ -3192,6 +3192,19 @@ macros rééquilibrées au nouveau total calorique</string>
     <string name="activities_empty_hint">Ce que le suivi affiche se choisit dans Réglages › App et affichage › Affichage de l\'accueil.</string>
     <string name="activities_note">Cette liste ne change aucun calcul : ces kcal sont déjà dans « Dépense active ». Son contenu se choisit dans Réglages › App et affichage › Affichage de l\'accueil.</string>
     <string name="activities_open_active_burn">Voir la dépense active</string>
+    <string name="home_display_activities_all">Tout le contenu est affiché</string>
+    <string name="home_display_activities_none">Aucun contenu choisi</string>
+    <string name="activities_short_manual">Saisies</string>
+    <string name="cd_activities_choose_content">Activités physiques : choisir le contenu</string>
+    <string name="cd_activities_show">Afficher Activités physiques sur l\'Accueil</string>
+    <string name="activities_content_intro">Ce que le suivi affiche sur l\'Accueil.</string>
+    <string name="activities_kind_watch_desc">Course, marche, vélo… lancées depuis la montre</string>
+    <string name="activities_kind_opengym">Séances OpenGym</string>
+    <string name="activities_kind_opengym_desc">Les séances ajoutées au budget</string>
+    <string name="activities_kind_manual">Dépenses saisies</string>
+    <string name="activities_kind_manual_desc">Ajoutées à la main dans « Dépense active »</string>
+    <string name="activities_kind_rest_desc">La dépense mesurée par la montre hors séance</string>
+    <string name="activities_content_note">Tout est affiché par défaut. « Dépense active » et son total ne changent pas, quel que soit le choix.</string>
     <!-- AvenCals « Bilan » : phrases du résumé -->
     <string name="review_line_weight">%1$s kg depuis lundi dernier</string>
     <string name="review_line_pace_faster">plus vite que le rythme choisi</string>

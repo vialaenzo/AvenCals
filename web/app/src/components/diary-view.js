@@ -1,6 +1,6 @@
 // @ts-check
-import { activeBurnBreakdown, loadHealthActivityDays, measuredActiveByDay, measuredActivityForDay } from "../lib/health-activity.js";
-import { bindStepsTrackRow, bindWatchWorkoutRows, burnGroupHeaderHtml, dayTotalHtml, measuredBurnHtml, stepsTrackRowHtml } from "./watch-workout-views.js";
+import { activeBurnBreakdown, dayActivities, loadHealthActivityDays, measuredActiveByDay, measuredActivityForDay } from "../lib/health-activity.js";
+import { activitiesTrackRowHtml, bindActivitiesTrackRow, bindWatchWorkoutRows, burnGroupHeaderHtml, dayTotalHtml, measuredBurnHtml, stepsTrackRowHtml } from "./watch-workout-views.js";
 import { latestStepGoal } from "../lib/weekly-review.js";
 import { SYNC_APPLIED_EVENT } from "../lib/sync.js";
 import { foodEntries, profile as profileStore, water, dailyNotes, nicotine, caffeine, prefs, goalJournal, untrackedDays } from "../lib/db.js";
@@ -643,8 +643,8 @@ export class DiaryView extends HTMLElement {
     this._undoEntry = null;
     /** @type {ReturnType<typeof openSheet> | null} */
     this._sheet = null;
-    /** @type {{ measured: ReturnType<typeof measuredActivityForDay>, goal: number|null, unit: "kcal"|"kj" } | null} The viewed day's steps, for the « Pas » row. */
-    this._steps = null;
+    /** @type {{ day: ReturnType<typeof dayActivities>, measured: ReturnType<typeof measuredActivityForDay>, unit: "kcal"|"kj" } | null} The viewed day's activities, for the « Activités physiques » row. */
+    this._activities = null;
     /** @type {string|null} */
     this._renderedDay = null;
     /** @type {(() => void)|null} */
@@ -798,13 +798,16 @@ export class DiaryView extends HTMLElement {
     const waterGoal = appPrefs.waterGoalMl ?? 2000;
     const waterPct = waterGoal > 0 ? Math.min(100, (waterMl / waterGoal) * 100) : 0;
     const showWater = appPrefs.showWater === true;
-    // AvenCals: « Pas » leads « Suivis » on a day the phone sent steps for (sync 1.7), with
-    // the watch workouts nested under it. The goal is the phone's (newest weekly review).
+    // AvenCals: « Pas » leads « Suivis » on a day the phone sent steps for (sync 1.7); the
+    // goal is the phone's (newest weekly review). Then « Activités physiques », on unless
+    // turned off in Settings: the day's watch workouts, added OpenGym workouts and
+    // hand-logged burns, and the rest of the day's measured burn, by the families chosen.
     const measuredDay = measuredActivityForDay(Array.isArray(appPrefs.healthActivityDays) ? appPrefs.healthActivityDays : [], this.date);
-    const stepGoal = latestStepGoal(appPrefs.weeklyReviews);
-    const stepsRow = stepsTrackRowHtml(measuredDay, stepGoal);
-    // What bindInteractions needs to open the « Pas » sheet and a workout's detail.
-    this._steps = { measured: measuredDay, goal: stepGoal, unit: energyUnit };
+    const stepsRow = stepsTrackRowHtml(measuredDay, latestStepGoal(appPrefs.weeklyReviews));
+    const activitiesDay = dayActivities(appPrefs.activitiesHidden, allManual.filter((e) => e.date === this.date), measuredDay);
+    const activitiesRow = appPrefs.showActivities !== false ? activitiesTrackRowHtml(activitiesDay, energyUnit) : "";
+    // What bindInteractions needs to open the tracker's sheet and an activity.
+    this._activities = activitiesRow ? { day: activitiesDay, measured: measuredDay, unit: energyUnit } : null;
     const nicotineCount = nicotineLogs.reduce((s, n) => s + (n.count ?? 1), 0);
     const nicotineLimit = appPrefs.nicotineDailyLimit ?? 0;
     const nicotinePct = nicotineLimit > 0 ? Math.min(100, (nicotineCount / nicotineLimit) * 100) : 0;
@@ -969,8 +972,9 @@ export class DiaryView extends HTMLElement {
         </div>
       </div>
 
-      ${stepsRow || showWater || showNicotine || showCaffeine || showFasting ? `<section class="home-group" aria-labelledby="home-trackers-title"><h2 class="home-group__title" id="home-trackers-title">${t("diary.trackers_title")}</h2><div class="track-list">` : ""}
+      ${stepsRow || activitiesRow || showWater || showNicotine || showCaffeine || showFasting ? `<section class="home-group" aria-labelledby="home-trackers-title"><h2 class="home-group__title" id="home-trackers-title">${t("diary.trackers_title")}</h2><div class="track-list">` : ""}
       ${stepsRow}
+      ${activitiesRow}
       ${
         showWater
           ? trackRow("water", waterDrop, `<div class="water-row">
@@ -1042,7 +1046,7 @@ export class DiaryView extends HTMLElement {
       }
 
       ${showFasting ? trackRow("fasting", timerIcon, fastingCard(appPrefs)) : ""}
-      ${stepsRow || showWater || showNicotine || showCaffeine || showFasting ? `</div></section>` : ""}
+      ${stepsRow || activitiesRow || showWater || showNicotine || showCaffeine || showFasting ? `</div></section>` : ""}
 
       ${progressiveChip ? `<div class="progressive-meal-bar">${progressiveChip}</div>` : ""}
 
@@ -1128,7 +1132,13 @@ export class DiaryView extends HTMLElement {
       el.addEventListener("click", () => this.addWater(Number(el.getAttribute("data-water"))));
     });
     this.querySelector("[data-day-type]")?.addEventListener("click", () => this.openDayTypeSheet());
-    if (this._steps) bindStepsTrackRow(this, this._steps.measured, this._steps.goal, this._steps.unit);
+    if (this._activities) {
+      bindActivitiesTrackRow(this, this._activities.day, {
+        measured: this._activities.measured,
+        unit: this._activities.unit,
+        onOpenActiveBurn: () => this.openManualActiveSheet(),
+      });
+    }
     // AvenCals: the active burn caption opens the day's activity list.
     this.querySelectorAll("[data-open-active]").forEach((el) =>
       el.addEventListener("click", () => this.openManualActiveSheet()),

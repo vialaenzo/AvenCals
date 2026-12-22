@@ -3210,6 +3210,19 @@
     <string name="activities_empty_hint">What the tracker shows is chosen in Settings › Display › Home display.</string>
     <string name="activities_note">This list changes no calculation: these kcal are already in Active burn. Its content is chosen in Settings › Display › Home display.</string>
     <string name="activities_open_active_burn">View active burn</string>
+    <string name="home_display_activities_all">All content is shown</string>
+    <string name="home_display_activities_none">No content chosen</string>
+    <string name="activities_short_manual">Logged burns</string>
+    <string name="cd_activities_choose_content">Physical activities: choose the content</string>
+    <string name="cd_activities_show">Show Physical activities on Home</string>
+    <string name="activities_content_intro">What the tracker shows on Home.</string>
+    <string name="activities_kind_watch_desc">Runs, walks, rides… started from the watch</string>
+    <string name="activities_kind_opengym">OpenGym workouts</string>
+    <string name="activities_kind_opengym_desc">The workouts added to the budget</string>
+    <string name="activities_kind_manual">Logged burns</string>
+    <string name="activities_kind_manual_desc">Added by hand in Active burn</string>
+    <string name="activities_kind_rest_desc">The burn the watch measured outside workouts</string>
+    <string name="activities_content_note">Everything is shown by default. Active burn and its total do not change, whatever you choose.</string>
     <!-- AvenCals « Bilan »: the review's summary lines -->
     <string name="review_line_weight">%1$s kg since last Monday</string>
     <string name="review_line_pace_faster">faster than your chosen pace</string>
