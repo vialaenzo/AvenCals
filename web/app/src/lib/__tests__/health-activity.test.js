@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { loadParityFixture } from "../parity-fixtures.js";
 import { exportSyncDocument, parseSyncDocument, SYNC_IMPORT_VERSIONS } from "../chompass-core/sync-format.js";
 import { mergeSyncDocuments } from "../chompass-core/sync-merge.js";
-import { activeBurnBreakdown, formatPace, liveHealthActivityFromSync, measuredActiveByDay, measuredActivityForDay, percentOfDay, stepsBreakdown, watchWorkoutMinutes, watchWorkoutPaceSecondsPerKm, watchWorkoutsFromRow } from "../health-activity.js";
+import { ACTIVITY_KINDS, activeBurnBreakdown, dayActivities, formatPace, liveHealthActivityFromSync, measuredActiveByDay, measuredActivityForDay, stepsBreakdown, watchWorkoutMinutes, watchWorkoutPaceSecondsPerKm, watchWorkoutsFromRow } from "../health-activity.js";
 
 /** @param {string} date @param {number} active @param {string} readAt */
 const row = (date, active, readAt) => ({
@@ -163,8 +163,6 @@ test("the day's steps split between the watch workouts and the rest of the day",
   assert.deepEqual(b.workouts.map((w) => w.id), ["hc-session-run-1"]);
   assert.equal(b.workoutSteps, 1850);
   assert.equal(b.restSteps, 6270);
-  assert.equal(percentOfDay(b.workoutSteps, b.daySteps), 23);
-  assert.equal(percentOfDay(b.restSteps, b.daySteps), 77);
 });
 
 test("steps: workouts without steps are left out and the share never exceeds the day", () => {
@@ -175,8 +173,40 @@ test("steps: workouts without steps are left out and the share never exceeds the
   const over = stepsBreakdown([w("a", 400), w("b", 300)], 500);
   assert.equal(over.workoutSteps, 500);
   assert.equal(over.restSteps, 0);
-  assert.equal(percentOfDay(400, 500), 80);
-  // No day total (the phone sent none): nothing to split, no percentage.
+  // No day total (the phone sent none): nothing to split.
   assert.deepEqual(stepsBreakdown([], null), { daySteps: 0, workouts: [], workoutSteps: 0, restSteps: 0 });
-  assert.equal(percentOfDay(100, 0), null);
+});
+
+test("« Activités physiques » lists every activity of the day, in the day's order", () => {
+  const w = (id, type, start, minutes, kcal, extra = {}) => ({ id, start, end: new Date(Date.parse(start) + minutes * 60000).toISOString(), type, title: null, activeKcal: kcal, steps: null, distanceM: null, avgHr: null, maxHr: null, ...extra });
+  const measured = {
+    activeKcal: 432,
+    workouts: [w("run", "running", "2026-12-22T07:12:00Z", 20, 214, { steps: 3264, distanceM: 3200 }), w("ride", "cycling", "2026-12-22T09:10:00Z", 25, 118, { distanceM: 6400 })],
+  };
+  const gym = { id: "gym", date: "2026-12-22", name: "Upper Force", calories: 215, createdAtMillis: Date.parse("2026-12-22T18:30:00Z"), opengym: { workout_id: "og1", started_at: "2026-12-22T16:42:00Z", ended_at: "2026-12-22T18:11:30Z", sets: 22, manual_total: false } };
+  const stretch = { id: "s", date: "2026-12-22", name: "Étirements", calories: 40, createdAtMillis: Date.parse("2026-12-22T21:10:00Z") };
+  const old = { id: "o", date: "2026-12-22", name: "Sans heure", calories: 30 };
+
+  const all = dayActivities([], [stretch, old, gym], measured);
+  assert.deepEqual(all.items.map((a) => [a.kind, a.id, a.minutes]), [["watch", "run", 20], ["watch", "ride", 25], ["opengym", "gym", 89], ["manual", "s", null], ["manual", "o", null]]);
+  assert.equal(all.items[2].sets, 22);
+  // 432 measured, 214 + 118 in the workouts: 100 for the rest of the day.
+  assert.equal(all.restKcal, 100);
+  // With everything shown, the listed kcal are the day total of « Dépense active ».
+  assert.equal(all.listedKcal, activeBurnBreakdown([stretch, old, gym], measured).totalKcal);
+  assert.equal(all.totalMinutes, 20 + 25 + 89);
+  assert.equal(all.distanceM, 9600);
+
+  // Each family can be left out; the rest of the day stays what was measured outside every workout.
+  const noWatch = dayActivities(["watch"], [stretch, gym], measured);
+  assert.deepEqual(noWatch.items.map((a) => a.id), ["gym", "s"]);
+  assert.equal(noWatch.restKcal, 100);
+  assert.equal(noWatch.distanceM, 0);
+  assert.deepEqual(dayActivities(["opengym"], [stretch, gym], measured).items.map((a) => a.id), ["run", "ride", "s"]);
+  assert.deepEqual(dayActivities(["manual"], [stretch, gym], measured).items.map((a) => a.id), ["run", "ride", "gym"]);
+  assert.equal(dayActivities(["rest"], [stretch, gym], measured).restKcal, 0);
+  const none = dayActivities(ACTIVITY_KINDS, [stretch, gym], measured);
+  assert.deepEqual([none.items.length, none.restKcal, none.listedKcal], [0, 0, 0]);
+  // No reading and no entry: nothing to list.
+  assert.deepEqual(dayActivities(undefined, [], null), { items: [], restKcal: 0, totalMinutes: 0, listedKcal: 0, distanceM: 0, workouts: [] });
 });

@@ -1,29 +1,30 @@
 // @ts-check
 // AvenCals: the watch workouts the phone sent (sync 1.7), drawn as in the mockup — the
 // « Mesuré par la montre » group of the « Dépense active » sheet, the detail of one
-// workout, the « Pas » row of « Suivis » with its workouts nested under it, and the
-// « Pas » sheet. Mirrors Android WatchWorkoutViews.kt, HomeMockupSections.kt and
-// StepsDetailSheet.kt. Display only: a workout's kcal and steps are a share of the day's
-// measured totals, never added to them.
+// workout, the « Pas » row of « Suivis », and the « Activités physiques » tracker with the
+// day's activities nested under it and its sheet. Mirrors Android WatchWorkoutViews.kt,
+// HomeMockupSections.kt and ActivityTrackerViews.kt. Display only: a workout's kcal and
+// steps are a share of the day's measured totals, never added to them.
 import { t, tp, formatNumber } from "../lib/i18n/index.js";
-import { energyQuantity, formatEnergy } from "../lib/energy-format.js";
+import { energyQuantity, energyUnitLabel, formatEnergy } from "../lib/energy-format.js";
 import { escapeHtml, escapeAttr } from "../lib/ui/html.js";
 import { openInfo } from "../lib/ui/dialog.js";
 import { openSheet } from "../lib/ui/sheet.js";
-import { formatPace, percentOfDay, stepsBreakdown, watchWorkoutMinutes, watchWorkoutPaceSecondsPerKm } from "../lib/health-activity.js";
+import { formatPace, stepsBreakdown, watchWorkoutMinutes, watchWorkoutPaceSecondsPerKm } from "../lib/health-activity.js";
 import {
   chevronRight,
   directionsBike,
   directionsRun,
   directionsWalk,
+  editNote,
   favorite,
   fitnessCenter,
   flame,
   hiking,
-  moreHoriz,
   pool,
   schedule,
   speed,
+  sprint,
   straighten,
   timer,
   watch,
@@ -228,169 +229,212 @@ export function bindWatchWorkoutRows(root, measured, unit) {
 }
 
 /**
- * « Pas » as a row of « Suivis » (mockup `stepsRow()`): the bubble and the row are one
- * button to the day's steps sheet (label, steps / goal, chevron, bar), and the watch
- * workouts that counted steps hang under it on a tree line — the least to read (type,
- * duration, steps), each a button to its detail. "" when the phone sent no steps.
+ * « Pas » as a row of « Suivis »: the label, steps / goal and the bar in the steps tone.
+ * "" when the phone sent no steps for the day.
  * @param {MeasuredDay|null} measured
  * @param {number|null} goal the phone's step goal, null when unknown
  */
 export function stepsTrackRowHtml(measured, goal) {
   const steps = measured?.steps ?? 0;
   if (!(steps > 0)) return "";
-  const { workouts } = stepsBreakdown(measured?.workouts ?? [], steps);
   const pct = goal ? Math.min(100, (steps / goal) * 100) : 0;
-  const kids = workouts.length
-    ? `<div class="track-kids" role="list" aria-label="${escapeAttr(t("manual_active.watch_title"))}">${workouts
-        .map(
-          (w) => `
-        <button type="button" class="track-kid" role="listitem" data-watch="${escapeAttr(w.id)}" title="${escapeAttr(t("manual_active.watch_open"))}">
-          <span class="track-kid__icon" aria-hidden="true">${watchWorkoutIcon(w.type)}</span>
-          <span class="track-kid__name">${escapeHtml(watchWorkoutName(w))}</span>
-          <span class="track-kid__meta">${escapeHtml(t("manual_active.watch_minutes", { minutes: watchWorkoutMinutes(w) }))}</span>
-          <span class="track-kid__steps"><strong>${formatNumber(w.steps ?? 0)}</strong> ${escapeHtml(t("steps.unit"))}</span>
-          <span class="track-kid__chevron" aria-hidden="true">${chevronRight}</span>
-        </button>`,
-        )
-        .join("")}</div>`
-    : "";
-  return `<div class="track-row track-row--steps${kids ? " track-row--tree" : ""}">
-      <button type="button" class="track-row__open" data-open-steps title="${escapeAttr(t("steps.open"))}">
-        <span class="track-row__bubble" aria-hidden="true">${directionsWalk}</span>
-        <span class="track-row__body steps-row">
-          <span class="steps-row__top">
-            <span class="steps-row__label">${escapeHtml(t("steps.title"))}</span>
-            <span class="steps-row__count"><strong>${formatNumber(steps)}</strong>${goal ? ` / ${formatNumber(goal)}` : ""}</span>
-            <span class="steps-row__chevron" aria-hidden="true">${chevronRight}</span>
-          </span>
-          ${
-            goal
-              ? `<span class="water-bar steps-row__bar" role="progressbar" aria-valuemin="0" aria-valuemax="${goal}" aria-valuenow="${Math.min(steps, goal)}" aria-label="${escapeAttr(t("steps.title"))}"><span data-width="${pct.toFixed(1)}%"></span></span>`
-              : ""
-          }
-        </span>
-      </button>
-      ${kids}
+  return `<div class="track-row track-row--steps">
+      <span class="track-row__bubble" aria-hidden="true">${directionsWalk}</span>
+      <div class="track-row__body steps-row">
+        <div class="steps-row__top">
+          <span class="steps-row__label">${escapeHtml(t("steps.title"))}</span>
+          <span class="steps-row__count"><strong>${formatNumber(steps)}</strong>${goal ? ` / ${formatNumber(goal)}` : ""}</span>
+        </div>
+        ${
+          goal
+            ? `<div class="water-bar" role="progressbar" aria-valuemin="0" aria-valuemax="${goal}" aria-valuenow="${Math.min(steps, goal)}" aria-label="${escapeAttr(t("steps.title"))}"><span data-width="${pct.toFixed(1)}%"></span></div>`
+            : ""
+        }
+      </div>
     </div>`;
 }
 
-/** « 3 264 pas » over « 50 % du jour ». @param {number} steps @param {number} daySteps */
-function stepsShareHtml(steps, daySteps) {
-  const pct = percentOfDay(steps, daySteps);
-  return `<span class="steps-share"><span class="steps-share__count"><strong>${formatNumber(steps)}</strong> ${escapeHtml(t("steps.unit"))}</span>${
-    pct != null ? `<span class="steps-share__pct">${escapeHtml(t("steps.percent_of_day", { percent: pct }))}</span>` : ""
-  }</span>`;
+/** @typedef {ReturnType<typeof import("../lib/health-activity.js").dayActivities>} DayActivities */
+/** @typedef {DayActivities["items"][number]} DayActivity */
+
+/** « 1 h 29 min » / « 45 min ». @param {number} minutes */
+export function activityDuration(minutes) {
+  const h = Math.floor(minutes / 60);
+  const m = minutes % 60;
+  if (h > 0 && m > 0) return t("activities.duration_h_m", { h, m });
+  return h > 0 ? t("activities.duration_h", { h }) : t("activities.duration_m", { m });
+}
+
+/** @param {DayActivity} a */
+function activityName(a) {
+  return a.workout ? watchWorkoutName(a.workout) : (a.entry?.name ?? "");
+}
+
+/** @param {DayActivity} a */
+function activityIcon(a) {
+  if (a.workout) return watchWorkoutIcon(a.workout.type);
+  return a.kind === "opengym" ? fitnessCenter : editNote;
+}
+
+/** « 214 » and its unit, as two spans. @param {number} kcal @param {"kcal"|"kj"} unit */
+function activityKcalHtml(kcal, unit) {
+  return `<strong>${formatNumber(energyQuantity(kcal, unit))}</strong> ${escapeHtml(energyUnitLabel(unit))}`;
 }
 
 /**
- * Body of the « Pas » sheet (mockup `stepsSheet()`): the day against the goal with a bar
- * split between the workouts, the rest of the day and what is left, then each workout in
- * detail and the rest of the day.
- * @param {MeasuredDay|null} measured
- * @param {number|null} goal
+ * « Activités physiques » as a row of « Suivis » (mockup `activitiesRow()`): the bubble and
+ * the row are one button to the tracker's sheet (label, how many activities and how long,
+ * chevron), and the day's activities hang under it on a tree line — the least to read
+ * (type, duration or logging time, kcal), each a button, then « Reste de la journée ».
+ * @param {DayActivities} day
  * @param {"kcal"|"kj"} unit
  */
-export function stepsSheetHtml(measured, goal, unit) {
-  const b = stepsBreakdown(measured?.workouts ?? [], measured?.steps ?? 0);
-  const left = goal ? goal - b.daySteps : 0;
-  const segments = [
-    ...b.workouts.map((w) => `<span data-flex="${w.steps ?? 0}"></span>`),
-    b.restSteps > 0 ? `<span class="steps-split__rest" data-flex="${b.restSteps}"></span>` : "",
-    left > 0 ? `<span class="steps-split__todo" data-flex="${left}"></span>` : "",
-  ].join("");
-  const goalLine = !goal
-    ? ""
-    : left > 0
-      ? tp("steps.to_goal", left, { steps: formatNumber(left) })
-      : left < 0
-        ? tp("steps.goal_passed", -left, { steps: formatNumber(-left) })
-        : t("steps.goal_reached");
-  const card = `
-    <div class="steps-card">
-      <div class="steps-card__top">
-        <span class="steps-card__count"><strong>${formatNumber(b.daySteps)}</strong> ${escapeHtml(goal ? t("steps.of_goal", { goal: formatNumber(goal) }) : t("steps.unit"))}</span>
-        ${goal ? `<span class="steps-card__pct">${escapeHtml(t("steps.percent", { percent: Math.round((b.daySteps * 100) / goal) }))}</span>` : ""}
-      </div>
-      ${segments ? `<div class="steps-split" role="img" aria-label="${escapeAttr(t("steps.split_aria", { workouts: formatNumber(b.workoutSteps), rest: formatNumber(b.restSteps) }))}">${segments}</div>` : ""}
-      <div class="steps-key">
-        ${b.workouts.length ? `<span class="steps-key__item"><i aria-hidden="true"></i>${escapeHtml(t("steps.in_workouts"))} <b>${formatNumber(b.workoutSteps)}</b></span>` : ""}
-        <span class="steps-key__item steps-key__item--rest"><i aria-hidden="true"></i>${escapeHtml(t(b.workouts.length ? "manual_active.rest_of_day" : "manual_active.whole_day"))} <b>${formatNumber(b.restSteps)}</b></span>
-      </div>
-      ${goalLine ? `<p class="steps-card__goal">${escapeHtml(goalLine)}</p>` : ""}
+export function activitiesTrackRowHtml(day, unit) {
+  const kid = (/** @type {string} */ attrs, /** @type {string} */ icon, /** @type {string} */ name, /** @type {string} */ meta, /** @type {number|null} */ kcal, /** @type {string} */ title) => `
+        <button type="button" class="track-kid" role="listitem" ${attrs} title="${escapeAttr(title)}">
+          <span class="track-kid__icon" aria-hidden="true">${icon}</span>
+          <span class="track-kid__name">${escapeHtml(name)}</span>
+          <span class="track-kid__meta">${escapeHtml(meta)}</span>
+          ${kcal != null ? `<span class="track-kid__steps">${activityKcalHtml(kcal, unit)}</span>` : ""}
+          <span class="track-kid__chevron" aria-hidden="true">${chevronRight}</span>
+        </button>`;
+  const kids = day.items.map((a) =>
+    kid(
+      `data-activity="${a.kind}" data-id="${escapeAttr(a.id)}"`,
+      activityIcon(a),
+      activityName(a),
+      a.minutes != null ? activityDuration(a.minutes) : a.timeMillis != null ? clockTime(new Date(a.timeMillis).toISOString()) : "",
+      a.kcal,
+      t("activities.open_one"),
+    ),
+  );
+  if (day.restKcal > 0) kids.push(kid(`data-activity="rest"`, watch, t("manual_active.rest_of_day"), "", day.restKcal, t("activities.open_active_burn")));
+  const value = day.items.length
+    ? `<strong>${formatNumber(day.items.length)}</strong>${day.totalMinutes > 0 ? ` · ${escapeHtml(activityDuration(day.totalMinutes))}` : ""}`
+    : escapeHtml(t("activities.none_today"));
+  return `<div class="track-row track-row--activities track-row--tree">
+      <button type="button" class="track-row__open" data-open-activities title="${escapeAttr(t("activities.open"))}">
+        <span class="track-row__bubble" aria-hidden="true">${sprint}</span>
+        <span class="track-row__body steps-row">
+          <span class="steps-row__top">
+            <span class="steps-row__label">${escapeHtml(t("activities.title"))}</span>
+            <span class="steps-row__count">${value}</span>
+            <span class="steps-row__chevron" aria-hidden="true">${chevronRight}</span>
+          </span>
+        </span>
+      </button>
+      ${kids.length ? `<div class="track-kids" role="list" aria-label="${escapeAttr(t("activities.title"))}">${kids.join("")}</div>` : ""}
     </div>`;
-  const rows = b.workouts
-    .map((w) => {
-      const pace = watchWorkoutPaceSecondsPerKm(w);
-      const measures = [
-        w.distanceM ? formatKilometres(w.distanceM) : "",
-        pace != null ? formatPace(pace) : "",
-        w.activeKcal != null ? formatEnergy(w.activeKcal, unit) : "",
-      ]
-        .filter(Boolean)
-        .join(" · ");
-      return `
+}
+
+/**
+ * Body of the « Activités physiques » sheet (mockup `activitiesSheet()`): how many
+ * activities, their duration, kcal, distance and steps, then each one in detail and the
+ * rest of the day.
+ * @param {DayActivities} day
+ * @param {MeasuredDay|null} measured
+ * @param {"kcal"|"kj"} unit
+ */
+export function activitiesSheetHtml(day, measured, unit) {
+  const fact = (/** @type {string} */ icon, /** @type {string} */ label, /** @type {string} */ value) =>
+    `<div class="workout-fact"><span class="workout-fact__label">${icon}${escapeHtml(label)}</span><span class="workout-fact__value">${escapeHtml(value)}</span></div>`;
+  const workoutSteps = stepsBreakdown(day.workouts, measured?.steps ?? 0).workoutSteps;
+  const count = day.items.length;
+  const summary = `
+    <div class="activities-card">
+      <div class="activities-card__count"><strong>${formatNumber(count)}</strong> ${escapeHtml(tp("activities.that_day", count))}</div>
+      <div class="workout-facts">
+        ${fact(timer, t("manual_active.watch_fact_duration"), activityDuration(day.totalMinutes))}
+        ${fact(flame, t("manual_active.watch_fact_burn"), formatEnergy(day.listedKcal, unit))}
+        ${day.distanceM > 0 ? fact(straighten, t("manual_active.watch_fact_distance"), formatKilometres(day.distanceM)) : ""}
+        ${workoutSteps > 0 ? fact(directionsWalk, t("activities.fact_workout_steps"), formatNumber(workoutSteps)) : ""}
+      </div>
+    </div>`;
+  const row = (/** @type {string} */ attrs, /** @type {string} */ icon, /** @type {string} */ name, /** @type {string[]} */ lines, /** @type {number|null} */ kcal, /** @type {string} */ title, neutral = false) => `
       <div class="manual-active-row manual-active-row--watch">
-        <button type="button" class="manual-active-row__edit steps-workout" data-watch="${escapeAttr(w.id)}" title="${escapeAttr(t("manual_active.watch_open"))}">
-          <span class="track-row__bubble" aria-hidden="true">${watchWorkoutIcon(w.type)}</span>
-          <span class="manual-active-row__name">${escapeHtml(watchWorkoutName(w))}<span class="manual-active-row__meta">${escapeHtml(watchWorkoutTimeRange(w))}</span>${measures ? `<span class="manual-active-row__meta">${escapeHtml(measures)}</span>` : ""}</span>
-          ${stepsShareHtml(w.steps ?? 0, b.daySteps)}
+        <button type="button" class="manual-active-row__edit activity-row${neutral ? " activity-row--rest" : ""}" ${attrs} title="${escapeAttr(title)}">
+          <span class="track-row__bubble" aria-hidden="true">${icon}</span>
+          <span class="manual-active-row__name">${escapeHtml(name)}${lines.filter(Boolean).map((l) => `<span class="manual-active-row__meta">${escapeHtml(l)}</span>`).join("")}</span>
+          ${kcal != null ? `<span class="activity-row__kcal">${activityKcalHtml(kcal, unit)}</span>` : ""}
           <span class="manual-active-row__chevron" aria-hidden="true">${chevronRight}</span>
         </button>
       </div>`;
-    })
-    .join("");
-  const list = b.workouts.length
-    ? `<div class="manual-active-list">${rows}
-      <div class="manual-active-row manual-active-row--watch">
-        <div class="manual-active-row__edit steps-workout steps-workout--rest">
-          <span class="track-row__bubble" aria-hidden="true">${moreHoriz}</span>
-          <span class="manual-active-row__name">${escapeHtml(t("manual_active.rest_of_day"))}<span class="manual-active-row__meta">${escapeHtml(t("steps.rest_detail"))}</span></span>
-          ${stepsShareHtml(b.restSteps, b.daySteps)}
-          <span class="manual-active-row__chevron" aria-hidden="true"></span>
-        </div>
-      </div>
-    </div>`
-    : `<p class="add-food-hint manual-active-note">${escapeHtml(t("steps.no_workout"))}</p>`;
-  return `<div class="manual-active-day steps-sheet">
-    ${card}
-    <div class="manual-active-day__group">
-      <div class="steps-sheet__head"><h3 class="steps-sheet__title">${escapeHtml(t("manual_active.watch_title"))}</h3>${
-        b.workouts.length
-          ? `<span class="steps-sheet__sum">${escapeHtml(t("steps.workouts_summary", { steps: formatNumber(b.workoutSteps), minutes: b.workouts.reduce((sum, w) => sum + watchWorkoutMinutes(w), 0) }))}</span>`
-          : ""
-      }</div>
-      ${list}
-    </div>
-    ${b.workouts.length ? `<p class="add-food-hint manual-active-note">${escapeHtml(t("steps.note"))}</p>` : ""}
+  const rows = day.items.map((a) => {
+    /** @type {string[]} */
+    let lines = [];
+    if (a.workout) {
+      const w = a.workout;
+      const pace = watchWorkoutPaceSecondsPerKm(w);
+      lines = [
+        watchWorkoutTimeRange(w),
+        [t("activities.source_watch"), w.distanceM ? formatKilometres(w.distanceM) : "", pace != null ? formatPace(pace) : "", w.steps ? `${formatNumber(w.steps)} ${t("steps.unit")}` : ""].filter(Boolean).join(" · "),
+      ];
+    } else if (a.kind === "opengym") {
+      lines = [
+        `${clockTime(new Date(a.startMillis ?? 0).toISOString())} – ${clockTime(new Date(a.endMillis ?? 0).toISOString())} · ${activityDuration(a.minutes ?? 0)}`,
+        [t("activities.source_opengym"), a.sets ? tp("activities.sets", a.sets) : ""].filter(Boolean).join(" · "),
+      ];
+    } else {
+      lines = [a.timeMillis != null ? t("activities.logged_at", { time: clockTime(new Date(a.timeMillis).toISOString()) }) : t("activities.source_manual")];
+    }
+    return row(`data-activity="${a.kind}" data-id="${escapeAttr(a.id)}"`, activityIcon(a), activityName(a), lines, a.kcal, t("activities.open_one"));
+  });
+  if (day.restKcal > 0) {
+    rows.push(row(`data-activity="rest"`, watch, t("manual_active.rest_of_day"), [`${t("activities.source_watch")} · ${t("manual_active.rest_of_day_detail")}`], day.restKcal, t("activities.open_active_burn"), true));
+  }
+  const body = rows.length
+    ? `${summary}<div class="manual-active-list">${rows.join("")}</div>`
+    : `<div class="activities-card activities-card--empty"><span class="track-row__bubble" aria-hidden="true">${sprint}</span><strong>${escapeHtml(t("activities.empty_title"))}</strong><span>${escapeHtml(t("activities.empty_hint"))}</span></div>`;
+  return `<div class="manual-active-day activities-sheet">
+    ${body}
+    <p class="add-food-hint manual-active-note">${escapeHtml(t("activities.note"))}</p>
+    <button type="button" class="btn btn--text activities-sheet__link" data-activity="rest">${escapeHtml(t("activities.open_active_burn"))}</button>
   </div>`;
 }
 
 /**
- * Opens the « Pas » sheet (« Fermer » · « Pas »); a workout row opens its detail on top.
- * @param {MeasuredDay|null} measured
- * @param {number|null} goal
- * @param {"kcal"|"kj"} unit
+ * Makes every `[data-activity]` button under [root] open what the activity has: a watch
+ * workout's detail (a dialog, over what is on screen), or « Dépense active » for an OpenGym
+ * workout, a hand-logged burn and the rest of the day — the PWA has no sheet of its own
+ * for them. `before` runs first for those (the tracker's sheet closes itself).
+ * @param {ParentNode} root
+ * @param {{ measured: MeasuredDay|null, unit: "kcal"|"kj", onOpenActiveBurn: () => void, before?: () => void }} ctx
  */
-export function openStepsSheet(measured, goal, unit) {
-  const sheet = openSheet({ title: t("steps.title"), cancelLabel: t("action.close"), body: stepsSheetHtml(measured, goal, unit) });
-  // The split bar's parts are as wide as their steps.
-  sheet.body.querySelectorAll("[data-flex]").forEach((el) => {
-    if (el instanceof HTMLElement) el.style.flexGrow = el.getAttribute("data-flex") || "0";
+export function bindActivityRows(root, ctx) {
+  root.querySelectorAll("[data-activity]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      if (btn.getAttribute("data-activity") === "watch") {
+        const w = (ctx.measured?.workouts ?? []).find((x) => x.id === btn.getAttribute("data-id"));
+        if (w) openWatchWorkoutDialog(w, ctx.measured, ctx.unit);
+        return;
+      }
+      ctx.before?.();
+      ctx.onOpenActiveBurn();
+    });
   });
-  bindWatchWorkoutRows(sheet.body, measured, unit);
+}
+
+/**
+ * Opens the « Activités physiques » sheet (« Fermer » · the tracker's name).
+ * @param {DayActivities} day
+ * @param {{ measured: MeasuredDay|null, unit: "kcal"|"kj", onOpenActiveBurn: () => void }} ctx
+ */
+export function openActivitiesSheet(day, ctx) {
+  const sheet = openSheet({ title: t("activities.title"), cancelLabel: t("action.close"), body: activitiesSheetHtml(day, ctx.measured, ctx.unit) });
+  bindActivityRows(sheet.body, { ...ctx, before: () => sheet.close() });
   return sheet;
 }
 
 /**
- * Wires the « Pas » row of « Suivis »: the row opens the sheet, a nested workout its detail.
+ * Wires the « Activités physiques » row of « Suivis »: the row opens the sheet, a nested
+ * activity what it has.
  * @param {ParentNode} root
- * @param {MeasuredDay|null} measured
- * @param {number|null} goal
- * @param {"kcal"|"kj"} unit
+ * @param {DayActivities} day
+ * @param {{ measured: MeasuredDay|null, unit: "kcal"|"kj", onOpenActiveBurn: () => void }} ctx
  */
-export function bindStepsTrackRow(root, measured, goal, unit) {
-  const row = root.querySelector(".track-row--steps");
+export function bindActivitiesTrackRow(root, day, ctx) {
+  const row = root.querySelector(".track-row--activities");
   if (!row) return;
-  row.querySelector("[data-open-steps]")?.addEventListener("click", () => openStepsSheet(measured, goal, unit));
-  bindWatchWorkoutRows(row, measured, unit);
+  row.querySelector("[data-open-activities]")?.addEventListener("click", () => openActivitiesSheet(day, ctx));
+  bindActivityRows(row, ctx);
 }
